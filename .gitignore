@@ -1,2 +1,8 @@
+.oracle/
 node_modules/
+dist/
+coverage/
+.nx/
+plans/
 .claude/worktrees/
+.claude/settings.local.json

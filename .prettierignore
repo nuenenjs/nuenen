@@ -1,0 +1,11 @@
+# Add files here to ignore them from prettier formatting
+/dist
+/coverage
+/.nx/cache
+/.nx/workspace-data
+package-lock.json
+
+# The sealed store is never formatted, read or listed by a formatter.
+/.oracle
+# Written by Claude Code's mod engine.
+**/.claude-plugin/types

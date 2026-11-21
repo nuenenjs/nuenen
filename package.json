@@ -1,0 +1,21 @@
+{
+  "name": "dijkstra-js",
+  "private": true,
+  "type": "module",
+  "description": "Structured programming, weakest preconditions, predicate transformers and formal program derivation for JavaScript and TypeScript.",
+  "scripts": {
+    "check": "nx run-many -t typecheck lint test test-mods overlap && nx format:check --all"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "eslint": "10.13.0",
+    "jiti": "2.6.1",
+    "nx": "24.0.6",
+    "prettier": "~3.6.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1"
+  }
+}
