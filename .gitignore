@@ -5,5 +5,5 @@ coverage/
 .nx/
 plans/
 .scratch/
-.claude/worktrees/
 .claude/settings.local.json
+.claude/worktrees
