@@ -1,0 +1,60 @@
+{
+  "name": "tooling",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/.claude/hooks/**/*",
+      "{projectRoot}/.claude/mods/**/*",
+      "{projectRoot}/.claude/settings.json",
+      "{projectRoot}/tools/**/*",
+      "{projectRoot}/*.ts",
+      "{projectRoot}/package.json",
+      "sharedGlobals"
+    ]
+  },
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p tsconfig.json && tsc -p .claude/mods/oracle-scrub && tsc -p .claude/mods/oracle-scrub/.node-test && tsc -p .claude/mods/oracle-guard && tsc -p .claude/mods/oracle-guard/.node-test",
+      "inputs": [
+        "default",
+        {
+          "externalDependencies": [
+            "typescript",
+            "@types/node",
+            "typescript-eslint",
+            "eslint"
+          ]
+        },
+        { "runtime": "claude --version" },
+        { "runtime": "node tools/mod-types-hash.ts" }
+      ]
+    },
+    "lint": {
+      "command": "eslint . --ignore-pattern \"packages/\"",
+      "inputs": [
+        "default",
+        "eslintConfig",
+        { "externalDependencies": ["@types/node"] },
+        { "runtime": "claude --version" },
+        { "runtime": "node tools/mod-types-hash.ts" }
+      ]
+    },
+    "test": {
+      "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\"",
+      "cache": false
+    },
+    "test-mods": {
+      "command": "claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard",
+      "cache": true,
+      "inputs": [
+        "{projectRoot}/.claude/mods/**/*",
+        { "runtime": "claude --version" }
+      ],
+      "outputs": []
+    },
+    "overlap": {
+      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references .claude/agents",
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,131 @@
+# AGENTS.md
+
+Agent-agnostic rules for this repository. `CLAUDE.md` imports this file.
+
+This repository will hold npm packages that bring Edsger W. Dijkstra's methods to JavaScript and TypeScript: structured
+programming, weakest preconditions and predicate transformers, formal program derivation, and whatever else in his work
+is related and relevant. It may also hold a Claude Code marketplace plugin (subagent types, skills, mods, workflow
+scripts, hooks) that uses those packages. Its research draws on copyrighted works held locally in full text behind a
+firewall. The firewall is the most important rule here.
+
+## Oracle firewall
+
+`.oracle/` holds the full text of copyrighted works: Dijkstra's manuscripts, books and papers, and works related to
+them. It is git-ignored and must stay that way.
+
+The firewall exists to keep copyrighted expression out of everything this repository publishes, to keep exact prose
+matches out of it, and to make every agent write the distributed packages and plugin in its own words. Text an agent has
+read shapes the text it then writes, so wording that reaches your context can leak into packages, docs, commit messages
+and published writing through ordinary paraphrase drift. The firewall keeps the sources inside dedicated agents whose
+output is checked to never carry them back out.
+
+### The one rule
+
+> **The sources' expression must not enter your context or leave your output, by any route, from any source, including
+> your own memory.**
+
+Everything below applies that rule. When a situation is not covered here, decide by the rule.
+
+### The tier
+
+Every entry in the store is **sealed**: you may not open its text. Reach it only through the oracle agents. A source
+gets a row here in the same change that admits it.
+
+| Entry | Path | Tier |
+| ----- | ---- | ---- |
+
+The store holds no entry yet.
+
+### What you need, and the permitted route
+
+Every ban comes with the route that answers the same need. If you cannot name a route for a new ban, ask Lars instead
+of shipping the ban.
+
+| You need                                            | Do not                                                                            | Do                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| An answer from a source                             | Read, search, print, or fetch its text, from the store or the web                 | Ask the `oracle` agent: a question plus one entry's `index.md` path, passed as a string |
+| A drafted document or code checked against a source | Check it yourself from memory                                                     | Run `oracle-reviewer` with the draft paths and one entry's index path                   |
+| To know which works exist                           | List or glob the store                                                            | Read `.oracle/README.md`, the one file outside the agents you may open                  |
+| To know whether a text copies a source              | Compare by hand                                                                   | `node tools/source-overlap.ts <file>` (prints positions, never text)                    |
+| A source added or fixed                             | Write into `.oracle/`                                                             | Brief the `oracle-curator` agent, or ask Lars to run the command with `!`               |
+| To search the repository                            | Run an unscoped `find`, `ls -R`, `Get-ChildItem -Recurse` or `tree` from the root | Scope the search to the directory you mean                                              |
+| To search for the string `.oracle`                  | Pass it in a shell command                                                        | Use the Grep tool with a path outside the store                                         |
+
+If you find source text anywhere outside `.oracle/` (a draft, a scratch file, a prior session's output), stop reading
+it, do not use it, and tell Lars.
+
+### What you write
+
+- Never write a source's chapter or section heading, a definition's wording, an example program, the steps of a
+  derivation as the source writes them, a memorable line, or an anecdote. Names of concepts, calculi, laws, theorems,
+  methods and notations are free: weakest precondition, predicate transformer, guarded command, the Law of the Excluded
+  Miracle, stepwise refinement.
+- A law, an axiom or a semantic rule (what a predicate transformer yields for an assignment, a sequence, an alternative
+  or a repetition) is a mathematical fact: state it in this repository's own notation and words, and derive the
+  packages' examples yourself. Lars, 2026-11-21, on that reading of the one rule: "Formal statements: OK".
+- In research notes and plans, cite as the oracles do: `Ch.<n> (<your own words>)` or `§<n>` for a long work,
+  `EWD<n>: <title>, <year>` for a manuscript, the title with its year for a paper. Never derive a number from a file
+  name.
+- Every claim you attribute to Dijkstra or another source's author must come from an oracle answer, not from memory,
+  and you must mark what is your inference.
+- A distributed package or plugin credits each work it draws on once, in an `ATTRIBUTION.md` beside it, added in the
+  change that first draws on the work. Its README may also name Dijkstra, or another author, as the originator of a
+  concept it implements. Lars, 2026-11-21, on that recommendation: "Attribution: OK".
+- Run `node tools/source-overlap.ts <file>` on any prose or code you wrote from an oracle answer before you commit it.
+
+### Enforcement
+
+Three layers back the prose, and none of them replaces it.
+
+- The `oracle-guard` mod (`.claude/mods/oracle-guard/`, on `tool.call`) denies any tool call that names a store path,
+  except from the oracle agents, the `.oracle/README.md` listing, `tools/source-overlap.ts` and `tools/store-check.ts`.
+  It denies the call when its own check fails. `.claude/hooks/oracle-guard.ts` makes the same decision as a command
+  hook, kept for sessions without the mod engine; `.claude/settings.json` does not run it.
+- `.claude/hooks/oracle-hand-back.ts` (PreToolUse on `SubagentHandback`, and SubagentStop) sends an oracle agent back
+  to rewrite its report while it shares a run of six or more words with the store, so the copy never reaches you.
+- The `oracle-scrub` mod (`.claude/mods/`) removes store paths from Glob and Grep results that did not aim at the
+  store, and withholds shell output that lists them.
+
+What each layer misses, and the detailed reading, writing and citing rules:
+[`references/oracle-firewall.md`](references/oracle-firewall.md). The store's layout, how to admit a source, and the
+record of what was imported: [`references/oracle-store.md`](references/oracle-store.md). Which of Lars's skills, pstack
+and lz-tdd to use for oracle work, and what each must not do near the store:
+[`references/agent-workflow.md`](references/agent-workflow.md).
+
+The firewall was ported on 2026-11-21 from the `lz-oop` repository (`LayZeeDK-Premium/lz-oop`),
+whose history records the failures these layers answer. The hooks, the mods and the tools meet the script bar in
+`~/.claude/references/lars-skill-authoring.md`: erasable-syntax TypeScript with `.test.ts` tests.
+
+## Words and decisions
+
+- `GLOSSARY.md` defines the repository's own words. Use them in code, docs, tests and commit messages, and not the
+  words a term lists under _Avoid_. Change a term in the same commit as the change that needs it. The glossary defines
+  words only; behaviour belongs in the packages' docs and the references.
+- Each package that brings its own vocabulary gets a `GLOSSARY.md` of its own. When the first one does, add
+  `GLOSSARY-MAP.md` at the root listing every context, the workspace's included, and how they relate.
+- `docs/adr/` records the decisions that are hard to reverse, surprising without context and the result of a real
+  trade-off, one numbered file each. Read the ADRs that cover a change before committing it; when the change reverses
+  one, update it or supersede it.
+- [`references/glossary-and-adrs.md`](references/glossary-and-adrs.md) says when each of them changes and how to write
+  the change.
+
+## Nx workspace
+
+The repository is an Nx workspace. Its one project so far is `tooling` (the hooks, the mods and the tools, from the
+root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
+
+- `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
+  failing format check with `npm exec -- nx format:write --all`.
+- `overlap` checks the repository's own instructions and glossary against the store at 8 words. Add each package's
+  docs and each plugin folder to its command when it lands.
+- `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
+- Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
+  package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
+  replay means an input is missing; add it.
+- Never set `NX_DAEMON=false` or pass `--skip-nx-cache`. Either one is a smell of a misconfigured workspace or
+  environment (inputs, outputs, `continuous`, `parallelism` or `cache`); fix the configuration instead.
+- `typecheck` reads each mod's `.claude-plugin/types/`, which Claude Code's mod engine writes, git-ignored, when an
+  interactive session loads the mod. A fresh clone gets them from its first Claude Code session in this project; a
+  headless `claude -p` run does not write them. Nx does not hash git-ignored files, so `typecheck` and `lint` take
+  `node tools/mod-types-hash.ts` as a `runtime` input: the engine rewrites the types without a version change when the
+  connected MCP tools change.
