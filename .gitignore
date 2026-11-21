@@ -4,5 +4,6 @@ dist/
 coverage/
 .nx/
 plans/
+.scratch/
 .claude/worktrees/
 .claude/settings.local.json

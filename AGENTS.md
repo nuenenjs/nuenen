@@ -109,6 +109,14 @@ whose history records the failures these layers answer. The hooks, the mods and 
 - [`references/glossary-and-adrs.md`](references/glossary-and-adrs.md) says when each of them changes and how to write
   the change.
 
+## Packages and notes
+
+- Name each npm package `@layzee/dijkstra-<name>`. Lars, 2026-11-21: "Packages should be named `@layzee/dijkstra-*` or
+  similar". The unscoped name stays unused: `dijkstrajs`, a shortest-path library, is one letter away.
+- Research notes, spikes and other local working files go in the git-ignored `.scratch/`. Lars, 2026-11-21, on keeping
+  a research report out of git: "Gitignore and use `.scratch/`". The prior-art survey of 2026-11-21 is
+  `.scratch/research/prior-art.md`.
+
 ## Nx workspace
 
 The repository is an Nx workspace. Its one project so far is `tooling` (the hooks, the mods and the tools, from the

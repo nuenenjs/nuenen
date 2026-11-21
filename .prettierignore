@@ -7,5 +7,6 @@ package-lock.json
 
 # The sealed store is never formatted, read or listed by a formatter.
 /.oracle
+/.scratch
 # Written by Claude Code's mod engine.
 **/.claude-plugin/types
