@@ -31,10 +31,11 @@ Everything below applies that rule. When a situation is not covered here, decide
 Every entry in the store is **sealed**: you may not open its text. Reach it only through the oracle agents. A source
 gets a row here in the same change that admits it.
 
-| Entry | Path | Tier |
-| ----- | ---- | ---- |
-
-The store holds no entry yet.
+| Entry                                                                                                    | Path                                                  | Tier   |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------ |
+| Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                | `.oracle/dijkstra-notes-on-structured-programming/`   | Sealed |
+| C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                          | `.oracle/hoare-notes-on-data-structuring/`            | Sealed |
+| Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972) | `.oracle/dahl-hoare-hierarchical-program-structures/` | Sealed |
 
 ### What you need, and the permitted route
 

@@ -43,6 +43,15 @@ export const permittedPhrases: readonly string[] = [
   'Edsger Wybe Dijkstra',
   'Edsger Dijkstra',
   'E. W. Dijkstra',
+  'Structured Programming',
+  'Notes on Structured Programming',
+  'Notes on Data Structuring',
+  'Hierarchical Program Structures',
+  'A.P.I.C. Studies in Data Processing',
+  'Ole-Johan Dahl',
+  'O.-J. Dahl',
+  'C. A. R. Hoare',
+  'Tony Hoare',
 ];
 
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.

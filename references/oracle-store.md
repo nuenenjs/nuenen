@@ -2,13 +2,14 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry | Holds | Index |
-| ----- | ----- | ----- |
-
-The store holds no entry yet.
+| Entry                                         | Holds                                                                                       | Index                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `dijkstra-notes-on-structured-programming/`   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/` | `.oracle/dijkstra-notes-on-structured-programming/index.md`   |
+| `hoare-notes-on-data-structuring/`            | Hoare's monograph from the same volume, one Markdown file plus `images/`                    | `.oracle/hoare-notes-on-data-structuring/index.md`            |
+| `dahl-hoare-hierarchical-program-structures/` | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`           | `.oracle/dahl-hoare-hierarchical-program-structures/index.md` |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
-chapter lists), because every agent may read it. The curator creates it with the first entry.
+chapter lists), because every agent may read it.
 
 ## Admitting a source
 
@@ -38,14 +39,24 @@ Otherwise, use the oracle curator to add sources to the oracle store."):
 
 ## Import record
 
-No source has been imported yet.
+### 2026-11-21: the three monographs of _Structured Programming_ (1972)
 
-### Pending: the three monographs of _Structured Programming_ (1972)
+The refactoring-oracle repository built Markdown of Dahl, Dijkstra and Hoare, _Structured Programming_ (A.P.I.C.
+Studies in Data Processing No. 8, Academic Press, 1972, first edition) from the Internet Archive item
+`Structured_Programming__Dahl_Dijkstra_Hoare`: text from its OCR, proofread against the page images, and figures cropped
+from the scanned PDF. Its first build of Dijkstra's monograph still carried OCR errors in formulas and code. Lars,
+2026-11-21: "Import now or wait for the proofread rebuild: Wait for the proofread rebuild." and "The volume's other two
+monographs: Add them all for completeness' sae."
 
-The refactoring-oracle repository builds Markdown of Dahl, Dijkstra and Hoare, _Structured Programming_ (Academic
-Press, 1972) from an Internet Archive scan's OCR, one build per monograph: Dijkstra's _Notes on Structured
-Programming_, Hoare's _Notes on Data Structuring_, and Dahl and Hoare's _Hierarchical Program Structures_. Its first
-build of Dijkstra's monograph still carries OCR errors in formulas and code; a proofreading pass is under way there.
-Lars, 2026-11-21: "Import now or wait for the proofread rebuild: Wait for the proofread rebuild." and "The volume's
-other two monographs: Add them all for completeness' sae." Each monograph is imported from its proofread rebuild, as
-an entry of its own.
+That session delivered the proofread builds (build commit 05a33c2) to `.oracle/.intake/`, after Lars approved the path
+there ("1: OK", as that session relayed it), and deleted an earlier delivery outside the store. The curator copied each
+into an entry of its own, checked it with `diff -r`, file counts and byte totals, and deleted the intake folders:
+
+| Entry                                         | Files | Bytes   |
+| --------------------------------------------- | ----- | ------- |
+| `dijkstra-notes-on-structured-programming/`   | 5     | 291,634 |
+| `hoare-notes-on-data-structuring/`            | 10    | 538,670 |
+| `dahl-hoare-hierarchical-program-structures/` | 5     | 206,531 |
+
+Each holds one Markdown file and `images/`; its `index.md` records the source, the build commit and that the text is
+proofread OCR, so an odd symbol may be a conversion error. store-check: all three consistent.
