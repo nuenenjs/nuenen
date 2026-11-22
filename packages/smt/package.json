@@ -1,0 +1,18 @@
+{
+  "name": "@layzee/dijkstra-smt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Emits SMT-LIB 2 for an obligation and translates a solver's answer, keeping unknown distinct from proved.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@layzee/dijkstra-calculus": "0.0.0",
+    "@layzee/dijkstra-check": "0.0.0"
+  }
+}

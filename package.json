@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Structured programming, weakest preconditions, predicate transformers and formal program derivation for JavaScript and TypeScript.",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "check": "nx run-many -t typecheck lint test test-mods overlap && nx format:check --all"
   },

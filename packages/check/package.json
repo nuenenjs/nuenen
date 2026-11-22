@@ -1,0 +1,17 @@
+{
+  "name": "@layzee/dijkstra-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Decides obligations without a solver, by enumeration over a declared domain or a seeded sample.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@layzee/dijkstra-calculus": "0.0.0"
+  }
+}

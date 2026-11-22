@@ -1,0 +1,14 @@
+{
+  "name": "@layzee/dijkstra-calculus",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Statements and assertions as data, weakest preconditions, and the obligations a repetition contributes.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false
+}

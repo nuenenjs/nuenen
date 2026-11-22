@@ -1,0 +1,14 @@
+{
+  "name": "@layzee/dijkstra-lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The structural ESLint rules a derivation needs: single exit per function and per loop.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false
+}

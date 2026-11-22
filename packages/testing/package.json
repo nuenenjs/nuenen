@@ -1,0 +1,18 @@
+{
+  "name": "@layzee/dijkstra-testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns a contract into a node:test file that goes red when the contract is violated.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@layzee/dijkstra-calculus": "0.0.0",
+    "@layzee/dijkstra-contracts": "0.0.0"
+  }
+}
