@@ -54,7 +54,7 @@
       "outputs": []
     },
     "overlap": {
-      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references .claude/agents packages/calculus/GLOSSARY.md packages/check/GLOSSARY.md docs/adr",
+      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references .claude/agents packages/calculus/GLOSSARY.md packages/calculus/README.md packages/check/GLOSSARY.md packages/check/README.md docs/adr",
       "cache": false
     }
   }
