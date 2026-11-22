@@ -86,7 +86,14 @@ refactoring-oracle session to do it."):
 
 - Dijkstra, _A Discipline of Programming_ (1976), Gries, _The Science of Programming_ (1981), and Dijkstra and
   Scholten, _Predicate Calculus and Program Semantics_ (1990): books, not freely on the web.
-- EWD813, EWD816 and EWD835 (1982, on predicate transformers and weakest preconditions) and EWD371 (1973, an
-  axiomatic basis for language constructs): scanned PDFs with no transcription.
+- EWD813, EWD816 and EWD835 (1982, on predicate transformers and weakest preconditions) and EWD372 (1973, an
+  axiomatic basis for language constructs; first recorded here as EWD371, corrected on 2026-11-22 from the archive's
+  index): scanned PDFs with no transcription.
+
+Being converted by the `refactoring-oracle-40` session (reported 2026-11-22, metadata only): Lars approved it fetching
+public sources for the three books and starting the manuscripts, in his words as that session relayed them: "1:
+Curate them from public sources", "2: OK". EWD372 is typed (19 pages); EWD813 and EWD816 are handwritten (12 pages
+each); EWD835 has 44 pages. All four are scans, so each build is a vision transcription proofread against the page
+images, and its index says so. The manuscripts land first, then the books.
 
 Transcribed manuscripts on these topics left out to keep the entry small: EWD401, EWD450, EWD554, EWD566, EWD614.
