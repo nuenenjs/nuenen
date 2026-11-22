@@ -37,6 +37,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
+  books and four scanned manuscripts wait on conversions from Lars.
+
 - [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
   integers with checked conversions, reals only symbolic, class invariants, and simulation by coroutines; no calculus.
@@ -53,3 +56,6 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   representation is chosen.
 
 ## Out of scope
+
+- [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
+  core packages exist; the AI parts of the runtime research left with it.

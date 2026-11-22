@@ -36,6 +36,7 @@ gets a row here in the same change that admits it.
 | Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                | `.oracle/dijkstra-notes-on-structured-programming/`   | Sealed |
 | C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                          | `.oracle/hoare-notes-on-data-structuring/`            | Sealed |
 | Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972) | `.oracle/dahl-hoare-hierarchical-program-structures/` | Sealed |
+| Edsger W. Dijkstra, manuscripts EWD340 to EWD1300 (1972 to 2000), a collection of 13                     | `.oracle/dijkstra-ewd-manuscripts/`                   | Sealed |
 
 ### What you need, and the permitted route
 
