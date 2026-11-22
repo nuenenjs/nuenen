@@ -48,6 +48,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   the solver is a 40 MB optional add-on that needs a cross-origin-isolated page in the browser.
+- [The number model](issues/09-the-number-model.md) (proposed, for Lars): `bigint` is the integer, `number` enters
+  through a checked conversion with named refusals, bounded integers are ranges with obligations, Euclidean and
+  truncating division under distinct names, reals only as solver symbols, no floating point in the first slice.
 
 - [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
