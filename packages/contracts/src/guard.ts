@@ -141,7 +141,10 @@ function assertCondition(
     kind: 'contractViolation',
     contract: name,
     condition: kind,
-    observed: { ...state },
+    // Frozen, and copied: the caller receives a record it cannot mutate back into the guard's own state, and two
+    // consumers of the same violation cannot see each other's writes. It was a bare copy, so the "immutably" the
+    // docstring promises was untrue — a test that only checked passing inputs never reached this line to notice.
+    observed: Object.freeze({ ...state }),
     formula: condition,
   };
 

@@ -94,11 +94,13 @@ worker.on('message', (results) => { console.log('results:', results.length); });
     // Nx colourises the child's output, so the count arrives wrapped in ANSI escapes. Stripping them is what makes the
     // assertion about the worker rather than about the runner's colour setting — the same defect the generated-test
     // counter had, where a regex that matched nothing looked like a run that found nothing wrong.
+    //
+    // Asserted unconditionally. The guard this replaced skipped the check when stdout was empty, which made it vacuous
+    // precisely when the worker had failed to say anything: measured, the child prints `results: 1` (11 bytes), so an
+    // empty stdout is a defect to report, not a condition to tolerate.
     const plain = result.stdout.replaceAll(/\u001B\[[\d;]*m/gu, '');
 
-    if (plain !== '') {
-      assert.match(plain, /results: 1/);
-    }
+    assert.match(plain, /results: 1/u);
   });
 
   // Cleaned up once the probes have run: the directory holds probe scripts, not tests, so leaving it would be debris

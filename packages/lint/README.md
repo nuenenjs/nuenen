@@ -3,8 +3,9 @@
 The structural rules a derivation needs, and which no mainstream preset provides.
 
 Core ESLint and the popular shareable configs enforce formatting and some correctness. They do not enforce the shapes a
-proof obligation depends on. This package adds those, and nothing that already exists: everything core ESLint has is
-enabled through a shareable config rather than reimplemented.
+proof obligation depends on. This package adds those, and only those: it reimplements nothing that already exists, so
+enable core ESLint through a shareable config of your own. `recommended` here registers the two rules and turns neither
+on, because the rules below name why a default `error` would be wrong.
 
 ## The two structured rules
 

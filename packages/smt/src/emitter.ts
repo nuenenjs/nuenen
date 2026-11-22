@@ -6,10 +6,17 @@ import type {
 } from '../../calculus/src/index.ts';
 import { freeVariables } from '../../calculus/src/index.ts';
 
-/** A predicate this emitter cannot express, named rather than silently mangled. */
+/**
+ * A predicate this emitter cannot express, named rather than silently mangled.
+ *
+ * Two codes, because two things can stop an emission: a quantifier whose binders live outside the emitted fragment, and
+ * a term outside the linear fragment. A `division` member was declared here and never emitted — the calculus has no
+ * division operator — and because `refusalOf` maps anything it does not recognise to `unboundedQuantifier`, that member
+ * would have reported a wrong cause had it ever fired. Division arrives with the number model, and this type grows then.
+ */
 export interface EmissionRefusal {
   readonly kind: 'emissionRefusal';
-  readonly code: 'quantifier' | 'division' | 'nonlinearTerm';
+  readonly code: 'quantifier' | 'nonlinearTerm';
   readonly reason: string;
 }
 

@@ -126,7 +126,10 @@ describe('a contract guards a call', () => {
     );
   });
 
-  it('captures the snapshot immutably', () => {
+  it('reports the snapshot the call started from, and never mutates it', () => {
+    // This test previously asserted nothing: it only called the guard on inputs that pass, so `seen` stayed undefined
+    // and neither the snapshot nor its immutability was ever exercised — a test named for a property it never checked.
+    // It now triggers a violation, so there is an observed state to inspect.
     const withSnapshot = contract({
       name: 'decreasesN',
       old: { n: 'n0' },
@@ -137,23 +140,48 @@ describe('a contract guards a call', () => {
         right: { kind: 'int-var', name: 'n0' },
       },
     });
-    let seen: Readonly<Record<string, bigint | boolean>> | undefined;
+    const observed: (Readonly<Record<string, bigint | boolean>> | undefined)[] =
+      [];
     const guarded = implementsContract(
       withSnapshot,
       decrement,
-      (n: bigint) => n - 1n,
+      // Increases, so `n < n0` fails and a violation is reported.
+      (n: bigint) => n + 1n,
       {
         onViolation: (violation) => {
-          seen = violation.observed;
+          observed.push(violation.observed);
         },
       },
     );
 
     guarded(1n);
-    assert.equal(seen, undefined, 'n = 0 < n0 = 1, so nothing is reported');
 
-    guarded(0n); // 0 - 1 = -1 < 0, still fine
-    assert.equal(seen, undefined);
+    assert.equal(observed.length, 1, 'n := n + 1 breaks n < n0');
+
+    const [seen] = observed;
+
+    // `n` is the POST-state value (2 = 1 + 1) and `n0` is the pre-state it is compared against, which is exactly what
+    // makes `n < n0` evaluable after the call. Getting this backwards is the "bound snapshot taken after the body"
+    // failure mode the judge protocol names.
+    assert.deepEqual(seen, { n: 2n, n0: 1n });
+
+    // Frozen, so a consumer that tries to write through it is refused rather than corrupting the report. Asserting that
+    // refusal is what makes "immutably" mean something; the previous version never reached this state at all.
+    //
+    // `Reflect.set` reports refusal by returning false on a frozen target; it does not throw. Asserting the return value
+    // is the honest form — `assert.throws` here would have been a test of the wrong behaviour, which is how the first
+    // version of this assertion failed.
+    assert.ok(Object.isFrozen(seen), 'the observed snapshot must be frozen');
+    assert.equal(
+      Reflect.set(seen, 'n', 999n),
+      false,
+      'a write through the observed snapshot must be refused',
+    );
+    assert.equal(
+      seen['n'],
+      2n,
+      'and the snapshot must still hold its original value',
+    );
   });
 });
 

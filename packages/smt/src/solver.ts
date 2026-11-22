@@ -34,15 +34,28 @@ export async function solve(
   return translate(verdict);
 }
 
+/**
+ * Maps an emission refusal to the verdict's own code.
+ *
+ * Exhaustive over the emitted codes rather than defaulting to one of them: the previous version sent anything it did
+ * not recognise to `unboundedQuantifier`, so a refusal that had nothing to do with a quantifier told the caller to
+ * remove one. Adding a code now fails to compile until it is mapped, which is the point.
+ */
 function refusalOf(refusal: EmissionRefusal): Verdict {
-  return {
-    kind: 'refusal',
-    code:
-      refusal.code === 'nonlinearTerm'
-        ? 'nonlinearTerm'
-        : 'unboundedQuantifier',
-    reason: refusal.reason,
-  };
+  switch (refusal.code) {
+    case 'quantifier':
+      return {
+        kind: 'refusal',
+        code: 'unboundedQuantifier',
+        reason: refusal.reason,
+      };
+    case 'nonlinearTerm':
+      return {
+        kind: 'refusal',
+        code: 'nonlinearTerm',
+        reason: refusal.reason,
+      };
+  }
 }
 
 export function translate(verdict: SolverVerdict): Verdict {

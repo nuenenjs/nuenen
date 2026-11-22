@@ -26,9 +26,11 @@ so a loop contributes its obligations and nothing else.
 wp(do ... od, R)  causes  LoopUncomputed
 ```
 
-A loop yields five obligations instead: that the precondition establishes the invariant, that the invariant is
-preserved by every guarded branch, that the bound is non-negative where a guard holds, that the bound decreases, and
-that the invariant with every guard false implies the postcondition.
+A loop yields five obligations instead, under TOTAL correctness: that the precondition establishes the invariant, that
+the invariant is preserved by every guarded branch, that the bound is non-negative where a guard holds, that the bound
+decreases, and that the invariant with every guard false implies the postcondition. Under PARTIAL correctness the two
+bound obligations are omitted, so a one-branch loop yields three: five is the total count, and a caller who does not ask
+for termination never gets a claim about it.
 
 Reporting the invariant as `wp(do ... od, R)` is the tempting error, and it is wrong twice over: the invariant is a
 sufficient precondition rather than the weakest one, and it says nothing about loops that fail to terminate.
