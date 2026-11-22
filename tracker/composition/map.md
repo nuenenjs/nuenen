@@ -41,8 +41,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 ## Decisions so far
 
 - [Toolchain facts](issues/05-toolchain-facts.md): TypeScript 7.0.2 is `latest` and 7.1 is in beta, but
-  typescript-eslint supports only below 6.1; ESLint 10.15 has no next major; `node:bench` needs Node.js 26.9; StrykerJS
-  cannot mutate under Vitest Browser Mode; lz-node-test is pinned from a checkout, not npm.
+  typescript-eslint supports only below 6.1; ESLint 10.15 has no next major; `node:bench` needs Node.js 26.9, and Lars
+  accepts requiring Node.js 26; StrykerJS can mutate under Vitest Browser Mode (Lars, against its docs); lz-node-test
+  is pinned from a checkout, not npm.
 
 - [Compare with the Command Code branch](issues/15-compare-with-the-command-code-branch.md): the two agree on every
   core decision; recommendation: the branch's tested packages as the base, grafting this map's division operators,

@@ -31,5 +31,12 @@ marked.
 - **lz-node-test**: none of its six packages is on npm (E404); they are private at 0.0.0 without tags. lz-gardener and
   lz-oop pin a checkout and point StrykerJS at it with an `LZ_NODE_TEST_RUNNER` environment variable.
 
+Corrections from Lars, 2026-11-22: "StrykerJS _can_ mutation-test under Vitest Browser Mode despite what its outdated
+docs say. The <sandbox>/stryker-playwright-runner repo has verified this." And on `node:bench`: "Accept
+updating to and requiring Node.js 26". So the workspace moves to Node.js 26, and the line above on StrykerJS's
+Vitest runner reflects only its documentation. Checked 2026-11-22 (measured): typescript-eslint's pre-release tags are
+`canary` 8.73.1-alpha.11, which still peers `typescript >=4.8.4 <6.1.0`, and a stale `rc-v8`; no pre-release supports
+TypeScript 7.
+
 For the later toolchain decision (Claude's reading): browser testing is the one thing that speaks for Vitest, and
-StrykerJS cannot mutate under its Browser Mode, so mutation testing would run in Node.js either way.
+with Lars's correction mutation testing can follow the tests into the browser.
