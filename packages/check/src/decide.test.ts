@@ -214,24 +214,28 @@ describe('sampling can never be read as a proof', () => {
 });
 
 describe('refusals are named rather than guessed', () => {
-  it('a free variable with no domain and no sampler is unknown, not proved', () => {
+  it('a free variable with no domain and no sampler is refused, not proved', () => {
     const verdict = decide({ kind: 'le', left: lit(0n), right: xVar });
 
-    assert.ok(
-      verdict.kind === 'unknown',
-      `expected unknown, got ${verdict.kind}`,
+    assert.equal(
+      verdict.kind,
+      'refusal',
+      'nothing was run, so nothing may be claimed',
     );
-    assert.match(verdict.reason, /noSamplerInstalled/);
+    assert.equal(verdict.code, 'noSamplerInstalled');
   });
 
-  it('a domain missing one free variable is refused', () => {
+  it('a domain missing one free variable is refused, and names it', () => {
     const verdict = decide(
       { kind: 'eq', left: xVar, right: yVar },
       { domain: { x: { min: 0n, max: 2n } } },
     );
 
-    assert.ok(
-      verdict.kind === 'unknown' && verdict.reason.includes('y'),
+    assert.equal(verdict.kind, 'refusal');
+    assert.equal(verdict.code, 'unknownVariable');
+    assert.match(
+      verdict.reason,
+      /y/,
       'the refusal must name the missing variable',
     );
   });
@@ -242,9 +246,23 @@ describe('refusals are named rather than guessed', () => {
       { domain: { x: { min: 0n, max: 10_000_000n } } },
     );
 
-    assert.ok(
-      verdict.kind === 'unknown' && verdict.reason.includes('domainTooLarge'),
-      'a huge domain must be refused',
+    assert.equal(verdict.kind, 'refusal');
+    assert.equal(verdict.code, 'domainTooLarge');
+  });
+
+  it('a zero sample budget is refused, because it visits no state', () => {
+    const verdict = decide(
+      { kind: 'le', left: lit(0n), right: xVar },
+      {
+        samples: 0,
+        seed: 1,
+      },
+    );
+
+    assert.equal(
+      verdict.kind,
+      'refusal',
+      'noCounterexample over zero runs would be a claim about nothing',
     );
   });
 });

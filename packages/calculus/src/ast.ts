@@ -132,6 +132,11 @@ export type Verdict =
       readonly seed: number;
     }
   | { readonly kind: 'refuted'; readonly counterexample: Counterexample }
+  /**
+   * A spent budget: something ran and did not finish. Nothing in slice 1 constructs this — the solver-free decider
+   * either finishes or refuses — but a solver backend returns it on a timeout, and it must stay distinct from a
+   * refusal for that caller to be able to tell "I ran out of time" from "I was never given what I need".
+   */
   | { readonly kind: 'unknown'; readonly reason: string }
   /**
    * The tool declined to decide, and says why. A separate member from `unknown` because a refusal is a KNOWN blind

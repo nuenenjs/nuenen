@@ -50,8 +50,9 @@ export function decide(
   }
 
   return {
-    kind: 'unknown',
-    reason: 'noSamplerInstalled: declare a domain, or pass samples and seed',
+    kind: 'refusal',
+    code: 'noSamplerInstalled',
+    reason: 'declare a domain, or pass samples and seed',
   };
 }
 
@@ -101,8 +102,9 @@ function enumerate(
 
   if (missing.length > 0) {
     return {
-      kind: 'unknown',
-      reason: `noSamplerInstalled: no domain for ${missing.join(', ')}`,
+      kind: 'refusal',
+      code: 'unknownVariable',
+      reason: `no domain declared for ${missing.join(', ')}`,
     };
   }
 
@@ -132,8 +134,9 @@ function enumerate(
 
   if (total > BigInt(MAX_ENUMERATION)) {
     return {
-      kind: 'unknown',
-      reason: `domainTooLarge: ${String(total)} states exceeds ${String(MAX_ENUMERATION)}`,
+      kind: 'refusal',
+      code: 'domainTooLarge',
+      reason: `the domain holds ${String(total)} states, over the ${String(MAX_ENUMERATION)} budget`,
     };
   }
 
@@ -176,6 +179,15 @@ function minimumState(found: Counterexample | undefined): Counterexample {
 }
 
 function sample(formula: Predicate, samples: number, seed: number): Verdict {
+  // A budget of zero visits no state, so `noCounterexample` would be a claim about a run that never happened.
+  if (samples <= 0) {
+    return {
+      kind: 'refusal',
+      code: 'noSamplerInstalled',
+      reason: `samples must be positive, got ${String(samples)}: nothing was run`,
+    };
+  }
+
   const free = freeVariables(formula);
   const names = sortedNames(free);
   const sorts = sortsOf(formula);
