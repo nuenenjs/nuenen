@@ -37,6 +37,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
+  structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
+  integers with checked conversions, reals only symbolic, class invariants, and simulation by coroutines; no calculus.
+
 ## Not yet specified
 
 - The plugin's shape: which skills, subagents, hooks, mods and workflow scripts, and which loop they run (propose,
