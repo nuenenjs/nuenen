@@ -10,3 +10,5 @@ package-lock.json
 /.scratch
 # Written by Claude Code's mod engine.
 **/.claude-plugin/types
+# Written by the taste learning system, which owns their formatting; they are git-ignored and never edited by hand.
+**/.commandcode/taste

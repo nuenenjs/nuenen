@@ -1,0 +1,26 @@
+# Decision log: the composition map's AFK run
+
+Calls made by Claude while Lars was away, labelled as Claude's. A row is never edited; a correction is a new row.
+
+## Contract (2026-11-22)
+
+- **Goal**: chart this map and resolve its AFK tickets: research, task and prototype tickets, and grilling tickets
+  prepared or resolved with the oracle as advisor, as Lars asked on 2026-11-22.
+- **Finish condition**: every ticket is `resolved`, `proposed` (a grilling answer that waits for Lars) or written up
+  as blocked with the reason; the map's Decisions so far lists each; `npm run check` passes in the `main` worktree,
+  with the overlap check run against the store; the work is committed on `main`, and nothing is pushed.
+- **Priority order**: the firewall first; then tickets that unblock others (sources, research, spikes); then grilling
+  preparation.
+- **Gates that still hold**: no push, no issue or PR filing, no metered consult (`copilot`), no deletion of anything
+  this run did not create, no change to the Command Code session's branch or files.
+- **Escape hatch**: if truly stuck, stop and write up why.
+
+## Calls
+
+| Time (UTC)        | Call                                                                                              | Why                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-22T01:05Z | Work in a worktree on `main` at `.claude/worktrees/afk-main` instead of the main checkout.        | The main checkout is on the Command Code session's branch `design/arena-proposals`, with its uncommitted edits; one writer per checkout.  |
+| 2026-11-22T01:05Z | Run the overlap check from the main checkout's `tools/source-overlap.ts` on the worktree's files. | The store is git-ignored and lives only in the main checkout; in the worktree the check would find no store and fail.                     |
+| 2026-11-22T01:05Z | Resolve more than one ticket in this session.                                                     | Wayfinder resolves one non-research ticket per session; Lars asked this run to "start non-HITL tickets", and his instruction ranks first. |
+| 2026-11-22T01:05Z | Use the Command Code arena's synthesis as one input to the tickets, not as a decision.            | It was made without oracle access and by another session; the tickets check it against oracle answers and spikes.                         |
+| 2026-11-22T01:10Z | Stop the three researchers and resume them one at a time; at most two agents run at once.         | Lars, 2026-11-22, mid-run: "Maintain a 2-agent cap". Five were running.                                                                   |

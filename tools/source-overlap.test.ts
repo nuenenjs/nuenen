@@ -195,8 +195,8 @@ test('positions count the words of a permitted phrase before a run', () => {
   assert.deepEqual(describeRuns(runs), ['words 4-9 (6 words, entry book)']);
 });
 
-test('by default no entry is a collection, so no index title is masked', () => {
-  assert.deepEqual([...titledEntries], []);
+test("by default only the store's own collections are titled, so another entry's index title is not masked", () => {
+  assert.deepEqual([...titledEntries], ['dijkstra-ewd-manuscripts']);
   assert.equal(
     findRuns(
       'seven small objects walk into a bar',

@@ -36,6 +36,7 @@ gets a row here in the same change that admits it.
 | Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                | `.oracle/dijkstra-notes-on-structured-programming/`   | Sealed |
 | C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                          | `.oracle/hoare-notes-on-data-structuring/`            | Sealed |
 | Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972) | `.oracle/dahl-hoare-hierarchical-program-structures/` | Sealed |
+| Edsger W. Dijkstra, manuscripts EWD340 to EWD1300 (1972 to 2000), a collection of 13                     | `.oracle/dijkstra-ewd-manuscripts/`                   | Sealed |
 
 ### What you need, and the permitted route
 
@@ -110,6 +111,18 @@ whose history records the failures these layers answer. The hooks, the mods and 
 - [`references/glossary-and-adrs.md`](references/glossary-and-adrs.md) says when each of them changes and how to write
   the change.
 
+## Agent skills
+
+### Issue tracker
+
+Issues, specs and wayfinder maps are committed Markdown files under `tracker/`. See
+[`references/issue-tracker.md`](references/issue-tracker.md); how wayfinder's ticket types run under the firewall is in
+[`references/agent-workflow.md`](references/agent-workflow.md), Wayfinder.
+
+### Domain docs
+
+Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`references/domain.md`](references/domain.md).
+
 ## Packages and notes
 
 - Name each npm package `@layzee/dijkstra-<name>`. Lars, 2026-11-21: "Packages should be named `@layzee/dijkstra-*` or
@@ -125,7 +138,7 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 
 - `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
   failing format check with `npm exec -- nx format:write --all`.
-- `overlap` checks the repository's own instructions and glossary against the store at 8 words. Add each package's
+- `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
   docs and each plugin folder to its command when it lands.
 - `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each

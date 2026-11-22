@@ -7,6 +7,7 @@
 | `dijkstra-notes-on-structured-programming/`   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/` | `.oracle/dijkstra-notes-on-structured-programming/index.md`   |
 | `hoare-notes-on-data-structuring/`            | Hoare's monograph from the same volume, one Markdown file plus `images/`                    | `.oracle/hoare-notes-on-data-structuring/index.md`            |
 | `dahl-hoare-hierarchical-program-structures/` | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`           | `.oracle/dahl-hoare-hierarchical-program-structures/index.md` |
+| `dijkstra-ewd-manuscripts/`                   | A collection: 13 of Dijkstra's manuscripts, one Markdown file per EWD number                | `.oracle/dijkstra-ewd-manuscripts/index.md`                   |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -60,3 +61,32 @@ into an entry of its own, checked it with `diff -r`, file counts and byte totals
 
 Each holds one Markdown file and `images/`; its `index.md` records the source, the build commit and that the text is
 proofread OCR, so an odd symbol may be a conversion error. store-check: all three consistent.
+
+### 2026-11-22: 13 manuscripts from the E. W. Dijkstra Archive
+
+Lars, 2026-11-22: "Source the later works: OK" and "Admit the mid-1970s guarded-command works and Gries: OK". The
+curator fetched the archive's volunteer HTML transcriptions (https://www.cs.utexas.edu/~EWD/) with markdown.new into
+one collection entry, `dijkstra-ewd-manuscripts/`: 13 files, 309,290 bytes, one per EWD number, and an `index.md` with
+one row per work (number, title, year, URL). store-check: all four entries consistent. The archive gives no dates in
+its index, so the year column comes from the numbering and the text; two years are approximate.
+
+| EWD | Topic (Claude's label)                        | EWD  | Topic (Claude's label)           |
+| --- | --------------------------------------------- | ---- | -------------------------------- |
+| 340 | Turing Award lecture, 1972                    | 592  | variant functions combined       |
+| 361 | programming as a mathematical activity        | 597  | termination                      |
+| 413 | short exercises treated formally              | 667  | programming in natural language  |
+| 418 | guarded commands, earlier manuscript          | 737  | a quantifier notation            |
+| 472 | guarded commands, the 1975 paper's manuscript | 821  | lemmas on predicate transformers |
+| 473 | teaching programming                          | 1300 | his notational conventions       |
+| 550 | a larger derivation                           |      |                                  |
+
+Waiting on a Markdown conversion from Lars, who starts a refactoring-oracle session for one (Lars, 2026-11-22: "If it
+needs something converted from a document to Markdown and can't easily do it on its own, raise it to me to start a
+refactoring-oracle session to do it."):
+
+- Dijkstra, _A Discipline of Programming_ (1976), Gries, _The Science of Programming_ (1981), and Dijkstra and
+  Scholten, _Predicate Calculus and Program Semantics_ (1990): books, not freely on the web.
+- EWD813, EWD816 and EWD835 (1982, on predicate transformers and weakest preconditions) and EWD371 (1973, an
+  axiomatic basis for language constructs): scanned PDFs with no transcription.
+
+Transcribed manuscripts on these topics left out to keep the entry small: EWD401, EWD450, EWD554, EWD566, EWD614.

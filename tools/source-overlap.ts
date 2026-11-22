@@ -57,7 +57,9 @@ export const permittedPhrases: readonly string[] = [
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.
 // A book's chapter headings are expression, so a book's index is never read for this. Add a collection
 // entry here in the change that admits it.
-export const titledEntries: ReadonlySet<string> = new Set<string>();
+export const titledEntries: ReadonlySet<string> = new Set<string>([
+  'dijkstra-ewd-manuscripts',
+]);
 
 export interface Run {
   readonly start: number;

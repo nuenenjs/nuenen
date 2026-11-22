@@ -65,7 +65,15 @@ export function named(name: string, value: Contract): Contract {
 export interface ContractViolation {
   readonly kind: 'contractViolation';
   readonly contract: string;
-  readonly condition: 'requires' | 'ensures' | 'invariant' | 'decreases';
+  /**
+   * Which runtime condition failed.
+   *
+   * Only the two the guard actually checks. An `invariant` or `decreases` member was declared here and no code ever
+   * produced one — the guard does not re-execute a caller's loop, so it cannot observe either — and a violation kind
+   * nothing emits is a promise a consumer could branch on and never receive. Loop conditions are static obligations
+   * (`Obligation` in the calculus), reported as refuted verdicts rather than as violations.
+   */
+  readonly condition: 'requires' | 'ensures';
   readonly observed: Readonly<Record<string, bigint | boolean>>;
   readonly formula: Predicate;
 }

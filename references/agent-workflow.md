@@ -36,6 +36,26 @@ denies them the store, which is correct. So:
 | Committing                                                         | `lars-principle-atomic-commits`              | `pstack:deslop` and `pstack:no-comments` before a commit of code. `.oracle/` stays ignored; `git status` must never list it.                                                                                                                                                                                                          |
 | A long or unattended sourcing run                                  | lars-mode `playbooks/afk-run.md`             | Curators write only their own entry (`lars-principle-one-writer`); the driver merges index changes.                                                                                                                                                                                                                                   |
 
+## Wayfinder
+
+`mattpocock-skills:wayfinder` charts an effort as a map of decision tickets in the tracker
+([`issue-tracker.md`](issue-tracker.md)). Its rules drive a session it runs, except where this page or Lars says
+otherwise. Lars, 2026-11-22, on these adaptations: "Record the two firewall adaptations in
+references/agent-workflow.md: OK", and on how the tickets run: "create the /wayfinder map and start non-HITL tickets in
+/lars-mode, for example research, task, and prototype tickets but adapted to the oracle setup as proposed and
+prototypes adapted to more high-fidelity spikes based on /lars-mode and /poteto-mode. You may even prepare and/or
+resolve grilling tickets by using the oracle as advisor."
+
+| Ticket type | How it runs here                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `research`  | A question about a source goes to the `oracle`, one call per entry; wayfinder's `research` skill reads primary sources on the web, which is a banned route for the store's works. Other facts (npm, TypeScript, solvers, browser APIs) go to `mattpocock-skills:research` or a researcher agent. Findings go in the ticket or a linked note in `.scratch/research/`; no `research/<name>` branch is pushed. |
+| `prototype` | A spike under lars-mode's `playbooks/prototype.md` (`lars-principle-spike-the-unknown`): a synthetic workspace or an isolated worktree, built to the fidelity the decision needs, its files in `.scratch/spikes/<ticket>/` and its verdict in the ticket.                                                                                                                                                   |
+| `grilling`  | Claude may prepare one (an oracle consult, the options, a recommendation) and may resolve one with the oracle as advisor. Product direction, contracts and public vocabulary stay proposals until Lars confirms them (lars-mode, `lars-principle-decide-from-evidence`): such a ticket resolves as `Status: proposed`, and its answer says so.                                                              |
+| `task`      | As wayfinder describes it. A task that needs a document converted to Markdown goes to Lars, who starts a refactoring-oracle session for it ([`oracle-store.md`](oracle-store.md)).                                                                                                                                                                                                                          |
+
+A ticket's answer that draws on an oracle answer keeps the oracle's citation and its stated-versus-inferred marks, and
+the `overlap` target checks `tracker/` like any other tracked prose.
+
 ## Models
 
 The oracle agents pin their models in frontmatter: `oracle` and `oracle-reviewer` on Opus, because keeping source
