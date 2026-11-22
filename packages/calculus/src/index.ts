@@ -40,5 +40,7 @@ export {
 
 export { obligations, snapshotName } from './obligations.ts';
 
+export { toPassive, UnpassiveConditional, UnpassiveLoop } from './passive.ts';
+
 export type { State } from './evaluate.ts';
 export { evaluate, UnboundedQuantifierError } from './evaluate.ts';
