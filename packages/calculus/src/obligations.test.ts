@@ -68,7 +68,7 @@ describe('loop obligations', () => {
     ]);
   });
 
-  it('a partial loop omits the two bound obligations, rather than reporting them as passed', () => {
+  it('a partial loop omits the two bound obligations, rather than reporting them as proved', () => {
     assert.deepEqual(origins(countUp, 'partial'), [
       'loop-invariant-init',
       'loop-invariant-preserve',

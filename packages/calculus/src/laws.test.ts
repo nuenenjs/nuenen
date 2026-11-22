@@ -359,7 +359,7 @@ describe('the laws the representation must satisfy', () => {
       },
     ];
 
-    // The premise must be a VALID implication, not one that happens to hold on five sampled states. A conjunction
+    // The premise must be a semantic implication, not one that happens to hold on five sampled states. A conjunction
     // implies each of its conjuncts by construction, so these pairs are semantically ordered and need no sampling
     // to justify them. Filtering sampled pairs instead reports false violations: `0 <= y` and `x < 3` can both hold
     // at a sampled state without one implying the other.
