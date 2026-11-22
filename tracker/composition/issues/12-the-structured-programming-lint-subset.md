@@ -13,9 +13,10 @@ typescript-eslint or SonarJS, and which does this repository write?
 ## Answer (proposed, 2026-11-22; Lars confirms)
 
 Prepared by Claude with the oracle as advisor. A shareable ESLint config, strict by default, with each relaxation an
-explicit, named opt-in (the lesson the research draws from JSLint). Which rules already exist upstream must be checked
-against the installed ESLint, typescript-eslint and SonarJS versions before the package is designed; the names below
-are Claude's recall, marked so.
+explicit, named opt-in (the lesson the research draws from JSLint). Upstream rule names were checked on 2026-11-22
+(measured): every ESLint and typescript-eslint rule named below exists in the installed ESLint 10.13.0 and
+typescript-eslint 8.72.1. SonarJS 4.2.2's README lists no rule against assigning a `for` loop's counter in its body
+(it has `misplaced-loop-counter`, for the update clause only), so that rule is ours to write.
 
 **The sourced core: one entry and one exit per construct.** Stated in Notes on Structured Programming §7: programs
 are composed from concatenation, selection and repetition, each read as one action. EWD340 (stated) names rules a
@@ -23,13 +24,13 @@ language can enforce, the ban on jumps among them, and rules it cannot (an invar
 loop). The oracle's inference: labelled `break` and `continue`, early returns inside loops and exceptions used for
 control flow break the single-exit property.
 
-| Rule                                                                        | Exists upstream (recall, to verify)                                                     | Reason                                                                                           |
+| Rule                                                                        | Exists upstream (checked)                                                               | Reason                                                                                           |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | No labels, no `continue`                                                    | ESLint `no-labels`, `no-continue`                                                       | Jumps; §7                                                                                        |
 | No `break` out of a loop; `break` only ends a `switch` case                 | none known: write it                                                                    | A loop exits only when its guard is false (EWD418, EWD472, stated)                               |
 | No switch fall-through; exhaustive switches                                 | ESLint `no-fallthrough`; typescript-eslint `switch-exhaustiveness-check`                | Selection as one action; a case on a tag made safe (Hoare §5, stated)                            |
 | A function returns once, at its end (opt-in to allow guard clauses)         | none known: write it                                                                    | Single exit; §7                                                                                  |
-| No assignment to a `for` loop's counter inside its body                     | SonarJS `updated-loop-counter`                                                          | Hoare §3.1 (stated)                                                                              |
+| No assignment to a `for` loop's counter inside its body                     | none in SonarJS 4.2.2: write it                                                         | Hoare §3.1 (stated)                                                                              |
 | Guards and conditions are booleans: no truthiness, no loose equality        | typescript-eslint `strict-boolean-expressions`; ESLint `eqeqeq`, `no-implicit-coercion` | A guard is a boolean expression (EWD418, stated); truthiness leaks JavaScript semantics (oracle) |
 | No `for...in`                                                               | ESLint `guard-for-in` (or a ban)                                                        | Order and inherited keys are hidden behaviour                                                    |
 | A `loop` spec with an invariant has a bound; a contract value is referenced | none: write them (prototype in "Spike: one contract, three surfaces")                   | The semantic rules, resolved through type information                                            |
