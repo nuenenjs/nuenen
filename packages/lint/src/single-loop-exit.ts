@@ -24,31 +24,40 @@ export const singleExitPerLoop: Rule.RuleModule = {
     },
   },
   create(context) {
-    const loops: string[] = [];
+    // A stack of the constructs a `break` can target, so each `break` is attributed to the NEAREST one. A `break` inside
+    // a `switch` belongs to the switch, not to a surrounding loop; reporting it as a loop exit was a false positive on
+    // ordinary code, probe-confirmed.
+    const targets: ('loop' | 'switch')[] = [];
 
-    const enter = (): void => {
-      loops.push('loop');
+    const enterLoop = (): void => {
+      targets.push('loop');
+    };
+
+    const enterSwitch = (): void => {
+      targets.push('switch');
     };
 
     const leave = (): void => {
-      loops.pop();
+      targets.pop();
     };
 
     return {
-      ForStatement: enter,
-      ForInStatement: enter,
-      ForOfStatement: enter,
-      WhileStatement: enter,
-      DoWhileStatement: enter,
+      ForStatement: enterLoop,
+      ForInStatement: enterLoop,
+      ForOfStatement: enterLoop,
+      WhileStatement: enterLoop,
+      DoWhileStatement: enterLoop,
+      SwitchStatement: enterSwitch,
       'ForStatement:exit': leave,
       'ForInStatement:exit': leave,
       'ForOfStatement:exit': leave,
       'WhileStatement:exit': leave,
       'DoWhileStatement:exit': leave,
+      'SwitchStatement:exit': leave,
       BreakStatement(node) {
-        // A `break` outside any loop is a syntax error the parser has already reported, and a LABELLED break leaves an
-        // outer loop, so it is not this loop's exit and must not count against it.
-        if (loops.length === 0 || node.label !== null) {
+        // A `break` outside any construct is a syntax error the parser has already reported, and a LABELLED break leaves
+        // a named construct, so neither is this loop's exit.
+        if (targets[targets.length - 1] !== 'loop' || node.label !== null) {
           return;
         }
 

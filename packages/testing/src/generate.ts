@@ -7,8 +7,16 @@ export interface GenerateOptions {
   readonly importFrom: string;
   /** The exported name the contract lives under in that module. */
   readonly exportName: string;
-  /** Where the generated file imports `statement` and `harness` from. */
+  /** Where the generated file imports `statement` from. */
   readonly statementFrom: string;
+  /**
+   * Where the generated file imports `harness` from.
+   *
+   * Required rather than defaulted to the package name: the package is not published, so `@layzee/dijkstra-testing`
+   * resolves nowhere and a generated file naming it would not run. A caller says where it resolves from, which is also
+   * what makes the generated file's imports reviewable.
+   */
+  readonly harnessFrom: string;
   readonly samples?: number;
   readonly seed?: number;
 }
@@ -44,7 +52,7 @@ export function generateTest(
     '',
     "import assert from 'node:assert/strict';",
     "import { describe, it } from 'node:test';",
-    `import { harness } from '@layzee/dijkstra-testing';`,
+    `import { harness } from ${JSON.stringify(options.harnessFrom)};`,
     `import { ${options.exportName} } from ${JSON.stringify(options.importFrom)};`,
     `import { statement } from ${JSON.stringify(options.statementFrom)};`,
     '',

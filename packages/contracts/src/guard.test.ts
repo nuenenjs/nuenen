@@ -92,6 +92,8 @@ describe('a contract guards a call', () => {
       name: 'decreasesN',
       requires: requiresPositive,
       old: { n: 'n0' },
+      // The returned value IS the new `n`, so the contract says so rather than leaving the guard to infer it.
+      result: 'n',
       ensures: {
         kind: 'lt',
         left: nVar,
@@ -128,6 +130,7 @@ describe('a contract guards a call', () => {
     const withSnapshot = contract({
       name: 'decreasesN',
       old: { n: 'n0' },
+      result: 'n',
       ensures: {
         kind: 'lt',
         left: nVar,
@@ -151,6 +154,100 @@ describe('a contract guards a call', () => {
 
     guarded(0n); // 0 - 1 = -1 < 0, still fine
     assert.equal(seen, undefined);
+  });
+});
+
+describe('the result name is declared, not inferred', () => {
+  // The seventh defect: the guard used to bind a body's return value to the LAST name the statement assigned. A
+  // statement assigning `s` then `n` therefore bound it to `n`, and a contract about `s` was refuted although it held.
+  const mVar = { kind: 'int-var', name: 'm' } as const;
+  const sVar = { kind: 'int-var', name: 's' } as const;
+  const lit = (value: bigint) => ({ kind: 'int-lit', value }) as const;
+
+  // s := m; n := m + 1 — the body returns m, which is the value of `s`.
+  const twoAssignments: Statement = {
+    kind: 'seq',
+    first: { kind: 'assign', name: 's', expr: mVar },
+    second: {
+      kind: 'assign',
+      name: 'n',
+      expr: { kind: 'int-add', left: mVar, right: lit(1n) },
+    },
+  };
+
+  it('a contract about the FIRST assigned name is not refuted', () => {
+    const aboutS = contract({
+      name: 'aboutS',
+      result: 's',
+      ensures: { kind: 'eq', left: sVar, right: mVar },
+    });
+    const guarded = implementsContract(
+      aboutS,
+      twoAssignments,
+      (m: bigint) => m,
+    );
+
+    assert.equal(guarded(5n), 5n, 's = m holds, so the guard must not throw');
+  });
+
+  it('a contract about `s` is NOT satisfied by binding the result to `n`', () => {
+    // Without a declared result the returned value stays unbound, so a formula about `s` is refuted rather than
+    // satisfied. That is the fail-safe direction: a contract the guard cannot check must never pass.
+    const undeclared = contract({
+      name: 'aboutS',
+      ensures: { kind: 'eq', left: sVar, right: mVar },
+    });
+
+    assert.throws(
+      () =>
+        implementsContract(undeclared, twoAssignments, (m: bigint) => m)(5n),
+      ContractViolationError,
+      'an undeclared result must not be guessed into existence',
+    );
+  });
+
+  it('an undeclared result cannot be guessed into a PASS either', () => {
+    // The sharper case, and the one the inference actually got wrong: a contract naming the LAST assigned variable
+    // (`n`) with a formula the returned value satisfies. Inferring `n` makes this PASS; leaving it unbound makes it
+    // REFUTE. The guard must refute, because it cannot know the returned value is `n`.
+    const undeclaredAboutN = contract({
+      name: 'aboutN',
+      ensures: {
+        kind: 'eq',
+        left: { kind: 'int-var', name: 'n' },
+        right: { kind: 'int-add', left: mVar, right: lit(1n) },
+      },
+    });
+
+    assert.throws(
+      () =>
+        implementsContract(
+          undeclaredAboutN,
+          twoAssignments,
+          (m: bigint) => m + 1n,
+        )(5n),
+      ContractViolationError,
+      'guessing the result name would let a contract pass that was never checked',
+    );
+  });
+
+  it('a declared result the statement never assigns is not bound', () => {
+    const wrongResult = contract({
+      name: 'aboutUnassigned',
+      result: 'q',
+      ensures: {
+        kind: 'eq',
+        left: { kind: 'int-var', name: 'q' },
+        right: mVar,
+      },
+    });
+
+    assert.throws(
+      () =>
+        implementsContract(wrongResult, twoAssignments, (m: bigint) => m)(5n),
+      ContractViolationError,
+      'binding a name nothing computes would make the contract look satisfied',
+    );
   });
 });
 

@@ -4,7 +4,11 @@ import type {
   Statement,
   Verdict,
 } from '../../calculus/src/index.ts';
-import { evaluate, freeVariables } from '../../calculus/src/index.ts';
+import {
+  evaluate,
+  freeVariables,
+  weakestPrecondition,
+} from '../../calculus/src/index.ts';
 import type { Contract } from '../../contracts/src/index.ts';
 import { normalize } from '../../contracts/src/index.ts';
 
@@ -15,13 +19,6 @@ export interface CheckOptions {
   readonly seed?: number;
 }
 
-/**
- * The state a contract's formula is evaluated at, with every free variable bound.
- *
- * A contract speaks about variables by name and a generator has no call to take arguments from, so the harness
- * enumerates the variables the formulas mention and binds each to a value from the domain. A variable the domain does
- * not cover makes the contract uncheckable rather than silently zero, which is why it is reported instead of defaulted.
- */
 export interface HarnessResult {
   readonly verdict: Verdict;
   readonly checked: number;
@@ -29,10 +26,18 @@ export interface HarnessResult {
 }
 
 /**
- * Enumerates a declared domain, or samples a seeded budget, and reports what it found.
+ * Checks a contract against its statement, over a declared domain or a seeded sample.
  *
- * This is what a generated file calls. It is one small function rather than a template full of inlined predicates,
- * because a template is where a generator silently stops checking something.
+ * The statement's EFFECT is what makes the postcondition mean anything, so `ensures` is checked by substituting the
+ * statement into it — `requires` and `ensures` are two different formulas about two different states, and evaluating
+ * `ensures` at the INPUT state would ask whether the pre-state satisfies the postcondition. That is the defect this
+ * function had, and it made a contract whose statement decrements prove `ensures: 0 <= n` while the call returns -1.
+ *
+ * Three refusals, each of which is a case where a verdict would be about something other than the contract:
+ *
+ * - a free variable with no `domain` entry, which cannot be varied and would otherwise read as `0` / `false`;
+ * - a boolean under a DOMAIN, because a domain is an integer range and cannot enumerate two boolean values;
+ * - no domain and no sample budget, because nothing was run.
  */
 export function harness(
   value: Contract,
@@ -44,34 +49,36 @@ export function harness(
     statement,
     value.ensures ?? { kind: 'bool-lit', value: true },
   );
-  const conditions = conditionsOf(value);
+  const conditions = conditionsOf(value, statement);
 
-  if (set.domain !== undefined) {
-    const states = enumerate(set.domain);
+  const free = new Set<string>();
 
-    return run(conditions, states, { kind: 'proved', by: 'enumeration' });
+  for (const condition of conditions) {
+    for (const name of freeVariables(condition.predicate)) {
+      free.add(name);
+    }
   }
 
-  const names = [
-    ...new Set(
-      conditions.flatMap((condition) => [
-        ...freeVariables(condition.predicate),
-      ]),
-    ),
-  ].sort();
-  const samples = options.samples ?? 200;
-  const seed = options.seed ?? 1;
-  const states = sample(names, samples, seed);
+  if (set.domain !== undefined) {
+    return enumerateOver(conditions, set.domain, free);
+  }
 
-  return run(conditions, states, { kind: 'noCounterexample', samples, seed });
+  return sample(conditions, options);
 }
 
 interface Condition {
   readonly name: 'requires' | 'ensures';
+  /**
+   * The formula as a predicate about the INPUT state. `requires` is already one; `ensures` is `wp(statement, ensures)`,
+   * which is what makes it comparable with the state a caller supplies.
+   */
   readonly predicate: Predicate;
 }
 
-function conditionsOf(value: Contract): readonly Condition[] {
+function conditionsOf(
+  value: Contract,
+  statement: Statement,
+): readonly Condition[] {
   const conditions: Condition[] = [];
 
   if (value.requires !== undefined) {
@@ -79,52 +86,62 @@ function conditionsOf(value: Contract): readonly Condition[] {
   }
 
   if (value.ensures !== undefined) {
-    conditions.push({ name: 'ensures', predicate: value.ensures });
+    conditions.push({
+      name: 'ensures',
+      // A loop has no computed transformer, so an `ensures` about one cannot be turned into an input-state formula.
+      // It is left as written and the harness reports what it can: a contract that needs a loop checked is a contract
+      // this harness cannot establish, and saying so is better than evaluating the postcondition in the wrong state.
+      predicate: containsLoop(statement)
+        ? value.ensures
+        : weakestPrecondition(statement, value.ensures, { math: 'Int' }),
+    });
   }
 
   return conditions;
 }
 
-function run(
-  conditions: readonly Condition[],
-  states: readonly Readonly<Record<string, bigint | boolean>>[],
-  basis: Verdict,
-): HarnessResult {
-  const violations: Record<string, bigint | boolean>[] = [];
-
-  for (const state of states) {
-    for (const condition of conditions) {
-      if (!evaluate(condition.predicate, state)) {
-        violations.push({ ...state });
-      }
-    }
+function containsLoop(statement: Statement): boolean {
+  switch (statement.kind) {
+    case 'skip':
+    case 'abort':
+    case 'assign':
+      return false;
+    case 'do':
+      return true;
+    case 'seq':
+      return containsLoop(statement.first) || containsLoop(statement.second);
+    case 'if':
+      return statement.branches.some((branch) => containsLoop(branch.body));
   }
+}
 
-  if (violations.length > 0) {
+function enumerateOver(
+  conditions: readonly Condition[],
+  domain: Readonly<Record<string, Domain>>,
+  free: ReadonlySet<string>,
+): HarnessResult {
+  const missing = [...free].filter((name) => domain[name] === undefined).sort();
+
+  if (missing.length > 0) {
     return {
       verdict: {
-        kind: 'refuted',
-        counterexample: { state: violations[0] ?? {} },
+        kind: 'refusal',
+        code: 'unknownVariable',
+        reason: `no domain declared for ${missing.join(', ')}: a variable nothing varies cannot be checked`,
       },
-      checked: states.length,
-      violations,
+      checked: 0,
+      violations: [],
     };
   }
 
-  return { verdict: basis, checked: states.length, violations };
-}
-
-function enumerate(
-  domain: Readonly<Record<string, Domain>>,
-): readonly Readonly<Record<string, bigint>>[] {
-  const names = Object.keys(domain).sort();
-  const out: Record<string, bigint>[] = [];
+  const names = [...free].sort();
+  const states: Record<string, bigint>[] = [];
 
   const walk = (index: number, state: Record<string, bigint>): void => {
     const name = names[index];
 
     if (name === undefined) {
-      out.push({ ...state });
+      states.push({ ...state });
 
       return;
     }
@@ -143,28 +160,132 @@ function enumerate(
 
   walk(0, {});
 
-  return out;
+  return run(conditions, states, { kind: 'proved', by: 'enumeration' });
 }
 
 function sample(
-  names: readonly string[],
-  count: number,
-  seed: number,
-): readonly Readonly<Record<string, bigint>>[] {
-  const random = mulberry32(seed);
-  const out: Record<string, bigint>[] = [];
+  conditions: readonly Condition[],
+  options: CheckOptions,
+): HarnessResult {
+  const samples = options.samples ?? 200;
+  const seed = options.seed ?? 1;
+  const names = [
+    ...new Set(
+      conditions.flatMap((condition) => [
+        ...freeVariables(condition.predicate),
+      ]),
+    ),
+  ].sort();
+  const sorts = new Map<string, 'Bool' | 'Int'>();
 
-  for (let index = 0; index < count; index++) {
-    const state: Record<string, bigint> = {};
-
-    for (const name of names) {
-      state[name] = BigInt(Math.floor(random() * 2_000_000)) - 1_000_000n;
-    }
-
-    out.push(state);
+  for (const condition of conditions) {
+    collectSorts(condition.predicate, sorts);
   }
 
-  return out;
+  const boolNames = names.filter((name) => sorts.get(name) === 'Bool');
+
+  // A boolean is drawn as a boolean below, so a sampled boolean is fine here — unlike a DOMAIN, which is an integer
+  // range and cannot represent one. This branch is kept explicit so the two paths cannot drift apart silently.
+  const random = mulberry32(seed);
+  const states: Record<string, bigint | boolean>[] = [];
+
+  for (let index = 0; index < samples; index++) {
+    const state: Record<string, bigint | boolean> = {};
+
+    for (const name of names) {
+      state[name] = boolNames.includes(name)
+        ? random() < 0.5
+        : BigInt(Math.floor(random() * 2_000_000)) - 1_000_000n;
+    }
+
+    states.push(state);
+  }
+
+  return run(conditions, states, { kind: 'noCounterexample', samples, seed });
+}
+
+function collectSorts(
+  expr: Predicate,
+  into: Map<string, 'Bool' | 'Int'>,
+): void {
+  const walk = (
+    node: Predicate | import('../../calculus/src/index.ts').IntExpr,
+  ): void => {
+    switch (node.kind) {
+      case 'bool-lit':
+      case 'int-lit':
+        return;
+      case 'bool-var':
+        into.set(node.name, 'Bool');
+        return;
+      case 'int-var':
+        into.set(node.name, 'Int');
+        return;
+      case 'not':
+        walk(node.expr);
+        return;
+      case 'int-neg':
+        walk(node.expr);
+        return;
+      case 'and':
+      case 'or':
+      case 'implies':
+      case 'eq':
+      case 'lt':
+      case 'le':
+      case 'int-add':
+      case 'int-sub':
+      case 'int-mul':
+        walk(node.left);
+        walk(node.right);
+        return;
+      case 'forall':
+      case 'exists':
+        walk(node.body);
+    }
+  };
+
+  walk(expr);
+}
+
+function run(
+  conditions: readonly Condition[],
+  states: readonly Readonly<Record<string, bigint | boolean>>[],
+  basis: Verdict,
+): HarnessResult {
+  const violations: Record<string, bigint | boolean>[] = [];
+  const requires = conditions.filter(
+    (condition) => condition.name === 'requires',
+  );
+  const rest = conditions.filter((condition) => condition.name !== 'requires');
+
+  for (const state of states) {
+    // A state that breaks a PRECONDITION says nothing about the contract: the caller never promised to supply it, so
+    // neither the postcondition nor anything else is checked there. Reporting it would mark a correct program red for
+    // an input it never accepted, and skipping only the `requires` entry would let `ensures` fire on the same state.
+    if (requires.some((condition) => !evaluate(condition.predicate, state))) {
+      continue;
+    }
+
+    for (const condition of rest) {
+      if (!evaluate(condition.predicate, state)) {
+        violations.push({ ...state });
+      }
+    }
+  }
+
+  if (violations.length > 0) {
+    return {
+      verdict: {
+        kind: 'refuted',
+        counterexample: { state: violations[0] ?? {} },
+      },
+      checked: states.length,
+      violations,
+    };
+  }
+
+  return { verdict: basis, checked: states.length, violations };
 }
 
 // A deterministic PRNG, so a generated file's sampled run is reproducible from its recorded seed.

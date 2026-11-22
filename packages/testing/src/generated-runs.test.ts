@@ -44,13 +44,9 @@ describe('a generated test file really runs', () => {
       join(directory, 'statement.ts'),
       renderModule('statement', statement),
     );
-    writeFileSync(
-      file,
-      source.replaceAll(
-        "'@layzee/dijkstra-testing'",
-        JSON.stringify(testingEntry),
-      ),
-    );
+    // Written AS GENERATED: `harnessFrom` already names a resolvable module, so nothing here rewrites the source.
+    // Rewriting it would mean the file under test is not quite the file the generator produced.
+    writeFileSync(file, source);
 
     try {
       // `NODE_TEST_CONTEXT` is inherited from the outer runner, which makes the child report through the parent's
@@ -94,6 +90,7 @@ describe('a generated test file really runs', () => {
       importFrom: './contract.ts',
       exportName: 'theContract',
       statementFrom: './statement.ts',
+      harnessFrom: testingEntry,
     });
     const result = run(generated.source, theContract);
 
@@ -124,6 +121,7 @@ describe('a generated test file really runs', () => {
         importFrom: './contract.ts',
         exportName: 'theContract',
         statementFrom: './statement.ts',
+        harnessFrom: testingEntry,
       },
     );
     const result = run(holding.source, {

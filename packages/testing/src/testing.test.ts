@@ -100,6 +100,7 @@ describe('a generated test records its own basis', () => {
         importFrom: './contract.ts',
         exportName: 'theContract',
         statementFrom: './statement.ts',
+        harnessFrom: './harness-entry.ts',
       },
     );
 
@@ -116,6 +117,7 @@ describe('a generated test records its own basis', () => {
         importFrom: './contract.ts',
         exportName: 'theContract',
         statementFrom: './statement.ts',
+        harnessFrom: './harness-entry.ts',
         samples: 50,
         seed: 9,
       },
@@ -135,6 +137,7 @@ describe('a generated test records its own basis', () => {
         importFrom: './contract.ts',
         exportName: 'theContract',
         statementFrom: './statement.ts',
+        harnessFrom: './harness-entry.ts',
         seed: 3,
       },
     );
@@ -151,6 +154,7 @@ describe('a generated test records its own basis', () => {
       importFrom: './contract.ts',
       exportName: 'theContract',
       statementFrom: './statement.ts',
+      harnessFrom: './harness-entry.ts',
       samples: 25,
       seed: 11,
     } as const;
@@ -177,6 +181,7 @@ describe('a generated test records its own basis', () => {
       importFrom: './contract.ts',
       exportName: 'theContract',
       statementFrom: './statement.ts',
+      harnessFrom: './harness-entry.ts',
     });
 
     assert.equal(generated.basis.kind, 'refuted');

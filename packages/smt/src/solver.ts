@@ -1,5 +1,5 @@
 import type { Predicate, Verdict } from '../../calculus/src/index.ts';
-import type { Solver, SolverVerdict } from './emitter.ts';
+import type { EmissionRefusal, Solver, SolverVerdict } from './emitter.ts';
 import { emitCounterexampleQuery } from './emitter.ts';
 
 /**
@@ -24,16 +24,25 @@ export async function solve(
   const query = emitCounterexampleQuery(assertion);
 
   if (typeof query !== 'string') {
-    return {
-      kind: 'refusal',
-      code: 'unboundedQuantifier',
-      reason: query.reason,
-    };
+    // The refusal's OWN code, not a blanket `unboundedQuantifier`: reporting every emission refusal as a quantifier
+    // would tell a caller whose formula is merely nonlinear to remove a quantifier it never wrote.
+    return refusalOf(query);
   }
 
   const verdict = await solver.solve(query);
 
   return translate(verdict);
+}
+
+function refusalOf(refusal: EmissionRefusal): Verdict {
+  return {
+    kind: 'refusal',
+    code:
+      refusal.code === 'nonlinearTerm'
+        ? 'nonlinearTerm'
+        : 'unboundedQuantifier',
+    reason: refusal.reason,
+  };
 }
 
 export function translate(verdict: SolverVerdict): Verdict {
@@ -45,11 +54,7 @@ export function translate(verdict: SolverVerdict): Verdict {
     case 'unknown':
       return { kind: 'unknown', reason: verdict.reason };
     case 'emissionRefusal':
-      return {
-        kind: 'refusal',
-        code: 'unboundedQuantifier',
-        reason: verdict.reason,
-      };
+      return refusalOf(verdict);
   }
 }
 

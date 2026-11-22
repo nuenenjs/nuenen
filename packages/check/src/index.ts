@@ -46,6 +46,8 @@ export interface Summary {
   readonly refuted: number;
   readonly unknown: number;
   readonly noCounterexample: number;
+  /** A count is a count: omitting refusals made a report with three of them look like a report with none. */
+  readonly refusal: number;
 }
 
 /** Counts each verdict kind separately, so a report never collapses "not proved" into one number. */
@@ -54,6 +56,7 @@ export function summarize(results: readonly CheckResult[]): Summary {
   let refuted = 0;
   let unknown = 0;
   let noCounterexample = 0;
+  let refusal = 0;
 
   for (const { verdict } of results) {
     switch (verdict.kind) {
@@ -69,8 +72,11 @@ export function summarize(results: readonly CheckResult[]): Summary {
       case 'noCounterexample':
         noCounterexample++;
         break;
+      case 'refusal':
+        refusal++;
+        break;
     }
   }
 
-  return { proved, refuted, unknown, noCounterexample };
+  return { proved, refuted, unknown, noCounterexample, refusal };
 }

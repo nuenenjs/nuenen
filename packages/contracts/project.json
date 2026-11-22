@@ -4,19 +4,23 @@
   "sourceRoot": "packages/contracts/src",
   "projectType": "library",
   "tags": ["scope:dijkstra", "type:lib"],
-  "implicitDependencies": ["@layzee/dijkstra-calculus"],
+  "implicitDependencies": [
+    "@layzee/dijkstra-calculus",
+    "@layzee/dijkstra-check"
+  ],
   "targets": {
     "typecheck": {
       "command": "tsc -p packages/contracts/tsconfig.json",
       "inputs": [
         "default",
+        "^default",
         { "externalDependencies": ["typescript", "@types/node"] }
       ],
       "outputs": []
     },
     "lint": {
       "command": "eslint packages/contracts",
-      "inputs": ["default", "eslintConfig"],
+      "inputs": ["default", "^default", "eslintConfig"],
       "outputs": []
     },
     "test": {

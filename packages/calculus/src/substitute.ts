@@ -65,9 +65,18 @@ function substBoolInExpr(
     }
     case 'forall':
     case 'exists': {
-      // Capture is about the VALUE's free variables, not the substituted name: replacing `y` with `i` inside
+      // Two distinct rules meet here, and conflating them was a defect.
+      //
+      // SHADOWING: if the quantifier binds the name being substituted, the occurrences inside its body are BOUND, not
+      // free, so the substitution must not descend at all. `wp(i := 5, forall i. i <= 0)` is the unchanged
+      // `forall i. i <= 0`, not `forall i. 5 <= 0`.
+      if (expr.binders.some((binder) => binder.name === name)) {
+        return expr;
+      }
+
+      // CAPTURE is about the VALUE's free variables, not the substituted name: replacing `y` with `i` inside
       // `forall i. …y…` would put the new `i` under the existing binder, so `forall i. i <= y` would become
-      // `forall i. i <= i` — provably true — instead of `forall i'. i' <= i`. Renaming the BINDER keeps it free.
+      // `forall i. i <= i` — provably true. Renaming the BINDER keeps it free.
       const incoming = freeVariables(value);
       const captured = expr.binders.filter((binder) =>
         incoming.has(binder.name),

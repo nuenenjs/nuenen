@@ -34,6 +34,14 @@ export interface Contract {
   readonly pure?: true;
   /** A name a violation report can carry, so a caller knows which contract failed. */
   readonly name?: string;
+  /**
+   * The variable the body's RETURN value corresponds to.
+   *
+   * Required whenever the guarded function returns a value an `ensures` speaks about: the guard cannot infer it, and
+   * inferring "the last name the statement assigns" was measured wrong — a statement assigning `s` then `n` bound the
+   * result to `n`, so a contract about `s` was refuted although it held.
+   */
+  readonly result?: string;
 }
 
 /** Identity, so a contract written inline still reads as a value with every field checked. */

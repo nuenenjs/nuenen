@@ -10,13 +10,14 @@
       "command": "tsc -p packages/check/tsconfig.json",
       "inputs": [
         "default",
+        "^default",
         { "externalDependencies": ["typescript", "@types/node"] }
       ],
       "outputs": []
     },
     "lint": {
       "command": "eslint packages/check",
-      "inputs": ["default", "eslintConfig"],
+      "inputs": ["default", "^default", "eslintConfig"],
       "outputs": []
     },
     "test": {

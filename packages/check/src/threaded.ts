@@ -1,7 +1,7 @@
 import type { CheckResult } from '../../calculus/src/index.ts';
 import type { DecideOptions } from './decide.ts';
 import type { Executor, WorkChunk } from './executor.ts';
-import { WORK } from './executor.ts';
+import { sequential, WORK } from './executor.ts';
 
 /**
  * A worker's request and reply, as plain data. Everything crossing the boundary is structured-cloneable: a `bigint`
@@ -64,8 +64,15 @@ export function threaded(workers: number): Promise<Executor> {
   return Promise.resolve({
     name: `threaded:${String(workers)}`,
     async run(chunks, options) {
-      if (chunks.length === 0 || workers <= 0) {
+      if (chunks.length === 0) {
         return [];
+      }
+
+      // Zero workers would mean "do the work in no thread", which returns an empty list — and `allProved([])` is
+      // `true`, so a request for no parallelism would report success. Running it sequentially keeps the guarantee this
+      // executor exists to provide: it is INDISTINGUISHABLE from the sequential one.
+      if (workers <= 0) {
+        return sequential.run(chunks, options);
       }
 
       const size = Math.max(1, Math.ceil(chunks.length / workers));

@@ -160,7 +160,9 @@ export type RefusalCode =
   /** A free variable has no declared domain entry. */
   | 'unknownVariable'
   /** A loop's entry state cannot be computed because a preceding statement is itself a loop. */
-  | 'uncomputedEntryState';
+  | 'uncomputedEntryState'
+  /** A term outside the linear fragment, so an SMT emitter declined rather than approximated it. */
+  | 'nonlinearTerm';
 
 export interface CheckResult {
   readonly obligation: Obligation;

@@ -87,9 +87,12 @@ function bindArguments(
 }
 
 /**
- * The name a body's RETURN value corresponds to. A one-assignment statement returns that variable; anything else has no
- * single result variable this package can infer, so the post-state is the pre-state and an `ensures` about the result
- * is refuted rather than quietly satisfied.
+ * The name a body's RETURN value corresponds to, taken from the contract's declared `result` field.
+ *
+ * It is DECLARED rather than inferred. Inferring it — "the last name the statement assigns" — was measured wrong: a
+ * statement assigning `s` then `n` bound the returned value to `n`, so a contract about `s` was refuted although it
+ * held. A returned value with no declared name is left unbound, so a formula about it is refuted rather than quietly
+ * satisfied: a contract the guard cannot check must never pass.
  */
 function resultVariable(
   statement: Statement,
@@ -100,13 +103,15 @@ function resultVariable(
     return {};
   }
 
-  const assigned = [...assignedNames(statement)];
-  const candidates = assigned.filter((assignedName) =>
-    Object.hasOwn(value.old ?? {}, assignedName),
-  );
-  const target = candidates[0] ?? assigned[assigned.length - 1];
+  if (value.result === undefined) {
+    return {};
+  }
 
-  return target === undefined ? {} : { [target]: result };
+  const assigned = assignedNames(statement);
+
+  // A declared result the statement never assigns is a mismatch between the contract and the program, so it is not
+  // bound: binding it would make an `ensures` about a variable nothing computes look satisfied.
+  return assigned.has(value.result) ? { [value.result]: result } : {};
 }
 
 function ensuresWithOld(value: Contract): Predicate | undefined {

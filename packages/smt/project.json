@@ -4,19 +4,23 @@
   "sourceRoot": "packages/smt/src",
   "projectType": "library",
   "tags": ["scope:dijkstra", "type:lib"],
-  "implicitDependencies": ["@layzee/dijkstra-calculus"],
+  "implicitDependencies": [
+    "@layzee/dijkstra-calculus",
+    "@layzee/dijkstra-check"
+  ],
   "targets": {
     "typecheck": {
       "command": "tsc -p packages/smt/tsconfig.json",
       "inputs": [
         "default",
+        "^default",
         { "externalDependencies": ["typescript", "@types/node"] }
       ],
       "outputs": []
     },
     "lint": {
       "command": "eslint packages/smt",
-      "inputs": ["default", "eslintConfig"],
+      "inputs": ["default", "^default", "eslintConfig"],
       "outputs": []
     },
     "test": {
