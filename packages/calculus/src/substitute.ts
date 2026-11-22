@@ -1,10 +1,4 @@
-import type {
-  BoolExpr,
-  IntExpr,
-  Predicate,
-  Statement,
-  VarDecl,
-} from './ast.ts';
+import type { BoolExpr, IntExpr, Predicate } from './ast.ts';
 
 // A suffix that no caller writes, so a renamed binder cannot collide with a variable someone declared.
 export const freshSuffix = '$renamed';
@@ -271,42 +265,4 @@ function collect(expr: IntExpr | BoolExpr, into: Set<string>): void {
       }
       return;
   }
-}
-
-export function assignedNames(statement: Statement): ReadonlySet<string> {
-  const found = new Set<string>();
-
-  collectAssigned(statement, found);
-
-  return found;
-}
-
-function collectAssigned(statement: Statement, into: Set<string>): void {
-  switch (statement.kind) {
-    case 'skip':
-    case 'abort':
-      return;
-    case 'assign':
-      into.add(statement.name);
-      return;
-    case 'seq':
-      collectAssigned(statement.first, into);
-      collectAssigned(statement.second, into);
-      return;
-    case 'if':
-      for (const branch of statement.branches) {
-        collectAssigned(branch.body, into);
-      }
-      return;
-    case 'do':
-      for (const branch of statement.branches) {
-        collectAssigned(branch.body, into);
-      }
-  }
-}
-
-export function boundVariables(
-  binders: readonly VarDecl[],
-): ReadonlySet<string> {
-  return new Set(binders.map((binder) => binder.name));
 }

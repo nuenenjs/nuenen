@@ -57,45 +57,6 @@ export class UnboundedQuantifierError extends Error {
   }
 }
 
-/**
- * True when the predicate can be evaluated at a state. A quantifier cannot be, which is the honest answer rather
- * than a guess at its domain.
- */
-export function isStateEvaluable(expr: BoolExpr): boolean {
-  switch (expr.kind) {
-    case 'bool-lit':
-    case 'bool-var':
-      return true;
-    case 'not':
-      return isStateEvaluable(expr.expr);
-    case 'and':
-    case 'or':
-    case 'implies':
-      return isStateEvaluable(expr.left) && isStateEvaluable(expr.right);
-    case 'eq':
-    case 'lt':
-    case 'le':
-      return isTermEvaluable(expr.left) && isTermEvaluable(expr.right);
-    case 'forall':
-    case 'exists':
-      return false;
-  }
-}
-
-function isTermEvaluable(expr: IntExpr): boolean {
-  switch (expr.kind) {
-    case 'int-lit':
-    case 'int-var':
-      return true;
-    case 'int-neg':
-      return isTermEvaluable(expr.expr);
-    case 'int-add':
-    case 'int-sub':
-    case 'int-mul':
-      return isTermEvaluable(expr.left) && isTermEvaluable(expr.right);
-  }
-}
-
 function evalInt(expr: IntExpr, state: State): bigint {
   switch (expr.kind) {
     case 'int-lit':

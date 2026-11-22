@@ -18,8 +18,6 @@ export type {
 } from './ast.ts';
 
 export {
-  assignedNames,
-  boundVariables,
   freeVariables,
   substBoolPredicate,
   substInt,
@@ -43,8 +41,4 @@ export {
 export { obligations, snapshotName } from './obligations.ts';
 
 export type { State } from './evaluate.ts';
-export {
-  evaluate,
-  isStateEvaluable,
-  UnboundedQuantifierError,
-} from './evaluate.ts';
+export { evaluate, UnboundedQuantifierError } from './evaluate.ts';
