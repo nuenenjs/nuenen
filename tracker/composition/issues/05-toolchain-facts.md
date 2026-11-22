@@ -20,8 +20,7 @@ marked.
 - **TypeScript**: `latest` is 7.0.2, whose compiler API is only `unstable/*`; 7.1.0-beta (2026-10-20) drops the
   `unstable/` prefix; nightlies are under `next`. typescript-eslint 8.73.0 peers `typescript >=4.8.4 <6.1.0`, so
   TypeScript 7 is not supported by its type-aware rules; its experimental `tsgo` backend needs TypeScript 6 plus
-  `@typescript/native` 7.1 beta or later. So "TypeScript 7.1 pre-release with ESLint" is not available today for
-  type-checked lint rules; the workspace stays on TypeScript 6.0.3 for linting until typescript-eslint supports 7.
+  `@typescript/native` 7.1 beta or later. That backend is how the workspace uses TypeScript 7.1 for linting (below).
 - **ESLint**: `latest` 10.15.0 (the workspace has 10.13.0); no 11.x; the `next` tag is a stale 10.0.0-rc.2.
 - **Vitest** 5.1.1: the `bench` fixture is experimental; Browser Mode needs a provider plus Playwright; `@nx/vitest`
   infers targets. StrykerJS's Vitest runner does not support Browser Mode.
@@ -41,6 +40,13 @@ TypeScript 7. The GitHub repositories, checked the same day (measured): typescri
 `projectService.EXPERIMENTAL_backend` for TypeScript 7.1's native API (#12803) shipped in 8.73.0, whose `main` still
 peers `typescript <6.1.0`. ESLint's `next` branch is 10.0.0-rc.2 from January 2026, 550 commits behind `main`; v11 is
 only planned (issues tagged for it), with no branch.
+
+Lars, 2026-11-22, on that backend: "This is what I was referring to. Use it." Done the same day (measured):
+typescript-eslint 8.73.0 with `projectService: { EXPERIMENTAL_backend: 'tsgo' }`, TypeScript 6.0.3 kept as the
+classic compiler it requires, and TypeScript 7.1.0-beta installed as `@typescript/native`. The `typecheck` target runs
+the 7.1 beta's `tsc` by path, because both packages install a `tsc` bin. Lint and typecheck pass; a control file still
+got `no-floating-promises` and `require-await` errors under the backend, and an explicitly requested backend throws
+rather than falling back to classic TypeScript (typescript-eslint's `resolveBackend` at v8.73.0).
 
 For the later toolchain decision (Claude's reading): browser testing is the one thing that speaks for Vitest, and
 with Lars's correction mutation testing can follow the tests into the browser.
