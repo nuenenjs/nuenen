@@ -137,7 +137,7 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 
 - `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
   failing format check with `npm exec -- nx format:write --all`.
-- `overlap` checks the repository's own instructions and glossary against the store at 8 words. Add each package's
+- `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
   docs and each plugin folder to its command when it lands.
 - `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each

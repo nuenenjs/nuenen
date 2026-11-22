@@ -1,0 +1,51 @@
+# Map: the package and plugin composition
+
+Label: `wayfinder:map`
+
+## Destination
+
+A spec of what dijkstra-js builds first: the npm packages and the Claude Code plugin, their boundaries and
+dependencies, the representation of programs and predicates, the number model, how checking works at compile time and
+at run time in Node.js and the browser, the role of language models, and the toolchain. It is ready for
+`pstack:architect` to turn into types and signatures, and every claim it makes about Dijkstra's or another author's
+method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirms or redraws it.
+
+## Notes
+
+- Domain: Dijkstra's methods (structured programming, weakest preconditions and predicate transformers, guarded
+  commands, formal program derivation) brought to JavaScript and TypeScript. Vocabulary: `GLOSSARY.md`.
+- Skills every session reads: `lars-mode`; `mattpocock-skills:domain-modeling` for words and ADRs; the ticket-type
+  rules in `references/agent-workflow.md`, Wayfinder. A question about a source goes to the `oracle` agent, never to
+  the web.
+- Lars's directions for this effort (2026-11-21 and 2026-11-22, his words in the session, summarised): it runs in
+  Node.js and the browser; Babel or Vite plugins, a custom runtime on `node:vm`, Anthropic's Sandbox Runtime (`srt`) or
+  something else, Web Workers and Wasm are all on the table; a runtime agent with structured output and tool use, such
+  as the browser's Prompt API with a polyfill and a server-side small-model fallback, a "System One" model in the
+  browser and on the server, and the browser's task APIs; lint rules for a JavaScript subset in the spirit of JSLint,
+  and JSCheck; simulation as in Simula; TLA+ and pstack's formal-verification and statechart skills; the relation to
+  test-driven development and the Transformation Priority Premise; `BigInt` instead of treating `number` as an integer
+  or a real; Bombadil and Antithesis as prior art; LemmaScript is liked, annotation comments are not; and a
+  combination of a production API, ESLint rules and a test API.
+- Toolchain is decided after the packages (Lars, 2026-11-22: "Before you decide on the toolchain, we should decide on
+  the packages and plugins though."). His standing preferences: Nx, TypeScript and ESLint, on current pre-releases;
+  the Node.js built-ins (`node:test`, `node:assert/strict`, `node:bench`) unless something speaks for Vitest and its
+  `bench` fixture, for example Vitest Browser Mode; StrykerJS with lz-node-test's runner, plugins and mutators.
+- Input, not a decision: a Command Code session ran a five-candidate design arena on 2026-11-22 without oracle access.
+  Its synthesis is `.scratch/arena/SYNTHESIS.md` (git-ignored; overlap
+  check against the store: clean). Tickets weigh it as one proposal among others.
+- This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
+
+## Decisions so far
+
+## Not yet specified
+
+- The plugin's shape: which skills, subagents, hooks, mods and workflow scripts, and which loop they run (propose,
+  check, repair), once the packages are known.
+- The toolchain decision itself (TypeScript version, ESLint version, test runner, browser testing, mutation testing,
+  benchmarking), from the facts ticket "Toolchain facts" gathers.
+- How the packages are published and documented: `ATTRIBUTION.md`, README claims checked by `oracle-reviewer`, and
+  versioning.
+- Whether derivations themselves become artifacts (a derivation ledger, a teaching tool), after the core
+  representation is chosen.
+
+## Out of scope
