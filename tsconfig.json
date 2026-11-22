@@ -31,6 +31,7 @@
     ".claude/mods/oracle-guard/hooks/decide.ts",
     ".claude/mods/oracle-guard/hooks/paths.ts",
     ".claude/mods/oracle-guard/.node-test/*.ts",
+    ".commandcode/mods/**/*.ts",
     "tools/**/*.ts",
     "*.test.ts",
     "eslint.config.ts"

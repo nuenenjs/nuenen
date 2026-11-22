@@ -7,3 +7,6 @@ plans/
 .scratch/
 .claude/settings.local.json
 .claude/worktrees
+# Local, machine-written preferences. The taste tool owns these files; they are never edited by hand and are not part
+# of the Command Code oracle port that `.commandcode/` otherwise holds.
+.commandcode/taste/
