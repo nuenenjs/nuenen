@@ -36,7 +36,11 @@ docs say. The <sandbox>/stryker-playwright-runner repo has verified this." And o
 updating to and requiring Node.js 26". So the workspace moves to Node.js 26, and the line above on StrykerJS's
 Vitest runner reflects only its documentation. Checked 2026-11-22 (measured): typescript-eslint's pre-release tags are
 `canary` 8.73.1-alpha.11, which still peers `typescript >=4.8.4 <6.1.0`, and a stale `rc-v8`; no pre-release supports
-TypeScript 7.
+TypeScript 7. The GitHub repositories, checked the same day (measured): typescript-eslint has no `next`, `dev` or
+`v9` branch; its TypeScript 7 work is the tracking issue #10940, and the PR that adds
+`projectService.EXPERIMENTAL_backend` for TypeScript 7.1's native API (#12803) shipped in 8.73.0, whose `main` still
+peers `typescript <6.1.0`. ESLint's `next` branch is 10.0.0-rc.2 from January 2026, 550 commits behind `main`; v11 is
+only planned (issues tagged for it), with no branch.
 
 For the later toolchain decision (Claude's reading): browser testing is the one thing that speaks for Vitest, and
 with Lars's correction mutation testing can follow the tests into the browser.
