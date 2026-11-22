@@ -40,6 +40,18 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
+  fast-check as the solver-free checker, bundler erasure without compiler plugins, type-level parsing only for string
+  literals, Standard Schema for validating tag holes.
+- [How programs and predicates are written](issues/08-how-programs-and-predicates-are-written.md) (proposed, for
+  Lars): programs and predicates as data with a typed builder; a `gcl` tag desugaring to it with schema-validated
+  holes and an ESLint rule for its text; call-shaped contracts for ordinary functions; no comments.
+- [The structured-programming lint subset](issues/12-the-structured-programming-lint-subset.md) (proposed, for
+  Lars): one entry and one exit per construct, boolean guards, strict by default with named opt-ins; structure rules
+  and semantic rules in two packages.
+- [Simulation and TLA+](issues/13-simulation-and-tla.md) (proposed, for Lars): a seeded interpreter that can also
+  explore every guard choice in small state spaces; fast-check for random exploration; TLA+ export only in the plugin.
+
 - [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
   books and four scanned manuscripts wait on conversions from Lars.
 - [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
