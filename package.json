@@ -9,8 +9,11 @@
   "nx": {
     "includedScripts": []
   },
+  "engines": {
+    "node": ">=26.0.0"
+  },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.6",
     "@typescript/native": "npm:typescript@7.1.0-beta",
     "eslint": "10.13.0",
     "jiti": "2.6.1",

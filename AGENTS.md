@@ -136,6 +136,10 @@ Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`referen
 The repository is an Nx workspace. Its one project so far is `tooling` (the hooks, the mods and the tools, from the
 root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 
+- Node.js 26 is the minimum supported version (Lars, 2026-11-22: "I'm happy to set Node.js 26 as the minimum
+  officially supported version to reduce complexity, maintenance, and CI usage."). `engines` and `.npmrc`'s
+  `engine-strict` make `npm install` refuse an older Node.js; `.node-version` selects 26 for fnm.
+
 - `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
   failing format check with `npm exec -- nx format:write --all`.
 - `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
