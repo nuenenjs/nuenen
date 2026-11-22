@@ -74,6 +74,38 @@ describe('capture under a shadowing binder', () => {
   });
 });
 
+describe('a boolean variable cannot be enumerated as an integer', () => {
+  it('refuses a domain for a boolean, instead of coercing every state to false', () => {
+    // `not b` is false at b = true. The enumerator walked bigints and evalBool coerced them, so every visited state
+    // gave `not false` = true and the verdict was `proved`.
+    const verdict = decide(
+      { kind: 'not', expr: { kind: 'bool-var', name: 'b' } },
+      {
+        domain: { b: { min: 0n, max: 1n } },
+      },
+    );
+
+    assert.equal(verdict.kind, 'refusal');
+    assert.equal(verdict.code, 'unknownVariable');
+  });
+
+  it('decides the same formula honestly by sampling', () => {
+    const verdict = decide(
+      { kind: 'not', expr: { kind: 'bool-var', name: 'b' } },
+      {
+        samples: 50,
+        seed: 3,
+      },
+    );
+
+    assert.equal(
+      verdict.kind,
+      'refuted',
+      'not b is false at b = true, so sampling must refute it',
+    );
+  });
+});
+
 describe('an empty domain proves nothing', () => {
   it('refuses an inverted range instead of enumerating zero states', () => {
     const verdict = decide(

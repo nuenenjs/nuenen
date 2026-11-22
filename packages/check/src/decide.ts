@@ -137,6 +137,20 @@ function enumerate(
     };
   }
 
+  const sorts = sortsOf(formula);
+
+  // A boolean variable cannot be enumerated as an integer. `b` declared over `0..1` would visit `0n` and `1n`, and
+  // `evalBool` coerces both to `false`, so `not b` was reported proved from two states that both gave `false`.
+  const boolNames = names.filter((name) => sorts.get(name) === 'Bool');
+
+  if (boolNames.length > 0) {
+    return {
+      kind: 'refusal',
+      code: 'unknownVariable',
+      reason: `a domain is an integer range, so it cannot enumerate the boolean ${boolNames.join(', ')}: pass samples and seed`,
+    };
+  }
+
   // A counterexample is a state where the formula is FALSE. Inverting this counts the states a formula holds as
   // violations, so a formula true everywhere is reported as refuted.
   let found = 0;
