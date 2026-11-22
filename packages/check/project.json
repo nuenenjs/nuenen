@@ -4,6 +4,7 @@
   "sourceRoot": "packages/check/src",
   "projectType": "library",
   "tags": ["scope:dijkstra", "type:lib"],
+  "implicitDependencies": ["@layzee/dijkstra-calculus"],
   "targets": {
     "typecheck": {
       "command": "tsc -p packages/check/tsconfig.json",
