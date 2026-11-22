@@ -95,7 +95,13 @@ export type ObligationOrigin =
   | { readonly kind: 'loop-invariant-preserve'; readonly branchIndex: number }
   | { readonly kind: 'loop-bound-nonnegative'; readonly branchIndex: number }
   | { readonly kind: 'loop-bound-decrease'; readonly branchIndex: number }
-  | { readonly kind: 'loop-postcondition' };
+  | { readonly kind: 'loop-postcondition' }
+  /**
+   * A loop whose entry state cannot be computed because a preceding statement is itself a loop. The obligation
+   * exists so the gap is visible in the report rather than silently checked against the wrong state; `check` refuses
+   * it instead of proving it.
+   */
+  | { readonly kind: 'loop-entry-uncomputed' };
 
 export interface Obligation {
   readonly id: string;
@@ -147,7 +153,9 @@ export type RefusalCode =
   /** A declared range is empty, which proves nothing: no state was ever checked. */
   | 'emptyDomain'
   /** A free variable has no declared domain entry. */
-  | 'unknownVariable';
+  | 'unknownVariable'
+  /** A loop's entry state cannot be computed because a preceding statement is itself a loop. */
+  | 'uncomputedEntryState';
 
 export interface CheckResult {
   readonly obligation: Obligation;

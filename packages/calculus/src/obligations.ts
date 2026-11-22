@@ -27,6 +27,13 @@ interface DoStatement {
 
 export const snapshotName = '$t0';
 
+/**
+ * `entry` maps a predicate about the state where a loop is REACHED into a predicate about the program's pre-state.
+ * It is the identity at the top level and `wp(S1, ·)` for a loop reached through `S1`, which is what stops a loop
+ * from being checked against a state its setup can never produce.
+ */
+type Entry = (predicate: Predicate) => Predicate;
+
 export function obligations(
   statement: Statement,
   post: Predicate,
@@ -35,7 +42,15 @@ export function obligations(
 ): readonly Obligation[] {
   const out: Obligation[] = [];
 
-  collect(statement, post, correctness, precondition, [], out);
+  collect(
+    statement,
+    post,
+    correctness,
+    precondition,
+    (predicate) => predicate,
+    [],
+    out,
+  );
 
   return out;
 }
@@ -45,6 +60,7 @@ function collect(
   post: Predicate,
   correctness: Correctness,
   precondition: Predicate,
+  entry: Entry,
   path: readonly number[],
   out: Obligation[],
 ): void {
@@ -53,24 +69,49 @@ function collect(
     case 'abort':
     case 'assign':
       return;
-    case 'seq':
+    case 'seq': {
+      // A loop's obligations are about the state where the loop is REACHED, not the program's pre-state. The `init`
+      // obligation of a loop reached through `S1` is therefore `P => wp(S1, I)`, not `P => I`: `P` may well hold at
+      // a state that `S1` never produces. Passing the ambient precondition to both halves checks every loop against
+      // the program's pre-state, which refutes a correct setup-and-loop program and — because both then get the same
+      // verdicts — certifies a wrong one too.
       collect(
         statement.first,
         post,
         correctness,
         precondition,
+        entry,
         [...path, 0],
         out,
       );
+
+      if (containsLoop(statement.first)) {
+        // Whatever a preceding loop leaves is not computed by this package, so the second half has nothing honest to
+        // be checked against. The gap is reported rather than papered over with the wrong state.
+        out.push({
+          id: `${id([...path, 1])}.entry`,
+          origin: { kind: 'loop-entry-uncomputed' },
+          formula: { kind: 'bool-lit', value: true },
+        });
+
+        return;
+      }
+
       collect(
         statement.second,
         post,
         correctness,
         precondition,
+        (predicate) =>
+          entry(
+            weakestPrecondition(statement.first, predicate, { math: 'Int' }),
+          ),
         [...path, 1],
         out,
       );
+
       return;
+    }
     case 'if':
       statement.branches.forEach((branch, index) => {
         collect(
@@ -78,13 +119,14 @@ function collect(
           post,
           correctness,
           precondition,
+          entry,
           [...path, index],
           out,
         );
       });
       return;
     case 'do':
-      collectLoop(statement, post, correctness, precondition, path, out);
+      collectLoop(statement, post, correctness, precondition, entry, path, out);
   }
 }
 
@@ -93,6 +135,7 @@ function collectLoop(
   post: Predicate,
   correctness: Correctness,
   precondition: Predicate,
+  entry: Entry,
   path: readonly number[],
   out: Obligation[],
 ): void {
@@ -103,9 +146,9 @@ function collectLoop(
   out.push({
     id: `${base}.init`,
     origin: { kind: 'loop-invariant-init' },
-    // The precondition implies the invariant; emitting the bare invariant would make `init` a claim about states the
-    // caller never promised to be in, and refute a correct loop.
-    formula: implies(precondition, invariant),
+    // The precondition implies the invariant AS REACHED. `entry` is the identity at the top level and `wp(S1, .)`
+    // for a loop a preceding statement must establish first, which is what keeps this a claim about reachable states.
+    formula: implies(precondition, entry(invariant)),
   });
 
   branches.forEach((branch, branchIndex) => {
@@ -144,12 +187,14 @@ function collectLoop(
   });
 
   branches.forEach((branch, branchIndex) => {
-    // A nested loop's own `init` is implied by the outer invariant, which is what holds where it is reached.
+    // A nested loop's own `init` is implied by the outer invariant, which is what holds where it is reached, and the
+    // outer iteration already establishes the entry state, so `entry` passes through unchanged.
     collect(
       branch.body,
       post,
       correctness,
       invariant,
+      entry,
       [...path, branchIndex],
       out,
     );

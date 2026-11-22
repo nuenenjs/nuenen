@@ -17,7 +17,15 @@ export function check(
 ): readonly CheckResult[] {
   return obligations.map((obligation) => ({
     obligation,
-    verdict: decide(obligation.formula, options),
+    verdict:
+      obligation.origin.kind === 'loop-entry-uncomputed'
+        ? {
+            kind: 'refusal',
+            code: 'uncomputedEntryState',
+            reason:
+              'a preceding loop leaves no computed entry state, so this loop has nothing to be checked against',
+          }
+        : decide(obligation.formula, options),
   }));
 }
 
