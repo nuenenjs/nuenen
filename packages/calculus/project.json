@@ -1,0 +1,26 @@
+{
+  "name": "@layzee/dijkstra-calculus",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/calculus/src",
+  "projectType": "library",
+  "tags": ["scope:dijkstra", "type:lib"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p packages/calculus/tsconfig.json",
+      "inputs": [
+        "default",
+        { "externalDependencies": ["typescript", "@types/node"] }
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "command": "eslint packages/calculus",
+      "inputs": ["default", "eslintConfig"],
+      "outputs": []
+    },
+    "test": {
+      "command": "node --test \"packages/calculus/**/*.test.ts\"",
+      "cache": false
+    }
+  }
+}

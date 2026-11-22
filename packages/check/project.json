@@ -1,0 +1,26 @@
+{
+  "name": "@layzee/dijkstra-check",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/check/src",
+  "projectType": "library",
+  "tags": ["scope:dijkstra", "type:lib"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p packages/check/tsconfig.json",
+      "inputs": [
+        "default",
+        { "externalDependencies": ["typescript", "@types/node"] }
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "command": "eslint packages/check",
+      "inputs": ["default", "eslintConfig"],
+      "outputs": []
+    },
+    "test": {
+      "command": "node --test \"packages/check/**/*.test.ts\"",
+      "cache": false
+    }
+  }
+}

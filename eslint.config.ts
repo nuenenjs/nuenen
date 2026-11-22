@@ -18,6 +18,8 @@ export default defineConfig(
       'tools/**/*.ts',
       '.claude/mods/*/hooks/**/*.ts',
       '.claude/mods/*/.node-test/*.ts',
+      '.commandcode/mods/**/*.ts',
+      'packages/*/src/**/*.ts',
       '*.ts',
     ],
     extends: [tseslint.configs.strictTypeChecked],
