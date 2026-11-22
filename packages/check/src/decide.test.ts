@@ -267,6 +267,51 @@ describe('refusals are named rather than guessed', () => {
   });
 });
 
+describe('enumeration decides nonlinear formulas, unlike a solver', () => {
+  // The design says a solver must refuse `int-mul` because multiplication makes integer satisfiability undecidable.
+  // That is a fact about unbounded integers. Over a DECLARED finite domain, multiplication is just arithmetic, and
+  // refusing it would give up a decision this package can actually make.
+  const square = (value: bigint) => ({
+    kind: 'eq' as const,
+    left: { kind: 'int-mul' as const, left: xVar, right: xVar },
+    right: { kind: 'int-lit' as const, value },
+  });
+  const squareDomain = { x: { min: -3n, max: 3n } };
+
+  it('proves a nonlinear formula that holds everywhere in the domain', () => {
+    const verdict = decide(
+      {
+        kind: 'le',
+        left: { kind: 'int-lit', value: 0n },
+        right: { kind: 'int-mul', left: xVar, right: xVar },
+      },
+      { domain: squareDomain },
+    );
+
+    assert.equal(
+      verdict.kind,
+      'proved',
+      'x*x >= 0 holds for every integer in the domain',
+    );
+  });
+
+  it('refutes a nonlinear formula with no solution in the domain', () => {
+    assert.equal(
+      decide(square(2n), { domain: squareDomain }).kind,
+      'refuted',
+      'x*x = 2 has no integer solution',
+    );
+  });
+
+  it('proves a nonlinear formula over a domain where it does hold', () => {
+    assert.equal(
+      decide(square(4n), { domain: { x: { min: -2n, max: -2n } } }).kind,
+      'proved',
+      'x*x = 4 holds at x = -2',
+    );
+  });
+});
+
 describe('check applies decide to an obligation set', () => {
   it('checks every obligation and reports each verdict', () => {
     const obligations = [
