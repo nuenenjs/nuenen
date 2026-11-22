@@ -39,6 +39,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 - [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
   books and four scanned manuscripts wait on conversions from Lars.
+- [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
+  production checks, a lint rule and sampled tests, but function predicates cannot be proved, and TypeScript cannot
+  see a tagged template's text; the proof surface needs programs as data.
 
 - [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
