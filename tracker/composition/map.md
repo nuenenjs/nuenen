@@ -40,6 +40,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [Runtime AI and execution platforms](issues/04-runtime-ai-and-execution-platforms.md) (narrowed to execution):
+  QuickJS in Wasm is the measured sandbox for both runtimes; `node:vm` escapes; Workers give parallel checking; z3 is
+  39 MB and one check at a time per instance.
+
 - [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
   fast-check as the solver-free checker, bundler erasure without compiler plugins, type-level parsing only for string
   literals, Standard Schema for validating tag holes.
