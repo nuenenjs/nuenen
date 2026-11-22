@@ -23,7 +23,7 @@ export default defineConfig(
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        projectService: { EXPERIMENTAL_backend: 'tsgo' },
         tsconfigRootDir: import.meta.dirname,
       },
     },

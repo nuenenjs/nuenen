@@ -11,6 +11,7 @@
           "eslint",
           "typescript-eslint",
           "typescript",
+          "@typescript/native",
           "jiti"
         ]
       }
@@ -26,7 +27,13 @@
       "cache": true,
       "inputs": [
         "default",
-        { "externalDependencies": ["typescript", "@types/node"] }
+        {
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "@types/node"
+          ]
+        }
       ],
       "outputs": []
     }
