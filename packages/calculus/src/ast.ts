@@ -126,7 +126,28 @@ export type Verdict =
       readonly seed: number;
     }
   | { readonly kind: 'refuted'; readonly counterexample: Counterexample }
-  | { readonly kind: 'unknown'; readonly reason: string };
+  | { readonly kind: 'unknown'; readonly reason: string }
+  /**
+   * The tool declined to decide, and says why. A separate member from `unknown` because a refusal is a KNOWN blind
+   * spot a caller can act on (declare a domain, remove a quantifier), while `unknown` is a spent budget.
+   */
+  | {
+      readonly kind: 'refusal';
+      readonly code: RefusalCode;
+      readonly reason: string;
+    };
+
+export type RefusalCode =
+  /** No domain was declared and no sampler is installed, so nothing was run. */
+  | 'noSamplerInstalled'
+  /** A quantifier's binder set is not declared, so its truth cannot be decided here. */
+  | 'unboundedQuantifier'
+  /** The declared domain holds more states than the enumeration budget. */
+  | 'domainTooLarge'
+  /** A declared range is empty, which proves nothing: no state was ever checked. */
+  | 'emptyDomain'
+  /** A free variable has no declared domain entry. */
+  | 'unknownVariable';
 
 export interface CheckResult {
   readonly obligation: Obligation;

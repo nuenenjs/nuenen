@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { IntExpr, Predicate, Statement } from '../src/index.ts';
-import { obligations, snapshotName } from '../src/index.ts';
+import { evaluate, obligations, snapshotName } from '../src/index.ts';
 
 const xVar: IntExpr = { kind: 'int-var', name: 'x' };
 const nVar: IntExpr = { kind: 'int-var', name: 'n' };
@@ -113,6 +113,66 @@ describe('loop obligations', () => {
     assert.ok(
       key.includes('int-sub'),
       'the bound must compare against the pre-state bound',
+    );
+  });
+
+  it('the decrease obligation is true where the bound goes down and false where it goes up', () => {
+    // The test above matches subexpressions, so it passes on a REVERSED comparison too: `n - x < n - (x + 1)` and
+    // `n - (x + 1) < n - x` contain the same shapes. Direction is a semantic property, so evaluate it.
+    const statement: Statement = {
+      kind: 'do',
+      branches: [
+        {
+          guard,
+          body: {
+            kind: 'assign',
+            name: 'x',
+            expr: { kind: 'int-add', left: xVar, right: lit(1n) },
+          },
+        },
+      ],
+      invariant,
+      bound: { kind: 'int-sub', left: nVar, right: xVar },
+    };
+
+    const decreasing = obligations(statement, post, 'total').find(
+      (obligation) => obligation.origin.kind === 'loop-bound-decrease',
+    );
+
+    assert.ok(decreasing !== undefined, 'a total loop must carry a decrease');
+
+    // x = 2, n = 5: the bound starts at 3 and becomes 2, so it decreased and the obligation holds.
+    assert.equal(
+      evaluate(decreasing.formula, { x: 2n, n: 5n }),
+      true,
+      'a loop whose bound goes down must satisfy its decrease obligation',
+    );
+
+    const increasing: Statement = {
+      ...statement,
+      branches: [
+        {
+          guard,
+          body: {
+            kind: 'assign',
+            name: 'x',
+            expr: { kind: 'int-sub', left: xVar, right: lit(1n) },
+          },
+        },
+      ],
+    };
+
+    const bar = obligations(increasing, post, 'total').find(
+      (obligation) => obligation.origin.kind === 'loop-bound-decrease',
+    );
+
+    assert.ok(bar !== undefined);
+
+    // A body that makes the bound grow must falsify its decrease obligation, not satisfy it.
+    assert.equal(
+      evaluate(bar.formula, { x: 2n, n: 5n }),
+      false,
+      'a loop whose bound grows must not satisfy its decrease obligation',
     );
   });
 

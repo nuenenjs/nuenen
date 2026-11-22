@@ -6,6 +6,9 @@ import type {
   VarDecl,
 } from './ast.ts';
 
+// A suffix that no caller writes, so a renamed binder cannot collide with a variable someone declared.
+export const freshSuffix = '$renamed';
+
 export function substInt(expr: IntExpr, name: string, value: IntExpr): IntExpr {
   switch (expr.kind) {
     case 'int-lit':
@@ -67,11 +70,106 @@ function substBoolInExpr(
           };
     }
     case 'forall':
-    case 'exists':
+    case 'exists': {
+      // Capture is about the VALUE's free variables, not the substituted name: replacing `y` with `i` inside
+      // `forall i. …y…` would put the new `i` under the existing binder, so `forall i. i <= y` would become
+      // `forall i. i <= i` — provably true — instead of `forall i'. i' <= i`. Renaming the BINDER keeps it free.
+      const incoming = freeVariables(value);
+      const captured = expr.binders.filter((binder) =>
+        incoming.has(binder.name),
+      );
+
+      if (captured.length === 0) {
+        return {
+          kind: expr.kind,
+          binders: expr.binders,
+          body: substBoolInExpr(expr.body, name, value, sort),
+        };
+      }
+
+      const renames = new Map(
+        captured.map(
+          (binder) => [binder.name, `${binder.name}${freshSuffix}`] as const,
+        ),
+      );
+
       return {
         kind: expr.kind,
-        binders: expr.binders,
-        body: substBoolInExpr(expr.body, name, value, sort),
+        binders: expr.binders.map((binder) => {
+          const renamed = renames.get(binder.name);
+
+          return renamed === undefined ? binder : { ...binder, name: renamed };
+        }),
+        body: substBoolInExpr(renameAll(expr.body, renames), name, value, sort),
+      };
+    }
+  }
+}
+
+function renameAll(
+  expr: BoolExpr,
+  renames: ReadonlyMap<string, string>,
+): BoolExpr {
+  switch (expr.kind) {
+    case 'bool-lit':
+      return expr;
+    case 'bool-var': {
+      const renamed = renames.get(expr.name);
+
+      return renamed === undefined ? expr : { kind: 'bool-var', name: renamed };
+    }
+    case 'not':
+      return { kind: 'not', expr: renameAll(expr.expr, renames) };
+    case 'and':
+    case 'or':
+    case 'implies':
+      return {
+        kind: expr.kind,
+        left: renameAll(expr.left, renames),
+        right: renameAll(expr.right, renames),
+      };
+    case 'eq':
+    case 'lt':
+    case 'le':
+      return {
+        kind: expr.kind,
+        left: renameAllInt(expr.left, renames),
+        right: renameAllInt(expr.right, renames),
+      };
+    case 'forall':
+    case 'exists':
+      // A nested binder of the same name shadows too, so leave its scope alone rather than renaming under it.
+      return expr.binders.some((binder) => renames.has(binder.name))
+        ? expr
+        : {
+            kind: expr.kind,
+            binders: expr.binders,
+            body: renameAll(expr.body, renames),
+          };
+  }
+}
+
+function renameAllInt(
+  expr: IntExpr,
+  renames: ReadonlyMap<string, string>,
+): IntExpr {
+  switch (expr.kind) {
+    case 'int-lit':
+      return expr;
+    case 'int-var': {
+      const renamed = renames.get(expr.name);
+
+      return renamed === undefined ? expr : { kind: 'int-var', name: renamed };
+    }
+    case 'int-neg':
+      return { kind: 'int-neg', expr: renameAllInt(expr.expr, renames) };
+    case 'int-add':
+    case 'int-sub':
+    case 'int-mul':
+      return {
+        kind: expr.kind,
+        left: renameAllInt(expr.left, renames),
+        right: renameAllInt(expr.right, renames),
       };
   }
 }

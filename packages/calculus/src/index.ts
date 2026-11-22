@@ -41,3 +41,10 @@ export {
 } from './wp.ts';
 
 export { obligations, snapshotName } from './obligations.ts';
+
+export type { State } from './evaluate.ts';
+export {
+  evaluate,
+  isStateEvaluable,
+  UnboundedQuantifierError,
+} from './evaluate.ts';

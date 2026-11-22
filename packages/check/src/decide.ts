@@ -4,25 +4,14 @@ import type {
   Domain,
   IntExpr,
   Predicate,
-  VarDecl,
   Verdict,
 } from '../../calculus/src/index.ts';
-import { freeVariables } from '../../calculus/src/index.ts';
+import { evaluate, freeVariables } from '../../calculus/src/index.ts';
 
 export interface DecideOptions {
   readonly domain?: Readonly<Record<string, Domain>>;
   readonly samples?: number;
   readonly seed?: number;
-}
-
-export interface Refusal {
-  readonly kind: 'refusal';
-  readonly code:
-    | 'noSamplerInstalled'
-    | 'unboundedQuantifier'
-    | 'domainTooLarge'
-    | 'unknownVariable';
-  readonly reason: string;
 }
 
 const MAX_ENUMERATION = 1_000_000;
@@ -31,6 +20,19 @@ export function decide(
   formula: Predicate,
   options: DecideOptions = {},
 ): Verdict {
+  // A quantifier's binder set is declared nowhere in this API, so its truth cannot be decided here. Evaluating it
+  // over an invented binder domain and reporting `proved by rule` is a false proof: `forall i. i <= 2` would be
+  // reported proved while `i = 3` refutes it over the integers. Refuse instead of laundering a sample into a rule.
+  const unbounded = firstQuantifier(formula);
+
+  if (unbounded !== undefined) {
+    return {
+      kind: 'refusal',
+      code: 'unboundedQuantifier',
+      reason: `the binder set of \`${unbounded}\` is not declared: enumerate it explicitly or pass a domain`,
+    };
+  }
+
   const free = freeVariables(formula);
 
   if (free.size === 0) {
@@ -44,13 +46,41 @@ export function decide(
   }
 
   if (samples !== undefined && seed !== undefined) {
-    return sample(formula, samples, seed, free);
+    return sample(formula, samples, seed);
   }
 
   return {
     kind: 'unknown',
     reason: 'noSamplerInstalled: declare a domain, or pass samples and seed',
   };
+}
+
+function firstQuantifier(expr: BoolExpr | IntExpr): string | undefined {
+  switch (expr.kind) {
+    case 'forall':
+    case 'exists':
+      return expr.binders.map((binder) => binder.name).join(', ');
+    case 'bool-lit':
+    case 'bool-var':
+    case 'int-lit':
+    case 'int-var':
+      return undefined;
+    case 'not':
+      return firstQuantifier(expr.expr);
+    case 'and':
+    case 'or':
+    case 'implies':
+    case 'eq':
+    case 'lt':
+    case 'le':
+      return firstQuantifier(expr.left) ?? firstQuantifier(expr.right);
+    case 'int-neg':
+      return firstQuantifier(expr.expr);
+    case 'int-add':
+    case 'int-sub':
+    case 'int-mul':
+      return firstQuantifier(expr.left) ?? firstQuantifier(expr.right);
+  }
 }
 
 function evaluateClosed(formula: Predicate): Verdict {
@@ -81,6 +111,23 @@ function enumerate(
 
     return range === undefined ? 1n : sizeOf(range);
   });
+
+  // An empty range proves nothing: `x < 0` over `x in [5, 1]` visits no state, so `every` holds vacuously and the
+  // formula would be reported proved. A caller who swapped the bounds made a modelling error, not a proof.
+  if (sizes.some((size) => size === 0n)) {
+    const empty = names.filter((name) => {
+      const range = domain[name];
+
+      return range !== undefined && sizeOf(range) === 0n;
+    });
+
+    return {
+      kind: 'refusal',
+      code: 'emptyDomain',
+      reason: `empty range for ${empty.join(', ')}: min exceeds max`,
+    };
+  }
+
   const total = sizes.reduce<bigint>((left, right) => left * right, 1n);
 
   if (total > BigInt(MAX_ENUMERATION)) {
@@ -114,20 +161,22 @@ function minimumState(found: Counterexample | undefined): Counterexample {
   return found ?? { state: {} };
 }
 
-function sample(
-  formula: Predicate,
-  samples: number,
-  seed: number,
-  free: ReadonlySet<string>,
-): Verdict {
+function sample(formula: Predicate, samples: number, seed: number): Verdict {
+  const free = freeVariables(formula);
   const names = sortedNames(free);
+  const sorts = sortsOf(formula);
   const random = mulberry32(seed);
 
   for (let index = 0; index < samples; index++) {
     const state: Record<string, bigint | boolean> = {};
 
     for (const name of names) {
-      state[name] = BigInt(Math.floor(random() * 2_000_000)) - 1_000_000n;
+      // A boolean variable drawn as a bigint is coerced to `false` forever by `evalBool`, so a refutable formula
+      // would sample as if it held and a `true` state would be unreachable.
+      state[name] =
+        sorts.get(name) === 'Bool'
+          ? random() < 0.5
+          : BigInt(Math.floor(random() * 2_000_000)) - 1_000_000n;
     }
 
     if (!evaluate(formula, state)) {
@@ -136,6 +185,52 @@ function sample(
   }
 
   return { kind: 'noCounterexample', samples, seed };
+}
+
+function sortsOf(
+  expr: BoolExpr | IntExpr,
+): ReadonlyMap<string, 'Bool' | 'Int'> {
+  const sorts = new Map<string, 'Bool' | 'Int'>();
+
+  const walk = (node: BoolExpr | IntExpr): void => {
+    switch (node.kind) {
+      case 'bool-lit':
+      case 'int-lit':
+        return;
+      case 'bool-var':
+        sorts.set(node.name, 'Bool');
+        return;
+      case 'int-var':
+        sorts.set(node.name, 'Int');
+        return;
+      case 'not':
+        walk(node.expr);
+        return;
+      case 'int-neg':
+        walk(node.expr);
+        return;
+      case 'and':
+      case 'or':
+      case 'implies':
+      case 'eq':
+      case 'lt':
+      case 'le':
+      case 'int-add':
+      case 'int-sub':
+      case 'int-mul':
+        walk(node.left);
+        walk(node.right);
+        return;
+      case 'forall':
+      case 'exists':
+        walk(node.body);
+        return;
+    }
+  };
+
+  walk(expr);
+
+  return sorts;
 }
 
 function sizeOf(domain: Domain): bigint {
@@ -204,97 +299,18 @@ function numeric(value: bigint | boolean | undefined): bigint {
   return typeof value === 'bigint' ? value : 0n;
 }
 
-export function evaluate(
-  formula: Predicate,
-  state: Readonly<Record<string, bigint | boolean>>,
-): boolean {
-  return evalBool(formula, state);
-}
-
-function evalBool(
-  expr: BoolExpr,
-  state: Readonly<Record<string, bigint | boolean>>,
-): boolean {
-  switch (expr.kind) {
-    case 'bool-lit':
-      return expr.value;
-    case 'bool-var': {
-      const value = state[expr.name];
-
-      return typeof value === 'boolean' ? value : false;
-    }
-    case 'not':
-      return !evalBool(expr.expr, state);
-    case 'and':
-      return evalBool(expr.left, state) && evalBool(expr.right, state);
-    case 'or':
-      return evalBool(expr.left, state) || evalBool(expr.right, state);
-    case 'implies':
-      return !evalBool(expr.left, state) || evalBool(expr.right, state);
-    case 'eq':
-      return evalInt(expr.left, state) === evalInt(expr.right, state);
-    case 'lt':
-      return evalInt(expr.left, state) < evalInt(expr.right, state);
-    case 'le':
-      return evalInt(expr.left, state) <= evalInt(expr.right, state);
-    case 'forall':
-      return binders(expr.binders).every((value) =>
-        evalBool(expr.body, { ...state, ...value }),
-      );
-    case 'exists':
-      return binders(expr.binders).some((value) =>
-        evalBool(expr.body, { ...state, ...value }),
-      );
-  }
-}
-
-function binders(
-  declarations: readonly VarDecl[],
-): readonly Readonly<Record<string, bigint>>[] {
-  return declarations.reduce<readonly Readonly<Record<string, bigint>>[]>(
-    (states, declaration) =>
-      states.flatMap((current) =>
-        [-1n, 0n, 1n].map((value) => ({
-          ...current,
-          [declaration.name]: value,
-        })),
-      ),
-    [{}],
-  );
-}
-
-function evalInt(
-  expr: IntExpr,
-  state: Readonly<Record<string, bigint | boolean>>,
-): bigint {
-  switch (expr.kind) {
-    case 'int-lit':
-      return expr.value;
-    case 'int-var': {
-      const value = state[expr.name];
-
-      return typeof value === 'bigint' ? value : 0n;
-    }
-    case 'int-neg':
-      return -evalInt(expr.expr, state);
-    case 'int-add':
-      return evalInt(expr.left, state) + evalInt(expr.right, state);
-    case 'int-sub':
-      return evalInt(expr.left, state) - evalInt(expr.right, state);
-    case 'int-mul':
-      return evalInt(expr.left, state) * evalInt(expr.right, state);
-  }
-}
-
+// A deterministic PRNG, so a sampled verdict is reproducible from its recorded seed.
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
 
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
 
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+    let mixed = state;
+
+    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
   };
 }

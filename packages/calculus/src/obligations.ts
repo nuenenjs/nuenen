@@ -31,10 +31,11 @@ export function obligations(
   statement: Statement,
   post: Predicate,
   correctness: Correctness,
+  precondition: Predicate = { kind: 'bool-lit', value: true },
 ): readonly Obligation[] {
   const out: Obligation[] = [];
 
-  collect(statement, post, correctness, [], out);
+  collect(statement, post, correctness, precondition, [], out);
 
   return out;
 }
@@ -43,6 +44,7 @@ function collect(
   statement: Statement,
   post: Predicate,
   correctness: Correctness,
+  precondition: Predicate,
   path: readonly number[],
   out: Obligation[],
 ): void {
@@ -52,16 +54,37 @@ function collect(
     case 'assign':
       return;
     case 'seq':
-      collect(statement.first, post, correctness, [...path, 0], out);
-      collect(statement.second, post, correctness, [...path, 1], out);
+      collect(
+        statement.first,
+        post,
+        correctness,
+        precondition,
+        [...path, 0],
+        out,
+      );
+      collect(
+        statement.second,
+        post,
+        correctness,
+        precondition,
+        [...path, 1],
+        out,
+      );
       return;
     case 'if':
       statement.branches.forEach((branch, index) => {
-        collect(branch.body, post, correctness, [...path, index], out);
+        collect(
+          branch.body,
+          post,
+          correctness,
+          precondition,
+          [...path, index],
+          out,
+        );
       });
       return;
     case 'do':
-      collectLoop(statement, post, correctness, path, out);
+      collectLoop(statement, post, correctness, precondition, path, out);
   }
 }
 
@@ -69,6 +92,7 @@ function collectLoop(
   loop: DoStatement,
   post: Predicate,
   correctness: Correctness,
+  precondition: Predicate,
   path: readonly number[],
   out: Obligation[],
 ): void {
@@ -79,7 +103,9 @@ function collectLoop(
   out.push({
     id: `${base}.init`,
     origin: { kind: 'loop-invariant-init' },
-    formula: invariant,
+    // The precondition implies the invariant; emitting the bare invariant would make `init` a claim about states the
+    // caller never promised to be in, and refute a correct loop.
+    formula: implies(precondition, invariant),
   });
 
   branches.forEach((branch, branchIndex) => {
@@ -118,7 +144,15 @@ function collectLoop(
   });
 
   branches.forEach((branch, branchIndex) => {
-    collect(branch.body, post, correctness, [...path, branchIndex], out);
+    // A nested loop's own `init` is implied by the outer invariant, which is what holds where it is reached.
+    collect(
+      branch.body,
+      post,
+      correctness,
+      invariant,
+      [...path, branchIndex],
+      out,
+    );
   });
 }
 

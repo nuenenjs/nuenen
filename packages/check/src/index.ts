@@ -1,9 +1,11 @@
 import type { CheckResult, Obligation } from '../../calculus/src/index.ts';
+import { evaluate } from '../../calculus/src/index.ts';
+export { evaluate };
 import type { DecideOptions } from './decide.ts';
 import { decide } from './decide.ts';
 
 export type { DecideOptions } from './decide.ts';
-export { decide, evaluate } from './decide.ts';
+export { decide } from './decide.ts';
 
 /**
  * Decides every obligation's formula. `check` is `decide` applied to a set, so the two cannot disagree: one answers
