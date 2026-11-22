@@ -20,7 +20,7 @@ tickets' proposals and the two spikes; "the branch" means the Command Code sessi
 
 **What each has.** The branch has working, tested packages (`calculus`, `check`, `contracts`, `lint`, `smt`,
 `testing`), per-package glossaries, `GLOSSARY-MAP.md` and ADR 0001. This map has sourced decisions (oracle consults on
-four entries, two research reports, two spikes) and no package code. The branch was designed without oracle access;
+four entries, three research reports, two spikes) and no package code. The branch was designed without oracle access;
 this map's proposals were prepared with it.
 
 **Where they agree** (independently reached):
@@ -38,17 +38,17 @@ this map's proposals were prepared with it.
 
 **Where they differ**, and which is better supported:
 
-| Topic                           | The branch                                                         | This map                                                                                                        | Better supported, and why                                                                                                                                                                                                  |
-| ------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Division and modulo             | Absent from the expression language                                | Both conventions under distinct names; division by zero as an obligation                                        | This map: the spike measured that SMT-LIB's Euclidean `div` and `mod` disagree with `bigint`'s truncating `/` and `%` on negative operands; any later addition must pick a side, so naming both avoids a silent mismatch   |
-| Nonlinear terms in the solver   | Refused before asking the solver                                   | Passed to the solver; `unknown` stays unknown                                                                   | Open: the branch's refusal is sound and simple; the spike measured z3 proving nonlinear `div`/`mod` obligations in tens of milliseconds. Recommendation: allow them, mapping a solver `unknown` to `unknown`               |
-| Contracts on ordinary functions | Predicates as data objects only                                    | Data for the calculus, plus call-shaped contracts with thunk predicates, reported as checked                    | This map for ordinary code: the research measured thunks erasing completely in bundlers; data-only predicates are verbose for everyday guards. The branch's form stays the one that can be proved                          |
-| Notation                        | None                                                               | A `gcl` tagged template desugaring to the data, holes validated by Standard Schema, an ESLint rule for its text | This map, on Lars's request and the measured parse-once and Zod-hole probes                                                                                                                                                |
-| Lint defaults                   | Structured rules off by default (`recommended`), on in `strict`    | Strict by default with named opt-outs                                                                           | Open, for Lars: the branch argues that mainstream presets push early returns and a default-on rule would be switched off at once; this map follows JSLint's default-strict design and Lars's "`'use strict';`"-like subset |
-| Nondeterminism                  | Not addressed in what was read                                     | Seeded choice among true guards; optional exhaustive exploration                                                | This map: the oracle's reading of EWD418 is that a run relying on hidden order should be exposed                                                                                                                           |
-| Sampling                        | A sampler slot (`noSamplerInstalled`)                              | fast-check as the sampler, guarded commands as its model commands                                               | Compatible: fast-check fills the branch's slot                                                                                                                                                                             |
-| Sandboxing                      | Not addressed                                                      | QuickJS in Wasm as an optional sandbox; Workers for parallel checks                                             | This map, measured                                                                                                                                                                                                         |
-| Partial and total correctness   | Both transformers (`wp` and `wlp`); passive single-assignment form | Only total correctness in the spike                                                                             | The branch: the manuscripts distinguish the partial-correctness companion of the loop theorem (EWD418, as reported by the oracle)                                                                                          |
+| Topic                           | The branch                                                         | This map                                                                                                        | Better supported, and why                                                                                                                                                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Division and modulo             | Absent from the expression language                                | Both conventions under distinct names; division by zero as an obligation                                        | This map: the spike measured that SMT-LIB's Euclidean `div` and `mod` disagree with `bigint`'s truncating `/` and `%` on negative operands; any later addition must pick a side, so naming both avoids a silent mismatch                                                                          |
+| Nonlinear terms in the solver   | Refused before asking the solver                                   | Passed to the solver; `unknown` stays unknown                                                                   | Open, for Lars: the branch's refusal is sound and simple. Measured later (see the update below): z3 proved simple nonlinear facts in 11 to 114 ms and answered `unknown` on a hard one only after the full timeout. Recommendation: allow them with a time budget, mapping `unknown` to `unknown` |
+| Contracts on ordinary functions | Predicates as data objects only                                    | Data for the calculus, plus call-shaped contracts with thunk predicates, reported as checked                    | This map for ordinary code: the research measured thunks erasing completely in bundlers; data-only predicates are verbose for everyday guards. The branch's form stays the one that can be proved                                                                                                 |
+| Notation                        | None                                                               | A `gcl` tagged template desugaring to the data, holes validated by Standard Schema, an ESLint rule for its text | This map, on Lars's request and the measured parse-once and Zod-hole probes                                                                                                                                                                                                                       |
+| Lint defaults                   | Structured rules off by default (`recommended`), on in `strict`    | Strict by default with named opt-outs                                                                           | Open, for Lars: the branch argues that mainstream presets push early returns and a default-on rule would be switched off at once; this map follows JSLint's default-strict design and Lars's openness (2026-11-22) to lint rules enforcing a subset "similar to `'use strict';`"                  |
+| Nondeterminism                  | Not addressed in what was read                                     | Seeded choice among true guards; optional exhaustive exploration                                                | This map: the oracle's inference is that a run relying on hidden order should be exposed                                                                                                                                                                                                          |
+| Sampling                        | A sampler slot (`noSamplerInstalled`)                              | fast-check as the sampler, guarded commands as its model commands                                               | Compatible: fast-check fills the branch's slot                                                                                                                                                                                                                                                    |
+| Sandboxing                      | Not addressed                                                      | QuickJS in Wasm as an optional sandbox; Workers for parallel checks                                             | This map, measured                                                                                                                                                                                                                                                                                |
+| Partial and total correctness   | Both transformers (`wp` and `wlp`); passive single-assignment form | Only total correctness in the spike                                                                             | The branch: the manuscripts distinguish the partial-correctness companion of the loop theorem (EWD418, as reported by the oracle)                                                                                                                                                                 |
 
 **Recommendation** (Claude's): take the branch's packages as the base, because they exist, are tested and agree with
 this map on every core decision; graft in this map's division operators, the `gcl` notation with Standard Schema
@@ -56,3 +56,37 @@ holes, thunk contracts for ordinary functions, the seeded interpreter with exhau
 sampler, and QuickJS as an optional sandbox. Before any of the branch's documents is published, run `oracle-reviewer`
 on its READMEs and ADR against the manuscripts entry, since they were written without oracle access, and decide the
 lint default and the nonlinear-term question. Merging the branch is Lars's call.
+
+This answer builds on tickets that are `proposed` (08, 09, 10, 12, 13, 14), so it is provisional until Lars confirms
+them.
+
+## Update at `37b0907` (2026-11-22)
+
+Lars, 2026-11-22: "The Command Code branch has completed its planned work". The branch moved from `24e853c` to
+`37b0907` (16 commits, read with `git log` and the commit messages, not checked out). What changed against the table:
+
+- **Parallel checking**: an `Executor` seam with a sequential default and a `node:worker_threads` implementation that
+  must give identical verdicts and the same counterexample; closures cannot cross the worker boundary, so work goes
+  by name. This covers the "Workers for parallel checks" half of the Sandboxing row in Node.js; the browser and the
+  QuickJS sandbox are still not addressed.
+- **Division** stays absent; a declared `division` refusal code that nothing emitted was removed.
+- **Nonlinear terms** stay refused before the solver. Measured since (`.scratch/spikes/07-wp-solver/nonlinear.ts`,
+  recorded in "Spike: a weakest-precondition calculator and a solver"): z3 proved four simple nonlinear facts in 11 to
+  114 ms, refuted a false one in 19 ms, and answered `unknown` on cubes only after its 10 s budget. So the refusal
+  costs proofs that are cheap, and allowing them costs time on hard ones, never soundness.
+- **Soundness fixes** from its own review: the harness now checks the statement's weakest precondition instead of the
+  postcondition at the input state; substitution respects a binder that shadows the name; booleans are sampled by
+  sort. ADRs 0002 to 0004 record passive form, a loop checked at the state it is reached in, and `unknown` against
+  refusal. 290 tests across seven projects.
+- **Publishable workspaces**: each package has a `package.json` whose `exports` point at `src/index.ts`, relying on
+  Node.js type stripping; all stay `private`.
+
+**Trial merge** (measured, 2026-11-22, in a throwaway detached worktree `.claude/worktrees/trial-merge`; neither
+branch changed): `git merge --no-commit design/arena-proposals` into this map's `main` merged with no conflicts. On
+Node.js 26.13.0, with typescript-eslint's tsgo backend and TypeScript 7.1 beta as the `tsc` the packages call, 20 of
+21 tasks passed: typecheck, lint, test and test-mods for all seven projects. The one failure is `tooling:test`, whose
+hand-back test reads the oracle store, absent in a worktree (`ENOENT` on the store folder); it needs a run in the main
+checkout.
+
+The recommendation stands, and the merge is mechanically easy; deciding it, and the lint default and nonlinear-term
+questions, is still Lars's.

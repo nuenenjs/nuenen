@@ -33,9 +33,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - Input, not a decision: a Command Code session ran a five-candidate design arena on 2026-11-22 without oracle access.
   Its synthesis is `.scratch/arena/SYNTHESIS.md` (git-ignored; overlap
   check against the store: clean). Tickets weigh it as one proposal among others.
-- Also input, not a decision: by 07:00 local on 2026-11-22 the same Command Code session had 12 commits on its branch
-  `design/arena-proposals`, starting a calculus package, a solver-free checker, glossaries and an ADR. Tickets can
-  compare against it; merging it is Lars's call.
+- Also input, not a decision: the same Command Code session built six packages on its branch
+  `design/arena-proposals` and finished its planned work at `37b0907` on 2026-11-22 (Lars: "The Command Code branch
+  has completed its planned work"). Tickets compare against it; merging it is Lars's call.
 - This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
 
 ## Decisions so far
@@ -48,7 +48,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [Compare with the Command Code branch](issues/15-compare-with-the-command-code-branch.md): the two agree on every
   core decision; recommendation: the branch's tested packages as the base, grafting this map's division operators,
   `gcl` notation, thunk contracts, seeded interpreter, fast-check sampler and QuickJS sandbox; lint default and
-  nonlinear terms open for Lars.
+  nonlinear terms open for Lars. Updated at the finished branch `37b0907`: a trial merge into `main` had no conflicts
+  and passed 20 of 21 tasks on the new toolchain, the 21st needing the oracle store.
 
 - [Compile time and run time](issues/10-compile-time-and-run-time.md) (proposed, for Lars): types check shapes,
   ESLint checks structure and notation, a check command and the test API decide obligations, run-time guards check
@@ -56,7 +57,7 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 - [Runtime AI and execution platforms](issues/04-runtime-ai-and-execution-platforms.md) (narrowed to execution):
   QuickJS in Wasm is the measured sandbox for both runtimes; `node:vm` escapes; Workers give parallel checking; z3 is
-  39 MB and one check at a time per instance.
+  39 MB of Wasm (40 MB unpacked) and one check at a time per instance.
 
 - [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
   fast-check as the solver-free checker, bundler erasure without compiler plugins, type-level parsing only for string
@@ -77,7 +78,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   see a tagged template's text; the proof surface needs programs as data.
 - [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
-  the solver is a 40 MB optional add-on that needs a cross-origin-isolated page in the browser.
+  simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
+  an optional add-on of 39 MB of Wasm (40 MB unpacked) that needs a cross-origin-isolated page in the browser.
 - [The number model](issues/09-the-number-model.md) (proposed, for Lars): `bigint` is the integer, `number` enters
   through a checked conversion with named refusals, bounded integers are ranges with obligations, Euclidean and
   truncating division under distinct names, reals only as solver symbols, no floating point in the first slice.
@@ -94,8 +96,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 - The plugin's shape: which skills, subagents, hooks, mods and workflow scripts, and which loop they run (propose,
   check, repair), once the packages are known.
-- The toolchain decision itself (TypeScript version, ESLint version, test runner, browser testing, mutation testing,
-  benchmarking), from the facts ticket "Toolchain facts" gathers.
+- The rest of the toolchain decision (test runner, browser testing, mutation-testing setup, benchmarking), from
+  "Toolchain facts". Decided already, by Lars: TypeScript 7.1 beta through typescript-eslint's tsgo backend, and
+  Node.js 26 as the minimum. The mutation-testing setup starts from his `stryker-playwright-runner` repository.
 - Measuring the solver in a browser (load size and time on a cross-origin-isolated page), once a bundler and browser
   testing are chosen.
 - How the packages are published and documented: `ATTRIBUTION.md`, README claims checked by `oracle-reviewer`, and

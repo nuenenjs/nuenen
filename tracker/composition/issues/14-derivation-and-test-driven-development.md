@@ -21,13 +21,14 @@ Prepared by Claude with the oracle as advisor; the consult on the manuscripts is
   Programming §3; EWD340; EWD361).
 - The order matters: choose the structure of the proof first and fit the program to it, rather than write a program
   and verify it afterwards (EWD340, EWD361). An invariant found after the code reverses the method (oracle's
-  inference from §4 and §5 of the Notes).
+  inference).
 - Derivation has a fixed skeleton once an invariant and a variant are invented: establish the invariant, then add
   guarded steps, each vetted by computing its weakest precondition against the invariant, the leftover becoming its
   guard, and checking the variant falls, until the invariant and the falsity of every guard give the goal. Inventing
   the invariant and the variant is the creative part, found by weakening the goal (EWD413, EWD418, EWD472).
 - Efficiency comes later, by adding redundant variables or changing representation, in orderly steps (EWD413).
-- Nothing in the store discusses test-driven development or the Transformation Priority Premise; both postdate it.
+- Claude's inference, not an oracle answer: test-driven development and the Transformation Priority Premise both
+  postdate every work in the store, and no consult was asked about them.
 
 **How they meet in the packages** (Claude's proposal):
 

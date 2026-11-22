@@ -34,9 +34,10 @@ Decisions in it:
 2. **The type system checks shapes, not truths.** It cannot prove runtime properties: type-level evaluation stops at
    about 1,000 steps and silently returns wrong answers on non-literal inputs (measured). Branded types may record
    that a check passed.
-3. **Run-time checking is labelled as checking.** The oracle reports that the sources treat any observation of runs as
-   showing errors, not their absence (Notes on Structured Programming §3; EWD340); so the reports never call a run-time
-   or sampled result a proof.
+3. **Run-time checking is labelled as checking.** Stated: testing reveals errors, never their absence (Notes on
+   Structured Programming §3; EWD340; EWD361). The manuscripts say nothing on checking assertions at run time; that
+   run-time contracts are a form of testing is the oracle's inference. So the reports never call a run-time or sampled
+   result a proof.
 4. **The solver is an optional package**, and the core decides what it can without one (rules and enumeration).
 
 What changes for a consumer: correctness claims come from the check command or the test API; a build gets nothing

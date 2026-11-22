@@ -17,8 +17,9 @@ it. Sources: the oracle consults in "What the 1972 monographs offer the design" 
 weakest-precondition calculator and a solver".
 
 1. **The integer is `bigint`.** Predicates, expressions and states hold integers as `bigint` only. Support: Hoare's
-   notes treat the integer as an unbounded, countable type given by axioms (§2.1, stated); Dijkstra's notes require
-   the operations' properties to be stated as axioms, exact integer arithmetic for integers (§6, stated). A `bigint`
+   notes treat the integer as a primitive type given by axioms, of at most countably infinite cardinality (§2.1,
+   stated); that `bigint` fits it is the oracle's inference. Dijkstra's notes require the operations' properties to
+   be stated as axioms, for integers exact arithmetic over a bounded range (§6, stated), which also supports point 3. A `bigint`
    is exact and has no `NaN`, no infinities and no `-0`, so those cases arise only at the boundary.
 2. **`number` enters only through a checked conversion.** A conversion from `number` accepts a safe integer
    (`Number.isSafeInteger`) and refuses everything else with a named reason: not a number, infinite, negative zero,
@@ -33,8 +34,9 @@ weakest-precondition calculator and a solver".
    `bigint`'s `/` and `%` truncate toward zero; they disagree for negative operands. The calculus offers both pairs
    under distinct names (Euclidean `div` and `mod`; truncating `quot` and `rem`, which match JavaScript) and no
    ambiguous operator. Division by zero is undefined: the weakest precondition of an expression that divides
-   includes the condition that the divisor is not zero, so it becomes an obligation (Claude's design; how the
-   manuscripts treat undefined operations is open for the next oracle consult).
+   includes the condition that the divisor is not zero, so it becomes an obligation (Claude's design). The calculus consult reports that EWD413 allows division by a
+   constant only when it is exact (`.scratch/research/oracle-ewd-calculus.md`, item 7); division by zero and undefined
+   operations in general are open for the next oracle consult.
 5. **Reals are symbols only.** A real-valued sort may appear in specifications handed to a solver, but no run-time
    evaluation of reals exists, and `number` is never read as a real. Support: Hoare's statement that arbitrary reals
    cannot be stored, only stood for (§2.1, stated); Dijkstra's account of the trouble with a tolerant equality on

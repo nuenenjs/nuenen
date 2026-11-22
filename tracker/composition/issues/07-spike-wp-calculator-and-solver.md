@@ -29,8 +29,12 @@ dependencies) and `run.ts`. Node.js 24.22.0, `z3-solver` 5.4.1 (MIT; the registr
 - Each counterexample was replayed through the same representation's run-time evaluator over `bigint`, which
   falsified the obligation too. So one representation serves proof and run-time checking, and a counterexample is a
   concrete state ready to become a test case.
-- Timings, one run each (not a benchmark): `init()` 105 ms; the first query 109 ms, later queries 14 to 62 ms. Nonlinear
-  `div` and `mod` posed no problem here.
+- Timings, one run each (not a benchmark): `init()` 105 ms; the first query 109 ms, later queries 14 to 62 ms. This
+  program divides only by the constant 5, which is linear arithmetic for a solver.
+- Nonlinear terms, measured separately on 2026-11-22 (`.scratch/spikes/07-wp-solver/nonlinear.ts`, Node.js 26.13.0,
+  10 s timeout, one run each): z3 proved `x*x >= 0`, `x*y = y*x`, `(x div y)*y + (x mod y) = x` for `0 < y` and
+  `0 <= x mod y < y` for `0 < y` in 11 to 114 ms, refuted a false claim about `x*y = 6` in 19 ms, and answered
+  `unknown` after the full 10 s on `x^3 + y^3 != z^3` for positive integers.
 - Pitfall found: SMT-LIB `div` and `mod` are Euclidean (the remainder is never negative), while `bigint` `/` and `%`
   truncate toward zero. The evaluator must implement SMT-LIB's meaning, or run time and proof disagree on negative
   operands. This belongs in the number model ticket.

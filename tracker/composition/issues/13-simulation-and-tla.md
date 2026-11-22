@@ -16,7 +16,8 @@ Prepared by Claude with the oracle as advisor.
 
 **What the sources give** (stated, per the oracle): Dahl and Hoare's monograph runs simulation as coroutines in
 pseudo-parallel under a scheduler with a simulated clock, and proves class invariants by every operation preserving
-them while clients cannot reach the representation (§6, §7). It has no guarded-command nondeterminism and no model
+them while clients cannot reach the representation (§7.1 to §7.3 for simulation; the
+oracle gives no section for invariants). It has no guarded-command nondeterminism and no model
 checking. The guarded-command manuscripts admit nondeterminacy on purpose and leave its resolution to a machine or a
 later refinement (EWD418, EWD472). The oracle's inference: replacing a scheduler's fixed tie-break with a search over
 every enabled step turns a simulator into a small explicit-state model checker, with processes as guarded commands.

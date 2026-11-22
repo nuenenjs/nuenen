@@ -30,7 +30,7 @@ Three oracle consults, 2026-11-22, one per entry. Each oracle's full answer, con
   provide, deciding as little as possible at each step and postponing representation choices.
 - Stated (§6): proofs assume exact arithmetic; on a real machine the program's operations must be given axioms, for
   integers exact arithmetic over a bounded range; a tolerant equality on reals broke transitivity.
-- Stated (§12): the names of a program's parts belong in the program, not in comments. The source does not discuss
+- Stated (among §7, §9, §11 to §14, as the oracle groups them): the names of a program's parts belong in the program, not in comments. The source does not discuss
   proof checkers or automated verification.
 - Inferred (oracle): run-time contracts would count as a form of testing, useful as a safety net and for diagnosis,
   not as evidence of correctness; lint rules for single entry and single exit fit §7; a machine-proposed invariant
@@ -55,11 +55,13 @@ Three oracle consults, 2026-11-22, one per entry. Each oracle's full answer, con
 **Hierarchical Program Structures** (Dahl and Hoare; oracle confidence 90/100)
 
 - Stated (§3, §4, §6, §7): classes as lasting objects with typed references; coroutines and semicoroutines; prefixing
-  as subclassing; chains of prefixed classes as levels of abstraction; class invariants proved by every operation
-  preserving them while clients cannot touch the representation.
-- Stated (§7.1 to §7.3): simulation runs processes as coroutines in pseudo-parallel under a scheduler with a simulated
-  clock that advances only when all processes wait; it showcases the hierarchy idea as an application layer. No
-  guarded-command nondeterminism, true concurrency or model checking.
+  as subclassing; chains of prefixed classes as levels of abstraction.
+- Stated (no section given by the oracle): class invariants proved by every operation preserving them while clients
+  cannot touch the representation.
+- Stated (§7.1 to §7.3): simulation runs processes as coroutines in pseudo-parallel under a scheduler; active phases
+  take no simulated time, and a sequencing set orders processes by reactivation time. No guarded-command
+  nondeterminism, true concurrency or model checking. The oracle's reading: it showcases the hierarchy idea as an
+  application layer.
 - Inferred (oracle): JavaScript generators correspond to semicoroutines; a scheduler with a virtual clock over
   generator processes, checking invariants between steps, is testing; replacing its fixed tie-break with a search over
   every enabled step makes it a small explicit-state model checker, with processes as guarded commands.

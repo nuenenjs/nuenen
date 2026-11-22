@@ -31,9 +31,11 @@ Used by `mattpocock-skills:wayfinder`. The map is a file with one child file per
 - **Map**: `tracker/<effort>/map.md`, holding Destination, Notes, Decisions so far, Not yet specified and Out of scope.
 - **Child ticket**: `tracker/<effort>/issues/<NN>-<slug>.md`, numbered from `01`, with the question in the body. A
   `Type:` line records the ticket type (`research`, `prototype`, `grilling`, `task`); a `Status:` line records `open`,
-  `claimed` or `resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every ticket it lists is
-  `resolved`.
+  `claimed`, `resolved`, `proposed` (a grilling answer waiting for Lars, see `agent-workflow.md`, Wayfinder) or
+  `out-of-scope`.
+- **Blocking**: a `Blocked by: NN, NN` line near the top lists hard prerequisites only; an answer may also cite other
+  tickets. A ticket is unblocked when every ticket it lists is `resolved` or `proposed`; an answer built on a
+  `proposed` ticket says so and is provisional until Lars confirms that ticket.
 - **Frontier**: the files in `tracker/<effort>/issues/` that are open, unblocked and unclaimed; the lowest number
   first.
 - **Claim**: set `Status: claimed` and save before any work.
