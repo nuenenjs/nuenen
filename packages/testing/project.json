@@ -4,7 +4,10 @@
   "sourceRoot": "packages/testing/src",
   "projectType": "library",
   "tags": ["scope:dijkstra", "type:lib"],
-  "implicitDependencies": ["@layzee/dijkstra-calculus", "@layzee/dijkstra-contracts"],
+  "implicitDependencies": [
+    "@layzee/dijkstra-calculus",
+    "@layzee/dijkstra-contracts"
+  ],
   "targets": {
     "typecheck": {
       "command": "tsc -p packages/testing/tsconfig.json",

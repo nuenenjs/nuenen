@@ -46,7 +46,10 @@ describe('the bridge between a predicate and a generator is a declared domain', 
       {
         name: 'neverOneThousand',
         requires: { kind: 'le', left: lit(0n), right: nVar },
-        ensures: { kind: 'not', expr: { kind: 'eq', left: nVar, right: lit(1000n) } },
+        ensures: {
+          kind: 'not',
+          expr: { kind: 'eq', left: nVar, right: lit(1000n) },
+        },
       },
       identity,
       { samples: 200, seed: 7 },
