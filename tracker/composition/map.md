@@ -51,6 +51,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [The number model](issues/09-the-number-model.md) (proposed, for Lars): `bigint` is the integer, `number` enters
   through a checked conversion with named refusals, bounded integers are ranges with obligations, Euclidean and
   truncating division under distinct names, reals only as solver symbols, no floating point in the first slice.
+- [Derivation and test-driven development](issues/14-derivation-and-test-driven-development.md) (proposed, for
+  Lars): a refuted obligation is the next failing test; sampled postconditions are labelled checked, never proved;
+  derivation comes before code and joins the lz-tdd cycle at the failing test; the premise and derivation are
+  analogous, a plugin concern.
 
 - [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
