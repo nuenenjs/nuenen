@@ -1,0 +1,27 @@
+{
+  "name": "@layzee/dijkstra-testing",
+  "$schema": "node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/testing/src",
+  "projectType": "library",
+  "tags": ["scope:dijkstra", "type:lib"],
+  "implicitDependencies": ["@layzee/dijkstra-calculus", "@layzee/dijkstra-contracts"],
+  "targets": {
+    "typecheck": {
+      "command": "tsc -p packages/testing/tsconfig.json",
+      "inputs": [
+        "default",
+        { "externalDependencies": ["typescript", "@types/node"] }
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "command": "eslint packages/testing",
+      "inputs": ["default", "eslintConfig"],
+      "outputs": []
+    },
+    "test": {
+      "command": "node --test \"packages/testing/**/*.test.ts\"",
+      "cache": false
+    }
+  }
+}
