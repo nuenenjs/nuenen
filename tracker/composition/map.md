@@ -40,6 +40,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [Compile time and run time](issues/10-compile-time-and-run-time.md) (proposed, for Lars): types check shapes,
+  ESLint checks structure and notation, a check command and the test API decide obligations, run-time guards check
+  runs and erase; no compiler plugin, no custom runtime, the solver optional, QuickJS as the optional sandbox.
+
 - [Runtime AI and execution platforms](issues/04-runtime-ai-and-execution-platforms.md) (narrowed to execution):
   QuickJS in Wasm is the measured sandbox for both runtimes; `node:vm` escapes; Workers give parallel checking; z3 is
   39 MB and one check at a time per instance.
