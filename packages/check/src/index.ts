@@ -7,6 +7,10 @@ import { decide } from './decide.ts';
 export type { DecideOptions } from './decide.ts';
 export { decide } from './decide.ts';
 
+export type { Executor, WorkChunk, WorkId } from './executor.ts';
+export { chunk, merge, sequential, WORK } from './executor.ts';
+export { execute, threaded } from './threaded.ts';
+
 /**
  * Decides every obligation's formula. `check` is `decide` applied to a set, so the two cannot disagree: one answers
  * a formula, the other answers the formulas an obligation set carries.

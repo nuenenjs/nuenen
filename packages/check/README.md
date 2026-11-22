@@ -45,6 +45,23 @@ const results = check(obligations(program, post, 'total', requires), {
 allProved(results);
 ```
 
+## Parallel checking
+
+There is an `Executor` seam, with a sequential implementation as the default and a `node:worker_threads` one behind it.
+The threaded one is an **optimisation that must be indistinguishable** from the sequential one: same verdicts, same
+order, same counterexample. A threaded checker whose witness depended on which worker finished first would be
+unreproducible, and reproducibility is the point of the whole tool.
+
+```ts
+const reference = await sequential.run(chunk(obligations), options);
+const parallel = await (await threaded(4)).run(chunk(obligations), options);
+// identical, including which counterexample is reported
+```
+
+Two constraints come from structured cloning rather than from taste. A closure cannot cross a worker boundary in either
+runtime, so a chunk carries a work **name** and plain data rather than a function. And a class instance loses its
+prototype, so a `Verdict` stays plain data — an "improvement" to a class with getters would surface as `undefined`.
+
 ## Vocabulary
 
 _Sort_, _predicate_, _obligation_ and _refusal_ are defined in [`GLOSSARY.md`](./GLOSSARY.md) and in the calculus
