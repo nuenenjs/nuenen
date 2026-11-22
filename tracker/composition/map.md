@@ -40,6 +40,11 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
+- [Compare with the Command Code branch](issues/15-compare-with-the-command-code-branch.md): the two agree on every
+  core decision; recommendation: the branch's tested packages as the base, grafting this map's division operators,
+  `gcl` notation, thunk contracts, seeded interpreter, fast-check sampler and QuickJS sandbox; lint default and
+  nonlinear terms open for Lars.
+
 - [Compile time and run time](issues/10-compile-time-and-run-time.md) (proposed, for Lars): types check shapes,
   ESLint checks structure and notation, a check command and the test API decide obligations, run-time guards check
   runs and erase; no compiler plugin, no custom runtime, the solver optional, QuickJS as the optional sandbox.
