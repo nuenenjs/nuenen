@@ -138,6 +138,38 @@ describe('law 11: passive form preserves meaning', () => {
     );
   });
 
+  it('numbers fresh names per variable, not by prefix of the physical names', () => {
+    // `x` and `xy` are distinct variables, and `xy` starts with `x`. Counting renames by prefix would fold the two
+    // together and could give them the same fresh name.
+    const passive = toPassive(
+      seq(
+        assign('x', lit(1n)),
+        seq(assign('x', lit(2n)), assign('xy', lit(3n))),
+      ),
+    );
+    const names: string[] = [];
+
+    const walk = (node: Statement): void => {
+      if (node.kind === 'assign') {
+        names.push(node.name);
+
+        return;
+      }
+
+      if (node.kind === 'seq') {
+        walk(node.first);
+        walk(node.second);
+      }
+    };
+
+    walk(passive);
+    assert.equal(
+      new Set(names).size,
+      names.length,
+      `names must stay distinct, got ${names.join(', ')}`,
+    );
+  });
+
   it('assigns every physical variable at most once', () => {
     const passive = toPassive(
       seq(

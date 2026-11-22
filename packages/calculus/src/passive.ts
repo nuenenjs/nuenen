@@ -17,12 +17,14 @@ export function toPassive(statement: Statement): Statement {
   const remaining = countAssignments(statement);
   const current = new Map<string, string>();
 
-  return rewrite(statement, { remaining, current });
+  return rewrite(statement, { remaining, current, issued: new Map() });
 }
 
 interface RewriteState {
   readonly remaining: Map<string, number>;
   readonly current: Map<string, string>;
+  /** How many fresh names this pass has already issued per source variable. */
+  readonly issued: Map<string, number>;
 }
 
 function countAssignments(statement: Statement): Map<string, number> {
@@ -66,11 +68,11 @@ function rewrite(statement: Statement, state: RewriteState): Statement {
       // The expression reads the CURRENT names, because an earlier assignment of the same logical variable is now
       // a differently named physical one. An assignment may bind either sort, so both are renamed.
       const expr = renameExpr(statement.expr, state.current);
+      const issued = index(state, statement.name);
       const physical =
-        left === 0
-          ? statement.name
-          : `${statement.name}$${String(index(state, statement.name))}`;
+        left === 0 ? statement.name : `${statement.name}$${String(issued)}`;
 
+      state.issued.set(statement.name, issued);
       state.current.set(statement.name, physical);
 
       return { kind: 'assign', name: physical, expr };
@@ -89,11 +91,9 @@ function rewrite(statement: Statement, state: RewriteState): Statement {
 }
 
 function index(state: RewriteState, name: string): number {
-  const used = [...state.current.values()].filter((physical) =>
-    physical.startsWith(name),
-  ).length;
-
-  return used + 1;
+  // Count the renames this pass has already ISSUED for `name`, not the physical names that happen to start with
+  // it: `startsWith` counted `xy` while numbering `x`, so two variables could be given the same fresh name.
+  return (state.issued.get(name) ?? 0) + 1;
 }
 
 function renameExpr(
