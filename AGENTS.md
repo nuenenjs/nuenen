@@ -110,6 +110,18 @@ whose history records the failures these layers answer. The hooks, the mods and 
 - [`references/glossary-and-adrs.md`](references/glossary-and-adrs.md) says when each of them changes and how to write
   the change.
 
+## Agent skills
+
+### Issue tracker
+
+Issues, specs and wayfinder maps are committed Markdown files under `tracker/`. See
+[`references/issue-tracker.md`](references/issue-tracker.md); how wayfinder's ticket types run under the firewall is in
+[`references/agent-workflow.md`](references/agent-workflow.md), Wayfinder.
+
+### Domain docs
+
+Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`references/domain.md`](references/domain.md).
+
 ## Packages and notes
 
 - Name each npm package `@layzee/dijkstra-<name>`. Lars, 2026-11-21: "Packages should be named `@layzee/dijkstra-*` or
