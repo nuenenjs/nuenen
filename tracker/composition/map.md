@@ -33,6 +33,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - Input, not a decision: a Command Code session ran a five-candidate design arena on 2026-11-22 without oracle access.
   Its synthesis is `.scratch/arena/SYNTHESIS.md` (git-ignored; overlap
   check against the store: clean). Tickets weigh it as one proposal among others.
+- Also input, not a decision: by 07:00 local on 2026-11-22 the same Command Code session had 12 commits on its branch
+  `design/arena-proposals`, starting a calculus package, a solver-free checker, glossaries and an ADR. Tickets can
+  compare against it; merging it is Lars's call.
 - This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
 
 ## Decisions so far
@@ -42,6 +45,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
   production checks, a lint rule and sampled tests, but function predicates cannot be proved, and TypeScript cannot
   see a tagged template's text; the proof surface needs programs as data.
+- [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
+  data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
+  the solver is a 40 MB optional add-on that needs a cross-origin-isolated page in the browser.
 
 - [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
@@ -53,6 +59,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   check, repair), once the packages are known.
 - The toolchain decision itself (TypeScript version, ESLint version, test runner, browser testing, mutation testing,
   benchmarking), from the facts ticket "Toolchain facts" gathers.
+- Measuring the solver in a browser (load size and time on a cross-origin-isolated page), once a bundler and browser
+  testing are chosen.
 - How the packages are published and documented: `ATTRIBUTION.md`, README claims checked by `oracle-reviewer`, and
   versioning.
 - Whether derivations themselves become artifacts (a derivation ledger, a teaching tool), after the core

@@ -1,7 +1,7 @@
 # Spike: a weakest-precondition calculator and a solver
 
 Type: prototype
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Question
@@ -37,5 +37,18 @@ dependencies) and `run.ts`. Node.js 24.22.0, `z3-solver` 5.4.1 (MIT; the registr
 
 ### Browser half
 
-Not yet run. It needs a page served with cross-origin isolation headers (z3's Wasm build uses threads and
-`SharedArrayBuffer`) and a browser slot on the shared machine.
+Not run. What the package's README (5.4.1) states, read 2026-11-22: the browser build needs threads, so the page must
+have `SharedArrayBuffer`, which means serving it with cross-origin isolation headers (COOP and COEP); and its worker
+script `z3-built.js` must be loaded as its own script, not bundled. Running it needs a bundler this workspace does not
+have and a browser slot on the shared machine, which was held by other sessions at the time.
+
+## Answer
+
+Resolved 2026-11-22. In Node.js, measured: a solver-free representation of programs and predicates as data yields
+weakest preconditions and loop obligations that z3 proves or refutes in tens of milliseconds, and each refutation
+comes back as a concrete `bigint` state that the same representation's evaluator replays, ready to become a test. The
+spike's representation needed no dependency; the solver is a 40 MB optional add-on. In the browser, from the README
+and not measured: z3 runs only on a cross-origin-isolated page with its worker script served separately. Claude's
+inference: the solver belongs in an optional package with its own browser setup notes, and the core must decide and
+refute without it, which is what the Command Code session's solver-free decider on `design/arena-proposals` attempts.
+The browser measurement moves to the fog as a follow-up for the toolchain decision.
