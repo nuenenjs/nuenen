@@ -43,3 +43,6 @@ handled by the number model at the boundary.
 
 What changes for a consumer: an opt-in ESLint config; existing code with early returns or loop breaks fails it until
 the named relaxation is turned on.
+
+Lars, 2026-11-22, on "structured rules on by default with named opt-outs, as JSLint does": "2: OK". The rest of the
+proposal waits for his interview.

@@ -88,5 +88,8 @@ Node.js 26.13.0, with typescript-eslint's tsgo backend and TypeScript 7.1 beta a
 hand-back test reads the oracle store, absent in a worktree (`ENOENT` on the store folder); it needs a run in the main
 checkout.
 
-The recommendation stands, and the merge is mechanically easy; deciding it, and the lint default and nonlinear-term
-questions, is still Lars's.
+The recommendation stands, and the merge is mechanically easy; deciding it is still Lars's.
+
+Lars, 2026-11-22, on the two open rows: "2: OK" (lint: structured rules on by default with named opt-outs) and
+"3: OK" (nonlinear terms go to the solver with a time budget; a solver `unknown` stays `unknown`). Both reverse the
+branch's choice, so its `lint` presets and its `smt` emitter change when the branch is taken as the base.
