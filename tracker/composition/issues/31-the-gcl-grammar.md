@@ -1,7 +1,7 @@
 # The `gcl` grammar
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by:
 
 ## Decision brief
@@ -37,14 +37,18 @@ correction here names the body claim it retires. Both directions are listed unde
    departure from Dijkstra and Scholten, who let a range of true be left out (Ch.5).
 6. Binding power, tightest first: relations, then negation, then conjunction and disjunction on one level, then
    implication and consequence on one level, then equivalence, which is associative (_Predicate Calculus and Program
-   Semantics_ Ch.1 and Ch.5, stated). The grammar binds a boolean `!=` as a relation, a departure noted under the
-   grammar's rules. Gries ranks conjunction above disjunction (Ch.1, stated); ticket 8's bracket rule follows
-   Dijkstra and Scholten.
-7. The connectives are written as words: `and`, `or` and `not` are the word names Gries gives beside the symbols
-   (Ch.1), `and` and `or` are also Discipline's (Ch.2), and `cand` and `cor` are words in both (Discipline Ch.4 for
-   `cand`, Ch.16 and Ch.18 for `cor`; Gries §4.1). So `&&`, `||` and `!` are refused with the word to write, and in
-   JavaScript `&&` would mean `cand` anyway. `/` is exact division (Discipline Ch.8, stated); `div`, `mod`, `quot` and
-   `rem` are ticket 9's, "The number model".
+   Semantics_ Ch.1 and Ch.5, stated). EWD1300's table agrees on the connectives' levels and states outright that a mix
+   of conjunction and disjunction without parentheses is not well formed; it puts the prefix operators tightest, and
+   whether that lifts negation above the arithmetic relations is not in the consult, but for booleans `not (a = b)` and
+   `(not a) = b` have the same value (Claude's arithmetic). The grammar binds a boolean `!=` as a relation, a departure
+   noted under the grammar's rules. Gries ranks conjunction above disjunction (Ch.1, stated), and EWD835 does too while
+   advising against relying on it; ticket 8's bracket rule follows Dijkstra and Scholten and EWD1300. A chain of
+   implications needs brackets, after EWD1300, where Gries groups it to the left (Ch.1); a chain of equivalences reads
+   associatively, true when an even number of its operands are false (EWD835), not as a relation chain does.
+7. `cand` and `cor` are words in Discipline (Ch.4 for `cand`, Ch.16 and Ch.18 for `cor`) and Gries (§4.1); Meyer's
+   conjunction and disjunction that do not commute are the words `and then` and `or else` (p.48). `/` is exact
+   division (Discipline Ch.8, stated); `div`, `mod`, `quot` and `rem` are ticket 9's, "The number model". How `and`,
+   `or` and `not` are spelled is not settled: the store splits between words and symbols (row 6).
 8. Chained relations such as `0 <= i < n` appear in use in Discipline (Ch.17, Ch.19) and Gries (Ch.4, and expanded
    into conjunctions for arrays in Ch.5); neither states a general rule. Reading every chain as a conjunction is
    Claude's rule, consistent with that use.
@@ -59,61 +63,112 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What the decision turns on
 
-The books settle the structure and the connective words (item 7). The table shows where a JavaScript habit means
-something else in the calculus; the open rows are equivalence, the box and the books' symbols:
+The books settle the structure. The table shows where a JavaScript habit means something else in the calculus; the
+open rows are the connectives, equivalence, the box and the books' symbols:
 
-| Concept     | The books                | JavaScript habit | Prior art                                  | Proposed       | Hazard the proposal avoids                   |
-| ----------- | ------------------------ | ---------------- | ------------------------------------------ | -------------- | -------------------------------------------- |
-| conjunction | a symbol, or the word    | `&&`             | `&&` (Dafny, Boogie), `&` strict (DTU)     | `and`          | `&&` stops early, which is `cand`, not `and` |
-| equality    | `=`                      | `===`, `==`      | `==` (Dafny), `=` (DTU, Guabao)            | `=`            | `==` is loose in JavaScript                  |
-| equivalence | a symbol, or `=` (Gries) | none             | `<==>` (Dafny, Boogie, ACSL)               | `<==>`         | none; prior art agrees                       |
-| the box     | a small box symbol       | none             | `[]` (DTU, TLA+), `\|` (Guabao)            | `[]`           | `\|` reads as JavaScript's or                |
-| remainder   | `mod`                    | `%`              | `%` Euclidean (Dafny), truncating (ACSL)   | `mod` or `rem` | `%` means a different thing in each tool     |
-| symbols     | non-ASCII                | ASCII            | ASCII only (Dafny, after dropping Unicode) | ASCII only     | two spellings for each symbol                |
+| Concept     | The store                                                                                                                    | JavaScript habit | Prior art                                  | Proposed       | Hazard the proposal avoids                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------ | -------------- | -------------------------------------------- |
+| conjunction | the word (Discipline, manuscripts until 1980, Meyer), a symbol with a word name (Gries), or a symbol (manuscripts from 1982) | `&&`             | `&&` (Dafny, Boogie), `&` strict (DTU)     | `and`          | `&&` stops early, which is `cand`, not `and` |
+| equality    | `=`                                                                                                                          | `===`, `==`      | `==` (Dafny), `=` (DTU, Guabao)            | `=`            | `==` is loose in JavaScript                  |
+| equivalence | a symbol (EWD1300; Discipline at times), or `=` (Gries, Discipline usually, EWD813, EWD816)                                  | none             | `<==>` (Dafny, Boogie, ACSL)               | `<==>`         | `=` at two binding levels                    |
+| the box     | a small box symbol                                                                                                           | none             | `[]` (DTU, TLA+), `\|` (Guabao)            | `[]`           | `\|` reads as JavaScript's or                |
+| remainder   | `mod`                                                                                                                        | `%`              | `%` Euclidean (Dafny), truncating (ACSL)   | `mod` or `rem` | `%` means a different thing in each tool     |
+| symbols     | non-ASCII in the books; C's ASCII operators in Rosenblum                                                                     | ASCII            | ASCII only (Dafny, after dropping Unicode) | ASCII only     | two spellings for each symbol                |
 
 ### What each source gives
 
-| Source                                             | Position                                                                              | Gated             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------- |
-| _A Discipline of Programming_                      | Keywords, box, `:=`, `begin` blocks, braces, `A`/`E`/`N` quantifiers, `cand`, `/`     | pass, third gate  |
-| _Predicate Calculus and Program Semantics_         | Binding powers, quantifier form, `if`/`fi` and `do`/`od`; no `cand`, no `div`         | pass, fourth gate |
-| _The Science of Programming_                       | Keywords, word names, `cand`/`cor`, floor division, invariant and bound before a loop | pass, fifth gate  |
-| Prior art, 12 tools (web and one local clone)      | ASCII spellings, Unicode, spec-statement forms, tagged-template holes                 | No                |
-| Spike `.scratch/spikes/31-gcl-grammar/` (measured) | The grammar parses, positions point at the operator, one parse per call site          | No                |
+| Source                                                           | Position                                                                                                                                                                              | Gated              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| _A Discipline of Programming_                                    | Keywords, box, `:=`, `begin` blocks, braces, `A`/`E`/`N` quantifiers, `cand`, `/`                                                                                                     | pass, fifth gate   |
+| _Predicate Calculus and Program Semantics_                       | Binding powers, quantifier form, `if`/`fi` and `do`/`od`; no `cand`, no `div`                                                                                                         | pass, fifth gate   |
+| _The Science of Programming_                                     | Keywords, word names, `cand`/`cor`, floor division, invariant and bound before a loop                                                                                                 | pass, seventh gate |
+| Dijkstra, EWD manuscripts                                        | Symbols over words (EWD667), in use from 1982, words before; EWD1300's binding table, bracket rule and bracketed implication chains; equivalence associative, read by parity (EWD835) | pass, fourth gate  |
+| Meyer, _Applying "Design by Contract"_                           | `implies`, `and then`, `or else`, `not` as words; no quantifiers; deferred features and the short form                                                                                | pass, third gate   |
+| Rosenblum, _A Practical Approach to Programming With Assertions_ | The host language's own operators; `some` and `all` quantifiers; assertions in marked comments                                                                                        | pass, second gate  |
+| Hoare, _Hints on Programming Language Design_                    | A language small enough to learn whole; errors located exactly; strict checks at interfaces, no coercion; silent on connective spelling and character sets                            | pass, second gate  |
+| Prior art, 12 tools (web and one local clone)                    | ASCII spellings, Unicode, spec-statement forms, tagged-template holes                                                                                                                 | No                 |
+| Spike `.scratch/spikes/31-gcl-grammar/` (measured)               | The grammar parses, positions point at the operator, one parse per call site                                                                                                          | No                 |
 
-The store falls short on four points, which are this project's own and where prior art was the input: the ASCII
-spellings, Unicode, the specification statement (no book in the store gives one formal semantics as a statement;
-Gries lets a command-comment carry a semi-formal precondition and postcondition, Ch.6 and Ch.22) and how a schema
-meets a hole.
+After both rounds the store still falls short on four points, which are this project's own and where prior art was
+the input: the ASCII spellings (no entry takes up a character set as such; Gries offers his word names partly so a
+connective can be typed where its glyph is missing, Ch.1; Rosenblum writes C's operators, as C does), Unicode (EWD737,
+EWD1300 and _Hints_ bear on it, and Gries's symbol-and-name pairs are the nearest any entry comes to two spellings), the specification statement (no entry gives one a syntax or a formal
+semantics; Gries lets a command-comment carry a semi-formal precondition and postcondition, Ch.6 and Ch.22) and how a
+schema meets a hole (EWD418, EWD472 and _Hints_ bear on it only through the oracle's inference).
 
 ### What only Lars can decide
 
 1. **Implication, consequence, equivalence, the box and the quantifiers in ASCII**: (a) `==>`, `<==` and `<==>`
    (Dafny, Boogie), `[]` for the box (the DTU toolkit, TLA+), and `forall`, `exists`, `count`, `sum`, `prod`
-   (Dafny, Boogie, Why3), with `==` refused; (b) Gries's word name `imp` for implication (Ch.1) and his equality
-   word for equivalence, with `<==` for consequence, which no book names in a word. Recommendation: (a), one family
-   of arrows for all three. It departs from Lars's order of authority for implication and equivalence, where Gries
-   holds a word for each, so it needs his yes.
-   The books print the box and the quantifier letters as symbols; their letters `A`, `E`, `N` would collide with
-   variable names.
+   (Dafny, Boogie, Why3), with `==` refused; (b) a word for implication, Gries's `imp` (Ch.1) or Meyer's `implies`
+   (pp.44-45), equality for equivalence as Gries, EWD813 and EWD816 spell it and Discipline usually does (it writes
+   a double arrow for equivalence in Ch.16 and Ch.25), and `<==` for
+   consequence, which no entry names in a word. Recommendation: (a), one family of arrows for all three. Discipline
+   and EWD418 write an arrow for implication beside words for conjunction and disjunction, and the later manuscripts a
+   symbol, so the store backs an arrow as well as a word; for equivalence, EWD1300 writes a sign of its own, and (b)
+   would give `=` two binding levels, a relation's and the loosest, an overloading that is not free of ambiguity, the
+   condition EWD1300 gives for one it keeps (Claude's inference). It departs from Gries's and Meyer's word for
+   implication and from the equality spelling of equivalence in Gries, EWD813 and EWD816, and usually in Discipline,
+   so it needs
+   Lars's yes. The books print the box and the quantifier letters as symbols;
+   their letters `A`, `E`, `N` would collide with variable names.
 2. **Unicode**: (a) ASCII only, the books' symbols refused with the ASCII form named; (b) both accepted, as Boogie
    does; (c) Unicode as the main form, as Guabao does. Recommendation: (a). Dafny accepted Unicode once and dropped
-   it; accepting Unicode later is a minor release, dropping it a breaking one.
+   it; accepting Unicode later is a minor release, dropping it a breaking one. That the store leans the same way is
+   Claude's reading, and it settles nothing: EWD737 finds separate glyphs for the two quantifiers linked by negation
+   wasteful, though it tolerates some redundancy for brevity and concerns symbols for related concepts, not two
+   spellings of one; EWD1300 keeps an overloading because no ambiguity followed; and _Hints_ asks for a language small
+   enough to learn whole with no feature added for symmetry, which the oracle reads as against synonyms (§2, §3.1). Gries
+   gives every connective a symbol and a word name, the name partly for typing without the glyph (Ch.1); that two
+   spellings with separate roles lean against a single spelling is possible, and Claude reads them as a print form
+   and a typed form rather than two forms accepted in one text.
 3. **The specification statement**: (a) `x, y: [ pre, post ]`, the frame first, as in Morgan's refinement calculus;
    (b) a hole-like bracket such as Guabao's `[! !]`, with pre and post taken from the assertions around it.
    Recommendation: (a), since the builder holds a pre and post of its own and a frame names what it may change; the
    form is labelled this project's own. Gries's semi-formal command-comment, which names the fixed variables, a
-   precondition and a postcondition (Ch.6, Ch.22), is the nearest thing in the books and fits (a).
+   precondition and a postcondition (Ch.6, Ch.22), is the nearest thing in the books and fits (a). No manuscript
+   gives the statement a syntax: unwritten parts are informal quoted phrases and ellipses (EWD413, EWD418, EWD472),
+   and EWD550 designs callers against a component known only by its postcondition, the use (a) serves (Claude's
+   reading). Meyer's deferred feature and short form state a routine by its assertions alone, at the level of a
+   routine, not a statement (pp.46-47).
 4. **A user's schema on a hole**: (a) only the notation's own kind checks, published as Standard Schema objects;
    (b) (a), plus a `checked(schema, value)` wrapper for a hole that needs the user's schema; (c) a schema map on the
    tag. Recommendation: (b). No tag in the prior art validates holes with a user schema; Lit's `css` restricts hole
-   kinds and names the escape it offers, which (b) mirrors.
+   kinds and names the escape it offers, which (b) mirrors. No entry covers holes. EWD418 and EWD472 substitute an
+   expression in parentheses, which a value hole meets by standing as one node in the tree (the oracle infers that a
+   splice should be parenthesised; carrying it to holes is Claude's). _Hints_ asks for strict checks at interfaces
+   and no automatic coercion (§2, §3.2, §10, §11), which the oracle reads as checking each inserted value's kind at
+   the boundary: that is (a)'s kind check, and fits refusing a `number` rather than converting it (Claude's
+   application; the refusal itself is ticket 9's).
 5. **The store**: (a) proceed on the current store; (b) curate Carroll Morgan's _Programming from Specifications_
    (2nd edition), which its author offers for private study on his Oxford page, for the specification statement's
    rules. Recommendation: (a) for this ticket, since the notation is a name and free to use; (b) when a ticket
-   defines the statement's refinement rules.
+   defines the statement's refinement rules. The second round found no syntax for the statement in the manuscripts,
+   Meyer, Rosenblum or _Hints_, so the verdict stands.
+6. **The spelling of conjunction, disjunction and negation.** The store splits. Words: Gries's word names beside his
+   symbols (Ch.1),
+   Discipline's words (Ch.2 for conjunction and disjunction, Ch.4 for a negation word other than `not`), the
+   manuscripts until 1980 (EWD372, EWD413, EWD418, EWD472, EWD550, EWD737), and
+   Meyer's `not` with his `and then`, `or else` and `implies` (pp.44-45, pp.47-48). Symbols: EWD667 prefers formal
+   symbols to words, and from 1982 the manuscripts write them (EWD813, EWD816, EWD835, EWD1300); Rosenblum reuses the
+   host language's operators (§II-A). Options: (a) `and`, `or`, `not`, with `&&`, `||` and `!` refused and the word
+   named; (b) the host language's operators, as Rosenblum's tool reuses C's: `&&`, `||` and `!` (also Dafny, Boogie,
+   ACSL, LemmaScript), which in JavaScript stop early and so would have to mean `cand` and `cor`, leaving strict
+   conjunction and disjunction without a spelling; (c) the DTU toolkit's strict `&` and `|`, with `&&` and `||` for
+   the conditional forms and `!` for negation (B also writes `&` for conjunction), though `&` and `|` work on bits in
+   JavaScript; (d) `/\`, `\/` and `~`, the ASCII shapes nearest the books' wedge and vee (TLA+; Why3's logic has the
+   first two, with `not`), which needs the rule against backslashes lifted. `cand` and `cor` stay words except under
+   (b) and (c), which spell them `&&` and `||`. Recommendation: (a). The symbols the store prefers are the printed
+   glyphs, which row 2 recommends refusing; the one ASCII family the store holds is Rosenblum's reuse of C's
+   operators, which is (b); and the words have Discipline, the early manuscripts and Meyer behind them, with Gries in
+   part, since he prints symbols but gives word names partly for typing where a glyph is missing (Ch.1), the case of
+   ASCII source. Each ASCII family carries a JavaScript meaning
+   that crosses the calculus's line between `and` and `cand`: `&&` and `||` stop early, and `&` and `|` work on bits.
+   Reading EWD667 as an argument against natural language as program text, not against keywords with fixed rules, is
+   Claude's inference, so (a) departs from Dijkstra's later practice and needs Lars's yes.
 
-Round table: every row is independent, so all five are round 1.
+Round table: every row is independent, so all six are round 1. Rows 1 and 6 read best together: (a) in both gives the
+mix Discipline and EWD418 use, words for conjunction and disjunction with an arrow for implication.
 
 ### What belongs to other tickets
 
@@ -124,7 +179,8 @@ Round table: every row is independent, so all five are round 1.
 
 ## Errata
 
-All from the `oracle-reviewer` gates of 2026-11-23; the commit that records them is the one adding this index.
+The lines up to the Gries gate come from the `oracle-reviewer` gates of 2026-11-23, recorded in the commit that added
+this index; each later line names its commit.
 
 - Brief item 3 and the Discipline consult: Discipline asks for at least one guarded command and gives the empty set's
   meaning only as a conditional aside (Ch.4); Gries allows the empty set, and Dijkstra and Scholten show only an empty
@@ -155,6 +211,30 @@ All from the `oracle-reviewer` gates of 2026-11-23; the commit that records them
 - Brief row 1: "no book names equivalence in a word" is withdrawn; Gries's Ch.1 equality word serves as his
   equivalence, so option (a) departs from his words for equivalence as well as implication (Gries gate of
   2026-11-23).
+- Brief item 7 and "What the decision turns on": the spelling of `and`, `or` and `not` is no longer settled; the store
+  splits between words (Discipline, the manuscripts until 1980, Meyer, and Gries's names beside his symbols) and symbols (EWD667, the manuscripts
+  from 1982), with Rosenblum reusing the host's operators, and it is now row 6. Commit: the second consult round of
+  ticket 31.
+- Row 1: Meyer's `implies` joins Gries's `imp` behind a word for implication; Discipline and EWD418 back an arrow
+  beside words; the equality spelling of equivalence (Gries, EWD813, EWD816, and Discipline usually, which also writes
+  a double arrow in Ch.16 and Ch.25) is named as what (a) departs from, and EWD1300 writes a sign of its own. Commit: the second consult round of ticket 31.
+- The grammar's rule on chains of implications (brief item 6; body, Rules): a second `==>` or `<==` still needs
+  brackets, now after EWD1300, which avoids the unbracketed chain, with Gries's left grouping no longer the reason.
+  Commit: the second consult round of ticket 31.
+- The grammar's rule on chains of equivalences (brief item 6; body, Rules): a chain reads associatively, true when an
+  even number of its operands are false (EWD835), not as the conjunction of neighbouring pairs; now declared. Commit:
+  the second consult round of ticket 31.
+- Brief item 6 and the `!=` departure: EWD1300 agrees on the connectives' levels and states ticket 8's bracket rule;
+  EWD835 places inequivalence beside equivalence. Commit: the second consult round of ticket 31.
+- Rows 2, 3 and 4: Claude reads EWD737, EWD1300 and _Hints_ as leaning towards one spelling, and so towards ASCII
+  only, which settles nothing; no entry gives
+  the specification statement a syntax (EWD413, EWD418, EWD472, EWD550, Meyer pp.46-47); EWD418, EWD472 and _Hints_
+  bear on holes by inference. Recommendations unchanged. Commit: the second consult round of ticket 31.
+- "The store falls short" and the sources table: four entries added, and the shortfall scoped after both rounds.
+  Commit: the second consult round of ticket 31.
+- Rows 2 and 6 and "The store falls short": Gries prints symbols and gives word names beside them, partly for typing
+  without the glyph (Ch.1), so he backs words in part, and "no entry takes up a character set" is narrowed. Commit: the
+  second consult round of ticket 31.
 
 ## Question
 
@@ -254,6 +334,137 @@ damaged. Stated means the book says it; inferred means the oracle worked it out.
   below it, and the comment may take a semi-formal form naming the fixed variables, a precondition and a
   postcondition (Ch.6, Ch.22, stated; the gate of 2026-11-23).
 
+### Second round, per question (2026-11-23)
+
+Lars, 2026-11-23: "Release all tickets, the re-claim them one-by-one. For each question, ensure that the oracle and
+optionally prior art has been consulted before asking me." Four entries the first round left unasked each took the
+five questions behind the brief's rows: how implication, consequence, equivalence, the box and the quantifiers are
+spelled, and whether as symbols or words; ASCII against the books' symbols, and two spellings of one symbol; the
+specification statement; holes; anything else on how a notation should be designed. Condensed in Claude's words, with
+each oracle's stated and inferred marks kept.
+
+**Dijkstra, EWD manuscripts** (all 18 read in full; confidence 85). Cited by number below, besides those titled where
+they appear: EWD372: A simple axiomatic basis for programming language constructs, 1973; EWD413: The formal treatment
+of some small examples, c. 1974; EWD418: Guarded commands, non-determinacy and a calculus for the derivation of
+programs, 1973 (the store's catalogue year; the copy in the store is signed in 1974, per the gate of 2026-11-23), and EWD472, its 1975 journal version; EWD813: About predicate transformers in general, 1982; EWD816:
+Weakest preconditions, liberal and not, 1982; EWD835: Lecture notes "Predicate transformers" (Draft), 1982. EWD813 and
+EWD816 are Dijkstra's with Scholten.
+
+- Symbols or words, stated: EWD667: On the foolishness of "natural language programming", c. 1978, argues for formal
+  symbols, whose few rules of manipulation keep nonsense out, observes that mathematics moved forward once it gave up
+  verbal styles, and faults a 1977 report for avoiding the usual logical symbols in the name of clarity. EWD1300: The
+  notational conventions I adopted, and why, 2000: calculating with uninterpreted formulae needs a formalism free of
+  ambiguity.
+- His own practice, stated: until 1980 the manuscripts write the connectives as bold words (EWD372, EWD413, EWD418,
+  EWD472, EWD550, EWD737), and the quantifiers as capital letters in four of them (EWD372, EWD413, EWD550, EWD737),
+  where EWD418 and EWD472 write logic symbols (the gate of 2026-11-23); EWD418 already pairs an arrow for implication with
+  words for conjunction and disjunction. From 1982 negation, conjunction, disjunction, implication and equivalence are
+  symbols (EWD813, EWD816, EWD835, EWD1300).
+- Binding power, EWD1300, stated, tightest first: the prefix operators, negation among them, with relational converse;
+  relational composition, written with a semicolon; conjunction and disjunction together; implication and consequence
+  together; equivalence. A formula mixing conjunction and disjunction without parentheses is not well formed, and he
+  does not write a chain of implications without parentheses, although a priority rule could resolve one. EWD835 ranks
+  conjunction above disjunction but advises against relying on that, and places inequivalence beside equivalence.
+- Implication, EWD835, stated: neither symmetric nor associative, and so awkward to calculate with; it is used where
+  its asymmetry helps, and equivalence is preferred wherever it holds.
+- Equivalence, stated: EWD813 and EWD816 join predicates with equality and its negation,
+  with square brackets for "in every state", and EWD816 favours steps of equality. EWD1300 writes the equivalence sign
+  and treats it as equality on booleans. EWD835: equivalence is symmetric and associative, and a chain of operands is
+  true exactly when an even number of them are false. Its proofs stack expressions with a relation and a hint in braces
+  between each neighbouring pair.
+- Guarded commands, EWD418 and EWD472, stated: a guard, an arrow and a guarded list joined by semicolons; the box
+  between commands; the commands' order in the text carries no meaning; `if` ... `fi` and `do` ... `od`. The grammar
+  rules out an empty set, which would act as abort and as skip if admitted.
+- Quantifiers, EWD1300, stated: angle brackets around the operator, the dummies separated by commas, a colon, the
+  range, a colon and the term, for sum, product, the universal and the existential quantifier, with arrows up and down
+  for supremum and infimum; when the range is understood the two colons stand together. The aims are a dummy without
+  ambiguity, a visible scope and the range always in one place; the move from parentheses to angle brackets is called
+  a large gain, and types stay outside the quantifier. Earlier manuscripts put the form in parentheses with a capital
+  letter.
+- ASCII and two spellings: no manuscript takes them up. EWD835 asks that the conjunction and disjunction glyphs be
+  drawn so they cannot be taken for letters. EWD1300 accepts overloading where it causes no ambiguity. EWD737: A
+  notational alternative for quantification, 1980, finds a separate special character for each of the two quantifiers
+  wasteful when negation links them, allows some redundancy for brevity, and warns against stacking notational
+  devices. The oracle's inference: the typed manuscripts used letters in place of the printed symbols, which EWD418
+  and EWD472 do not bear out (the gate of 2026-11-23), and none weighs two spellings of one symbol.
+- Specification statement, stated: none in any manuscript. Program skeletons hold informal phrases in quotes and
+  ellipses where parts are still missing (EWD413, EWD418, EWD472); EWD550: A more formal treatment of a less simple
+  example, 1976, designs callers against a component known only by its postcondition.
+- Holes: not covered. EWD418 and EWD472 substitute an expression in parentheses; that whatever is spliced in should be
+  parenthesised is the oracle's inference. EWD835 substitutes through a fresh variable, and keeps formulas total with
+  a definedness predicate and with `cand` and `cor`.
+- Notation design, EWD1300, stated: keep only the priority rules used often enough to be known; leave a new operator
+  in parentheses until use earns it a binding power; give the loosest operator the largest symbol and the widest
+  spacing; new infix operators only with associativity; shorten texts by structure, not by hidden operators. EWD835: a
+  name for something used once gains nothing, and indentation should not decide nesting.
+
+**Meyer, _Applying "Design by Contract"_** (read in full; confidence 85; cited by page).
+
+- pp.44-45, stated: implication is the keyword `implies`. p.48: `and then` and `or else` are the words for the
+  conjunction and disjunction that do not commute. p.45 and p.47: `not` is a word. p.42: semicolons between an assertion's clauses
+  act as conjunction and keep each clause separate for reporting.
+- Equivalence: not covered; `=` and `/=` compare values only.
+- Quantifiers, p.45 sidebar, stated: none; a call to a boolean function stands in for one, and a first-order
+  sublanguage was judged not essential.
+- Character set: not stated; every operator shown is ASCII, so ASCII only is the oracle's inference.
+- Placement, p.42 and p.45, stated: `require` before the body and `ensure` after it, a clause left out meaning true,
+  and a class invariant clause. p.45: assertions may call functions, which must leave the state unchanged; the article
+  gives this as a principle and does not say it is enforced.
+- Specification statement, p.47, stated: a deferred feature is specified and left unimplemented for a descendant to
+  supply; no construct stands for an unwritten part inside a body, though several figures (pp.41-43) fill missing body
+  code with informal phrases between ellipses, as the manuscripts do (the gate of 2026-11-23). p.46: the short form
+  shows headers and assertions without bodies.
+
+**Rosenblum, _A Practical Approach to Programming With Assertions_** (read in full; confidence 85).
+
+- §II-A, stated: an assertion is a C expression, with C's own boolean operators and comparisons; the tool adds only
+  the quantifier keywords `some` and `all`, whose head follows C's `for` loop, and an `in` operator for a value on
+  entry. Assignment, increment and decrement may not appear inside an assertion. §V, stated: the specification language's
+  small size suits C's simplicity, as Anna's size follows from Ada's richness.
+- Implication and equivalence: not covered; §III-B.3 writes a conditional claim as a disjunction with the condition
+  negated.
+- Character set: not covered; ASCII with one spelling each is the oracle's inference.
+- Embedding, §II-A, stated: assertions sit in specially marked comments, under the keywords `assume`, `promise`,
+  `return` and `assert`; parse errors are not covered. Holes: assertions name program variables directly, with no
+  splicing. Specification statement: not covered.
+
+**Hoare, _Hints on Programming Language Design_** (read in full; confidence 85).
+
+- Not covered: how connectives are spelled, character sets, two spellings, how to design precedence, embedding,
+  placeholders. §6 does treat operators: it favours extending the meaning of existing operators, overloading, over
+  adding syntax, and proposes notations for updating large structures (the gate of 2026-11-23).
+- §1, stated: a familiar notation is worth having but ranks below other properties. §6: arithmetic expressions earn
+  their place by the structure they show (independent parts, narrow interfaces, structure in view), more deeply than
+  by familiarity.
+- §2 and §3.1, stated: a language small enough to learn whole, and no feature added only for symmetry; that this
+  argues against synonyms is the oracle's inference. §3.5: reading comes before ease of writing; no defaults and no
+  abbreviations.
+- §5 (its heading lost in the conversion), stated: a sound syntactic frame locates errors exactly and lets recovery
+  stay clean. Its one verdict on redundancy concerns a labelled closing keyword: harmful when it silently closes open
+  structures, useful if it only checked the nesting; a general rule on redundancy drawn from that is the oracle's
+  inference (the gate of 2026-11-23).
+- §2, §3.2, §10 and §11, stated: security; checks kept on in production; strict checks at interfaces; declared types;
+  no automatic coercion. For holes, the oracle infers: check each inserted value's kind at the boundary and never
+  coerce it.
+- §12, stated: a simple proof rule is the best credential a feature can earn.
+
+What the second round changes (Claude's reading):
+
+- The connectives' spelling is no longer settled. Discipline, the manuscripts until 1980 and Meyer write words, and
+  Gries gives word names beside his symbols, partly for typing (Ch.1);
+  EWD667 prefers symbols and the manuscripts from 1982 write them; Rosenblum reuses the host language's operators. It
+  becomes row 6 of the brief.
+- Row 1 gains Meyer's `implies` beside Gries's `imp` for a word, and Discipline and EWD418 for an arrow beside words.
+  For equivalence, Gries, EWD813 and EWD816 spell it as equality, and Discipline usually does, which option (a) departs from; EWD1300
+  writes a sign of its own.
+- A chain of implications still needs brackets, now because EWD1300 avoids the unbracketed chain; a chain of
+  equivalences keeps its associative reading, now declared with EWD835's parity reading.
+- EWD1300's binding table agrees with Dijkstra and Scholten on the connectives' levels and states ticket 8's bracket
+  rule outright.
+- Rows 2, 3 and 4 keep their recommendations: Claude reads EWD737, EWD1300 and _Hints_ as leaning towards one
+  spelling, and so towards ASCII only, which settles nothing; no entry gives a specification statement a syntax; the parenthesised substitution of EWD418 and EWD472 and
+  _Hints_' checks at interfaces fit value holes with a kind check, by the oracle's inference.
+
 ## Prior art (2026-11-23)
 
 Lars, 2026-11-23, on ticket 29's TypeScript syntax: "For the TypeScript syntax, consult prior art." The coordinator
@@ -316,23 +527,23 @@ reference manual, section 2.1 and its note on `&&` and `||`, and Guabao's overvi
 - **LemmaScript** (local clone `midspiral/LemmaScript`, `SPEC.md`): ASCII `==>` and `<==>`,
   `forall(x, P)` as a call, specifications in comments.
 
-Per row, against the books:
+Per row, against the store:
 
-| Row                             | Books                                                        | Prior art                                                                                                    | Effect on the recommendation                                                                         |
-| ------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Construct keywords              | `if ... fi`, `do ... od`, `begin ... end`                    | braces in the verifiers; keyword pairs in Guabao, DTU, Promela                                               | none: the books settle it                                                                            |
-| Assignment                      | `:=`                                                         | `:=` almost everywhere; `<-` in WhyML                                                                        | none: the books settle it                                                                            |
-| Quantifier layout, binding      | dummy, range, term; Dijkstra and Scholten Ch.5               | `forall x :: P` in the verifiers; Guabao keeps the books' layout                                             | none: the books settle it, except the required range and the level of `!=`, which are this project's |
-| Connective and box spelling     | words in Discipline; symbols with word names in Gries (Ch.1) | `&&`, `\|\|`, `!`, `==>`, `<==>`; `[]` in DTU and TLA+; Dafny and Boogie refuse mixed `&&`/`\|\|`            | supports `==>`, `<==`, `<==>` and `[]`; the words stay, because `&&` means `cand` in JavaScript      |
-| Unicode                         | the books print symbols                                      | ASCII only in Dafny (after dropping Unicode), Why3, Promela; both in Boogie; Unicode first in Guabao         | supports ASCII only                                                                                  |
-| Invariant and variant placement | braces before the loop (Gries)                               | braces before the loop in Guabao and ACSL; clauses on the loop in Dafny, WhyML                               | changed: from after `do` to before it                                                                |
-| Specification statement         | Gries's semi-formal command-comment                          | Morgan's frame and bracket form; Guabao's `[! !]`; Dafny's `:\|`                                             | supports the frame form                                                                              |
-| Schema on a hole                | none                                                         | holes as values (postgres.js); restricted hole kinds with a named escape (Lit `css`); none use a user schema | supports value holes and the wrapper                                                                 |
-| Parse once, lint                | none                                                         | `WeakMap` on the strings array (Lit); an ESLint rule by tag name (SafeQL)                                    | supports the design as written                                                                       |
+| Row                             | Store                                                                                                                                                                               | Prior art                                                                                                                                                  | Effect on the recommendation                                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Construct keywords              | `if ... fi`, `do ... od`, `begin ... end`                                                                                                                                           | braces in the verifiers; keyword pairs in Guabao, DTU, Promela                                                                                             | none: the books settle it                                                                                                             |
+| Assignment                      | `:=`                                                                                                                                                                                | `:=` almost everywhere; `<-` in WhyML                                                                                                                      | none: the books settle it                                                                                                             |
+| Quantifier layout, binding      | dummy, range, term; Dijkstra and Scholten Ch.5                                                                                                                                      | `forall x :: P` in the verifiers; Guabao keeps the books' layout                                                                                           | none: the books settle it, except the required range and the level of `!=`, which are this project's                                  |
+| Connective and box spelling     | words in Discipline, Gries's word names (Ch.1), the manuscripts until 1980 and Meyer; symbols in the manuscripts from 1982 (EWD667 prefers them); the host's operators in Rosenblum | `&&`, `\|\|`, `!`, `==>`, `<==>`; `&` and `\|` strict in DTU; `/\`, `\/` in TLA+ and Why3; `[]` in DTU and TLA+; Dafny and Boogie refuse mixed `&&`/`\|\|` | supports `==>`, `<==`, `<==>` and `[]`; the connectives' spelling is row 6, words recommended because `&&` means `cand` in JavaScript |
+| Unicode                         | the books print symbols; EWD737, EWD1300 and _Hints_ bear on it, read by Claude as leaning towards one spelling; EWD737 tolerates some redundancy                                   | ASCII only in Dafny (after dropping Unicode), Why3, Promela; both in Boogie; Unicode first in Guabao                                                       | supports ASCII only                                                                                                                   |
+| Invariant and variant placement | braces before the loop (Gries)                                                                                                                                                      | braces before the loop in Guabao and ACSL; clauses on the loop in Dafny, WhyML                                                                             | changed: from after `do` to before it                                                                                                 |
+| Specification statement         | Gries's semi-formal command-comment; informal placeholders (EWD413, EWD418, EWD472); EWD550's component known by its postcondition; Meyer's deferred features                       | Morgan's frame and bracket form; Guabao's `[! !]`; Dafny's `:\|`                                                                                           | supports the frame form                                                                                                               |
+| Schema on a hole                | none directly; parenthesised substitution (EWD418, EWD472); strict checks at interfaces, no coercion (_Hints_)                                                                      | holes as values (postgres.js); restricted hole kinds with a named escape (Lit `css`); none use a user schema                                               | supports value holes and the wrapper                                                                                                  |
+| Parse once, lint                | none                                                                                                                                                                                | `WeakMap` on the strings array (Lit); an ESLint rule by tag name (SafeQL)                                                                                  | supports the design as written                                                                                                        |
 
 ## Answer (proposed)
 
-Prepared by Claude from the three consults, the prior art and the spike. It is public vocabulary, so it waits for
+Prepared by Claude from the consults of both rounds, the prior art and the spike. It is public vocabulary, so it waits for
 Lars. The grammar is this project's own text. Where a choice follows a book, the citation is given; where it follows
 prior art, the tool is named; the rest is Claude's design.
 
@@ -376,14 +587,22 @@ quantifier     = "forall" | "exists" | "count" | "sum" | "prod" ;
 Rules the EBNF does not show:
 
 - **One connective per chain.** A chain of `and`, `or`, `cand` and `cor` uses one of them; any mix needs brackets
-  (ticket 8's rule, extended to `cand` and `cor` by Claude; Dafny and Boogie refuse a mix of `&&` and `||` the same
-  way). `==>` and `<==` take one use per level: a second one needs brackets, because Gries groups a chain of
-  implications to the left (Ch.1, stated), against the common convention. `<==>` chains freely, since it is
-  associative (_Predicate Calculus and Program Semantics_ Ch.5, stated).
+  (ticket 8's rule, which EWD1300 states for conjunction and disjunction; extended to `cand` and `cor` by Claude, in
+  line with EWD1300's advice to leave an operator bracketed until use earns it a binding power; Dafny and Boogie refuse
+  a mix of `&&` and `||` the same way).
+- **No chain of implications.** `==>` and `<==` take one use per level: a second one needs brackets. EWD1300 does not
+  write such a chain without parentheses, though a priority rule could settle it; Gries groups it to the left (Ch.1,
+  stated), where LemmaScript groups `==>` to the right. The grammar follows EWD1300's stricter reading, so no grouping
+  is assumed.
+- **A chain of equivalences is associative.** `<==>` chains without brackets, since equivalence is associative
+  (_Predicate Calculus and Program Semantics_ Ch.5; EWD835, stated). Such a chain is true exactly when an even number
+  of its operands are false (EWD835, stated); it is not read as the conjunction of neighbouring pairs, as a relation
+  chain is, so `a <==> b <==> c` differs from `a <==> b and b <==> c`. The notation's docs declare the difference
+  (Claude's design).
 - **A relation chain points one way.** All of `<` and `<=`, all of `>` and `>=`, or all `=`; it reads as the
   conjunction of neighbouring pairs. `!=` does not chain. Between booleans, `!=` gives the negated equivalence's value but binds as a relation,
   tighter than every connective; the book gives the negated equivalence the loosest level, beside equivalence
-  (_Predicate Calculus and Program Semantics_ Ch.5, stated). This departure is Claude's design: it keeps one `!=`
+  (_Predicate Calculus and Program Semantics_ Ch.5, stated), and EWD835 places it there too. This departure is Claude's design: it keeps one `!=`
   for integers and booleans, and `not (a <==> b)` writes the loose form.
 - **A repetition carries its invariant and variant** in labelled braces immediately before `do`, invariant first
   (placement and order: Gries Ch.11 and Ch.22, stated, as advice on style). Requiring both is this project's rule (ticket 8);
@@ -401,7 +620,7 @@ Rules the EBNF does not show:
   no separator; one rule for every statement is Claude's choice.
 - **Tokens.** An integer is decimal digits with no suffix and no sign. A name is an ASCII letter or `_`, then letters,
   digits and `_`, and is not a keyword. Whitespace and line breaks are free. There are no comments.
-- **Refused forms**, each with the form to write: `&&`, `||`, `!`, `==`, `%`, an integer with a suffix such as `5n`,
+- **Refused forms**, each with the form to write: `&&`, `||`, `!` (under row 6's recommendation), `==`, `%`, an integer with a suffix such as `5n`,
   any backslash, and any non-ASCII character.
 - **Meaning of the operators.** `/` is exact division, with the obligation that the divisor divides the dividend
   (Discipline Ch.8, stated). `div` and `mod` are Euclidean and `quot` and `rem` truncate (ticket 9); Gries's floor
@@ -412,7 +631,7 @@ Rules the EBNF does not show:
 
 ### Unicode
 
-ASCII only in the first version. The books' symbols (the arrow U+2192, the box U+25A1, the wedge and vee U+2227 and
+ASCII only in the first version. The symbols the store's entries print, taken together and not each in every entry (the arrow U+2192, the box U+25A1, the wedge and vee U+2227 and
 U+2228, negation U+00AC, the double arrows U+21D2 and U+21D0, equivalence U+2261, U+2260, U+2264 and U+2265, the
 quantifier letters U+2200 and U+2203) are refused with the ASCII form named. Accepting them later is additive.
 
