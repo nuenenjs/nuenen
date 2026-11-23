@@ -95,6 +95,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   recursion rule; both stay out of the first slice.
 - [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5 in
   Node.js and Browser Mode.
+- [Mutation-testing setup](issues/22-mutation-testing-setup.md): StrykerJS with its Vitest runner, one config file
+  per environment, a never-cached `mutate` target.
 - [The solver in a browser](issues/23-the-solver-in-a-browser.md): z3 works on an isolated page; it stays optional,
   loaded on demand.
 - [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 7 to 20 times `number` on small values; the number model
