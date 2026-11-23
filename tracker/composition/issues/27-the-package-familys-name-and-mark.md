@@ -158,6 +158,10 @@ are the family's name and its mark?
   distinctive ([Kluwer Trademark Blog](https://legalblogs.wolterskluwer.com/trademark-blog/clarity-over-the-confusion-about-the-cultcamper-trade-mark/),
   [IPKat](https://ipkitten.blogspot.com/2022/01/volkswagen-is-happy-camper-as-boa.html)). Variant G carries all
   three features, so it invites the same opposition (Claude's reading).
+  Lars, 2026-11-23: "It should have a split-window front." and "And a V-shaped panel". Claude's fourth sketch is
+  `.scratch/sketches/bus-front-split-v.svg`: (J) split windscreen, V-shaped panel, the drum badge, rectangular
+  headlights in place of round ones, and no letter on the drum. J keeps two of the three features the EUIPO Board
+  named (Claude's reading); the remaining risk goes to a trademark check before the mark ships.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
