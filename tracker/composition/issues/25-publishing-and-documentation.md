@@ -14,6 +14,7 @@ proved)?
 
 The oracle settles none of this, because it is about this repository's releases, not the sources. Some of it is already
 decided in `AGENTS.md`. The rest is Claude's recommendation. Releases are Lars's call, and publishing stays his gate.
+The documentation part builds on "How far proof reaches ordinary TypeScript", itself proposed.
 
 **Already decided** (`AGENTS.md`):
 
@@ -29,8 +30,10 @@ decided in `AGENTS.md`. The rest is Claude's recommendation. Releases are Lars's
 - Nx Release, the workspace's own tool, with independent versions per package and Conventional Commits driving the
   version bump and the changelog.
 - Every package starts at 0.x. A 1.0 waits until `calculus`, `check` and `source` have each had a release in use.
-- `engines` names Node.js 26.12 or later, the floor that `node:bench`'s `createRunner()` needs where a package uses
-  it. The root `package.json` says 26.0 today.
+- A published package's `engines` stays at Node.js 26, as in the root `package.json` (`>=26.0.0`), because no package
+  runs `node:bench` outside its tests. The workspace's own tests need Node.js 26.12 or later. `node:bench` was added
+  in 26.9.0, but runs before 26.12.0 can misreport a failure (`~/.claude/references/javascript-benchmarking.md`,
+  Lars's benchmarking reference). Ticket "Toolchain facts" gives 26.9 as the version that added the module.
 - A release builds locally first: `nx release --dry-run`, then the full `npm run check`. Publishing to npm and pushing
   the tag wait for Lars's word each time.
 

@@ -2,8 +2,9 @@
 
 Type: prototype
 Status: resolved
-Resolved: Claude, 2026-11-23, by Lars's standing rule ("the Node.js built-ins ... unless something speaks for Vitest
-and its `bench` fixture, for example Vitest Browser Mode"). The spike shows that browser testing speaks for Vitest.
+Resolved: Claude, 2026-11-23, by Lars's standing preference as the map's Notes summarise it: the Node.js built-ins
+unless something speaks for Vitest, for example Vitest Browser Mode. The spike shows that browser testing speaks for
+Vitest.
 Blocked by:
 
 ## Question
@@ -35,7 +36,8 @@ sessions:
 | Vitest, browser project (headless Chromium) | 17.1 s cold, 7.9 s warm | 3 tests pass   |
 | `node --experimental-bench --bench <file>`  | runs                    | rates reported |
 
-- Vitest costs about 0.2 s over `node:test` in Node.js. The cost buys the same file running in a real browser with no
+- The Vitest file has a third test that only logs where it runs, so the two Node.js rows run the same two checks.
+- Vitest costs 0.06 to 0.30 s more than `node:test` in Node.js. The cost buys the same file running in a real browser with no
   second runner.
 - The first browser run failed because Playwright's headless Chromium was not installed. A workspace setup needs this
   step, which fixed it:
@@ -56,8 +58,8 @@ package.
 
 - Type checking with the TypeScript 7.1 beta was not run in the spike, because Vitest strips types. The workspace's
   `typecheck` target covers that.
-- The browser run's log line with the user agent was not inspected. The browser project uses Chromium through the
-  Playwright provider by configuration.
+- This spike's run did not print its user agent. The same setup in the solver spike (ticket "The solver in a
+  browser") printed `HeadlessChrome/159.0.8154.6`.
 - Mutation testing under Vitest Browser Mode is the ticket "Mutation-testing setup".
 
 **Benchmark finding for the ticket "The cost of bigint".** The `bigint` square root ran at 1.0 million calls a second

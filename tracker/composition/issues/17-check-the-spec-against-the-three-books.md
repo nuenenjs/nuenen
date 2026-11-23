@@ -1,8 +1,9 @@
-# Check the spec against the two books
+# Check the spec against the three books
 
 Type: research
 Status: resolved
-Resolved: Claude, 2026-11-23. Research ticket; the spec edits it names are applied.
+Resolved: Claude, 2026-11-23. Research ticket; the spec edits it names are applied. Provisional: it checks the spec
+as revised by "How far proof reaches ordinary TypeScript", which is proposed until Lars confirms it.
 Blocked by: 16
 
 ## Question
@@ -11,11 +12,13 @@ _A Discipline of Programming_ and _The Science of Programming_ were admitted on 
 the spec rests on. Do the spec's calculus, contracts, interpreter and testing sections agree with the two books:
 terms, laws, the loop rule, empty guard sets, definedness, and what the books leave out? Which terms should change?
 
+Widened on 2026-11-23 to _Predicate Calculus and Program Semantics_, admitted the same day.
+
 ## Answer
 
-Three oracle consults, one for each book admitted on 2026-11-23. _Predicate Calculus and Program Semantics_ was added
-because it was admitted the same day. Before them, two `oracle-reviewer` gates passed the spec against the first two
-books. The consults are condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
+Three oracle consults, one for each book admitted on 2026-11-23. Before them, two `oracle-reviewer` gates passed the
+spec, one against _A Discipline of Programming_ and one against _The Science of Programming_. The consults are
+condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 
 **Where the spec agrees** (per the oracle):
 
@@ -34,7 +37,7 @@ books. The consults are condensed in `.scratch/research/oracle-books-2026-11-23.
   excludes unbounded choice, and _Predicate Calculus and Program Semantics_ admits it. The spec defers both, which
   the ticket "Recursion and unbounded choice" takes up.
 
-**Spec changes made by this ticket:**
+**Spec changes made by this ticket** (each source claim per the oracle):
 
 - The weakest liberal precondition is primary. The weakest precondition is that of `true` conjoined with it, and a
   loop's transformers are the extreme solutions of one equation (_Predicate Calculus and Program Semantics_ Ch.7 and
@@ -49,7 +52,7 @@ books. The consults are condensed in `.scratch/research/oracle-books-2026-11-23.
   ends without a capacity error meets the postcondition, and termination comes from the proof, never from a run
   (_A Discipline of Programming_ Ch.26).
 
-**Terms.** The books name the loop's decreasing function differently:
+**Terms.** The books name the loop's decreasing function differently (per the oracle):
 
 | Book                                       | Name                                                    |
 | ------------------------------------------ | ------------------------------------------------------- |
@@ -58,7 +61,7 @@ books. The consults are condensed in `.scratch/research/oracle-books-2026-11-23.
 | _Predicate Calculus and Program Semantics_ | variant function                                        |
 
 The spec keeps "variant". The _A Discipline of Programming_ oracle advised against "bound", which that book also uses
-for array bounds and for bounded nondeterminacy. "Invariant" is common to all three books. The call names go to the
+for array bounds and for bounded nondeterminacy. "Invariant" is common to all three books, per the oracle. The call names go to the
 ticket "The shape of contract calls".
 
 **What the consults did not cover.** No oracle opened every chapter:

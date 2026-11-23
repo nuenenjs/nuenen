@@ -13,19 +13,21 @@ teaching tool? How does the plugin pair with lz-tdd and with pstack's statechart
 ## Answer (proposed, 2026-11-23; Lars confirms)
 
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
-via the oracle, do so"). The plugin is product direction, so the ticket stays proposed. The consults are condensed in
+via the oracle, do so"). The plugin is product direction, so the ticket stays proposed. It builds on "How far proof
+reaches ordinary TypeScript" and "The shape of contract calls", both proposed. The consults are condensed in
 `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 
-**What the sources settle: which steps a tool can take, and which need a person.** Per the oracle, both books split a
-derivation the same way:
+**What the sources settle: which steps a tool can take, and which need a person.** Per the oracle, _A Discipline of
+Programming_ and _The Science of Programming_ split a derivation the same way. "Stated" marks a row a book states, and
+"inferred" marks one the oracle or Claude inferred:
 
-| A tool can do it (stated as mechanical, or Claude's inference)                                                 | A person or a model chooses (stated)                                                |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Compute weakest preconditions and the assertions between statements                                            | Which weakening of the goal becomes the invariant                                   |
-| Discharge the five loop obligations                                                                            | The variant, starting from a plain description of what shrinks                      |
-| Derive a guard as the part of a step's precondition that the invariant does not give                           | An algorithmic idea, such as halving an interval or an easier subproblem            |
-| List candidate invariants by dropping a conjunct or turning a constant into a ranged variable (few candidates) | Adding a disjunct (unguided), choosing a representation, adding redundant variables |
-| Turn a decreasing tuple into one integer variant                                                               |                                                                                     |
+| A tool can do it                                                                                                                        | A person or a model chooses (stated)                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Compute weakest preconditions and the assertions between statements (stated)                                                            | Which weakening of the goal becomes the invariant                                   |
+| Discharge the five loop obligations (inferred)                                                                                          | The variant, starting from a plain description of what shrinks                      |
+| Derive a guard as the part of a step's precondition that the invariant does not give (stated)                                           | An algorithmic idea, such as halving an interval or an easier subproblem            |
+| List candidate invariants by dropping a conjunct or turning a constant into a ranged variable (inferred; the few candidates are stated) | Adding a disjunct (unguided), choosing a representation, adding redundant variables |
+| Turn a decreasing tuple into one integer variant (stated: a theorem gives the formula)                                                  |                                                                                     |
 
 _The Science of Programming_ Ch.22 says the remaining assertions could be generated once the specification, each
 loop's invariant and its variant are given. _A Discipline of Programming_ Ch.8 says its guards follow from the goal
@@ -48,6 +50,8 @@ with little invention. Both, per the oracle.
 - One subagent that runs a derivation in its own context and returns the program and its derivation record. No
   oracle access: it works from the packages' docs. Only the repository's development uses the store.
 - Workflow scripts: none in the first plugin. A derivation is one agent's work.
+- Exporters, later: the LemmaScript exporter for a second proof in Dafny or Lean, and the TLA+ exporter (Pairing,
+  below). The spec lists both under the plugin.
 - Hooks and mods: none proposed. Each would cover every tool call and needs Lars's yes. A candidate for later is a
   `PostToolUse` check that runs `verifiable` on an edited file holding contract calls.
 

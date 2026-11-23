@@ -86,30 +86,23 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   see a tagged template's text; the proof surface needs programs as data. Narrowed by "How far proof reaches
   ordinary TypeScript": a closure cannot be proved, but its source can, inside a subset.
 - [How far proof reaches ordinary TypeScript](issues/16-how-far-proof-reaches-ordinary-typescript.md) (proposed,
-  for Lars): a `source` package lowers TypeScript in a verifiable subset to program values; results read "proved,
-  of the lowered model" with premises; verified code ships as written; derivation first.
-- [Check the spec against the two books](issues/17-check-the-spec-against-the-two-books.md): the spec agrees on
-  empty guard sets, definedness and the loop rule; it now makes the liberal precondition primary, tags laws by
-  continuity, plans lexicographic variants, names loop failures by five obligations, and reads a real run as the
-  liberal guarantee; "variant" stays.
+  for Lars): TypeScript in a verifiable subset is proved through a `source` package and ships as written.
+- [Check the spec against the three books](issues/17-check-the-spec-against-the-three-books.md): the spec agrees
+  with the books; five refinements folded in; "variant" stays.
+- [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): read-only
+  `bigint` arrays proved in a spike; typed arrays proposed for Lars as a second form.
 - [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
-  recursion rule, so recursive calls through their own contract and a variant stay at step 6 and need a source or a
-  label; unbounded choice stays out, since every guard set the subset lowers is finite.
-- [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): an array
-  is a value with a length, encoded in SMT's array theory; every read adds its range to definedness; the subset
-  accepts `readonly bigint[]` read as `a[Number(e)]`; a spike proved linear search and refuted an off-by-one.
-- [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5
-  with a Node.js project and a Browser Mode project on headless Chromium, its `bench` fixture, `node:bench` for timing
-  limits in tests; `tooling` keeps `node:test`.
-- [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): `requires`,
-  `ensures`, `old`, `invariant`, `variant`, `forall`, `exists`; loop calls at the head of the body; `ensures` a
-  statement form that only tests and proof check.
-- [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): Nx Release with
-  independent 0.x versions, a derivation-first tutorial, the spec's result wording in every page, an
-  `oracle-reviewer` gate per README.
-- [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): specify, derive, check, repair, with
-  mechanical steps in the packages and choices with the model; three skills, one derivation subagent, no hooks or
-  mods; a derivation record per verified file.
+  recursion rule; both stay out of the first slice.
+- [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5 in
+  Node.js and Browser Mode.
+- [The solver in a browser](issues/23-the-solver-in-a-browser.md): z3 works on an isolated page; it stays optional,
+  loaded on demand.
+- [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 7 to 20 times `number` on small values; the number model
+  stays.
+- [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): call names and
+  `ensures` as a statement form.
+- [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): releases and docs.
+- [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): a specify, derive, check, repair loop.
 - [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
@@ -128,7 +121,7 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Not yet specified
 
-Graduated on 2026-11-23 into tickets 17 to 26. Nothing else is in view yet.
+Graduated on 2026-11-23 into tickets 16 to 26. Nothing else is in view yet.
 
 ## Out of scope
 

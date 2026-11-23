@@ -2,7 +2,8 @@
 
 Type: research
 Status: resolved
-Resolved: Claude, 2026-11-23. Research ticket.
+Resolved: Claude, 2026-11-23. Research ticket. Provisional: it places recursion in the spec's order of work, which
+"How far proof reaches ordinary TypeScript" set and Lars has yet to confirm.
 Blocked by: 17
 
 ## Question
@@ -50,7 +51,7 @@ confirm it, or the docs label it as this project's own rule. The spec keeps recu
 
 What the calculus would add: a statement that picks a value from an unbounded set, laws tagged by whether they need
 continuity, and variants over well-founded orders beyond the natural numbers. The ticket "Check the spec against the
-two books" put the law tags and the variant orders in the spec. So only the statement itself stays out.
+three books" put the law tags and the variant orders in the spec. So only the statement itself stays out.
 
 **What stays out of the first slice:**
 

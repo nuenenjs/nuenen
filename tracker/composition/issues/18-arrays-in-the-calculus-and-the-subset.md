@@ -3,7 +3,9 @@
 Type: prototype
 Status: resolved
 Resolved: Claude, 2026-11-23. The spike answers the question, and the representation follows the sources. The
-contract call names wait on the ticket "The shape of contract calls".
+contract call names wait on the ticket "The shape of contract calls". Provisional: the subset it extends comes from
+"How far proof reaches ordinary TypeScript", proposed until Lars confirms it. The section on typed arrays is a
+proposal for Lars.
 Blocked by: 17
 
 ## Question
@@ -33,8 +35,8 @@ JavaScript indexes with `number`? Does a spike prove a small array algorithm fro
 re-run by Claude with the same verdicts:
 
 - `indexOf(a: readonly bigint[], x: bigint): bigint` returns the first index of `x` or `-1n`. All 10 obligations
-  were proved, including the index-in-range obligations for the guard and for the contracts. Solver time was 264 to
-  559 ms.
+  were proved, including the index-in-range obligations for the guard and for the contracts. Solver time for all 10
+  together was 264 to 559 ms per run, with `z3-solver` 5.4.1.
 - With the guard `i <= BigInt(a.length)`, three obligations were refuted. The counterexample is an empty array with
   `x = 2` and `i = 0`. Replayed against the real function, it returned `1` after reading `a[0]` out of range.
 - A guard that reads the element before testing the range was refuted, although JavaScript returned the right
@@ -70,17 +72,18 @@ quantified invariants over changed arrays, whose solver cost is not measured. It
 
 **Typed arrays (proposed, for Lars).** Lars, 2026-11-23, while this ticket was open: "Using the Wasm types would also
 be an option", then "What I meant was _JavaScript typed arrays_". Measured on Node.js 26.13.0 (probes and benchmarks
-in `.scratch/spikes/21-test-runner/src/typed.bench.ts`, git-ignored):
+in `.scratch/spikes/21-test-runner/src/typed.bench.ts`, results in `.scratch/spikes/21-test-runner/RESULTS.md`, both
+git-ignored):
 
-| Property                              | `readonly bigint[]`          | `BigInt64Array`                                   |
-| ------------------------------------- | ---------------------------- | ------------------------------------------------- |
-| Holes and non-`bigint` elements       | possible at run time         | impossible: zero-filled, a `number` store throws  |
-| Boundary guard                        | one pass over the elements   | constant time (below)                             |
-| Element range                         | unbounded                    | -2^63 to 2^63 - 1, a fact the proof gets for free |
-| Linear search over 1000, last element | 69k to 81k searches a second | 20k searches a second, about 3.4 times slower     |
-| Writing an element out of range       | not applicable               | wraps modulo 2^64 without an error                |
-| Length fixed during the call          | yes                          | no if its buffer is resizable (measured: 3 to 1)  |
-| Aliasing                              | through other references     | also through `subarray` and the shared buffer     |
+| Property                              | `readonly bigint[]`          | `BigInt64Array`                                                     |
+| ------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |
+| Holes and non-`bigint` elements       | possible at run time         | impossible: zero-filled, a `number` store throws                    |
+| Boundary guard                        | one pass over the elements   | constant time (below)                                               |
+| Element range                         | unbounded                    | -2^63 to 2^63 - 1, a fact the proof gets for free                   |
+| Linear search over 1000, last element | 69k to 70k searches a second | 20k searches a second, 3.4 to 3.5 times slower                      |
+| Writing an element out of range       | not applicable               | wraps modulo 2^64 without an error                                  |
+| Length fixed during the call          | yes                          | no if its buffer is resizable (measured: a length of 3 shrank to 1) |
+| Aliasing                              | through other references     | also through `subarray` and the shared buffer                       |
 
 The guard must not use `instanceof`. A Proxy of a real `BigInt64Array`, and an object made with its prototype, both
 pass `instanceof` (measured). The typed-array `Symbol.toStringTag` getter, called on the argument, returns
