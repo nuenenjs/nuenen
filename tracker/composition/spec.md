@@ -288,8 +288,9 @@ deferred.
 
 - The lowering is unverified, and it grows with every construct. The allowlist, the agreement test and the optional
   second proof limit the risk, but they do not remove it.
-- Without arrays, the subset proves integer algorithms only. Array indices are `number`, so they need the checked
-  door.
+- Without arrays, the subset proves integer algorithms only. The spike for the ticket "Arrays in the calculus and the
+  verifiable subset" proved a linear search over a `readonly bigint[]` read as `a[Number(i)]`. The accepted forms and
+  three new premises are in that ticket. Element assignment and its solver cost are not measured.
 - The speed of `bigint` against `number` in verified code is not measured.
 - A proved result on source must never lose "of the lowered model" and its premises.
 - The three books admitted on 2026-11-23 were checked through partial reads: no oracle opened every chapter. The

@@ -95,6 +95,9 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
   recursion rule, so recursive calls through their own contract and a variant stay at step 6 and need a source or a
   label; unbounded choice stays out, since every guard set the subset lowers is finite.
+- [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): an array
+  is a value with a length, encoded in SMT's array theory; every read adds its range to definedness; the subset
+  accepts `readonly bigint[]` read as `a[Number(e)]`; a spike proved linear search and refuted an off-by-one.
 - [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5
   with a Node.js project and a Browser Mode project on headless Chromium, its `bench` fixture, `node:bench` for timing
   limits in tests; `tooling` keeps `node:test`.
