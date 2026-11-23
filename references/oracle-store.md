@@ -90,10 +90,34 @@ refactoring-oracle session to do it."):
   axiomatic basis for language constructs; first recorded here as EWD371, corrected on 2026-11-22 from the archive's
   index): scanned PDFs with no transcription.
 
-Being converted by the `refactoring-oracle-40` session (reported 2026-11-22, metadata only): Lars approved it fetching
+Converted by the `refactoring-oracle-40` session (reported 2026-11-22, metadata only; the manuscripts were admitted on
+2026-11-23, below): Lars approved it fetching
 public sources for the three books and starting the manuscripts, in his words as that session relayed them: "1:
 Curate them from public sources", "2: OK". EWD372 is typed (19 pages); EWD813 and EWD816 are handwritten (12 pages
 each); EWD835 has 44 pages. All four are scans, so each build is a vision transcription proofread against the page
 images, and its index says so. The manuscripts land first, then the books.
 
 Transcribed manuscripts on these topics left out to keep the entry small: EWD401, EWD450, EWD554, EWD566, EWD614.
+
+### 2026-11-23: four scanned manuscripts, vision transcriptions
+
+The `refactoring-oracle-40` session delivered EWD372, EWD813, EWD816 and EWD835 to the intake folder, one subfolder
+each, Markdown only (none has a figure). Its method, as it reported it: vision transcription from the archive's page
+images, not proofread against the scans (Lars ruled the page-by-page pass too expensive, as that session relayed it),
+formulas as LaTeX whose arrays were not render-checked, one page marker per page; one word on EWD372 page 9 is in
+backticks because of a tooling restriction during conversion. Built outside any repository; its conversion scripts are
+refactoring-oracle commit `8da6b9f`, though the final text came from vision transcription, not from them.
+
+The curator copied each into `dijkstra-ewd-manuscripts/`, verified every copy with `cmp` against the intake file,
+added one index row each with a format column naming the transcription method and a note on the caveats above, and
+deleted the intake subfolders. store-check: all four entries consistent; the collection now holds 17 works.
+
+| EWD | Topic (Claude's label)                               | Year | Scan        | Bytes  |
+| --- | ---------------------------------------------------- | ---- | ----------- | ------ |
+| 372 | an axiomatic basis for language constructs           | 1973 | typed       | 35,231 |
+| 813 | predicate transformers in general (with Scholten)    | 1982 | handwritten | 13,516 |
+| 816 | weakest and weakest liberal preconditions (Scholten) | 1982 | handwritten | 16,322 |
+| 835 | lecture notes on predicate transformers (draft)      | 1982 | handwritten | 69,726 |
+
+Still waiting: the three books. The `refactoring-oracle-40` session found no public full text (restricted lending
+copies or previews only) and asks Lars for book files.
