@@ -51,7 +51,7 @@ sessions:
 - A browser run is a heavy run on this machine, so it takes a slot of the shared lock.
 
 **Why not the built-ins alone.** `node:test` does not run in a browser. The packages promise browser support, and
-`source`, `calculus` and the interpreter must be shown to work there. Two runners would mean two test styles for one
+`lang-typescript`, `calculus` and the interpreter must be shown to work there. Two runners would mean two test styles for one
 package.
 
 **Not measured:**

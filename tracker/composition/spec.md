@@ -5,10 +5,10 @@ tickets: "use the oracle's recommendations for the interview round". Each packag
 and runs in Node.js 26 and in browsers, except `cli`, which runs in Node.js only. `pstack:architect` turns this spec
 into types and signatures.
 
-Four tickets this spec rests on are proposed and wait for Lars: ticket 16, "How far proof reaches ordinary TypeScript", ticket 20, "The
-shape of contract calls", ticket 25, "Publishing and documentation" and ticket 26, "The plugin's shape". The first sets everything about
-source, from "What can be proved" to the `source` and `cli` packages and the order of work. Those parts are
-provisional until Lars confirms it.
+Ticket 16, "How far proof reaches ordinary TypeScript", which sets everything about source, from "What can be proved"
+to the `lang-typescript` and `cli` packages and the order of work, was confirmed by Lars on 2026-11-23. Three tickets
+this spec rests on are proposed and wait for him: ticket 20, "The shape of contract calls", ticket 25, "Publishing and
+documentation" and ticket 26, "The plugin's shape".
 
 The Command Code branch `design/arena-proposals` is inspiration only. Lars, 2026-11-23: "The Command Code branch
 should only serve as inspiration. The wayfinder map will steer our direction." Every claim about a source rests on an
@@ -16,12 +16,12 @@ oracle answer, cited where the claim is made.
 
 ## What the packages support
 
-| You write                                                       | You get                                                                                                | Packages                                                                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Any JavaScript or TypeScript                                    | Structured control enforced by lint. `requires` and loop contracts checked at run time. Sampled tests. | `lint`, `contracts`, `testing`                                                                      |
-| TypeScript in the verifiable subset, with contracts in the body | Each obligation proved, refuted, unknown or refused, and every proved result with its premises         | `source`, `contracts`, `calculus`, `check`, `smt`, `cli`, `interpreter`, `lint-calculus`, `testing` |
-| A program as a value, derived from its specification            | Derivation, nondeterministic choice and exhaustive exploration. Later, shipped as printed source.      | `calculus`, `notation`, `interpreter`, `check`, `smt`, `source`                                     |
-| A specification first, then the program step by step            | Guidance through the derivation, later                                                                 | the Claude Code plugin                                                                              |
+| You write                                                       | You get                                                                                                | Packages                                                                                                     |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Any JavaScript or TypeScript                                    | Structured control enforced by lint. `requires` and loop contracts checked at run time. Sampled tests. | `lint`, `contracts`, `testing`                                                                               |
+| TypeScript in the verifiable subset, with contracts in the body | Each obligation proved, refuted, unknown or refused, and every proved result with its premises         | `lang-typescript`, `contracts`, `calculus`, `check`, `smt`, `cli`, `interpreter`, `lint-calculus`, `testing` |
+| A program as a value, derived from its specification            | Derivation, nondeterministic choice and exhaustive exploration. Later, shipped as printed source.      | `calculus`, `notation`, `interpreter`, `check`, `smt`, `lang-typescript`                                     |
+| A specification first, then the program step by step            | Guidance through the derivation, later                                                                 | the Claude Code plugin                                                                                       |
 
 A program value is built with the `calculus` builder or the `gcl` tagged template. The history of this design is in
 ticket 16, "How far proof reaches ordinary TypeScript".
@@ -30,7 +30,7 @@ ticket 16, "How far proof reaches ordinary TypeScript".
 
 A function held only as a closure cannot be proved. At run time a library can read the function's text with
 `toString()`, but without its type annotations, its module's imports and its captured bindings, and the proof needs
-all three. The function's source can be proved inside a verifiable subset. The `source` package lowers the function
+all three. The function's source can be proved inside a verifiable subset. The `lang-typescript` package lowers the function
 to the same program value the builder makes, and `check` decides its obligations.
 
 Measured on 2026-11-23 with Node.js 26.13.0, in `.scratch/spikes/08-source-lowering/`:
@@ -69,7 +69,7 @@ A result on source reads "proved, of the lowered model" and adds:
 3. The lowering is faithful to JavaScript for the subset. The lowering is tested, not proved. An agreement test runs
    the real function and the interpreter on the lowered value over generated inputs.
 4. The types hold at run time. TypeScript does not guarantee this. The exported function's boundary check (see
-   `source`) makes it hold.
+   `lang-typescript`) makes it hold.
 5. What ships is the checked text, apart from type stripping and the removal of contract calls. Type stripping, the
    bundler and the engine are trusted.
 6. For a function over arrays, the three array premises of ticket 18, "Arrays in the calculus and the verifiable
@@ -95,7 +95,7 @@ needs a correctness argument of its own (Claude's inference).
 
 - Ordinary code in the subset ships as written. Type stripping and the removal of contract calls are the only
   changes, and premise 5 trusts both.
-- A program value reaches an application as source, later (step 6). `source` prints it in the subset, and `check`
+- A program value reaches an application as source, later (step 6). `lang-typescript` prints it in the subset, and `check`
   proves the printed function against the same specification, as for hand-written code. Printing resolves each
   nondeterministic choice, so the printed function is a refinement. Proving it again is its correctness argument.
   EWD472 allows nondeterminism to be removed in a later step, per the oracle. The printer is not trusted.
@@ -126,7 +126,7 @@ Programs, predicates and specifications as immutable data, built by a typed buil
 - Numbers: Euclidean `div` and `mod`, truncating `quot` and `rem`, and exact division. Subrange types over the
   unbounded integer widen freely and narrow with an obligation. Every partial operation emits an "is defined"
   condition.
-- A specification is a precondition and a postcondition over named variables. `source` reads one from contract
+- A specification is a precondition and a postcondition over named variables. `lang-typescript` reads one from contract
   calls, and a specification statement holds one.
 - An evaluator gives a predicate's value in a state. The interpreter, replay and `check`'s domain enumeration use
   it.
@@ -148,7 +148,7 @@ Programs, predicates and specifications as immutable data, built by a typed buil
   general, deterministic only, or continuity only. It does not distribute over disjunction for nondeterministic
   statements. The iterated form of a loop's weakest precondition applies only to bodies with finite choice.
 
-### `source` (new)
+### `lang-typescript` (new)
 
 Reads TypeScript and turns it into program values, and later prints program values as TypeScript.
 
@@ -203,7 +203,8 @@ Reads TypeScript and turns it into program values, and later prints program valu
 
 ### `cli` (new)
 
-The check command that ticket 10, "Compile time and run time" decided, in Node.js only, also run as an Nx target.
+The check command that ticket 10, "Compile time and run time" decided, in Node.js only, also run as an Nx target. The
+package installs one command, `dijkstra`, and the check is its `check` subcommand: `npx dijkstra check src/isqrt.ts`.
 
 - It checks the functions its input names: files, or functions in files. For each, it parses the file, calls
   `lower`, decides the obligations with `check`, replays each counterexample, and writes the manifest.
@@ -317,7 +318,7 @@ recommendation of ticket 15, "Compare with the Command Code branch": "2: OK".
 Rules that read program values and contracts.
 
 - `verifiable` reports, at each node, why a function the check command's input names falls outside the subset. It
-  calls the acceptance function of `source` synchronously, with no solver.
+  calls the acceptance function of `lang-typescript` synchronously, with no solver.
 - Contract predicates are free of side effects.
 - A loop has its invariant and its variant.
 - The text of a `gcl` tag parses.
@@ -327,25 +328,25 @@ Rules that read program values and contracts.
 - Skills and agents that guide a derivation: the specification, the invariant by weakening the goal, the variant,
   and guarded steps with each step's precondition computed.
 - A refuted obligation leads to a recalculation, not a patch, and pairs with the lz-tdd cycle at the failing test.
-- It uses the LemmaScript exporter of `source`, and a TLA+ exporter read with the `statechart` skill of pstack.
+- It uses the LemmaScript exporter of `lang-typescript`, and a TLA+ exporter read with the `statechart` skill of pstack.
 
 Waiting for Lars: ticket 26, "The plugin's shape" proposes its parts.
 
 ## Dependencies
 
-| Package         | Depends on                                                                                |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `calculus`      | nothing                                                                                   |
-| `smt`           | `calculus`; optionally `z3-solver`                                                        |
-| `check`         | `calculus`, `smt` (loaded only when needed), `fast-check`                                 |
-| `interpreter`   | `calculus`                                                                                |
-| `notation`      | `calculus`, a Standard Schema validator chosen by the user                                |
-| `source`        | `calculus`, `@typescript-eslint/typescript-estree`                                        |
-| `cli`           | `source`, `check`, `interpreter`; optionally QuickJS in Wasm                              |
-| `contracts`     | nothing                                                                                   |
-| `testing`       | `calculus`, `source`, `check`, `interpreter`, `contracts`, `fast-check`, Vitest as a peer |
-| `lint`          | ESLint and typescript-eslint as peers                                                     |
-| `lint-calculus` | `source`, `notation`; ESLint and typescript-eslint as peers                               |
+| Package           | Depends on                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `calculus`        | nothing                                                                                            |
+| `smt`             | `calculus`; optionally `z3-solver`                                                                 |
+| `check`           | `calculus`, `smt` (loaded only when needed), `fast-check`                                          |
+| `interpreter`     | `calculus`                                                                                         |
+| `notation`        | `calculus`, a Standard Schema validator chosen by the user                                         |
+| `lang-typescript` | `calculus`, `@typescript-eslint/typescript-estree`                                                 |
+| `cli`             | `lang-typescript`, `check`, `interpreter`; optionally QuickJS in Wasm                              |
+| `contracts`       | nothing                                                                                            |
+| `testing`         | `calculus`, `lang-typescript`, `check`, `interpreter`, `contracts`, `fast-check`, Vitest as a peer |
+| `lint`            | ESLint and typescript-eslint as peers                                                              |
+| `lint-calculus`   | `lang-typescript`, `notation`; ESLint and typescript-eslint as peers                               |
 
 `contracts` and `lint` depend on no package of ours, so linting and run-time contract checks need no calculus.
 Sampled tests need `testing`, which does.
@@ -364,7 +365,7 @@ The first slice is steps 1 to 3.
 
 1. `calculus`, `check`, `smt` with z3 in Node.js, and `interpreter`: the core the rest reuses. `lint` can be built at
    any time, because it depends on nothing of ours.
-2. `source` and `contracts` from the spike: the first slice of the subset, refusals with positions, the boundary
+2. `lang-typescript` and `contracts` from the spike: the first slice of the subset, refusals with positions, the boundary
    check, and `cli` with one function proved and one refuted end to end.
 3. `testing` with the agreement test, premises on every result, and the `verifiable` rule. If the agreement test
    finds a lowering defect that a new test of `lower` cannot pin down, stop and rethink.

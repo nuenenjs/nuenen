@@ -49,7 +49,7 @@ annotations wherever they run.
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
   result. This works for code outside the subset too, because it needs no lowering.
 - The collector must take the tested function's own predicate, not a callee's. `testing` decides that from the
-  function's source, with the parser `source` uses, not from a flag the test sets or from `lint`:
+  function's source, with the parser `lang-typescript` uses, not from a flag the test sets or from `lint`:
   - `testing` finds `ensures` through its import, as `lower` does, so an aliased import still counts.
   - When the body opens with `ensures`, its argument is an arrow function written in place, and the parameters have no
     default values and no destructuring, nothing runs before that call, so the first collected predicate is the

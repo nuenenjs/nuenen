@@ -57,6 +57,6 @@ three books" put the law tags and the variant orders in the spec. So only the st
 
 - Recursive procedures stay at step 6.
 - A statement with unbounded choice stays out of every planned step. A `bigint` program has no such statement. Every
-  guard set the subset lowers is finite, so continuity holds for everything `source` produces.
+  guard set the subset lowers is finite, so continuity holds for everything `lang-typescript` produces.
 - Lexicographic variants are cheap once the variant is a tuple, and they come right after the first slice. The spec
   now says so.

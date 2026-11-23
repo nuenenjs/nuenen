@@ -29,7 +29,7 @@ The documentation part builds on ticket 16, "How far proof reaches ordinary Type
 
 - Nx Release, the workspace's own tool, with independent versions per package and Conventional Commits driving the
   version bump and the changelog.
-- Every package starts at 0.x. A 1.0 waits until `calculus`, `check` and `source` have each had a release in use.
+- Every package starts at 0.x. A 1.0 waits until `calculus`, `check` and `lang-typescript` have each had a release in use.
 - Decided (Lars, 2026-11-23: "`node:bench` should impact the `engines` floor of this repo but not for consumers of our
   packages and plugins."): a published package's and the plugin's `engines` stay at `>=26.0.0`, because no package
   runs `node:bench` outside its tests. The workspace's root `package.json`, which no one installs as a package, has

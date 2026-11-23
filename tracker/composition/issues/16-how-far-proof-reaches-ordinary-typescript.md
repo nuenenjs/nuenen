@@ -1,7 +1,7 @@
 # How far proof reaches ordinary TypeScript
 
 Type: prototype
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -22,10 +22,10 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What the decision turns on
 
-| If Lars chooses                    | Ordinary functions get                      | The project takes on                                       |
-| ---------------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
-| A. Proof for program values only   | Run-time checks and sampled tests           | Nothing translated; a proved value must be printed to ship |
-| B. Proof for the TypeScript subset | Proof results, with premises, shipped as is | `source` and `cli`; a lowering that is tested, not proved  |
+| If Lars chooses                    | Ordinary functions get                      | The project takes on                                               |
+| ---------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
+| A. Proof for program values only   | Run-time checks and sampled tests           | Nothing translated; a proved value must be printed to ship         |
+| B. Proof for the TypeScript subset | Proof results, with premises, shipped as is | `lang-typescript` and `cli`; a lowering that is tested, not proved |
 
 The cost of B is the lowering: the interrogation found nine ways it proved broken code, each now a requirement.
 
@@ -45,12 +45,14 @@ treats expressing an abstract program in a target language as normal practice. T
 
 ### What only Lars can decide
 
+All three rows were decided on 2026-11-23; the answers are under `## Answer`.
+
 1. **A or B.** Recommendation: B. The oracle consults favour running the proved text, and B is the option that proves
-   the text that runs.
+   the text that runs. Lars chose B.
 2. **The result wording "proved, of the lowered model"**, with premises listed on each result. Public vocabulary.
-   Recommendation: keep it; plain "proved" would hide premise 3.
-3. **The package names `@layzee/dijkstra-source` and `@layzee/dijkstra-cli`.** Public vocabulary. Recommendation: keep
-   them.
+   Recommendation: keep it; plain "proved" would hide premise 3. Lars kept it.
+3. **The package names.** Public vocabulary. Decided: `@layzee/dijkstra-lang-typescript` (one package that reads the
+   subset now and prints it later) and `@layzee/dijkstra-cli`, which installs the `dijkstra` command.
 
 Round table: row 1 first; rows 2 and 3 matter only under B.
 
@@ -76,21 +78,29 @@ should proof reach ordinary JavaScript and TypeScript, and how does a verified a
 
 ## Answer (2026-11-23)
 
-Proof reaches ordinary TypeScript in a verifiable subset. A new `source` package lowers a function's syntax tree to
+Proof reaches ordinary TypeScript in a verifiable subset. A new `lang-typescript` package lowers a function's syntax tree to
 the same program value the builder makes, and the calculus decides its obligations. Results read "proved, of the
 lowered model" and list their premises. Verified code ships as written. A program value ships as printed source that
 is proved again. The interpreter is a development tool. Derivation comes first. The design is written into
-[`spec.md`](../spec.md), sections "What can be proved" to "Derivation comes first" and the `source` package.
+[`spec.md`](../spec.md), sections "What can be proved" to "Derivation comes first" and the `lang-typescript` package.
 
-The status is `proposed`: the design sets product direction. The EWD manuscripts ground the delivery route, which
-the oracle consults and Claude infer from them; the sources leave the reach of proof open, so it waits for Lars.
+Confirmed by Lars on 2026-11-23. The EWD manuscripts ground the delivery route, which the oracle consults and Claude
+infer from them; the sources leave the reach of proof open, so Lars decided it. His answers to the decision brief:
+
+- Option B and the result wording: "Q1: OK" and "Q2: OK".
+- The package for TypeScript: he asked "Which names would align well with prior art and conventions?", then of
+  `dijkstra-typescript`, "Dijkstra and TypeScript _what_?", then whether one or two packages were recommended. To the
+  recommendation of one package named `@layzee/dijkstra-lang-typescript`, after CodeMirror's `@codemirror/lang-*`
+  packages: "Q3a: OK". The package was called `source` until then.
+- The command-line package: to `@layzee/dijkstra-cli` installing a `dijkstra` command with `check` as a subcommand,
+  after `@angular/cli` (`ng`), `esverify` and `lemmascript` (`lsc`): "Q3b: OK".
 
 **What Lars is choosing between:**
 
-| Option                                                     | What it gives                                                          | What it costs                                                                                                                       |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| A. Proof for program values only, as the first spec had it | One trusted representation; nothing translated                         | Ordinary code gets run-time checks and sampled tests only; a proved value needs printing to ship                                    |
-| B. Proof for TypeScript in a subset as well (recommended)  | Ordinary functions in the subset get proof results and ship as written | Two new packages (`source`, `cli`); a lowering that is tested, not proved, and grows with every construct; premises on every result |
+| Option                                                     | What it gives                                                          | What it costs                                                                                                                                |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Proof for program values only, as the first spec had it | One trusted representation; nothing translated                         | Ordinary code gets run-time checks and sampled tests only; a proved value needs printing to ship                                             |
+| B. Proof for TypeScript in a subset as well (recommended)  | Ordinary functions in the subset get proof results and ship as written | Two new packages (`lang-typescript`, `cli`); a lowering that is tested, not proved, and grows with every construct; premises on every result |
 
 Claude recommends B, because the prior art and the spike show the subset is reachable, and the oracle consults favour
 running the text that was proved.
