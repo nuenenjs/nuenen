@@ -174,6 +174,12 @@ are the family's name and its mark?
   2026-11-23: [classicregister.com](https://www.classicregister.com/guides/info-guide-1951-1955-volkswagen-deluxe-microbus-samba-bus),
   [TheSamba](https://www.thesamba.com/vw/forum/viewtopic.php?p=8021412)); the hex values are Claude's guesses, not
   factory paint codes. Lars, 2026-11-23: "Turquoise and white colors", so variant L1.
+  Lars, 2026-11-23, with two reference photos of split-window buses: "Remove the outlined _list_ between the windows,
+  use rounded window corners, match the turqoise color better, invert your triangle shape, aligne the drum size".
+  Claude's seventh sketch is `.scratch/sketches/bus-front-m.svg`: (M) a white V from the roof narrowing to a point
+  at the bumper, turquoise on both sides, rounded windscreen panes with no pillar outline, indicators and round
+  headlights on the turquoise, a white bumper with overriders, and the drum badge about a quarter of the front's
+  width, as the photos' roundel is.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
