@@ -1,7 +1,7 @@
 # Element assignment
 
 Type: prototype
-Status: open
+Status: claimed
 Proposed: Claude, 2026-11-23, from the spike below, five oracle consults and a prior-art survey. Parameters stay
 unassignable, so ticket 20, "The shape of contract calls", is unchanged; the two new subset forms are public surface
 and wait for Lars.
