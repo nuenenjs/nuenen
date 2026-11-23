@@ -180,6 +180,13 @@ are the family's name and its mark?
   at the bumper, turquoise on both sides, rounded windscreen panes with no pillar outline, indicators and round
   headlights on the turquoise, a white bumper with overriders, and the drum badge about a quarter of the front's
   width, as the photos' roundel is.
+  Lars, 2026-11-23: "The triangle should be more arched. Try adding side-view mirrors. The bumper isn't right, it
+  needs the additional, thinner , mostly horizontal bar. Add a silver/chrome trim list on the V-shape edges similar to
+  what you put around the headlights and blinkers.", then "The drum should be even bigger" and "The windows should be
+  lowered to give it a taller roof". Claude's eighth sketch is `.scratch/sketches/bus-front-n.svg`: (N) the V's edges
+  arched and trimmed in chrome, a mirror on an arm at each upper corner, a thin upper bumper bar above the thick one
+  between the overriders, the drum about a third of the front's width, and the windscreen lowered under a taller
+  roof.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
