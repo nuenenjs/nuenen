@@ -1,8 +1,52 @@
 # Publishing and documentation
 
 Type: grilling
-Status: proposed
-Blocked by: 16
+Status: claimed
+Blocked by:
+
+## Decision brief
+
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### What is already settled
+
+1. Attribution, overlap and sourcing rules come from `AGENTS.md`: an `ATTRIBUTION.md` per package, claims about a
+   source only from an oracle answer, `source-overlap.ts` before a commit, and `oracle-reviewer` for a drafted
+   document checked against a source.
+2. `engines`: published packages and the plugin `>=26.0.0`, the workspace `>=26.12.0` (Lars, 2026-11-23).
+3. Results in the docs use the spec's wording, "proved, of the lowered model" with premises (ticket 16).
+4. Publishing to npm and pushing a tag wait for Lars's word each time.
+5. The sources say nothing on any of this; it is this repository's own practice.
+
+### What the decision turns on
+
+| Versions    | A user sees                                          | A release publishes            |
+| ----------- | ---------------------------------------------------- | ------------------------------ |
+| Independent | Each package at its own version; ranges match them   | Only the packages that changed |
+| Fixed       | Every package at one version, as Angular and NgRx do | Every package, changed or not  |
+
+### What only Lars can decide
+
+1. **Versions: independent or fixed.** Recommendation: fixed while the family is 0.x. Most packages depend on
+   `calculus`, and one version number is easier to match than eleven ranges; independent versions can follow at 1.0.
+   The body recommended independent; this row is where Lars picks.
+2. **Conventional Commits drive the bump and the changelog**, through Nx Release. Recommendation: yes; the repository
+   already writes them.
+3. **1.0 waits** until `calculus`, `check` and `lang-typescript` have each had a release in use. Recommendation: yes.
+4. **The docs' shape**: each README is reference; one tutorial derives the integer square root from its specification;
+   explanation pages carry the why. Recommendation: yes.
+5. **The `contracts` docs** show the production setting of `dijkstraRuntimeChecks` per bundler and recommend
+   `'requires'`. Recommendation: yes.
+
+Round table: all five rows are independent; round 1 takes them together.
+
+### What belongs to other tickets
+
+- [Ticket 27, "The package family's name and mark"](27-the-package-familys-name-and-mark.md): the names that get
+  published.
+- [Ticket 26, "The plugin's shape"](26-the-plugins-shape.md): how the plugin is released.
 
 ## Question
 
@@ -14,7 +58,8 @@ proved)?
 
 The oracle settles none of this, because it is about this repository's releases, not the sources. Some of it is already
 decided in `AGENTS.md`. The rest is Claude's recommendation. Releases are Lars's call, and publishing stays his gate.
-The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", itself proposed.
+The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", which Lars confirmed on
+2026-11-23.
 
 **Already decided** (`AGENTS.md`):
 
@@ -38,6 +83,12 @@ The documentation part builds on ticket 16, "How far proof reaches ordinary Type
   added the module.
 - A release builds locally first: `nx release --dry-run`, then the full `npm run check`. Publishing to npm and pushing
   the tag wait for Lars's word each time.
+- The alternative to independent versions is one fixed version for the whole family, as Angular and NgRx publish
+  theirs (Claude's knowledge, not checked this session). Nx 24.0.6, the installed version, has release groups and
+  version plans (`nx release --help`, measured); a fixed group is one setting. Fixed versions tell a user at a glance
+  which packages go together, since most packages depend on `calculus`; they also publish a package whose code did not
+  change. Independent versions publish only what changed, and a user matches versions through each package's
+  dependency ranges.
 
 **Documentation (recommendation):**
 
@@ -49,3 +100,6 @@ The documentation part builds on ticket 16, "How far proof reaches ordinary Type
 - Each README that makes a claim about a source passes an `oracle-reviewer` gate against each entry it cites before
   its first release. A README changed later passes the gate again in that change.
 - The `overlap` target gains each package's docs folder when the package lands. `AGENTS.md` already says so.
+- The `contracts` docs show how a production build sets `dijkstraRuntimeChecks` (ticket 20, "The shape of contract
+  calls"): `define` for esbuild and Vite, `@rollup/plugin-replace` for Rollup, `globalThis` for Node.js without a
+  bundler. They recommend `'requires'` and say that an unset level runs every check.
