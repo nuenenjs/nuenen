@@ -128,7 +128,8 @@ second map for the Claude plugin").
 
 ## Not yet specified
 
-Graduated on 2026-11-23 into tickets 16 to 26. Nothing else is in view yet.
+Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
+2026-11-23, waits for the first slice to ship.
 
 ## Out of scope
 
