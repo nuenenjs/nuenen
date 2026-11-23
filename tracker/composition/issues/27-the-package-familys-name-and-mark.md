@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 20, 25, 26
+Blocked by: 20, 25
 
 ## Question
 

@@ -8,7 +8,7 @@ into types and signatures.
 Ticket 16, "How far proof reaches ordinary TypeScript", which sets everything about source, from "What can be proved"
 to the `lang-typescript` and `cli` packages and the order of work, was confirmed by Lars on 2026-11-23, as was ticket 20,
 "The shape of contract calls", and ticket 25, "Publishing and documentation". Ticket 26, "The plugin's shape", is
-proposed and waits for him.
+out of scope: the plugin waits until the packages are designed, built and verified.
 
 The Command Code branch `design/arena-proposals` is inspiration only. Lars, 2026-11-23: "The Command Code branch
 should only serve as inspiration. The wayfinder map will steer our direction." Every claim about a source rests on an
@@ -333,7 +333,8 @@ Rules that read program values and contracts.
 - A refuted obligation leads to a recalculation, not a patch, and pairs with the lz-tdd cycle at the failing test.
 - It uses the LemmaScript exporter of `lang-typescript`, and a TLA+ exporter read with the `statechart` skill of pstack.
 
-Waiting for Lars: ticket 26, "The plugin's shape" proposes its parts.
+Out of scope for this effort (Lars, 2026-11-23): the plugin waits until the packages are designed, built and verified.
+Ticket 26, "The plugin's shape" keeps a proposal of its parts as input for that later effort.
 
 ## Dependencies
 

@@ -108,7 +108,6 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   level `dijkstraRuntimeChecks` removes calls in production builds. Confirmed by Lars.
 - Ticket 25, [Publishing and documentation](issues/25-publishing-and-documentation.md) one fixed version
   while 0.x, Conventional Commits, docs for newcomers and AI coding agents. Confirmed by Lars.
-- Ticket 26, [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): a specify, derive, check, repair loop.
 - Ticket 07, [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
@@ -133,3 +132,5 @@ Graduated on 2026-11-23 into tickets 16 to 26. Nothing else is in view yet.
 
 - Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
   core packages exist; the AI parts of the runtime research left with it.
+- Ticket 26, [The plugin's shape](issues/26-the-plugins-shape.md): ruled out by Lars on 2026-11-23 under the same
+  deferral; the plugin waits until the packages are designed, built and verified. Its proposal is input for that effort.

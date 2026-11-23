@@ -1,8 +1,17 @@
 # The plugin's shape
 
 Type: grilling
-Status: claimed
+Status: out-of-scope
 Blocked by:
+
+## Out of scope
+
+The plugin is where a model chooses the invariant and the variant, so it falls under Lars's deferral of 2026-11-22 on
+ticket 11, "Dijkstra and language models": "On second thought, we should probably defer the AI proposals and focus on
+core Dijkstra APIs first, then discover and conside use cases like combining with AI later." Lars, 2026-11-23, when
+this ticket was put to him: "I thought we deferred that until npm packages had been designed, created, and verified".
+A later effort takes the plugin up once the packages are designed, built and verified. The brief and the body below
+are its input, not decisions; none of the six rows was answered.
 
 ## Decision brief
 
