@@ -120,8 +120,9 @@ Programs, predicates and specifications as immutable data, built by a typed buil
 - Statements: skip, abort, concurrent assignment (`x, y := e1, e2`), composition, alternative and repetition over
   guarded commands, a local declaration with its scope, an assertion point, a call through a contract (step 4), and
   a specification statement that stands for an unrefined part.
-- The builder permits an empty guard set. An empty alternative aborts and an empty repetition skips (_A Discipline of
-  Programming_ Ch.4, per the oracle).
+- The builder permits an empty guard set. An empty alternative aborts and an empty repetition skips. _The Science of
+  Programming_ Ch.10 and Ch.11 allow zero guarded commands and leave both cases as exercises; the two results follow
+  from those chapters' weakest preconditions (per the oracle, which derived them).
 - Expressions: integers as `bigint`, booleans, quantifiers with a dummy, a range and a term, the conditional
   operators `cand` and `cor` for partial terms, and logical constants that relate initial and final values.
 - Numbers: Euclidean `div` and `mod`, truncating `quot` and `rem`, and exact division. Subrange types over the
