@@ -46,3 +46,33 @@ the named relaxation is turned on.
 
 Lars, 2026-11-22, on "structured rules on by default with named opt-outs, as JSLint does": "2: OK". The rest of the
 proposal waits for his interview.
+
+## Revised after the oracle review (2026-11-23)
+
+Lars asked that each proposal be put to the oracle. Its review on Notes on Structured Programming (confidence 85/100;
+condensed in `.scratch/research/oracle-review-12-lint-subset.md`) changes the proposal as follows; these supersede the
+table above where they differ.
+
+- **The grounding changes.** The source does not ask for single exit as a goal. Its reasons for one entry and one exit
+  per construct (§7, stated) are that understanding should cost effort in proportion to the text, that each form has
+  a known way of reasoning (case analysis, induction), and that positions in the text should map plainly onto
+  progress through the computation. Rule messages and docs cite that, not "single exit".
+- **Loop exits: kept, now stated.** A loop ends exactly when its guard is false, and an early stop strengthens the
+  guard (§4.2, §8, stated). The rule's message suggests folding the exit condition into the guard.
+- **Returns: narrowed.** Nothing in the source asks for one return per function. A `return` inside a loop breaks the
+  loop's single exit (the oracle's inference) and is banned by default; a guard clause at the top of a body reads as
+  an if-else (the oracle's inference) and is allowed by default. The "one return, at the end" rule becomes an opt-in.
+- **Kept, with corrected grounds:** no labels and no `continue` (the oracle's inference from §7); no fall-through
+  (unordered alternatives, the oracle's inference from §7); no loose equality, now stated: §6 tells of a
+  non-transitive equality that was nearly useless, and an operation may be relied on only through stated properties.
+- **Re-cited or demoted:** exhaustive switches and the `for` counter rule are not in this monograph; their grounds
+  move to the entries that cover them (Hoare's notes), or the rules stand as Claude's design. `for...in` is Claude's
+  design.
+- **Added: guards free of side effects.** No assignment, `++` or `--`, comma sequences or `await` in an `if`, `while`
+  or `do` condition (§8 assumes side-effect-free conditions, §13, the oracle's reading). Upstream rules
+  `no-cond-assign` and `no-sequences` cover part of it; the rest is ours to write.
+- **Added: locality.** No `var`, and no mutable module-level state or closure state shared across calls (§12's
+  objection to state hidden between calls, mapped to JavaScript by the oracle). Which upstream rules cover this is
+  checked when the package is designed.
+- **Explicitly allowed:** `do...while` and recursion, both admitted forms (§9, §16, §17, stated). No nesting-depth
+  limit: the source prefers a loop nested in a loop to a flat loop with a selection (§15, §16).

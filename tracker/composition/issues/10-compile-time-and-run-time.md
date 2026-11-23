@@ -42,3 +42,24 @@ Decisions in it:
 
 What changes for a consumer: correctness claims come from the check command or the test API; a build gets nothing
 but optional erasable guards.
+
+## Revised after the oracle review (2026-11-23)
+
+The oracle's review on Notes on Structured Programming (confidence 85/100; condensed in
+`.scratch/research/oracle-review-10-compile-and-run-time.md`) supports decisions 1 to 4 (1 and 4 by inference; the
+monograph says nothing on compilers, solvers or run-time assertions) and changes the proposal as follows.
+
+- **Checking goes with each refinement step, not after the program.** Each step carries its own short argument, and an
+  upper level's correctness is settled against only the specifications of the parts below it, before those exist
+  (§9, §12, §14, stated). So the check command discharges the obligations of a partly refined program, taking each
+  unrefined part's contract as given. The stage table's "a command after writing" reading is dropped.
+- **"Proved by enumeration" is renamed.** In §4, enumeration is case-by-case reasoning over statements; running every
+  input is §3's exhaustive testing, valid only over the declared domain (§2, §3). The result becomes "proved
+  exhaustively over a declared domain" (the name is settled with the glossary) and states that limit.
+- **Every proved result lists its premises:** the assumed properties of the primitive operations, such as exact
+  integers over a range (§6, stated: a proof holds only relative to them).
+- **Run-time guards sit only where a relation is claimed** (loop entry, after the body, exit, pre- and postconditions),
+  because a relation holds only at certain points (§7, the oracle's inference), and a failure reports its text
+  position plus loop and call depth (§7's coordinate model).
+- **Branded types record only facts that cannot change** or name the point where the check held; a brand for a
+  passed check can go stale after a later state change (the oracle's inference from §7).

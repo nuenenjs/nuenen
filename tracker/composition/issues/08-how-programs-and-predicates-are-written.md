@@ -50,3 +50,38 @@ testing prior art"), and the oracle consults (`.scratch/research/oracle-*.md`).
 What changes for a consumer: two entry points, the builder or the tag, both producing the same program value; and
 contracts for ordinary functions. How to undo: each layer is a separate entry point, so the tag or the contracts can be
 dropped without touching the core.
+
+## Revised after the oracle review (2026-11-23)
+
+The oracle's review on the EWD manuscripts (all 13 read, confidence 85/100; condensed in
+`.scratch/research/oracle-review-08-notation.md`) supports points 1 and 2 strongly and changes the proposal as follows.
+
+- **Loop results are sufficient, not weakest.** A loop's weakest precondition quantifies over iteration counts and is
+  not computable in general (EWD418, EWD472, stated); with the user's invariant the calculator gives a sufficient
+  precondition through the invariant theorem, with its obligations listed, and reports termination as an obligation
+  of its own (a partial-correctness theorem exists, EWD418, EWD472). Both loop fields are required (EWD340 makes an
+  invariant and a termination argument a rule of discipline, stated).
+- **Summed variants emit cross-command obligations.** Each command's measure falls by at least 1 under that command
+  and does not rise under any other; positive weights are allowed (EWD592, stated). The combining function emits
+  these obligations; it does not just add measures.
+- **No distribution over disjunction for nondeterministic statements.** It is an equality only for deterministic ones
+  (EWD472, stated); a simplifier must not use it otherwise.
+- **The language grows:** concurrent assignment (`x, y := e1, e2`, used throughout the papers); quantifiers with an
+  explicit dummy, range, term and scope (EWD1300; EWD737's counting quantifier); a conditional and/or for partial
+  terms (EWD413); assertion points held in the program data, which take the place of the papers' braced annotations
+  without comments (EWD413, EWD550); an explicit decision on empty guard sets (empty `if` acts as abort, empty `do` as
+  skip).
+- **Derivation is a first-class operation:** "derive the guard" computes the weakest precondition of a candidate
+  command against the invariant and keeps what the invariant does not already imply (EWD418, EWD472, EWD413; the
+  oracle's recommendation).
+- **The interpreter offers seeded, adversarial and exhaustive choice strategies.** Termination is judged over all
+  choice sequences (EWD597, stated); a random scheduler is fair in effect and can let a loop finish that an
+  adversarial choice would not. Point 7's claim is weakened: a hidden-order dependence may fail a test; the calculus
+  catches it for certain, because each guarded command must reach the postcondition under its own guard.
+- **Contracts on ordinary functions carry a warning:** proving a finished program is the backwards mode (EWD340,
+  EWD361), so the docs present contracts as a safety net and programs as data as the route to proof. The contract
+  keyword `invariant` is renamed (to be settled with the glossary), since "invariant relation" belongs to a
+  repetition.
+- **Two surface syntaxes need a reason** (EWD340, EWD473 favour small languages, the oracle's inference): the builder
+  is the API, and the tag is a notation for the same values with no features of its own.
+- **Citations corrected:** within this entry only EWD1300 states the bracket rule.
