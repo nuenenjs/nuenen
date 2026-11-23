@@ -1,8 +1,71 @@
 # How far proof reaches ordinary TypeScript
 
 Type: prototype
-Status: proposed
+Status: claimed
 Blocked by:
+
+## Decision brief
+
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### What is already settled
+
+1. The subset is reachable: the spike proved an ordinary TypeScript integer square root from its source, and refuted
+   an off-by-one version with concrete states. Prior art (esverify, LemmaScript and others) proves subsets the same way.
+2. The delivery route, inferred by the oracle consults and Claude from EWD372 (claims rest on the program's own text):
+   verified code ships as written, a program value ships as printed source that is proved again, and the interpreter
+   stays a development tool.
+3. Derivation comes first: proving finished code is the wrong order (EWD361, EWD340).
+4. The boundary check is plain code that `lower` accepts and that bundlers keep (bundler spike).
+
+### What the decision turns on
+
+| If Lars chooses                    | Ordinary functions get                      | The project takes on                                       |
+| ---------------------------------- | ------------------------------------------- | ---------------------------------------------------------- |
+| A. Proof for program values only   | Run-time checks and sampled tests           | Nothing translated; a proved value must be printed to ship |
+| B. Proof for the TypeScript subset | Proof results, with premises, shipped as is | `source` and `cli`; a lowering that is tested, not proved  |
+
+The cost of B is the lowering: the interrogation found nine ways it proved broken code, each now a requirement.
+
+### What each source gives
+
+| Source                                                      | Position                                                                              | Gated |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----- |
+| EWD manuscripts (EWD372, EWD361, EWD340, EWD413, EWD472)    | Claims rest on the text; derive first; EWD413 argues one change of representation out | Yes   |
+| Two oracle consults on those manuscripts                    | Favour running the proved text over an unverified translation                         | No    |
+| _Notes on Structured Programming_ §7                        | The text's structure should mirror the computation's                                  | Yes   |
+| _A Discipline of Programming_, _The Science of Programming_ | Passed the spec as it stood                                                           | Yes   |
+| Arena (three candidates)                                    | All three chose B's shape                                                             | No    |
+| Source-lowering spike, interrogation, bundler spike         | B is reachable; nine root causes fixed as requirements; bundlers keep the text        | No    |
+
+That every translation needs its own argument is Claude's inference from EWD413. _The Science of Programming_ Ch.13
+treats expressing an abstract program in a target language as normal practice. The reach of proof is left open.
+
+### What only Lars can decide
+
+1. **A or B.** Recommendation: B. The oracle consults favour running the proved text, and B is the option that proves
+   the text that runs.
+2. **The result wording "proved, of the lowered model"**, with premises listed on each result. Public vocabulary.
+   Recommendation: keep it; plain "proved" would hide premise 3.
+3. **The package names `@layzee/dijkstra-source` and `@layzee/dijkstra-cli`.** Public vocabulary. Recommendation: keep
+   them.
+
+Round table: row 1 first; rows 2 and 3 matter only under B.
+
+### What belongs to other tickets
+
+- [Ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md): call names, `ensures`, and esbuild's
+  call-site annotation.
+- [Ticket 18, "Arrays in the calculus and the verifiable subset"](18-arrays-in-the-calculus-and-the-subset.md):
+  typed arrays.
+
+## Errata
+
+- The delivery route (brief item 2, the sources table, row 1, and the body's status line): the manuscripts ground it,
+  and the route is the consults' and Claude's inference, not something the sources settle. Commit: "docs(tracker):
+  brief ticket 16 and record the bundler spike".
 
 ## Question
 
@@ -19,8 +82,8 @@ lowered model" and list their premises. Verified code ships as written. A progra
 is proved again. The interpreter is a development tool. Derivation comes first. The design is written into
 [`spec.md`](../spec.md), sections "What can be proved" to "Derivation comes first" and the `source` package.
 
-The status is `proposed`: the design sets product direction, and the sources settle only the delivery route, so the
-reach of proof waits for Lars.
+The status is `proposed`: the design sets product direction. The EWD manuscripts ground the delivery route, which
+the oracle consults and Claude infer from them; the sources leave the reach of proof open, so it waits for Lars.
 
 **What Lars is choosing between:**
 
@@ -58,6 +121,14 @@ How it was decided:
   first-slice subset refused that guard. That a bundler keeps the verified text is untested, because no bundler was
   installed. The spec now lists each root cause as a requirement of `lower`, makes the boundary check plain code that
   `lower` accepts, and lists the bundler claim as a risk.
+- **Bundler spike** (measured 2026-11-23, Node.js 26.13.0, `.scratch/spikes/16-bundler/RESULT.md`): contract functions
+  annotated `#__NO_SIDE_EFFECTS__` on their declarations, called from an integer square root with a `typeof` boundary
+  check and a loop. Rollup 4.68.8 and Vite 8.3.8 removed all four contract calls. esbuild 0.28.2 ignored the
+  declaration annotation inside a function body and its `pure` option; it removed all four only with
+  `/* @__PURE__ */` at each call. In every build the boundary check and the loop came through, and every bundle ran
+  correctly. Where calls stay, the contracts run in production, which is safe only because predicates are free of side
+  effects. Premise 5 now rests on a measured bundler result for Rollup and Vite; esbuild's call-site annotation is a
+  question for ticket 20, "The shape of contract calls".
 - **Oracle review gates** on the spec as it stood then: _A Discipline of Programming_ pass, _The Science of
   Programming_ pass. Notes on Structured Programming and the EWD manuscripts asked to scope one negative claim and two
   citations, which the spec now does. All five entries the spec cites gated it again after review round 1; the spec and

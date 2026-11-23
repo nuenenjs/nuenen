@@ -40,6 +40,10 @@ annotations wherever they run.
 - The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
   that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
   like the other contract calls.
+- Open: esbuild 0.28.2 removes contract calls only with `/* @__PURE__ */` at each call, while Rollup and Vite need
+  only the annotation on the declarations (ticket 16's bundler spike, measured). Recommendation: annotate the
+  declarations in `contracts`, and document esbuild users' options (the call-site annotation, or calls that stay and
+  run). A `lint` fixer that adds the call-site annotation can come later.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
