@@ -30,11 +30,12 @@ The documentation part builds on "How far proof reaches ordinary TypeScript", it
 - Nx Release, the workspace's own tool, with independent versions per package and Conventional Commits driving the
   version bump and the changelog.
 - Every package starts at 0.x. A 1.0 waits until `calculus`, `check` and `source` have each had a release in use.
-- A published package's `engines` stays at Node.js 26, as in the root `package.json` (`>=26.0.0`), because no package
-  runs `node:bench` outside its tests. The workspace's own tests need Node.js 26.12 or later. `node:bench` was added
-  in 26.9.0, but runs before 26.12.0 can misreport a failure (Lars's benchmarking notes). So the root
-  `package.json`, which no one installs as a package, raises its `engines.node` to `>=26.12.0` when the first
-  `node:bench` test lands. Ticket "Toolchain facts" gives 26.9 as the version that added the module.
+- Decided (Lars, 2026-11-23: "`node:bench` should impact the `engines` floor of this repo but not for consumers of our
+  packages and plugins."): a published package's and the plugin's `engines` stay at `>=26.0.0`, because no package
+  runs `node:bench` outside its tests. The workspace's root `package.json`, which no one installs as a package, has
+  `engines.node` `>=26.12.0` since 2026-11-23. `node:bench` was added in 26.9.0, but runs before 26.12.0 can
+  misreport a failure (Lars's benchmarking notes); ticket 05, "Toolchain facts", gives 26.9 as the version that
+  added the module.
 - A release builds locally first: `nx release --dry-run`, then the full `npm run check`. Publishing to npm and pushing
   the tag wait for Lars's word each time.
 

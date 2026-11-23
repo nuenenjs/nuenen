@@ -140,8 +140,11 @@ The repository is an Nx workspace. Its one project so far is `tooling` (the hook
 root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 
 - Node.js 26 is the minimum supported version (Lars, 2026-11-22: "I'm happy to set Node.js 26 as the minimum
-  officially supported version to reduce complexity, maintenance, and CI usage."). `engines` and `.npmrc`'s
-  `engine-strict` make `npm install` refuse an older Node.js; `.node-version` selects 26 for fnm.
+  officially supported version to reduce complexity, maintenance, and CI usage."). The workspace itself needs 26.12 or
+  later, because its tests use `node:bench`, which runs reliably from 26.12; a published package keeps `>=26.0.0`
+  (Lars, 2026-11-23: "`node:bench` should impact the `engines` floor of this repo but not for consumers of our
+  packages and plugins."). The root `engines` and `.npmrc`'s `engine-strict` make `npm install` refuse an older
+  Node.js; `.node-version` selects 26 for fnm.
 
 - `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
   failing format check with `npm exec -- nx format:write --all`.
