@@ -14,7 +14,7 @@ teaching tool? How does the plugin pair with lz-tdd and with pstack's statechart
 
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
 via the oracle, do so"). The plugin is product direction, so the ticket stays proposed. It builds on ticket 16, "How far proof
-reaches ordinary TypeScript" and ticket 20, "The shape of contract calls", both proposed. The consults are condensed in
+reaches ordinary TypeScript" and ticket 20, "The shape of contract calls", both confirmed by Lars on 2026-11-23. The consults are condensed in
 `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 
 **What the sources settle: which steps a tool can take, and which need a person.** Per the oracle, _A Discipline of

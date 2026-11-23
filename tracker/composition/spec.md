@@ -6,8 +6,8 @@ and runs in Node.js 26 and in browsers, except `cli`, which runs in Node.js only
 into types and signatures.
 
 Ticket 16, "How far proof reaches ordinary TypeScript", which sets everything about source, from "What can be proved"
-to the `lang-typescript` and `cli` packages and the order of work, was confirmed by Lars on 2026-11-23. Three tickets
-this spec rests on are proposed and wait for him: ticket 20, "The shape of contract calls", ticket 25, "Publishing and
+to the `lang-typescript` and `cli` packages and the order of work, was confirmed by Lars on 2026-11-23, as was ticket 20,
+"The shape of contract calls". Two tickets this spec rests on are proposed and wait for him: ticket 25, "Publishing and
 documentation" and ticket 26, "The plugin's shape".
 
 The Command Code branch `design/arena-proposals` is inspiration only. Lars, 2026-11-23: "The Command Code branch
@@ -268,22 +268,24 @@ seed always printed, many seeds, adversarial, or exhaustive for small state spac
 
 ### `contracts`
 
-Contracts as calls in a function body: `requires`, `ensures`, old values, a loop's invariant and variant at the head
-of its body, and bounded `forall` and `exists` over `bigint` ranges. Each call takes an arrow function, so a bundler
-can strip it. Each checking body tests the development flag `dijkstraDevMode` inline, and a production build defines
-it as `false`, which lets the bundler delete the calls (ticket 20, "The shape of contract calls"). Unset, the checks
-run.
+Contracts as calls in a function body: `requires`, `ensures`, a loop's `invariant` and `variant` at the head of its
+body, and bounded `forall` and `exists` over `bigint` ranges (ticket 20, "The shape of contract calls"). Each call
+takes an arrow function, so a bundler can strip it.
 
-- `requires` and the loop calls are checked at run time in development and sampled by `testing`. `check` proves all
-  of them when the function is in the subset. Outside the subset their results read "checked", never "proved".
+- The body opens with `ensures((result) => ...)`, then `requires`, then the boundary check. `ensures` is a statement:
+  `testing` samples it and `check` proves it, and it never checks at run time.
+- There is no `old`. A parameter may not be assigned, so a parameter named in `ensures` means its value on entry.
+  `lower` refuses an assignment to a parameter, and `testing` refuses it outside the subset.
+- The check level `dijkstraRuntimeChecks` decides which calls run: `'all'` (the default when unset) runs `requires`
+  and the loop calls, `'requires'` runs only `requires`, and `'none'` runs neither. Each checking body tests the level
+  inline, so a production build that defines it lets the bundler delete the calls it turns off. The docs recommend
+  `'requires'` for production. The boundary check is plain code, which no level removes.
+- `check` proves every contract call when the function is in the subset. Outside the subset their results read
+  "checked", never "proved".
 - A failed contract call reports its text position, as a run-time check does (ticket 10, "Compile time and run time").
 - Predicates passed to them must be free of side effects. Otherwise, stripping them would change behaviour.
 - The checked conversion from JavaScript `number` refuses each of these by name: non-integers, `NaN`, infinities,
   `-0`, and values beyond the safe range.
-
-Waiting for Lars: ticket 20, "The shape of contract calls" proposes the call names and how `ensures` is checked. This
-section and the table already follow that proposal; `ensures` is checked in tests and by proof, not at run time.
-Until he confirms it, `pstack:architect` designs `contracts` last.
 
 ### `testing`
 
@@ -388,7 +390,7 @@ choice stays out of every planned step.
 - The lowering is unverified, and it grows with every construct. The allowlist, the agreement test and the optional
   second proof limit the risk, but they do not remove it.
 - A bundler spike (ticket 16, "How far proof reaches ordinary TypeScript") measured one function in Rollup 4.68.8,
-  Vite 8.3.8 and esbuild 0.28.2: each kept the boundary check and the loop. With `dijkstraDevMode` defined as `false`, all three
+  Vite 8.3.8 and esbuild 0.28.2: each kept the boundary check and the loop. With an on/off flag defined as `false`, all three
   removed every contract call. Other bundlers, other versions and other constructs are untested, and an application
   that does not define the flag runs its checks in production.
 - Parsing TypeScript in a browser is not measured, so the verifiable subset has no browser route yet.

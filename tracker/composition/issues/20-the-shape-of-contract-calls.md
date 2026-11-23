@@ -1,7 +1,7 @@
 # The shape of contract calls
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -18,12 +18,11 @@ correction here names the body claim it retires. Both directions are listed unde
    use for it (per the oracle).
 3. The loop calls go at the head of the loop body, so they run at every step; `lower` reads them as the loop's
    annotations. This is Claude's reasoning on where a run-time check must sit, not a source's rule.
-4. `old(x)` lowers to a fresh name fixed on entry, as _The Science of Programming_ Ch.6 names entry values (per the
-   oracle). No book has an `old` operator in the chapters read.
-5. Bundlers remove contract calls when a production build defines the development flag `dijkstraDevMode` as `false`:
-   esbuild, Rollup and Vite all did (ticket 16's bundler spike).
-6. Decided by Lars on 2026-11-23: the call names in row 1 ("Q1: OK"), pending row 3's question on `old`; and the
-   development flag in row 4 ("Q4, revised: OK").
+4. Entry values are named by parameters that are never assigned, as the three books name them (per the oracle). No
+   book has an `old` operator in the chapters read.
+5. Bundlers remove contract calls when a production build defines `dijkstraRuntimeChecks`: esbuild, Rollup and Vite
+   all did (ticket 16's bundler spike).
+6. All four rows were decided by Lars on 2026-11-23; the answers are under `## Answer`.
 
 ### What the decision turns on
 
@@ -56,21 +55,26 @@ vocabulary.
 3. **Entry values.** Was: refuse `old` outside the subset. The consults found the sources name entry values with
    parameters that are never assigned. Recommendation now: drop `old`; a parameter may not be assigned, so in `ensures`
    it means its value on entry, inside the subset and out. This reopens `old` in row 1, which Lars accepted.
-4. **Removing the calls in production**: decided, a development flag `dijkstraDevMode` that production builds define
-   as `false` (body, "Removing contract calls in production"). It replaced the first proposal, declaration
-   annotations and an esbuild note.
+4. **Removing the calls in production**: decided, a check level `dijkstraRuntimeChecks` (`'all'`, `'requires'`,
+   `'none'`) that production builds define (body, "Removing contract calls in production"). It replaced the first
+   proposal, declaration annotations and an esbuild note, and then an on/off flag.
 
 Round table: all four rows are independent; round 1 takes them together.
 
 ### What belongs to other tickets
 
-- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the production-build setting of `dijkstraDevMode` is documented.
+- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the production-build setting of `dijkstraRuntimeChecks` is documented.
+- [Ticket 27, "The package family's name and mark"](27-the-package-familys-name-and-mark.md): the flag's prefix follows the family's name.
 - `pstack:architect`: how `testing` gets a function's source text, methods and constructors.
 
 ## Errata
 
 - The advice against `bound` (brief, sources table): it is the oracle's advice, not the book's; the book only uses the
   word for other things. The body already said so. Commit: "docs(tracker): brief ticket 20".
+- `old` (brief item 4 and row 1; body, call names): dropped; parameters may not be assigned and name their entry
+  values. Commit: "docs(tracker): resolve ticket 20".
+- Removing the calls (brief item 5 and row 4; body): the on/off flag `dijkstraDevMode` became the check level
+  `dijkstraRuntimeChecks`. Commit: "docs(tracker): resolve ticket 20".
 
 ## Question
 
@@ -79,24 +83,26 @@ contract's call name, since "invariant" belongs to loops in the calculus, and ho
 at run time (a wrapper around the function, or a statement form that only tests and proof check). What are the call
 names and the call shapes?
 
-## Answer (proposed, 2026-11-23; Lars confirms)
+## Answer (2026-11-23)
 
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
-via the oracle, do so"). The call names are public vocabulary, so the ticket stays proposed until Lars confirms. The
+via the oracle, do so"), and confirmed by Lars on 2026-11-23 where it is public vocabulary or a contract (his answers
+are under "Lars's answers" below, and the flag's name: "Q4, the name: OK"). The
 consults are condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored). It builds on ticket 16, "How far proof
 reaches ordinary TypeScript", which Lars confirmed on 2026-11-23.
 
-**Call names.** Recommendation: `requires`, `ensures`, `old`, `invariant`, `variant`, `forall` and `exists`.
+**Call names.** Decided: `requires`, `ensures`, `invariant`, `variant`, `forall` and `exists`.
 
 - `invariant` is the word all three books use for the relation a loop keeps, per the oracle. The worry in the question was a clash,
   but the call means exactly what the calculus means, so it does not clash.
 - `variant` names the decreasing function, as in _Predicate Calculus and Program Semantics_. _The Science of
   Programming_ says "bound function", and the _A Discipline of Programming_ oracle advised against `bound`. That book
   also uses "bound" for array bounds and for bounded choice (per the oracle).
-- `old(x)` is the value of a parameter on entry. In the chapters the consults read, none of the three books has such an operator, per the oracle (ticket 17 lists the chapters left unread). _The Science of Programming_ Ch.6
-  names entry values with extra identifiers fixed in the precondition, per the oracle. The lowering does the same: a
-  fresh name equal to the parameter on entry, so no user name is captured. This closes the interrogation's finding on
-  reassigned parameters.
+- No `old`. In the chapters the consults read, none of the three books has such an operator, per the oracle (ticket 17
+  lists the chapters left unread); they name entry values with values never assigned (see the consults below). A
+  parameter may not be assigned, so a parameter named in `ensures` means its value on entry. `lower` refuses an
+  assignment to a parameter, which closes the interrogation's finding on reassigned parameters, and `testing` refuses
+  it outside the subset. A function that needs a changing value copies the parameter into a `let`.
 
 **Where the loop calls go.** At the head of the loop body. _The Science of Programming_ puts its annotations just
 above the loop (per the oracle). A call at the head of the body runs at every iteration, and a call above the loop
@@ -108,20 +114,24 @@ annotations wherever they run.
 - The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
   that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
   like the other contract calls.
-- Removing contract calls in production: a development flag, decided by Lars on 2026-11-23. Each checking body in
-  `contracts` tests `typeof dijkstraDevMode === 'undefined' || dijkstraDevMode` inline, after Angular's `ngDevMode`. A
-  production build defines `dijkstraDevMode` as `false`. Unset, the checks run.
-  - Measured in ticket 16's bundler spike (`.scratch/spikes/16-bundler/RESULT.md`): with the flag defined as `false`,
-    esbuild 0.28.2, Rollup 4.68.8 (with `@rollup/plugin-replace`) and Vite 8.3.8 each removed all four contract calls
-    and kept the boundary check and the loop. A test wrapped in a function was not inlined by esbuild or Vite, so the
-    test must be written in each body.
+- Removing contract calls in production: a check level, `dijkstraRuntimeChecks`, decided by Lars on 2026-11-23. Lars
+  proposed a development mode after Angular's; the audit against the sources turned the on/off flag into a level.
+  - Values: `'all'` (the default when unset), `'requires'` and `'none'`. `requires` runs unless the level is
+    `'none'`; the loop calls run only at `'all'`. Each checking body in `contracts` tests the level inline, after
+    Angular's `ngDevMode`. The docs recommend `'requires'` for production builds.
+  - "Runtime" sets it apart from the other checks, which have their own switches: proof (`check`, `dijkstra check`),
+    lint rules, sampled tests. The name follows NgRx's `runtimeChecks`, which, unlike this level, is a run-time object
+    that a bundler cannot remove, and which NgRx turns off in production by default.
+  - Measured in ticket 16's bundler spike (`.scratch/spikes/16-bundler/RESULT.md`): with an on/off flag defined
+    `false`, esbuild 0.28.2, Rollup 4.68.8 (with `@rollup/plugin-replace`) and Vite 8.3.8 each removed all four contract
+    calls and kept the boundary check and the loop. With the level defined `'requires'`, esbuild and Vite kept
+    `requires` and removed the loop calls; with `'none'`, every call. A test wrapped in a function was not inlined by
+    esbuild or Vite, so the test is written in each body.
   - It replaces the first proposal: annotations on the declarations, which esbuild ignored inside a function body, and
     a note telling esbuild users to annotate each call.
-  - Cost: an application's production build must define the flag. Without it, the checks run in production, which is
+  - Cost: an application's production build must define the level. Unset, every check runs in production, which is
     correct because predicates are free of side effects, and slower. Node.js code without a bundler can set
-    `globalThis.dijkstraDevMode = false`; the calls then stay and do nothing.
-  - Lars proposed the idea and asked for an audit against the oracle, including the sources being curated; it waits
-    for that round.
+    `globalThis.dijkstraRuntimeChecks`; the calls then stay and do only what the level allows.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
@@ -138,10 +148,9 @@ annotations wherever they run.
     reason. Their results are a promise or an iterator, which needs its own form.
   - Open for `pstack:architect`: where `testing` gets the source text (a function's `toString` under Vitest is
     transformed code, and a bound function has no body), methods and constructors, and the `testing` section of the
-    spec, which describes none of this until Lars confirms the proposal.
-- Open: outside the subset, `old(x)` inside the predicate runs after the return and would see the parameter's final
-  value. Recommendation: refuse `old` outside the subset for now. A form that hands the predicate the entry arguments
-  can come later with the call names.
+    spec, which `pstack:architect` writes.
+- Entry values outside the subset: with no `old` and unassignable parameters, the predicate that runs after the return
+  sees the entry values. A capture shape that hands the predicate the entry arguments stays an option for later.
 - A wrapper was rejected. It changes the exported function's identity, its name, and its `length`, and a bundler
   cannot strip it by deleting one call. It would also add a run-time check to code whose result is proved, or, outside
   the subset, a check that tests already make.
@@ -149,9 +158,8 @@ annotations wherever they run.
   tests only. If production checks are wanted later, an opt-in wrapper can be added without changing the statement
   form.
 
-**The spec already follows this proposal.** Its table and its `contracts` section check `requires` and the loop
-calls at run time, and `ensures` in tests and by proof, under a "Waiting for Lars" note. If Lars rejects the proposal,
-those lines change back.
+**The spec follows this answer.** Its `contracts` section lists the call names, the check level and the parameter
+rule.
 
 **Consults on postcondition checks (2026-11-23).** Lars asked of the statement form: "What would be aligned with the
 oracle? Does this affect Q3?" One consult each went to the EWD manuscripts, _A Discipline of Programming_ and _The
