@@ -132,8 +132,11 @@ Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`referen
 
 ## Packages and notes
 
-- Name each npm package `@layzee/dijkstra-<name>`. Lars, 2026-11-21: "Packages should be named `@layzee/dijkstra-*` or
-  similar". The unscoped name stays unused: `dijkstrajs`, a shortest-path library, is one letter away.
+- Name each npm package `@nuenen/<name>`, after the village where Dijkstra lived from 1964; the command is `nuenen`.
+  Lars, 2026-11-23, on ticket 27, "The package family's name and mark": "Q1: OK", "Q2: OK". Every package README
+  names Dijkstra in its first line and lists `dijkstra`, `weakest-precondition` and `predicate-transformer` among its
+  npm keywords. This replaces `@layzee/dijkstra-*` (Lars, 2026-11-21), chosen when `dijkstrajs`, a shortest-path
+  library, already crowded the name.
 - Research notes, spikes and other local working files go in the git-ignored `.scratch/`. Lars, 2026-11-21, on keeping
   a research report out of git: "Gitignore and use `.scratch/`". The prior-art survey of 2026-11-21 is
   `.scratch/research/prior-art.md`.

@@ -4,6 +4,63 @@ Type: grilling
 Status: claimed
 Blocked by: 20, 25
 
+## Decision brief
+
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### What is already settled
+
+1. Dismissed: semaphore, guard, dining philosophers (Lars, 2026-11-23).
+2. Dijkstra had no nickname: none in the 18 EWD manuscripts (per the oracle) or in eight biographies and memorials.
+3. Nuenen is his: his home from 1964 to 2002, the address on the EWDs (per the oracle) and in the UT Austin memorial.
+4. `nuenen` and `@nuenen` are free on npm; the GitHub account `nuenen` is taken; no software uses the name (searched
+   2026-11-23).
+5. Credit stays visible whatever the name: `ATTRIBUTION.md` and the READMEs carry it under `AGENTS.md`.
+6. The store has nothing on naming; no curation is proposed.
+
+### What the decision turns on
+
+| Option                   | Findable by "dijkstra"       | Collides with shortest-path packages | Says whose method |
+| ------------------------ | ---------------------------- | ------------------------------------ | ----------------- |
+| (a) `@layzee/dijkstra-*` | yes                          | yes, in search results               | yes               |
+| (b) `@layzee/nuenen-*`   | through keywords and READMEs | no                                   | in the README     |
+| (c) `@nuenen/*`          | through keywords and READMEs | no                                   | in the README     |
+
+Most readers will think of Van Gogh, who lived in Nuenen from 1883 to 1885, before Dijkstra.
+
+### What each source gives
+
+| Source                                               | Position                                          | Gated    |
+| ---------------------------------------------------- | ------------------------------------------------- | -------- |
+| EWD manuscripts                                      | No nickname; the Nuenen address on many sign-offs | Yes      |
+| UT Austin memorial, Apt's portrait, Hoare's obituary | Nuenen home, the Touring Machine bus, no nickname | No (web) |
+| npm, GitHub, web search                              | Availability as in item 4                         | No       |
+
+### What only Lars can decide
+
+1. **Family name and scope**: (a) `@layzee/dijkstra-*`, (b) `@layzee/nuenen-*`, (c) `@nuenen/*`. Recommendation:
+   (c), with Dijkstra named in every README's first line and `dijkstra` among the npm keywords. Creating the npm
+   organisation is Lars's action.
+2. **The command**: `nuenen` under (b) or (c), `dijkstra` under (a). Recommendation: follow row 1.
+3. **The mark**: (a) a generic camper van, the Touring Machine; (b) a plane-tree leaf for Plataanstraat; (c) none until
+   the documentation site needs one. Recommendation: (c), with (a) first in line.
+
+Round table: rows 1 and 3 have no prerequisite (round 1); row 2 follows row 1 (round 2, or answered with it).
+
+### What belongs to other tickets
+
+- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): the release group and the READMEs
+  that carry the credit.
+
+## Errata
+
+- 2026-11-23, body, "Nuenen, confirmed": "eight more manuscripts from 1973 to 1982" retired. The EWD gate counts seven
+  more with the street address and one, EWD473, with the village alone.
+- 2026-11-23, body, "Other associations": EWD821 is a dedication to Hoare signed by the club, not one to the club;
+  EWD413 tells of one walk with the dogs, not a habit.
+
 ## Question
 
 `dijkstra` is overloaded on npm: `dijkstrajs` is a shortest-path library, and many packages use the name for that
@@ -30,8 +87,9 @@ are the family's name and its mark?
   thumb, "Dijkstra's Law", about consecutive loops (EWD413: The formal treatment of some small examples, c. 1974).
   The nearest epithet on the web is Tony Hoare's: Dijkstra took the role of Socrates, a gadfly to society.
 - Nuenen, confirmed:
-  - EWD manuscripts (per the oracle): the address Plataanstraat 5, Nuenen heads or signs EWD418, EWD472 and eight
-    more manuscripts from 1973 to 1982, beside the Burroughs fellowship; EWD1300 (2000) is dated at Nuenen.
+  - EWD manuscripts (per the oracle): the street address Plataanstraat 5, Nuenen signs EWD418, EWD472 and seven more
+    manuscripts up to 1982, beside the Burroughs fellowship; EWD473 names the village alone; EWD1300 (2000) is dated
+    at Nuenen.
   - Web: his home from 1964 until his death in 2002; his study there was the one-man Burroughs research site
     ([UT Austin memorial resolution](https://www.cs.utexas.edu/~EWD/MemRes%28USLtr%29.pdf),
     [Apt's portrait](https://www.cwi.nl/~apt/ps/dijkstra.pdf),
@@ -40,11 +98,13 @@ are the family's name and its mark?
   - The Volkswagen bus he and his wife toured parks in, and wrote papers in, named the Touring Machine (memorial
     resolution, Hoare's obituary; Apt spells it Turing Machine). A picture, so a candidate mark. Its shape is close to
     Volkswagen's trade dress, unchecked.
-  - The Tuesday Afternoon Club, his weekly seminar in Eindhoven (ETAC) and Austin (ATAC); EWD821: From predicate
-    transformers to predicates, 1982 is dedicated to it (per the oracle).
+  - The Tuesday Afternoon Club, his weekly seminar in Eindhoven (ETAC) and Austin (ATAC); in EWD821: From predicate
+    transformers to predicates, 1982, the club's members sign a dedication to Hoare (per the oracle, which reads a
+    garbled transcription and is about 70 percent sure of the direction).
   - Mathematics, Inc., his spoof of the software industry in the EWDs (memorial resolution).
   - His Montblanc Meisterstück fountain pen (memorial resolution, Apt); a trademark, so out.
-  - Evening walks with his two dogs, on which he worked out programs (EWD413, per the oracle).
+  - An evening walk with his two dogs, on which he worked out several programs for a lecture (EWD413, per the
+    oracle).
 - npm, measured 2026-11-23: free `touring-machine`, `tuesday-afternoon-club`, `mathematics-inc`, `plataanstraat`, and
   the `@nuenen` organisation; taken `ewd` (a 0.0.1 placeholder of 2023) and the `@ewd` organisation.
 
@@ -58,12 +118,60 @@ are the family's name and its mark?
   - Trademark: a web search found no registration of "NUENEN"; the EUIPO, BOIP and USPTO registers (or TMview) were
     not searched directly, and the municipality markets "Van Gogh Village Nuenen".
 
+- Nuenen landmarks, asked by Lars for the mark on 2026-11-23 ("What are Nuenen landmarks that could be used for the
+  logo/mark?"); web, fetched 2026-11-23:
+  - Van Gogh's subjects: the Opwetten watermill (North Brabant's largest waterwheel, 9.3 m), De Roosdonck windmill
+    (called one of the village's symbols), the small Reformed church of 1824 where his father preached, the weaver's
+    house of 1763, the watermill at Kollen, and Saint Clement's church in Gerwen
+    ([Van Gogh Brabant](https://vangoghbrabant.com/en/home/nuenen/see-and-do),
+    [Visit Brabant](https://www.visitbrabant.com/en/locations/2851531192/de-roosdonck-windmill)). Every one of them
+    is marketed as Van Gogh's, so a mark drawn from them says Van Gogh (Claude's reading).
+  - The municipal arms of 1998: a Brabant lion and a six-petalled rose, quartered
+    ([Wikipedia](https://en.wikipedia.org/wiki/Nuenen,_Gerwen_en_Nederwetten)). Arms are the municipality's emblem,
+    so out for a software mark (Claude's reading).
+  - No street, plaque or monument for Dijkstra in Nuenen was found; he died at his home there in 2002
+    ([UT Austin memorial resolution](https://www.cs.utexas.edu/~EWD/MemRes%28USLtr%29.pdf)).
+
+## Rulings
+
+- Row 1, family name and scope: (c) `@nuenen/*`, with Dijkstra named in every README's first line and `dijkstra`,
+  `weakest-precondition` and `predicate-transformer` among the npm keywords. Lars, 2026-11-23: "Q1: OK". Creating
+  the npm organisation is Lars's action.
+- Row 2, the command: `nuenen`. Lars, 2026-11-23: "Q2: OK".
+- Row 3, the mark: open; Lars asked for the Nuenen landmarks first (above).
+
 ## Open before grilling
 
-- Check what else the name Nuenen evokes (the village is also known for others who lived there; Claude has not
-  checked).
-- Availability: the GitHub organisation, and a trademark and wider web search (`nuenen` and `@nuenen` are free on
-  npm).
-- How the name sits with the packages' own names (`calculus`, `check`, `lang-typescript`, `cli`) and the `dijkstra`
-  command decided in ticket 16, "How far proof reaches ordinary TypeScript".
-- Whether the name keeps credit to Dijkstra visible, which `ATTRIBUTION.md` and the READMEs carry under `AGENTS.md`.
+Done on 2026-11-23, above: what else Nuenen evokes (Van Gogh), GitHub and npm availability, a web search for
+software and trademarks. Still open, before anything is published: a direct search of the EUIPO, BOIP and USPTO
+registers.
+
+## Proposed answer (2026-11-23, for Lars)
+
+**Family name and scope.** Options:
+
+- (a) Keep `@layzee/dijkstra-<name>`, the rule of 2026-11-21. The scope separates it from `dijkstrajs`, but a search
+  for "dijkstra" on npm still lands among shortest-path packages.
+- (b) `@layzee/nuenen-<name>`: the new name under Lars's existing scope.
+- (c) `@nuenen/<name>`: a new npm organisation, free on 2026-11-23, giving `@nuenen/calculus`, `@nuenen/check`,
+  `@nuenen/lang-typescript`, `@nuenen/cli`. The GitHub organisation `nuenen` is taken, so the repository keeps its own
+  name or moves to another organisation name.
+
+Recommendation: (c). Lars prefers the name; the scope is free and short; the name is unused by software. Most readers
+will think of Van Gogh first, so every README names Dijkstra in its first line and the packages list `dijkstra`,
+`weakest-precondition` and `predicate-transformer` as npm keywords, which keeps the family findable and the credit
+visible (`AGENTS.md` already requires the credit). Creating the npm organisation is Lars's action.
+
+**The command.** Ticket 16, "How far proof reaches ordinary TypeScript" named it `dijkstra`. If the family takes
+Nuenen, the command follows: `nuenen check`. A global `dijkstra` command also risks a clash with shortest-path tools.
+Recommendation: `nuenen`, when (b) or (c) is chosen; it stays `dijkstra` under (a).
+
+**The mark.** Options:
+
+- (a) A camper van named the Touring Machine, after the Volkswagen bus Dijkstra and his wife toured in (a pun on the
+  Turing machine). Drawn as a generic van, not Volkswagen's shape.
+- (b) A plane-tree leaf, after Plataanstraat, the Nuenen street on the EWDs' address line.
+- (c) No mark until the documentation site needs one.
+
+Recommendation: (c), with (a) as the first candidate when it is needed: a mark costs a designer's time, and nothing
+before the first release shows one.

@@ -1,8 +1,8 @@
 # Spec: the packages and the plugin
 
 This spec is the map's destination, written on 2026-11-23 from the map's tickets. Lars, 2026-11-23, on the grilling
-tickets: "use the oracle's recommendations for the interview round". Each package is named `@layzee/dijkstra-<name>`
-and runs in Node.js 26 and in browsers, except `cli`, which runs in Node.js only. `pstack:architect` turns this spec
+tickets: "use the oracle's recommendations for the interview round". Each package is named `@nuenen/<name>` (ticket 27,
+"The package family's name and mark") and runs in Node.js 26 and in browsers, except `cli`, which runs in Node.js only. `pstack:architect` turns this spec
 into types and signatures.
 
 Ticket 16, "How far proof reaches ordinary TypeScript", which sets everything about source, from "What can be proved"
@@ -205,7 +205,7 @@ Reads TypeScript and turns it into program values, and later prints program valu
 ### `cli` (new)
 
 The check command that ticket 10, "Compile time and run time" decided, in Node.js only, also run as an Nx target. The
-package installs one command, `dijkstra`, and the check is its `check` subcommand: `npx dijkstra check src/isqrt.ts`.
+package installs one command, `nuenen`, and the check is its `check` subcommand: `npx nuenen check src/isqrt.ts`.
 
 - It checks the functions its input names: files, or functions in files. For each, it parses the file, calls
   `lower`, decides the obligations with `check`, replays each counterexample, and writes the manifest.
