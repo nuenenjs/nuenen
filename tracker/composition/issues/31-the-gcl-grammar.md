@@ -1,7 +1,7 @@
 # The `gcl` grammar
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -575,10 +575,11 @@ Per row, against the store:
 | Schema on a hole                | none directly; parenthesised substitution (EWD418, EWD472); strict checks at interfaces, no coercion (_Hints_)                                                                      | holes as values (postgres.js); restricted hole kinds with a named escape (Lit `css`); none use a user schema                                               | supports value holes and the wrapper                                                                                                  |
 | Parse once, lint                | none                                                                                                                                                                                | `WeakMap` on the strings array (Lit); an ESLint rule by tag name (SafeQL)                                                                                  | supports the design as written                                                                                                        |
 
-## Answer (proposed)
+## Answer
 
-Prepared by Claude from the consults of both rounds, the prior art and the spike. It is public vocabulary, so it waits for
-Lars. The grammar is this project's own text. Where a choice follows a book, the citation is given; where it follows
+Prepared by Claude from the consults of all three rounds, the prior art and the spike, and confirmed by Lars on
+2026-11-24 (rulings below): rows 1, 3, 4 and 6 as recommended, row 2 as ASCII in code with symbols allowed in comments
+and docs, and row 5 by curating _Programming from Specifications_ now. The grammar is this project's own text. Where a choice follows a book, the citation is given; where it follows
 prior art, the tool is named; the rest is Claude's design.
 
 ### Lars's rulings
@@ -586,7 +587,10 @@ prior art, the tool is named; the rest is Claude's design.
 - 2026-11-24, rows 1 and 2: "Code syntax should use ASCII. Comments and documentation may use Unicode. Is that allowed
   by the oracle?" Consults on the split between the typed and the printed notation went to the EWD manuscripts, _The
   Science of Programming_ and _A Discipline of Programming_ the same day.
-- 2026-11-24, rows 3, 4 and 6: "3-4 and 6: OK unless affected by 1-2."
+- 2026-11-24, rows 3, 4 and 6: "3-4 and 6: OK unless affected by 1-2." The third round found them unaffected.
+- 2026-11-24, row 1, after the third round: "1: Side with Dijkstra/EWD (Option A)". Implication, consequence and
+  equivalence are `==>`, `<==` and `<==>`; the box is `[]`; the quantifiers are `forall`, `exists`, `count`, `sum` and
+  `prod`; `==` is refused.
 - 2026-11-24, row 5: "The oracle curator may curate "Programming from Specifications" from the web edition at
   https://www.cs.ox.ac.uk/publications/books/PfS/". The curator was briefed the same day.
 
