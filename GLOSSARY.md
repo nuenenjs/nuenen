@@ -45,3 +45,14 @@ _Avoid_: copy, match
 
 **Permitted phrase**:
 A title or an author's name that the overlap check treats as a name, so a run made of it is not overlap.
+
+## Standing
+
+**Proved**:
+Said of a function whose every obligation the solver discharged, relative to the contracts of the functions it calls.
+_Avoid_: correct, verified (for this weaker standing)
+
+**Verified**:
+Said of a function that is proved and whose every callee is verified, with a current proof for each; the word holds
+for everything a function rests on, or not at all.
+_Avoid_: proved (for this stronger standing), safe, correct

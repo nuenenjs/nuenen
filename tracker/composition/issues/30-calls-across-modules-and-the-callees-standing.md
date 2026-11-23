@@ -1,7 +1,7 @@
 # Calls across modules and the callee's standing
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -423,11 +423,12 @@ load is at 46-49. Dafny's module and `import opened` pages were not opened.
 
 No prior-art finding conflicts with a source position; each fills a row the sources leave open.
 
-## Answer (proposed)
+## Answer
 
-Proposed by Claude on 2026-11-23. The sources settle the method, and Claude resolves that part: the caller is proved
-against the callee's contract alone (settled items 1 to 4 of the brief). The vocabulary, the manifest's contents and
-the stale-manifest behaviour are a contract and public vocabulary the sources leave open, so they wait for Lars.
+Proposed by Claude on 2026-11-23 and confirmed by Lars the same day for rows 1 to 5 of the decision brief, as
+recommended: "1-5: OK". The sources settle the method: the caller is proved against the callee's contract alone
+(settled items 1 to 4 of the brief). The vocabulary, the manifest's contents and the stale-manifest behaviour are this
+project's own, declared as such.
 
 - **Finding the contract.** `cli` resolves each named import of a call with TypeScript's module resolution and the
   project's tsconfig, parses the callee's file, and reads the exported function's contract: its `requires` and
