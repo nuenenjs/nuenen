@@ -53,9 +53,16 @@ project's choice, which the body declares.
 ### What only Lars can decide
 
 1. **Which typed arrays the subset accepts as read-only parameters.** Options: (a) none, only `readonly bigint[]`;
-   (b) `BigInt64Array`; (c) `BigInt64Array` and `BigUint64Array`. Recommendation: (c). It is public surface: the
-   accepted forms become `lower`'s tests and the docs. Both typed arrays share the guard and the code path and differ
-   only in a range constant; a caller chooses them for the run-time guarantees, at a measured read cost.
+   (b) `BigInt64Array`; (c) `BigInt64Array` and `BigUint64Array`. It is public surface: the accepted forms become
+   `lower`'s tests and the docs. All three agree with the sources, and none is required by them:
+   - (a) fits _A Discipline of Programming_ most directly, whose semantics knows only unbounded integers.
+   - (b) and (c) are backed by _Notes on Data Structuring_ §6 (a subrange element type) and _Hints on Programming
+     Language Design_ §2 and §3.2 (cheap run-time checks: a constant-time guard against a pass over every element),
+     with the slower reads the programmer's own choice (§3.4).
+   - (c) adds `BigUint64Array` with no named use; Hoare's §3.1 argues against adding a form because the combination
+     exists (Claude's application of the oracle's DEC64 answer).
+
+   Recommendation: (b). It was (c), for a reason of cost alone; add `BigUint64Array` when a caller needs it.
 
 Round table: one row, round 1.
 
@@ -75,6 +82,9 @@ Round table: one row, round 1.
   Ch.4. Commit: "docs(tracker): brief ticket 18's typed arrays".
 - One abstract array (body, "What follows"): "fits Hoare's split" became "adapts", since Hoare types the bounded form
   separately. Commit: "docs(tracker): brief ticket 18's typed arrays".
+- The recommendation (brief row 1; body, recommendation): (c) became (b) after Lars asked which options the oracle
+  supports; the cost argument for `BigUint64Array` was not a sourced one. Commit: "docs(tracker): recommend
+  `BigInt64Array` alone for ticket 18".
 
 ## Question
 
@@ -161,8 +171,8 @@ pass `instanceof` (measured). The typed-array `Symbol.toStringTag` getter, calle
 Recommendation:
 
 - Keep `readonly bigint[]` as the first form, because its reads are faster.
-- Accept `BigInt64Array`, and `BigUint64Array` with its own range (added 2026-11-23, below), as read-only forms when
-  the caller wants the run-time guarantees. Its guard is the
+- Accept `BigInt64Array` as a read-only form when the caller wants the run-time guarantees. `BigUint64Array`, with its
+  own range (measured 2026-11-23, below), waits for a caller who needs it. Its guard is the
   tag getter plus the fixed-length check. Its result gets the element range as a premise, and the "no holes" premise
   drops out.
 - Element assignment into a `BigInt64Array` needs a proved range obligation on every value written. Otherwise it
