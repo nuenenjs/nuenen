@@ -46,12 +46,17 @@ annotations wherever they run.
   result. This works for code outside the subset too, because it needs no lowering.
 - The collector must take the tested function's own predicate, not a callee's. `testing` decides that from the
   function's source, with the parser `source` uses, not from a flag the test sets or from `lint`:
-  - When the body opens with `ensures` and the parameters have no default values and no destructuring, nothing runs
-    before that call, so the first collected predicate is the function's own. Later `ensures` calls, from callees or
+  - `testing` finds `ensures` through its import, as `lower` does, so an aliased import still counts.
+  - When the body opens with `ensures`, its argument is an arrow function written in place, and the parameters have no
+    default values and no destructuring, nothing runs before that call, so the first collected predicate is the
+    function's own. Later `ensures` calls, from callees or
     recursive calls, are ignored.
   - When the body has no `ensures`, `testing` ignores what it collects.
   - Any other layout, and async functions and generators, are reported as "postcondition not checkable" with the
     reason. Their results are a promise or an iterator, which needs its own form.
+  - Open for `pstack:architect`: where `testing` gets the source text (a function's `toString` under Vitest is
+    transformed code, and a bound function has no body), methods and constructors, and the `testing` section of the
+    spec, which describes none of this until Lars confirms the proposal.
 - Open: outside the subset, `old(x)` inside the predicate runs after the return and would see the parameter's final
   value. Recommendation: refuse `old` outside the subset for now. A form that hands the predicate the entry arguments
   can come later with the call names.
