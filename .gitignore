@@ -7,3 +7,5 @@ plans/
 .scratch/
 .claude/settings.local.json
 .claude/worktrees
+# Command Code's machine-written preferences.
+.commandcode/taste/

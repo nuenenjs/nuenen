@@ -10,3 +10,5 @@ package-lock.json
 /.scratch
 # Written by Claude Code's mod engine.
 **/.claude-plugin/types
+# Command Code's machine-written preferences, git-ignored.
+**/.commandcode/taste
