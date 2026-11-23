@@ -271,6 +271,9 @@ Vitest tests. The function that was proved is the function that ships.
 - The variant ranges over natural numbers in this slice; lexicographic variants are step 4.
 - Every partial term carries its definedness condition into SMT-LIB. Reals appear only as solver symbols; there is no
   floating point.
+- Each package is an Nx project whose `lint` target `@nx/eslint`'s plugin infers, tagged so that `@nx/eslint-plugin`'s
+  `enforce-module-boundaries` refuses an import the dependency table does not allow (Lars, 2026-11-23: "Adopt
+  @nx/eslint and @nx/eslint-plugin: OK").
 - Build order inside the slice: step 1 is `calculus`, `check`, `smt` with z3 in Node.js, and `interpreter`; step 2 is
   `lang-typescript`, `contracts` and `cli`, ending with one function proved and one refuted end to end; step 3 is
   `testing` with the agreement test, premises on every result, and the `verifiable` rule. If the agreement test finds a

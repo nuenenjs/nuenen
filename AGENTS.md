@@ -153,6 +153,10 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
   packages and plugins."). The root `engines` and `.npmrc`'s `engine-strict` make `npm install` refuse an older
   Node.js; `.node-version` selects 26 for fnm.
 
+- Nx and its plugins stay on the `latest` dist-tag and move with `nx migrate` (Lars, 2026-11-23: "Update/migrate all
+  Nx packages to latest"). `@nx/eslint`'s plugin infers each package's `lint` target; the root `tooling` project keeps
+  its own `lint` command, because the plugin infers none for a root project without `src/`. `@nx/eslint-plugin`'s
+  `enforce-module-boundaries` enforces the packages' dependency table through project tags once `packages/` exists.
 - `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
   failing format check with `npm exec -- nx format:write --all`.
 - `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
