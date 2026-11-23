@@ -149,6 +149,15 @@ are the family's name and its mark?
   each a vertical set of three drums, in three banks ([TNMOC](https://tnmoc.org/bh-10-bombe-description)); a drum's
   colour tells which Enigma wheel it copies, and the rebuild's colours are disputed
   ([Rutherford Journal](https://museum.cs.auckland.ac.nz/rutherfordjournal/article030108.html)).
+  Lars, 2026-11-23, narrowed it: "The front of a VW camper van bus but with a single "Bombe" drum instead of the "VW"
+  logo". Claude's third sketch is `.scratch/sketches/bus-front-drum.svg`: (G) the split-window front with a V-shaped
+  panel, round headlights and a drum badge; (H) a generic bus front, one-piece windscreen and no V, with the same
+  badge. Trademark (web summaries, 2026-11-23, primary records not read): Volkswagen holds 3D marks for the T1 bus;
+  the EUIPO Board of Appeal let the shape register as an EU 3D mark (R 2421/2020-1, 2021), and upheld an opposition
+  against the CULTCAMPER figurative mark because the front's divided windscreen, curved V and round headlights are
+  distinctive ([Kluwer Trademark Blog](https://legalblogs.wolterskluwer.com/trademark-blog/clarity-over-the-confusion-about-the-cultcamper-trade-mark/),
+  [IPKat](https://ipkitten.blogspot.com/2022/01/volkswagen-is-happy-camper-as-boa.html)). Variant G carries all
+  three features, so it invites the same opposition (Claude's reading).
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
