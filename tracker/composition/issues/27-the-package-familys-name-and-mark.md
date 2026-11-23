@@ -195,7 +195,9 @@ are the family's name and its mark?
   V-shape should be wieder, reducing the turqouise surface" and "The side-view mirror arms still don't resemble the
   photos". Sketch N now has grey window rims, a V whose edges start lower down the sides so less turquoise shows, the
   drum back at about a third of the front's width, and each mirror on a thin straight rod that rises diagonally from
-  the body's corner to a housing beside the windscreen.
+  the body's corner to a housing beside the windscreen. Then Lars, 2026-11-23: "Make the side-view mirrors small and
+  round instead, similar to the Westfalia photo". Sketch N now has a small round grey housing on a short bent arm at
+  each side, level with the bottom of the windscreen.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
