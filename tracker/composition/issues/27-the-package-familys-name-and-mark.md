@@ -191,7 +191,11 @@ are the family's name and its mark?
   compared to the photos" and "The rounded window corners should have a smaller radius". Sketch N now has oblong
   mirror housings seen from behind on cranked arms below the windscreen, V edges that turn inward under the
   windscreen and run down steeply to the point, and tighter window corners; the drum shrank slightly to stay inside
-  the narrower V.
+  the narrower V. Then Lars, 2026-11-23: "The window trim/outline should be gray like other outlines not black. The
+  V-shape should be wieder, reducing the turqouise surface" and "The side-view mirror arms still don't resemble the
+  photos". Sketch N now has grey window rims, a V whose edges start lower down the sides so less turquoise shows, the
+  drum back at about a third of the front's width, and each mirror on a thin straight rod that rises diagonally from
+  the body's corner to a housing beside the windscreen.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
