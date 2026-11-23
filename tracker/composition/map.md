@@ -144,6 +144,12 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   callee manifest makes the caller not verified without failing the command; the manifest records each callee once per
   function with its contract digest. Confirmed by Lars.
 
+- Ticket 31, [The `gcl` grammar](issues/31-the-gcl-grammar.md) (resolved 2026-11-24): `if`/`fi` and `do`/`od` with
+  `[]` between guarded commands, `:=`, the words `and`, `or`, `not`, `cand`, `cor`, the arrows `==>`, `<==`, `<==>`,
+  quantifier words, invariant and variant in braces before `do`; ASCII only in code, the symbols allowed in comments
+  and docs through one tested table; the specification statement `x: [pre, post]`; holes take the notation's own kinds
+  plus a `checked(schema, value)` wrapper. Confirmed by Lars.
+
 ## Not yet specified
 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
