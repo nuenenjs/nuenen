@@ -1,7 +1,7 @@
 # The variant call for a lexicographic variant
 
 Type: grilling
-Status: proposed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -383,10 +383,10 @@ Verdict: prior art supports A first and B second, and none supports C. It does n
 - Not recommended: a hint that a reordering of the components would prove the step. It costs one more solver call per
   permutation and teaches guessing over derivation.
 
-## Answer (proposed)
+## Answer
 
-Lars, 2026-11-23, on the decision brief's two rows (the form A, and the refuted-step report): "1-2: OK". The ticket
-resolves once the _Predicate Calculus and Program Semantics_ gate passes again on the final wording.
+Confirmed by Lars, 2026-11-23, on the decision brief's two rows (the form A, and the refuted-step report): "1-2: OK".
+The _Predicate Calculus and Program Semantics_ gate passed again on the final wording the same day.
 
 Recommendation, open until Lars confirms it, because the form of a contract call is public vocabulary and no source
 decides it:

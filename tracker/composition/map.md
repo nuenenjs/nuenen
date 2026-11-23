@@ -134,6 +134,10 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
   integers with checked conversions, reals only symbolic, class invariants, and simulation by coroutines; no calculus.
 
+- Ticket 29, [The variant call for a lexicographic variant](issues/29-the-variant-call-for-a-lexicographic-variant.md)
+  (resolved 2026-11-23): one `variant` call takes one or more arrow functions, most significant first; a refuted step
+  reports both states, each component's values and the first component that changed and rose. Confirmed by Lars.
+
 ## Not yet specified
 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
