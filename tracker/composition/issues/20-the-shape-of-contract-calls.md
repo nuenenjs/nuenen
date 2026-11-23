@@ -177,6 +177,19 @@ From this Claude infers: the statement form fits the sources; and `old` is not n
 assigned, which removes the question of what `old` sees outside the subset. A function that needs a changing value
 copies the parameter into a `let`, as the sources' examples do.
 
+**Lars's answers so far (2026-11-23).**
+
+- Call names: "Q1: OK", then `old` dropped by Q3.
+- `ensures` as a statement, checked by tests and proof, never in production: "Q2: OK".
+- No `old`; parameters may not be assigned, so a parameter named in `ensures` means its value on entry: "Q3: OK".
+  `lower` refuses an assignment to a parameter, and `testing` refuses it outside the subset. A capture shape such as
+  `ensures({ n }, (result, { n: n0 }) => …)` stays recorded as an option if code outside the subset needs entry
+  values; it would be shallow.
+- A check level in place of the on/off flag, values `'all'` (unset), `'requires'` and `'none'`, with the docs
+  recommending `'requires'` for production: "Q4: OK". Measured in the bundler spike: with `'requires'`, esbuild and
+  Vite kept `requires` and removed the loop calls; with `'none'`, every call. The level's name is still open.
+- The four curated entries stay: "Provenance: Keep."
+
 **Consults on the curated sources and the development flag (2026-11-23).** Lars asked for sources outside the
 Dijkstra school ("Curation: I want additional source(s) curated") and for an audit of the development flag against them.
 Four works were admitted: Hoare's _Hints on Programming Language Design_ (1973) and _The Emperor's Old Clothes_ (1981),

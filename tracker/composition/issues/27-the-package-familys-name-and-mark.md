@@ -23,6 +23,7 @@ are the family's name and its mark?
     from a source before any document states it.
   - Marks proposed: a railway semaphore signal (two states, like proved and refuted), a guard or gate, a pen nib.
 - Lars's preference: Nuenen.
+- Dismissed by Lars, 2026-11-23: "Naming: Dismiss semaphore, guard, dining philosophers."
 
 ## Open before grilling
 
