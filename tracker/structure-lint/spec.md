@@ -1,7 +1,6 @@
 # Spec: the structured-programming lint package
 
-Status: draft. The test seam below waits for Lars's confirmation; on his yes this spec takes the `ready-for-agent`
-label.
+Label: `ready-for-agent`
 
 Written on 2026-11-23 by Claude from the composition map (`tracker/composition/map.md`), ticket 12, "The
 structured-programming lint subset", ticket 15, "Compare with the Command Code branch", and the `lint` section of the
@@ -101,10 +100,23 @@ as a slogan. The rules allow more than the verifiable subset of the first slice 
 
 - A good test lints a code sample and asserts the reports a user would see: rule, position, message, and the absence
   of a report on allowed code. It never asserts a rule's internals.
-- Proposed seam, one for the whole package; Lars confirms it before this spec is marked ready: **ESLint's RuleTester
-  driven through the package's exported config**, so each test sees the rules as a user's config turns them on,
-  opt-outs included. Each written rule gets valid and invalid cases; each reused rule gets one case proving the config
-  turns it on; each named opt-out gets one case proving it switches its rule off.
+- The seam, one for the whole package: **typescript-eslint's RuleTester (`@typescript-eslint/rule-tester`) driven
+  through the package's exported config**, so each test sees the rules as a user's config turns them on, opt-outs
+  included. Each written rule gets valid and invalid cases; each reused rule gets one case proving the config turns it
+  on; each named opt-out gets one case proving it switches its rule off. Lars, 2026-11-23, on the seam: "Decide
+  between typescript-eslint's RuleTester and ESLint's RuleTester. Consider a 1st-party `@nx/*` generator's setup".
+- Why typescript-eslint's RuleTester over ESLint's (Claude's decision, 2026-11-23):
+  - Nx's own `@nx/eslint:workspace-rule` generator, at the workspace's Nx 24.0.6, writes its spec with
+    `@typescript-eslint/rule-tester` and the typescript-eslint parser, and adds that package as a dependency. Taking
+    the first-party setup keeps the workspace on one path.
+  - It is a fork of ESLint's RuleTester with TypeScript types and typed-linting support through
+    `parserOptions.projectService`, which the reused type-aware rules (`strict-boolean-expressions`,
+    `switch-exhaustiveness-check`) need, and any written rule that reads types would need.
+  - Its `dependencyConstraints` skip a case outside a version range, which suits a workspace on ESLint and TypeScript
+    pre-releases.
+  - The cost: it needs the test framework's hooks assigned once (`afterAll`, `describe`, `it`, `itOnly` from Vitest),
+    which its docs give for Vitest; and one more dev dependency.
+  - Not copied from the Nx template: its `as RuleTesterConfig` cast and its CommonJS `require` of the parser.
 - The package tests with Vitest 5 in Node.js; RuleTester needs no browser.
 - StrykerJS with its Vitest runner mutation-tests the written rules once per checkpoint.
 - Prior art: the lint-rule prototype of ticket 06, "Spike: one contract, three surfaces", and the Command Code branch

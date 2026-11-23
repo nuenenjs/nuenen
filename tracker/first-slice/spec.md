@@ -1,7 +1,6 @@
 # Spec: the first slice, from a TypeScript function to a proof
 
-Status: draft. The test seams below wait for Lars's confirmation; on his yes this spec takes the `ready-for-agent`
-label.
+Label: `ready-for-agent`
 
 Written on 2026-11-23 by Claude from the composition map (`tracker/composition/map.md`), its resolved tickets and
 the design spec (`tracker/composition/spec.md`), which this spec does not replace. It covers steps 1 to 3 of the
@@ -282,7 +281,7 @@ Vitest tests. The function that was proved is the function that ships.
 - A good test drives a package through its public entry point and asserts what a user of that package observes:
   results, refusals, positions, exit codes, manifest contents, run-time errors. It never asserts an internal data
   structure, a private function or the order of internal calls.
-- Proposed seams, highest first; Lars confirms them before this spec is marked ready:
+- The seams, highest first. Lars, 2026-11-23: "Test seams for the first slice: OK".
   1. **The `nuenen check` command** on a TypeScript file: the end-to-end seam. Acceptance tests run it on fixture files
      and assert the per-obligation results, the replayed counterexamples, refusals with positions, the manifest and
      the exit code. The spike's integer square root (proved) and its off-by-one variant (two obligations refuted) are
@@ -296,7 +295,8 @@ Vitest tests. The function that was proved is the function that ships.
   4. **The `testing` package's Vitest API**: the seam for sampled tests, refuted-obligation tests and the agreement
      test.
 - `contracts` is tested through its exported calls at each check level, in Node.js and in Browser Mode.
-- The `verifiable` rule is tested with ESLint's RuleTester and must agree with `lower` on every fixture of seam 3.
+- The `verifiable` rule is tested with typescript-eslint's RuleTester, as the lint package is (its spec says why),
+  and must agree with `lower` on every fixture of seam 3.
 - Every package tests with Vitest 5 in one file run by a Node.js project and a Browser Mode project on Playwright's
   headless Chromium; `cli` runs only in Node.js. StrykerJS with its Vitest runner mutation-tests each package once per
   checkpoint.
