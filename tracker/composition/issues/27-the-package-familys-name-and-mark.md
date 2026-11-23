@@ -186,7 +186,12 @@ are the family's name and its mark?
   lowered to give it a taller roof". Claude's eighth sketch is `.scratch/sketches/bus-front-n.svg`: (N) the V's edges
   arched and trimmed in chrome, a mirror on an arm at each upper corner, a thin upper bumper bar above the thick one
   between the overriders, the drum about a third of the front's width, and the windscreen lowered under a taller
-  roof.
+  roof. Then Lars, 2026-11-23: "The side-view mirrors should sit lower, their arms have a different shape, and the
+  mirror glass shouldn't be visible. Their shape shouldn't be round.", "The V-shape still has an inverted curve
+  compared to the photos" and "The rounded window corners should have a smaller radius". Sketch N now has oblong
+  mirror housings seen from behind on cranked arms below the windscreen, V edges that turn inward under the
+  windscreen and run down steeply to the point, and tighter window corners; the drum shrank slightly to stay inside
+  the narrower V.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
