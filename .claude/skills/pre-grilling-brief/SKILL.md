@@ -16,10 +16,14 @@ Lars (`references/agent-workflow.md`, Wayfinder, `grilling`). The brief exists t
 only one side is a bug: in the source repository four gate rounds repaired a brief and never its body. Repairs follow
 `references/issue-tracker.md`, Errata.
 
-## The five steps, in order
+## A scope check, then five steps, in order
 
 Writing comes first. Researching first produces answers to questions nobody showed were open.
 
+0. **Check the scope before claiming.** Read the map's Out of scope list and the ticket each line links. When the
+   ticket falls under one of those rulings, put it to Lars as a scope question and write no brief. Done when the ticket
+   is known to be in scope. Added 2026-11-23, after ticket 26, "The plugin's shape" was briefed although Lars had
+   deferred it (Lars, "2: OK").
 1. **Write the brief from the ticket alone**, with the template in
    [`references/brief-template.md`](references/brief-template.md). Done when all seven sections are drafted and every
    cell the ticket cannot fill is marked as a gap.
