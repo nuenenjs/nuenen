@@ -17,8 +17,9 @@ retires. Both directions are listed under `## Errata`.
 
 ### What is already settled
 
-1. `readonly bigint[]` is the first array form, proved by the spike; its reads are 3.4 to 3.5 times faster than a
-   `BigInt64Array`'s (measured).
+1. `readonly bigint[]` is the first array form, proved by the spike. Per call, guard plus search, neither form wins
+   everywhere (measured, table below): the plain array's guard reads every element, and a typed read allocates a
+   `bigint`.
 2. A write into a typed array must never wrap silently. _A Discipline of Programming_ Ch.26 condemns a machine that
    carries on with a wrong result and asks for an explicit refusal at run time; that a wrap is such a result is the
    oracle's inference. _Notes on Data Structuring_ §3.2 and §12.1 treat out-of-range values as errors (per the
@@ -33,11 +34,22 @@ retires. Both directions are listed under `## Errata`.
 
 ### What the decision turns on
 
-| Form                | Run-time guarantees                   | Guard         | Element range | Linear search, 1000 elements |
-| ------------------- | ------------------------------------- | ------------- | ------------- | ---------------------------- |
-| `readonly bigint[]` | none; holes and non-`bigint` possible | one full pass | unbounded     | 69k to 70k a second          |
-| `BigInt64Array`     | no holes, only `bigint`, zero-filled  | constant time | -2^63..2^63-1 | 20k a second                 |
-| `BigUint64Array`    | as `BigInt64Array`                    | constant time | 0..2^64-1     | not measured                 |
+| Form                | Run-time guarantees                   | Guard         | Element range |
+| ------------------- | ------------------------------------- | ------------- | ------------- |
+| `readonly bigint[]` | none; holes and non-`bigint` possible | one full pass | unbounded     |
+| `BigInt64Array`     | no holes, only `bigint`, zero-filled  | constant time | -2^63..2^63-1 |
+| `BigUint64Array`    | as `BigInt64Array`                    | constant time | 0..2^64-1     |
+
+Guard plus `indexOf` per call, typed rate over plain rate, median of 6 alternating runs (body, "Guard plus search"):
+
+| Elements | Hit at the start | Full scan                              |
+| -------- | ---------------- | -------------------------------------- |
+| 16       | 0.83             | 0.84 to 0.90, no measurable difference |
+| 1,000    | 2.75             | 0.40 to 0.43                           |
+| 100,000  | 465              | 0.86 to 0.90, no measurable difference |
+
+The plain guard makes every call at least linear in the array's length, so an algorithm that reads few elements (an
+early hit, a binary search) loses its advantage at the boundary; the typed guard keeps it (Claude's reading).
 
 ### What each source gives
 
@@ -58,11 +70,13 @@ project's choice, which the body declares.
    - (a) fits _A Discipline of Programming_ most directly, whose semantics knows only unbounded integers.
    - (b) and (c) are backed by _Notes on Data Structuring_ §6 (a subrange element type) and _Hints on Programming
      Language Design_ §2 and §3.2 (cheap run-time checks: a constant-time guard against a pass over every element),
-     with the slower reads the programmer's own choice (§3.4).
+     with the slower full scans the programmer's own choice (§3.4).
    - (c) adds `BigUint64Array` with no named use; Hoare's §3.1 argues against adding a form because the combination
      exists (Claude's application of the oracle's DEC64 answer).
 
-   Recommendation: (b). It was (c), for a reason of cost alone; add `BigUint64Array` when a caller needs it.
+   Recommendation: (b). It was (c), for a reason of cost alone; add `BigUint64Array` when a caller needs it. The
+   end-to-end benchmark strengthens (b) over (a): without a typed form, no exported function over an array can beat
+   linear time per call.
 
 Round table: one row, round 1.
 
@@ -85,6 +99,8 @@ Round table: one row, round 1.
 - The recommendation (brief row 1; body, recommendation): (c) became (b) after Lars asked which options the oracle
   supports; the cost argument for `BigUint64Array` was not a sourced one. Commit: "docs(tracker): recommend
   `BigInt64Array` alone for ticket 18".
+- Read cost (brief item 1 and the decision table): "reads 3.4 to 3.5 times faster" measured the search alone; per call
+  with the guard, neither form wins everywhere. Commit: "docs(tracker): measure guard plus search for ticket 18".
 
 ## Question
 
@@ -154,15 +170,15 @@ be an option", then "What I meant was _JavaScript typed arrays_". Measured on No
 in `.scratch/spikes/21-test-runner/src/typed.bench.ts`, results in `.scratch/spikes/21-test-runner/RESULTS.md`, both
 git-ignored):
 
-| Property                              | `readonly bigint[]`          | `BigInt64Array`                                                     |
-| ------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |
-| Holes and non-`bigint` elements       | possible at run time         | impossible: zero-filled, a `number` store throws                    |
-| Boundary guard                        | one pass over the elements   | constant time (below)                                               |
-| Element range                         | unbounded                    | -2^63 to 2^63 - 1, a fact the proof gets for free                   |
-| Linear search over 1000, last element | 69k to 70k searches a second | 20k searches a second, 3.4 to 3.5 times slower                      |
-| Writing an element out of range       | not applicable               | wraps modulo 2^64 without an error                                  |
-| Length fixed during the call          | yes                          | no if its buffer is resizable (measured: a length of 3 shrank to 1) |
-| Aliasing                              | through other references     | also through `subarray` and the shared buffer                       |
+| Property                              | `readonly bigint[]`          | `BigInt64Array`                                                                                 |
+| ------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Holes and non-`bigint` elements       | possible at run time         | impossible: zero-filled, a `number` store throws                                                |
+| Boundary guard                        | one pass over the elements   | constant time (below)                                                                           |
+| Element range                         | unbounded                    | -2^63 to 2^63 - 1, a fact the proof gets for free                                               |
+| Linear search over 1000, last element | 69k to 70k searches a second | 20k searches a second, 3.4 to 3.5 times slower (search only, no guard; see "Guard plus search") |
+| Writing an element out of range       | not applicable               | wraps modulo 2^64 without an error                                                              |
+| Length fixed during the call          | yes                          | no if its buffer is resizable (measured: a length of 3 shrank to 1)                             |
+| Aliasing                              | through other references     | also through `subarray` and the shared buffer                                                   |
 
 The guard must not use `instanceof`. A Proxy of a real `BigInt64Array`, and an object made with its prototype, both
 pass `instanceof` (measured). The typed-array `Symbol.toStringTag` getter, called on the argument, returns
@@ -181,6 +197,25 @@ Recommendation:
   proved obligation is this project's choice, weighed against a checked store when element assignment is designed.
 - `Int32Array` and the other `number` typed arrays stay out, because the subset has no `number`. They also wrap and
   truncate on writes without an error (measured: 2^31 stored as -2^31, and 1.5 stored as 1).
+
+**Guard plus search** (measured 2026-11-23 on Node.js 26.13.0, after Lars asked whether to spike and benchmark the
+options before deciding; `.scratch/spikes/18-typed-guard/`, `RESULTS.md` there, git-ignored). Each call runs the
+boundary guard and then `indexOf`, and checks its result; `node:bench`, 6 runs alternating which side goes first, on a
+machine with 3.8 of 12 cores busy. Typed rate over plain rate, medians:
+
+| Elements | Hit at the start | Last element | Miss |
+| -------- | ---------------- | ------------ | ---- |
+| 16       | 0.83             | 0.84         | 0.90 |
+| 1,000    | 2.75             | 0.40         | 0.43 |
+| 100,000  | 465              | 0.86         | 0.90 |
+
+- At 16 elements and on full scans of 100,000 the ranges overlap: no measurable difference.
+- Full scans of 1,000: the typed array is slower; the plain array's range is wide under the load (16k to 86k a
+  second).
+- Early hits: the typed array is faster by the cost of the plain guard, which reads every element.
+- Limiter: `bigint` allocation. Both forms allocate a loop counter per step, as the subset's `a[Number(i)]` form
+  requires; a typed read allocates one more per element (20,000 full scans of 1,000: 388 GC events plain, 617
+  typed). The time gap is larger than the GC gap, so the rest is inferred to be the typed-array read path.
 
 **What the sources say about typed arrays** (oracle, 2026-11-23):
 
