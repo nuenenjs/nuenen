@@ -85,3 +85,29 @@ The oracle's review on the EWD manuscripts (all 13 read, confidence 85/100; cond
 - **Two surface syntaxes need a reason** (EWD340, EWD473 favour small languages, the oracle's inference): the builder
   is the API, and the tag is a notation for the same values with no features of its own.
 - **Citations corrected:** within this entry only EWD1300 states the bracket rule.
+
+## Revised after the review against the 1982 manuscripts (2026-11-23)
+
+An oracle review against EWD372, EWD813, EWD816 and EWD835 (unproofread vision transcriptions, confidence 85/100;
+condensed in `.scratch/research/oracle-review-1982-calculus.md`) adds:
+
+- **Weakest liberal preconditions beside weakest preconditions.** wlp reads "if it stops, the postcondition holds"
+  (EWD835, stated). Its rules over the statement set: abort gives true; the alternative drops the "some guard holds"
+  conjunct; a loop is the weakest solution of its unfolding, where wp is the strongest (EWD816, EWD835, stated). For
+  every statement, wp equals wlp conjoined with wp at true (EWD835's theorem T2, stated).
+- **Loop results in two parts:** the invariant implies the loop's wlp at "invariant and no guard", plus a separate
+  termination obligation, joined by T2 (the oracle's inference from stated pieces). A wlp-only result is labelled
+  partial correctness.
+- **The simplifier's laws are published and tested per statement kind.** Allowed: wp at false is false, wlp at true is
+  true, wp conjunctive over non-empty collections, wlp over all collections, monotonicity (EWD835, T0 to T4, stated).
+  Forbidden: distribution over disjunction and the negation law, except on a fragment proved deterministic (EWD372
+  ties them to determinism, stated). The basis cited is the 1982 theorems, not EWD372's "healthy", which includes
+  disjunctivity. Results must not depend on how a predicate is written (EWD372, respect for equality, stated).
+- **Loops are defined as extreme fixpoints of the unfolding** (EWD835, stated); that the iterate form agrees under
+  bounded choice is the oracle's inference, and unbounded choice is out of scope (EWD830, not in the store).
+- **Substitution uses fresh variables,** so it never captures a name (EWD835, stated).
+- **Logical constants:** predicates may name free variables that relate initial and final values (EWD372, stated).
+- **Recursive procedures** (EWD372 treats a loop as a recursive procedure, with its own invariance theorem) are not in
+  the first statement set; recorded in the map's fog.
+- Two readings rest on single lines of handwritten transcriptions (undefined evaluation as nontermination; the loop
+  iterate formulas) and are confirmed against the scans before a public claim depends on them.

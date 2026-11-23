@@ -85,3 +85,21 @@ proposal as follows.
   inference).
 - **Sign preconditions in specifications** make the truncating-versus-Euclidean difference a visible obligation (EWD413
   uses `div` only on positive operands, stated).
+
+## Corrected after the review against the 1982 manuscripts (2026-11-23)
+
+The oracle's review against EWD372, EWD813, EWD816 and EWD835 (`.scratch/research/oracle-review-1982-calculus.md`)
+corrects the definedness point above:
+
+- **The definedness rule is stated, not Claude's extension.** EWD835 introduces a total predicate "E is defined" and
+  gives wp of an assignment as "defined, and conditionally the substituted postcondition", and wlp as "not defined,
+  or conditionally the substituted postcondition", with the conditional and/or, crediting van de Snepscheut. Only its
+  extension to guards and to concurrent assignment is Claude's; EWD835's alternative rule puts no definedness on
+  guards.
+- **Under wlp an undefined expression counts as success,** because undefined evaluation is treated as nontermination
+  (EWD835, the oracle's reading of one handwritten line). So a partial-correctness result says nothing about division
+  by zero, and the calculator never reports a wlp-only proof as ruling it out.
+- **Overflow as abort is sourced:** EWD372 mentions an implementation that aborts outside a range, widening the range
+  weakening the transformer; overflow is never wrap-around (stated).
+- The 1982 basis allows an infinite state space (EWD813, EWD835), which fits the unbounded `bigint`; EWD372 assumes a
+  finite machine.
