@@ -1,17 +1,19 @@
 # The plugin's shape
 
 Type: grilling
-Status: out-of-scope
-Blocked by:
+Status: open
+Blocked by: the packages of [the composition map](../../composition/map.md), designed, built and verified
 
-## Out of scope
+## Moved from the composition map
 
-The plugin is where a model chooses the invariant and the variant, so it falls under Lars's deferral of 2026-11-22 on
-ticket 11, "Dijkstra and language models": "On second thought, we should probably defer the AI proposals and focus on
-core Dijkstra APIs first, then discover and conside use cases like combining with AI later." Lars, 2026-11-23, when
-this ticket was put to him: "I thought we deferred that until npm packages had been designed, created, and verified".
-A later effort takes the plugin up once the packages are designed, built and verified. The brief and the body below
-are its input, not decisions; none of the six rows was answered.
+This was ticket 26 of [the composition map](../../composition/map.md); every other ticket number in this file is a
+ticket there. Its map is now [the Claude Code plugin map](../map.md). The plugin is where a model chooses the invariant and the variant, so it falls under Lars's deferral of
+2026-11-22 on ticket 11, "Dijkstra and language models": "On second thought, we should probably defer the AI proposals
+and focus on core Dijkstra APIs first, then discover and conside use cases like combining with AI later." Lars,
+2026-11-23, when this ticket was put to him: "I thought we deferred that until npm packages had been designed, created,
+and verified", then "Extract a second map for the Claude plugin". The brief and the body below are input, not
+decisions; none of the six rows was answered. The brief was written early, so rewrite it with the `pre-grilling-brief`
+skill before the grilling round.
 
 ## Decision brief
 
@@ -74,7 +76,8 @@ Round table: all six rows are independent; round 1 takes them together.
 
 ### What belongs to other tickets
 
-- [Ticket 27, "The package family's name and mark"](27-the-package-familys-name-and-mark.md): the plugin's name.
+- [Ticket 27, "The package family's name and mark"](../../composition/issues/27-the-package-familys-name-and-mark.md):
+  the plugin's name.
 - `pstack:architect`: the skills' text, the subagent's brief and the record's file format.
 
 ## Errata

@@ -48,7 +48,8 @@ Round table: all five rows are independent; round 1 takes them together.
 
 - [Ticket 27, "The package family's name and mark"](27-the-package-familys-name-and-mark.md): the names that get
   published.
-- [Ticket 26, "The plugin's shape"](26-the-plugins-shape.md): how the plugin is released.
+- Ticket 26, "The plugin's shape", now ticket 01 of
+  [the Claude Code plugin map](../../claude-plugin/issues/01-the-plugins-shape.md): how the plugin is released.
 
 ## Question
 

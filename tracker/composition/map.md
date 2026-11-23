@@ -1,15 +1,17 @@
-# Map: the package and plugin composition
+# Map: the package composition
 
 Label: `wayfinder:map`
 
 ## Destination
 
-A spec of what dijkstra-js builds first: the npm packages and the Claude Code plugin, their boundaries and
+A spec of what dijkstra-js builds first: the npm packages, their boundaries and
 dependencies, the representation of programs and predicates, the number model, how checking works at compile time and
 at run time in Node.js and the browser, the role of language models, and the toolchain. It is ready for
 `pstack:architect` to turn into types and signatures, and every claim it makes about Dijkstra's or another author's
 method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirms or redraws it. Reached on
-2026-11-23 as [`spec.md`](spec.md), after Lars resolved the proposals with the oracle's recommendations.
+2026-11-23 as [`spec.md`](spec.md), after Lars resolved the proposals with the oracle's recommendations. Narrowed on
+2026-11-23 to the packages: the Claude Code plugin has [its own map](../claude-plugin/map.md) (Lars: "Extract a
+second map for the Claude plugin").
 
 ## Notes
 
@@ -132,5 +134,6 @@ Graduated on 2026-11-23 into tickets 16 to 26. Nothing else is in view yet.
 
 - Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
   core packages exist; the AI parts of the runtime research left with it.
-- Ticket 26, [The plugin's shape](issues/26-the-plugins-shape.md): ruled out by Lars on 2026-11-23 under the same
-  deferral; the plugin waits until the packages are designed, built and verified. Its proposal is input for that effort.
+- Ticket 26, "The plugin's shape": ruled out by Lars on 2026-11-23 under the same deferral; the plugin waits until the
+  packages are designed, built and verified. Moved to the Claude Code plugin map as its ticket 01,
+  [The plugin's shape](../claude-plugin/issues/01-the-plugins-shape.md).
