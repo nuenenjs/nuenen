@@ -306,6 +306,66 @@ Vitest tests. The function that was proved is the function that ships.
   workspace's own tests (`tools/`, `.claude/hooks/`) use `node:test`; the packages use Vitest per ticket 21, "Test
   runner, browser testing and benchmarks".
 
+### Required tests harvested from the Command Code branch
+
+The branch `design/arena-proposals` (kept as the tag `archive/command-code-arena`) found soundness defects in its own
+calculus and checker by review, reproduced each one, and fixed it. Lars, 2026-11-23: "Harvest it into the first slice:
+OK". Each defect below is a mistake this slice can make too, so each becomes a required regression test at the seam
+named; the commit that found it is cited. The tests are written fresh; no code is copied.
+
+At the `check` seam (seam 2):
+
+1. Substitution under a quantifier renames a binder that would capture a free variable: the weakest precondition of
+   `y := i` for "for all `i`, `i <= y`" must not become "for all `i`, `i <= i`" and prove by rule (`95094f8`).
+2. Substitution does not descend under a binder of the substituted name: `i := 5` leaves "for all `i`, `i <= 0`"
+   unchanged (`4a74d8f`).
+3. An empty or inverted domain is refused, never "proved over a domain" (`95094f8`).
+4. A quantifier whose range is not declared is refused, never decided over an invented range (`95094f8`).
+5. A boolean variable is sampled and enumerated as a boolean: `not b` is refuted at `b = true`, by sampling and by
+   enumeration alike (`95094f8`, `3e2bde9`). The branch refused a domain for a boolean; this slice may enumerate
+   `{false, true}` instead (Claude's reading).
+6. A loop's entry obligation is stated about the state the loop is reached in: for `x := 2` followed by a loop with
+   invariant `x = 2`, the obligation is the precondition implying the weakest precondition of `x := 2` for the
+   invariant. The branch's measured failure: a setup-then-loop program refuted, and a right and a wrong program given
+   identical results (`12b7daa`).
+7. A sample budget of zero is refused, never reported as "checked by sampling" (`b1d5178`).
+8. Every refusal reason the result type declares has a code path that produces it, and every produced reason is
+   declared (`b1d5178`, `eda0a62`).
+9. A nonlinear obligation over a declared finite domain is decided by enumeration (`x * x >= 0` proved over
+   `[-3, 3]`, `x * x = 2` refuted); only the solver path applies the time budget (`5342e98`).
+10. The variant-decrease obligation is tested in both directions, so a reversed comparison fails a test (`95094f8`).
+11. A partial-correctness claim carries only the obligations that apply to it; the five loop obligations are the
+    total-correctness set (`eda0a62`).
+12. Parallel checking with zero Workers runs sequentially, and an empty result list is never reported as all proved
+    (`4a74d8f`).
+
+At the `lower` seam (seam 3):
+
+13. Fresh names are counted per variable, not by name prefix: a program assigning `x`, `x` and `xy` keeps every
+    generated name distinct (`24e853c`).
+
+At the `testing` seam (seam 4):
+
+14. A sampled `ensures` is evaluated in the state after the body runs, never at the input state: with `requires 0 <= n`,
+    `ensures 0 <= n` and `n := n - 1`, the result is refuted (`4a74d8f`). In this slice a parameter is not assignable,
+    so the case is written with a local.
+15. A failed `requires` in a sampled run is reported as an input outside the contract, not as a broken contract
+    (`4a74d8f`).
+
+The branch's four ADRs, checked against this spec (Claude, 2026-11-23):
+
+- "A repetition has no computed transformer; it contributes obligations": agrees. This slice defines a loop's
+  transformers as extreme solutions and computes a sufficient precondition from the invariant and variant as
+  obligations.
+- "A program's state has one name per value: the passive-form convention": an implementation choice this spec leaves to
+  `pstack:architect`. The branch's form cannot express a conditional, and this slice's subset has `if`, so it does not
+  carry over as written.
+- "A loop's init obligation is `pre ⇒ wp(S1, I)`": agrees, and is test 6 above. The branch refused a loop that follows
+  a loop; this slice instead composes through the first loop's invariant and negated guards, because a function in the
+  subset may hold two loops in sequence (Claude's reading).
+- "`unknown` is a spent budget; refusal is a question not asked": agrees with the result table. Each refusal carries a
+  reason code a caller can act on, and neither `unknown` nor `refused` has a path to "proved".
+
 ## Out of Scope
 
 - Steps 4 to 6 of the design spec: wider control and arithmetic, calls through contracts, lexicographic variants,

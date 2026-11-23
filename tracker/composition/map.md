@@ -40,7 +40,9 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
 - Also input, not a decision: the same Command Code session built six packages on its branch
   `design/arena-proposals` and finished its planned work at `37b0907` on 2026-11-22 (Lars: "The Command Code branch
   has completed its planned work"). It is not merged: Lars, 2026-11-23: "The Command Code branch should only serve as
-  inspiration. The wayfinder map will steer our direction."
+  inspiration. The wayfinder map will steer our direction." Archived on 2026-11-23 as the tag
+  `archive/command-code-arena` and the branch deleted (Lars: "Preserve the branch: OK", "Switch the main checkout back
+  to main: OK"); its soundness fixes and ADRs are harvested into [the first slice](../first-slice/spec.md).
 - This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
 - On 2026-11-23 each of the six proposals was put to the oracle (eight consults, Lars: "For each of the proposals, ask
   the oracle"). Each proposal's "Revised after the oracle review" section supersedes its first answer where they

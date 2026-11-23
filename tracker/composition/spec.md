@@ -10,7 +10,8 @@ to the `lang-typescript` and `cli` packages and the order of work, was confirmed
 "The shape of contract calls", and ticket 25, "Publishing and documentation". The plugin waits until the
 packages are designed, built and verified, on [its own map](../claude-plugin/map.md).
 
-The Command Code branch `design/arena-proposals` is inspiration only. Lars, 2026-11-23: "The Command Code branch
+The Command Code branch `design/arena-proposals`, archived as the tag `archive/command-code-arena`, is inspiration
+only. Lars, 2026-11-23: "The Command Code branch
 should only serve as inspiration. The wayfinder map will steer our direction." Every claim about a source rests on an
 oracle answer, cited where the claim is made.
 
