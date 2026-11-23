@@ -74,6 +74,8 @@ package(s).", "Q5: OK". Publishing stays his gate.
 - The docs' readers: developers new to the domain, and AI coding agents that want to use the packages. Neither is
   assumed to know the calculus.
 - The `contracts` docs show the production setting of `dijkstraRuntimeChecks` per bundler and recommend `'requires'`.
+  Renamed `nuenenRuntimeChecks`, and packages named `@nuenen/<name>`, by ticket 27, "The package family's name and
+  mark" (2026-11-23).
   The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", which Lars confirmed on
   2026-11-23.
 

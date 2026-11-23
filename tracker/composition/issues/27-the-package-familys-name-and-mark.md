@@ -138,7 +138,14 @@ are the family's name and its mark?
   `weakest-precondition` and `predicate-transformer` among the npm keywords. Lars, 2026-11-23: "Q1: OK". Creating
   the npm organisation is Lars's action.
 - Row 2, the command: `nuenen`. Lars, 2026-11-23: "Q2: OK".
-- Row 3, the mark: open; Lars asked for the Nuenen landmarks first (above).
+- Row 3, the mark: open. Lars asked for the Nuenen landmarks first (above), then: "What would a hybrid between a
+  camper van and a turing machine look like?". Claude's rough sketch, three variants, is
+  `.scratch/sketches/touring-machine.svg` (git-ignored): (A) the van as the head on a road of tape cells, with the
+  state on a roof sign; (B) windows as tape cells and wheels as reels; (C) variant A at 128 and 32 pixels.
+- Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
+  `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
+- The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
+  GitHub organization later, for example `nuenen-js`. For now, we will stay where we are."
 
 ## Open before grilling
 

@@ -114,6 +114,8 @@ annotations wherever they run.
 - The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
   that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
   like the other contract calls.
+- Renamed `nuenenRuntimeChecks` on 2026-11-23 by ticket 27, "The package family's name and mark" (Lars: "Q4: OK");
+  this ticket keeps the old name where it records the decision.
 - Removing contract calls in production: a check level, `dijkstraRuntimeChecks`, decided by Lars on 2026-11-23. Lars
   proposed a development mode after Angular's; the audit against the sources turned the on/off flag into a level.
   - Values: `'all'` (the default when unset), `'requires'` and `'none'`. `requires` runs unless the level is

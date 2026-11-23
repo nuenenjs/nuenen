@@ -277,7 +277,7 @@ takes an arrow function, so a bundler can strip it.
   `testing` samples it and `check` proves it, and it never checks at run time.
 - There is no `old`. A parameter may not be assigned, so a parameter named in `ensures` means its value on entry.
   `lower` refuses an assignment to a parameter, and `testing` refuses it outside the subset.
-- The check level `dijkstraRuntimeChecks` decides which calls run: `'all'` (the default when unset) runs `requires`
+- The check level `nuenenRuntimeChecks` decides which calls run: `'all'` (the default when unset) runs `requires`
   and the loop calls, `'requires'` runs only `requires`, and `'none'` runs neither. Each checking body tests the level
   inline, so a production build that defines it lets the bundler delete the calls it turns off. The docs recommend
   `'requires'` for production. The boundary check is plain code, which no level removes.
