@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" font-family="Segoe UI, sans-serif">
+  <defs>
+    <g id="front">
+      <!-- tyres -->
+      <rect x="66" y="300" width="44" height="80" rx="12" fill="#2b2b2b"/>
+      <rect x="270" y="300" width="44" height="80" rx="12" fill="#2b2b2b"/>
+      <!-- mirrors: arm from the body's upper corner, round head outside the body -->
+      <path d="M62 150 L44 140 L40 130" fill="none" stroke="#a9adb2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M318 150 L336 140 L340 130" fill="none" stroke="#a9adb2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="38" cy="121" r="10" fill="#c3c7cb" stroke="#8d9196" stroke-width="3"/>
+      <circle cx="342" cy="121" r="10" fill="#c3c7cb" stroke="#8d9196" stroke-width="3"/>
+      <!-- body: turquoise -->
+      <path d="M60 340 L60 90 Q60 30 130 26 L250 26 Q320 30 320 90 L320 340 Z" fill="#22b2cc"/>
+      <!-- white V with arched sides, narrowing to a point behind the bumper -->
+      <path d="M60 168 L60 90 Q60 30 130 26 L250 26 Q320 30 320 90 L320 168 C284 174 210 214 194 318 L186 318 C170 214 96 174 60 168 Z" fill="#f2f0e6"/>
+      <!-- chrome trim along both edges of the V -->
+      <path d="M60 168 C96 174 170 214 186 318" fill="none" stroke="#a9adb2" stroke-width="5"/>
+      <path d="M320 168 C284 174 210 214 194 318" fill="none" stroke="#a9adb2" stroke-width="5"/>
+      <path d="M60 168 C96 174 170 214 186 318" fill="none" stroke="#eef0f2" stroke-width="1.5"/>
+      <path d="M320 168 C284 174 210 214 194 318" fill="none" stroke="#eef0f2" stroke-width="1.5"/>
+      <!-- windscreen: two rounded panes -->
+      <rect x="76" y="64" width="108" height="68" rx="10" fill="#cfe9f0" stroke="#a9adb2" stroke-width="4"/>
+      <rect x="196" y="64" width="108" height="68" rx="10" fill="#cfe9f0" stroke="#a9adb2" stroke-width="4"/>
+      <!-- indicators and headlights on the turquoise, chrome rims -->
+      <circle cx="78" cy="206" r="9" fill="#f3c89a" stroke="#a9adb2" stroke-width="3"/>
+      <circle cx="302" cy="206" r="9" fill="#f3c89a" stroke="#a9adb2" stroke-width="3"/>
+      <circle cx="82" cy="252" r="17" fill="#e8e8e2" stroke="#a9adb2" stroke-width="4"/>
+      <circle cx="298" cy="252" r="17" fill="#e8e8e2" stroke="#a9adb2" stroke-width="4"/>
+      <!-- drum badge, about a quarter of the front's width -->
+      <g transform="translate(190,184) scale(1.35)">
+        <circle r="32" fill="#2b2b2b"/>
+        <circle r="23" fill="none" stroke="#c94f3d" stroke-width="8"/>
+        <circle r="10" fill="#f2f0e6"/>
+        <rect x="-2.5" y="-32" width="5" height="13" fill="#f2f0e6"/>
+      </g>
+      <!-- bumper: thin upper bar, two overriders, thick lower bar -->
+      <path d="M78 302 L78 294 Q78 288 86 288 L294 288 Q302 288 302 294 L302 302" fill="none" stroke="#bdbbb0" stroke-width="9" stroke-linecap="round"/>
+      <path d="M78 302 L78 294 Q78 288 86 288 L294 288 Q302 288 302 294 L302 302" fill="none" stroke="#f2f0e6" stroke-width="6" stroke-linecap="round"/>
+      <rect x="44" y="306" width="292" height="20" rx="9" fill="#f2f0e6" stroke="#bdbbb0" stroke-width="2"/>
+      <rect x="108" y="282" width="14" height="50" rx="5" fill="#f2f0e6" stroke="#bdbbb0" stroke-width="2"/>
+      <rect x="258" y="282" width="14" height="50" rx="5" fill="#f2f0e6" stroke="#bdbbb0" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="960" height="460" fill="#ffffff"/>
+
+  <g transform="translate(40,30)">
+    <text x="190" y="0" text-anchor="middle" font-size="18" font-weight="600">N. Arched V with trim, mirrors, two-bar bumper</text>
+    <use href="#front"/>
+  </g>
+
+  <g transform="translate(520,100)">
+    <text x="190" y="-70" text-anchor="middle" font-size="18" font-weight="600">N at 128, 64 and 32 px</text>
+    <g transform="scale(0.34)"><use href="#front"/></g>
+    <g transform="translate(170,64) scale(0.17)"><use href="#front"/></g>
+    <g transform="translate(260,96) scale(0.085)"><use href="#front"/></g>
+  </g>
+
+  <text x="480" y="445" text-anchor="middle" font-size="12" fill="#888">Rough sketch by Claude for ticket 27, after Lars's two reference photos. Not cleared for trademark.</text>
+</svg>

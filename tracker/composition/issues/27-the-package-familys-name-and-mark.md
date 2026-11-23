@@ -1,7 +1,7 @@
 # The package family's name and mark
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 20, 25
 
 ## Decision brief
@@ -198,6 +198,10 @@ are the family's name and its mark?
   the body's corner to a housing beside the windscreen. Then Lars, 2026-11-23: "Make the side-view mirrors small and
   round instead, similar to the Westfalia photo". Sketch N now has a small round grey housing on a short bent arm at
   each side, level with the bottom of the windscreen.
+  Decided: sketch N. Lars, 2026-11-23: "Q3 The mark: Approve sketch N". It is kept as
+  [`../assets/27-mark-sketch-n.svg`](../assets/27-mark-sketch-n.svg) (and a PNG beside it), the brief for a designer
+  who draws the mark when the documentation site first needs one. Before the mark ships, a trademark check against
+  Volkswagen's 3D marks for the T1 front: N carries the split windscreen, the V and the round headlights.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available

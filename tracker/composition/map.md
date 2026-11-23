@@ -122,6 +122,11 @@ second map for the Claude plugin").
   derivation comes before code and joins the lz-tdd cycle at the failing test; the premise and derivation are
   analogous, a plugin concern.
 
+- Ticket 27, [The package family's name and mark](issues/27-the-package-familys-name-and-mark.md): packages named
+  `@nuenen/<name>`, after Dijkstra's village, with Dijkstra in each README's first line; the command `nuenen`; the
+  check level `nuenenRuntimeChecks`; the mark a turquoise-and-white split-window bus front with a Bombe drum as its
+  badge, drawn when the documentation site needs it, after a trademark check. Confirmed by Lars.
+
 - Ticket 02, [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
   integers with checked conversions, reals only symbolic, class invariants, and simulation by coroutines; no calculus.
