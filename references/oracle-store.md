@@ -2,12 +2,14 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry                                         | Holds                                                                                       | Index                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `dijkstra-notes-on-structured-programming/`   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/` | `.oracle/dijkstra-notes-on-structured-programming/index.md`   |
-| `hoare-notes-on-data-structuring/`            | Hoare's monograph from the same volume, one Markdown file plus `images/`                    | `.oracle/hoare-notes-on-data-structuring/index.md`            |
-| `dahl-hoare-hierarchical-program-structures/` | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`           | `.oracle/dahl-hoare-hierarchical-program-structures/index.md` |
-| `dijkstra-ewd-manuscripts/`                   | A collection: 13 of Dijkstra's manuscripts, one Markdown file per EWD number                | `.oracle/dijkstra-ewd-manuscripts/index.md`                   |
+| Entry                                         | Holds                                                                                           | Index                                                         |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `dijkstra-notes-on-structured-programming/`   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`   |
+| `hoare-notes-on-data-structuring/`            | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`            |
+| `dahl-hoare-hierarchical-program-structures/` | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md` |
+| `dijkstra-ewd-manuscripts/`                   | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                   |
+| `dijkstra-a-discipline-of-programming/`       | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`       |
+| `gries-the-science-of-programming/`           | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`           |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -121,3 +123,26 @@ deleted the intake subfolders. store-check: all four entries consistent; the col
 
 Still waiting: the three books. The `refactoring-oracle-40` session found no public full text (restricted lending
 copies or previews only) and asks Lars for book files.
+
+### 2026-11-23: two books and EWD1060, from Lars's scans
+
+Lars put book scans in the git-ignored `.source/` (his words, as the `refactoring-oracle-40` session relayed them: "A
+Discipline of Programming is in .source/", "The Science of Programming is in .source/"). That session built Markdown
+from each scan's own OCR text layer, rebuilt into paragraphs and code blocks, not proofread against the page images
+(Lars ruled the page-by-page pass out), with a page marker per page giving the printed and the PDF page. Formulas and
+program text carry OCR errors; a few symbols the OCR always misreads are repaired in code blocks; a figure is cropped
+only where the OCR kept its caption. Admission was approved by Lars on 2026-11-22: "Admit the mid-1970s
+guarded-command works and Gries: OK".
+
+| Entry                                   | Files | Bytes   | Source scan                          | Build commit (refactoring-oracle)  |
+| --------------------------------------- | ----- | ------- | ------------------------------------ | ---------------------------------- |
+| `dijkstra-a-discipline-of-programming/` | 34    | 574,107 | Prentice-Hall 1976, 232 pages        | `def9f85`, refactored in `4bad612` |
+| `gries-the-science-of-programming/`     | 33    | 806,577 | Springer 1981, 379 pages, no outline | `4bad612`                          |
+
+The curator copied each intake folder whole, checked it with `diff -r`, file counts and byte totals, wrote each
+`index.md` and `README.md` line, and deleted the intake folders. In Gries, the references, answers and index after
+Appendix 4 stay in the Appendix 4 file, and some displayed formulas are missing.
+
+The file Lars supplied as Dijkstra and Scholten's _Predicate Calculus and Program Semantics_ (1990) is EWD1060, the
+three-page course introduction of 1989, not the book. It was transcribed by vision from the handwritten scan, not
+proofread, and added to the manuscript collection, which now holds 18 works. The book is still pending with Lars.
