@@ -69,7 +69,7 @@ run it.
   there goes unchecked.
 - It catches verbatim overlap only. A close paraphrase passes it; that judgement stays with you and with
   `oracle-reviewer`.
-- A script that imports it learns no more than the command prints. The corpus `loadCorpus` returns keeps the store's
+- A script that imports it learns no more than the command prints. The `Corpus` value that `loadCorpus` returns keeps the store's
   words inside the module, and neither this tool nor `tools/store-check.ts` exports the store path.
 
 ## Enforcement and its gaps
@@ -91,7 +91,7 @@ git-ignored store, which is the gap the scrub mod closes, and the guard mod deci
 1162 ms for the command hook.
 
 A subagent delivers its report either through the `SubagentHandback` tool or through its last message; the hand-back
-gate covers both, because in lz-oop the first live oracle answer carried a 6-word run past a gate that watched only
+hook covers both, because in lz-oop the first live oracle answer carried a 6-word run past a hook that watched only
 one. An oracle agent's transcript holds every store file it read, which is why the guard denies those transcripts to
 every agent, the curator included.
 

@@ -87,7 +87,7 @@ Three layers back the prose, and none of them replaces it.
   It denies the call when its own check fails. `.claude/hooks/oracle-guard.ts` makes the same decision as a command
   hook, kept for sessions without the mod engine; `.claude/settings.json` does not run it.
 - `.claude/hooks/oracle-hand-back.ts` (PreToolUse on `SubagentHandback`, and SubagentStop) sends an oracle agent back
-  to rewrite its report while it shares a run of six or more words with the store, so the copy never reaches you.
+  to rewrite its report while it shares a run of six or more words with the store, so the overlap never reaches you.
 - The `oracle-scrub` mod (`.claude/mods/`) removes store paths from Glob and Grep results that did not aim at the
   store, and withholds shell output that lists them.
 

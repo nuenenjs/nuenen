@@ -12,7 +12,7 @@ Any skill that spawns agents (pstack `how`, `why`, `swarm`, `arena`, `architect`
 denies them the store, which is correct. So:
 
 - **Run oracle rounds first, in the driver, and hand the agents the answers**, never an `.oracle/` path. An oracle
-  answer is in its own words and passed the hand-back gate, so it may go into a brief.
+  answer is in its own words and passed the hand-back hook, so it may go into a brief.
 - **Tell a code explorer the store is out of scope.** `pstack:how` and `pstack:why` explore the repository; the store
   is not code, and a denied read costs the explorer a round.
 - **Cross-model consults** (`copilot` and other metered tools need Lars's yes first) get oracle answers at most, never
@@ -68,5 +68,5 @@ the `overlap` target checks `tracker/` like any other tracked prose.
 
 The oracle agents pin their models in frontmatter: `oracle` and `oracle-reviewer` on Opus, because keeping source
 wording out of an own-words answer is the hard part; `oracle-curator` on Sonnet, because fetching and filing is
-mechanical and the hand-back gate checks its report. Do not pass `model` on the Agent call for them
+mechanical and the hand-back hook checks its report. Do not pass `model` on the Agent call for them
 (`lars-principle-fit-model-and-effort`).
