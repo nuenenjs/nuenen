@@ -3,7 +3,7 @@
 Type: research
 Status: resolved
 Resolved: Claude, 2026-11-23. Research ticket; the spec edits it names are applied. Provisional: it checks the spec
-as revised by "How far proof reaches ordinary TypeScript", which is proposed until Lars confirms it.
+as revised by ticket 16, "How far proof reaches ordinary TypeScript", which is proposed until Lars confirms it.
 Blocked by: 16
 
 ## Question
@@ -36,7 +36,7 @@ condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 - Testing as no proof, and proof before code (_The Science of Programming_ Ch.13 agrees with the manuscripts).
 - What the books leave out. None of them gives a rule for recursive procedures. _A Discipline of Programming_
   excludes unbounded choice, and _Predicate Calculus and Program Semantics_ admits it. The spec defers both, which
-  the ticket "Recursion and unbounded choice" takes up.
+  ticket 19, "Recursion and unbounded choice" takes up.
 
 **Spec changes made by this ticket** (each source claim per the oracle):
 
@@ -64,7 +64,7 @@ condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 
 The spec keeps "variant". The _A Discipline of Programming_ oracle advised against "bound", which that book also uses
 for array bounds and for bounded nondeterminacy. "Invariant" is common to all three books, per the oracle. The call names go to the
-ticket "The shape of contract calls".
+ticket 20, "The shape of contract calls".
 
 **What the consults did not cover.** No oracle opened every chapter:
 

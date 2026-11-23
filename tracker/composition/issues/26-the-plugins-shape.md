@@ -13,8 +13,8 @@ teaching tool? How does the plugin pair with lz-tdd and with pstack's statechart
 ## Answer (proposed, 2026-11-23; Lars confirms)
 
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
-via the oracle, do so"). The plugin is product direction, so the ticket stays proposed. It builds on "How far proof
-reaches ordinary TypeScript" and "The shape of contract calls", both proposed. The consults are condensed in
+via the oracle, do so"). The plugin is product direction, so the ticket stays proposed. It builds on ticket 16, "How far proof
+reaches ordinary TypeScript" and ticket 20, "The shape of contract calls", both proposed. The consults are condensed in
 `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 
 **What the sources settle: which steps a tool can take, and which need a person.** Per the oracle, _A Discipline of
@@ -64,6 +64,6 @@ first.
 **Pairing:**
 
 - With lz-tdd: a refuted obligation enters the cycle at `lz-tdd:lz-red` as the failing test. The derivation, not
-  `lz-tdd:lz-tpp`, picks the change. The ticket "Derivation and test-driven development" decided the same.
+  `lz-tdd:lz-tpp`, picks the change. Ticket 14, "Derivation and test-driven development" decided the same.
 - With pstack's statechart skill: through the TLA+ exporter, which is later. A program value with nondeterministic
   guards is exported as a TLA+ model, which the skill checks and draws. Nothing in the first plugin depends on it.

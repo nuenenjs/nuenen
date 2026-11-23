@@ -3,7 +3,7 @@
 Type: research
 Status: resolved
 Resolved: Claude, 2026-11-23. Research ticket. Provisional: it places recursion in the spec's order of work, which
-"How far proof reaches ordinary TypeScript" set and Lars has yet to confirm.
+ticket 16, "How far proof reaches ordinary TypeScript" set and Lars has yet to confirm.
 Blocked by: 17
 
 ## Question
@@ -50,7 +50,7 @@ confirm it, or the docs label it as this project's own rule. The spec keeps recu
   holds only for continuous bodies (per the oracle).
 
 What the calculus would add: a statement that picks a value from an unbounded set, laws tagged by whether they need
-continuity, and variants over well-founded orders beyond the natural numbers. The ticket "Check the spec against the
+continuity, and variants over well-founded orders beyond the natural numbers. Ticket 17, "Check the spec against the
 three books" put the law tags and the variant orders in the spec. So only the statement itself stays out.
 
 **What stays out of the first slice:**

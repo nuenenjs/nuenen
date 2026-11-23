@@ -14,7 +14,7 @@ Workers)? Which of these work in both Node.js and the browser, and which depend 
 
 ## Answer (proposed, 2026-11-22; Lars confirms)
 
-Prepared by Claude with the oracle as advisor, from "Verification and testing prior art", "Runtime AI and execution
+Prepared by Claude with the oracle as advisor, from ticket 03, "Verification and testing prior art", ticket 04, "Runtime AI and execution
 platforms", the two spikes and the oracle consults.
 
 | Stage                    | What runs                                                                                         | Checks                                                                                                                                                                     | Node.js and browser                                               |

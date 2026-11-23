@@ -71,7 +71,7 @@ Lars, 2026-11-22: "The Command Code branch has completed its planned work". The 
   QuickJS sandbox are still not addressed.
 - **Division** stays absent; a declared `division` refusal code that nothing emitted was removed.
 - **Nonlinear terms** stay refused before the solver. Measured since (`.scratch/spikes/07-wp-solver/nonlinear.ts`,
-  recorded in "Spike: a weakest-precondition calculator and a solver"): z3 proved four simple nonlinear facts in 11 to
+  recorded in ticket 07, "Spike: a weakest-precondition calculator and a solver"): z3 proved four simple nonlinear facts in 11 to
   114 ms, refuted a false one in 19 ms, and answered `unknown` on cubes only after its 10 s budget. So the refusal
   costs proofs that are cheap, and allowing them costs time on hard ones, never soundness.
 - **Soundness fixes** from its own review: the harness now checks the statement's weakest precondition instead of the

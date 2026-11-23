@@ -15,7 +15,7 @@ names and the call shapes?
 
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
 via the oracle, do so"). The call names are public vocabulary, so the ticket stays proposed until Lars confirms. The
-consults are condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored). It builds on "How far proof
+consults are condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored). It builds on ticket 16, "How far proof
 reaches ordinary TypeScript", itself proposed.
 
 **Call names.** Recommendation: `requires`, `ensures`, `old`, `invariant`, `variant`, `forall` and `exists`.

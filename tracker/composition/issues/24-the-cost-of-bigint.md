@@ -32,7 +32,7 @@ two runs. Both machines were shared with other sessions, so read the ratios, not
 - Wasm `i64`, measured after Lars asked (2026-11-23: "Using the Wasm types would also be an option"), matched or beat
   `number` on all three, even when it took and returned `bigint` at the boundary. It wraps around on overflow
   without an error.
-- Read-only `BigInt64Array` reads were 3.4 to 3.5 times slower than `bigint[]` reads. They are weighed in the ticket "Arrays
+- Read-only `BigInt64Array` reads were 3.4 to 3.5 times slower than `bigint[]` reads. They are weighed in ticket 18, "Arrays
   in the calculus and the verifiable subset".
 
 **Decision: the number model stays.** `bigint` is the integer of verified code. Premise 2 of "proved" depends on it:

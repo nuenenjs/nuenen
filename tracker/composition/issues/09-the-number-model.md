@@ -15,7 +15,7 @@ infinities, `-0` and integers beyond 2^53, and how is each refusal reported?
 ## Answer (proposed, 2026-11-22; Lars confirms)
 
 Prepared by Claude with the oracle as advisor. This is a public contract, so it stays a proposal until Lars confirms
-it. Sources: the oracle consults in "What the 1972 monographs offer the design" and the measurements in "Spike: a
+it. Sources: the oracle consults in ticket 02, "What the 1972 monographs offer the design" and the measurements in ticket 07, "Spike: a
 weakest-precondition calculator and a solver".
 
 1. **The integer is `bigint`.** Predicates, expressions and states hold integers as `bigint` only. Support: Hoare's
@@ -49,7 +49,7 @@ weakest-precondition calculator and a solver".
 
 What changes for a consumer: a function written against the packages takes `bigint`, or converts its `number`
 inputs explicitly and handles the refusal. The Command Code arena's synthesis reached a similar model (a `bigint`
-integer, named refusal codes, reals refused at run time); "Compare with the Command Code branch" compares the details.
+integer, named refusal codes, reals refused at run time); ticket 15, "Compare with the Command Code branch" compares the details.
 
 ## Revised after the oracle reviews (2026-11-23)
 

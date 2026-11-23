@@ -35,8 +35,8 @@ control flow break the single-exit property.
 | No assignment to a `for` loop's counter inside its body                     | none in SonarJS 4.2.2: write it                                                         | Hoare §3.1 (stated)                                                                              |
 | Guards and conditions are booleans: no truthiness, no loose equality        | typescript-eslint `strict-boolean-expressions`; ESLint `eqeqeq`, `no-implicit-coercion` | A guard is a boolean expression (EWD418, stated); truthiness leaks JavaScript semantics (oracle) |
 | No `for...in`                                                               | ESLint `guard-for-in` (or a ban)                                                        | Order and inherited keys are hidden behaviour                                                    |
-| A `loop` spec with an invariant has a bound; a contract value is referenced | none: write them (prototype in "Spike: one contract, three surfaces")                   | The semantic rules, resolved through type information                                            |
-| The tag's text parses (``gcl`...` ``)                                       | none: write it                                                                          | Static check of the notation, as in "How programs and predicates are written"                    |
+| A `loop` spec with an invariant has a bound; a contract value is referenced | none: write them (prototype in ticket 06, "Spike: one contract, three surfaces")        | The semantic rules, resolved through type information                                            |
+| The tag's text parses (``gcl`...` ``)                                       | none: write it                                                                          | Static check of the notation, as in ticket 08, "How programs and predicates are written"         |
 
 **Split into two packages** (Claude's design, which the Command Code arena's synthesis also reached): structure rules
 that need no calculus, and semantic rules that read contract and program values. **Out of the first version**: rules on

@@ -14,7 +14,7 @@ proved)?
 
 The oracle settles none of this, because it is about this repository's releases, not the sources. Some of it is already
 decided in `AGENTS.md`. The rest is Claude's recommendation. Releases are Lars's call, and publishing stays his gate.
-The documentation part builds on "How far proof reaches ordinary TypeScript", itself proposed.
+The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", itself proposed.
 
 **Already decided** (`AGENTS.md`):
 

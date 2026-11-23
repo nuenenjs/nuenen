@@ -58,9 +58,9 @@ package.
 
 - Type checking with the TypeScript 7.1 beta was not run in the spike, because Vitest strips types. The workspace's
   `typecheck` target covers that.
-- This spike's run did not print its user agent. The same setup in the solver spike (ticket "The solver in a
+- This spike's run did not print its user agent. The same setup in the solver spike (ticket 23, "The solver in a
   browser") printed `HeadlessChrome/159.0.8154.6`.
-- Mutation testing under Vitest Browser Mode is the ticket "Mutation-testing setup".
+- Mutation testing under Vitest Browser Mode is ticket 22, "Mutation-testing setup".
 
 **Benchmark finding for the ticket "The cost of bigint".** The `bigint` square root ran at 1.0 million calls a second
 on 2^52 + 7, and at 0.55 million on a 31-digit value. `Math.sqrt` on a `number` ran at 311 million. These are

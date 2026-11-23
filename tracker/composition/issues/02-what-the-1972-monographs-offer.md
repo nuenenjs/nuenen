@@ -70,14 +70,14 @@ Three oracle consults, 2026-11-22, one per entry. Each oracle's full answer, con
 **What this means for the map** (Claude's inference)
 
 - The packages' claims must keep run-time checking and proof apart: a contract checked at run time is reported as a
-  check, never as a proof (feeds "Compile time and run time" and "Dijkstra and language models").
-- The lint subset has a sourced core: one entry and one exit per construct (feeds "The structured-programming lint
+  check, never as a proof (feeds ticket 10, "Compile time and run time" and ticket 11, "Dijkstra and language models").
+- The lint subset has a sourced core: one entry and one exit per construct (feeds ticket 12, "The structured-programming lint
   subset").
 - The number model has sourced support for `bigint` as the integer, checked conversions into bounded ranges, and
-  reals only as symbols (feeds "The number model").
-- Contracts as named program values, not comments, has a sourced echo in §12 of Dijkstra's notes (feeds "How programs
+  reals only as symbols (feeds ticket 09, "The number model").
+- Contracts as named program values, not comments, has a sourced echo in §12 of Dijkstra's notes (feeds ticket 08, "How programs
   and predicates are written").
 - Simulation and model checking connect through scheduling choices as nondeterminism, which is Claude's and the
-  oracle's bridge, not the sources' (feeds "Simulation and TLA+").
-- The calculus itself (weakest preconditions, guarded commands, derivation) is not in these works; it waits on "Admit
+  oracle's bridge, not the sources' (feeds ticket 13, "Simulation and TLA+").
+- The calculus itself (weakest preconditions, guarded commands, derivation) is not in these works; it waits on ticket 01, "Admit
   the later works".

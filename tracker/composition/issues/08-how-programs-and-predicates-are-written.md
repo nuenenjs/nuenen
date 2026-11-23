@@ -18,13 +18,13 @@ tagged template literals with runtime validation (Zod, for example)".
 
 ## Answer (proposed, 2026-11-22; Lars confirms)
 
-Prepared by Claude with the oracle as advisor. Evidence: the two spikes, the prior-art research ("Verification and
+Prepared by Claude with the oracle as advisor. Evidence: the two spikes, the prior-art research (ticket 03, "Verification and
 testing prior art"), and the oracle consults (`.scratch/research/oracle-*.md`).
 
 1. **The meaning lives in data.** A program (skip, abort, assignment, composition, alternative and repetition over
    guarded commands) and its predicates are immutable values built by a fully typed builder API. The calculator, the
-   interpreter, the checker and any exporter all read the same value. Evidence: measured in "Spike: a
-   weakest-precondition calculator and a solver" (one value served the solver and the run-time evaluator) and "Spike:
+   interpreter, the checker and any exporter all read the same value. Evidence: measured in ticket 07, "Spike: a
+   weakest-precondition calculator and a solver" (one value served the solver and the run-time evaluator) and ticket 06, "Spike:
    one contract, three surfaces" (function predicates cannot be proved). The oracle's inference is that a library computing weakest preconditions over programs as data fits the method, with the
    user supplying the invariant and variant of every loop.
 2. **A loop carries its invariant and variant as fields, and nothing computes them.** The variant is a `bigint`

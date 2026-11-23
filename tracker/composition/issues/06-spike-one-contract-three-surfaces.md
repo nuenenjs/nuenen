@@ -26,8 +26,8 @@ typescript-eslint 8.72.1, TypeScript 6.0.3. `node --test spike.test.ts`: 3 pass,
   object literal and reports an invariant without a bound. The runtime and test parts are 100 lines.
 - **What it cannot do: prove.** Predicates written as TypeScript functions are opaque. A lint rule sees only their
   syntax and a test only their values, so nothing can compute a weakest precondition from them. The proof surface
-  needs predicates and statements as data, as in "Spike: a weakest-precondition calculator and a solver", where one
-  data representation served the solver and a run-time evaluator alike. So the choice for "How programs and predicates
+  needs predicates and statements as data, as in ticket 07, "Spike: a weakest-precondition calculator and a solver", where one
+  data representation served the solver and a run-time evaluator alike. So the choice for ticket 08, "How programs and predicates
   are written" is not functions versus data but which surface owns the meaning. Claude's inference: data is the
   meaning, and functions are a convenience compiled from it or checked against it.
 - **What TypeScript cannot see: a tagged template's text.** A probe (`template-types.ts`) shows that a tag function

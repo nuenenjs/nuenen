@@ -2,7 +2,7 @@
 
 Type: prototype
 Status: resolved
-Resolved: Claude, 2026-11-23. The spike ran StrykerJS under both Vitest projects that ticket "Test runner, browser
+Resolved: Claude, 2026-11-23. The spike ran StrykerJS under both Vitest projects that ticket 21, "Test runner, browser
 testing and benchmarks" chose.
 Blocked by: 21
 
@@ -39,7 +39,7 @@ for the browser launch.
 **Setup for the packages:**
 
 - Runner: `@stryker-mutator/vitest-runner`, with the core at the same version. The `tooling` project, which keeps
-  `node:test`, uses lz-node-test's runner instead. That runner is pinned from a checkout, per ticket "Toolchain facts".
+  `node:test`, uses lz-node-test's runner instead. That runner is pinned from a checkout, per ticket 05, "Toolchain facts".
 - One Vitest config file per environment. The runner takes a `configFile` and no project name (its option schema at
   v10.1.1, read in the local `stryker-js` clone). So a package has `vitest.node.config.ts` and
   `vitest.browser.config.ts` beside the config that holds both projects.

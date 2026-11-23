@@ -46,78 +46,79 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Decisions so far
 
-- [Toolchain facts](issues/05-toolchain-facts.md): TypeScript 7.0.2 is `latest` and 7.1 is in beta, and the
-  workspace now lints through typescript-eslint's experimental tsgo backend on 7.1 beta and type-checks with 7.1 beta; ESLint 10.15 has no next major; `node:bench` arrived in Node.js 26.9 and runs reliably from 26.12, and Lars
-  accepts requiring Node.js 26; StrykerJS can mutate under Vitest Browser Mode (Lars, against its docs); lz-node-test
-  is pinned from a checkout, not npm.
+- Ticket 05, [Toolchain facts](issues/05-toolchain-facts.md): TypeScript 7.0.2 is `latest` and 7.1 is in beta, and the
+  workspace now lints through typescript-eslint's experimental tsgo backend on 7.1 beta and type-checks with 7.1 beta;
+  ESLint 10.15 has no next major; `node:bench` arrived in Node.js 26.9 and runs reliably from 26.12, so the workspace
+  requires 26.12 and published packages require Node.js 26 (Lars); StrykerJS can mutate under Vitest Browser Mode
+  (Lars, against its docs); lz-node-test is pinned from a checkout, not npm.
 
-- [Compare with the Command Code branch](issues/15-compare-with-the-command-code-branch.md): the two agree on every
+- Ticket 15, [Compare with the Command Code branch](issues/15-compare-with-the-command-code-branch.md): the two agree on every
   core decision; recommendation: the branch's tested packages as the base, grafting this map's division operators,
   `gcl` notation, thunk contracts, seeded interpreter, fast-check sampler and QuickJS sandbox; lint default and
   nonlinear terms open for Lars. Updated at the finished branch `37b0907`: a trial merge into `main` had no conflicts
   and passed 20 of 21 tasks on the new toolchain, the 21st needing the oracle store. Superseded on 2026-11-23: the
   branch is inspiration only, and the packages follow [`spec.md`](spec.md).
 
-- [Compile time and run time](issues/10-compile-time-and-run-time.md) (resolved 2026-11-23): types check shapes,
+- Ticket 10, [Compile time and run time](issues/10-compile-time-and-run-time.md) (resolved 2026-11-23): types check shapes,
   ESLint checks structure and notation, a check command and the test API decide obligations, run-time guards check
   runs and erase; no compiler plugin, no custom runtime, the solver optional, QuickJS as the optional sandbox.
 
-- [Runtime AI and execution platforms](issues/04-runtime-ai-and-execution-platforms.md) (narrowed to execution):
+- Ticket 04, [Runtime AI and execution platforms](issues/04-runtime-ai-and-execution-platforms.md) (narrowed to execution):
   QuickJS in Wasm is the measured sandbox for both runtimes; `node:vm` escapes; Workers give parallel checking; z3 is
   39 MB of Wasm (40 MB unpacked) and one check at a time per instance.
 
-- [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
+- Ticket 03, [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
   fast-check as the solver-free checker, bundler erasure without compiler plugins, type-level parsing only for string
   literals, Standard Schema for validating tag holes.
-- [How programs and predicates are written](issues/08-how-programs-and-predicates-are-written.md) (resolved
+- Ticket 08, [How programs and predicates are written](issues/08-how-programs-and-predicates-are-written.md) (resolved
   2026-11-23): programs and predicates as data with a typed builder; a `gcl` tag desugaring to it with schema-validated
   holes and an ESLint rule for its text; call-shaped contracts for ordinary functions; no comments.
-- [The structured-programming lint subset](issues/12-the-structured-programming-lint-subset.md) (resolved
+- Ticket 12, [The structured-programming lint subset](issues/12-the-structured-programming-lint-subset.md) (resolved
   2026-11-23): one entry and one exit per construct, boolean guards, strict by default with named opt-ins; structure rules
   and semantic rules in two packages.
-- [Simulation and TLA+](issues/13-simulation-and-tla.md) (resolved 2026-11-23): a seeded interpreter that can also
+- Ticket 13, [Simulation and TLA+](issues/13-simulation-and-tla.md) (resolved 2026-11-23): a seeded interpreter that can also
   explore every guard choice in small state spaces; fast-check for random exploration; TLA+ export only in the plugin.
 
-- [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
+- Ticket 01, [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
   books and four scanned manuscripts wait on conversions from Lars. Since then, on 2026-11-23: the four manuscripts,
   EWD1060 and all three books were admitted (`references/oracle-store.md`).
-- [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
+- Ticket 06, [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
   production checks, a lint rule and sampled tests, but function predicates cannot be proved, and TypeScript cannot
-  see a tagged template's text; the proof surface needs programs as data. Narrowed by "How far proof reaches
-  ordinary TypeScript": a closure cannot be proved, but its source can, inside a subset.
-- [How far proof reaches ordinary TypeScript](issues/16-how-far-proof-reaches-ordinary-typescript.md) (proposed,
+  see a tagged template's text; the proof surface needs programs as data. Narrowed by ticket 16, "How far proof
+  reaches ordinary TypeScript": a closure cannot be proved, but its source can, inside a subset.
+- Ticket 16, [How far proof reaches ordinary TypeScript](issues/16-how-far-proof-reaches-ordinary-typescript.md) (proposed,
   for Lars): TypeScript in a verifiable subset is proved through a `source` package and ships as written.
-- [Check the spec against the three books](issues/17-check-the-spec-against-the-three-books.md): the spec agrees
+- Ticket 17, [Check the spec against the three books](issues/17-check-the-spec-against-the-three-books.md): the spec agrees
   with the books; five refinements folded in; "variant" stays.
-- [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): read-only
+- Ticket 18, [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): read-only
   `bigint` arrays proved in a spike; typed arrays proposed for Lars as a second form.
-- [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
+- Ticket 19, [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
   recursion rule; both stay out of the first slice.
-- [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5 in
+- Ticket 21, [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5 in
   Node.js and Browser Mode.
-- [Mutation-testing setup](issues/22-mutation-testing-setup.md): StrykerJS with its Vitest runner, one config file
+- Ticket 22, [Mutation-testing setup](issues/22-mutation-testing-setup.md): StrykerJS with its Vitest runner, one config file
   per environment, a never-cached `mutate` target.
-- [The solver in a browser](issues/23-the-solver-in-a-browser.md): z3 works on an isolated page; it stays optional,
+- Ticket 23, [The solver in a browser](issues/23-the-solver-in-a-browser.md): z3 works on an isolated page; it stays optional,
   loaded on demand.
-- [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 6.7 to 20 times `number` on two of three algorithms; the number model
-  stays.
-- [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): call names and
+- Ticket 24, [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 6.7 to 20 times `number` on two of three
+  algorithms; the number model stays.
+- Ticket 20, [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): call names and
   `ensures` as a statement form.
-- [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): releases and docs.
-- [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): a specify, derive, check, repair loop.
-- [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
+- Ticket 25, [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): releases and docs.
+- Ticket 26, [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): a specify, derive, check, repair loop.
+- Ticket 07, [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
   an optional add-on of 39 MB of Wasm (40 MB unpacked) that needs a cross-origin-isolated page in the browser.
-- [The number model](issues/09-the-number-model.md) (resolved 2026-11-23): `bigint` is the integer, `number` enters
+- Ticket 09, [The number model](issues/09-the-number-model.md) (resolved 2026-11-23): `bigint` is the integer, `number` enters
   through a checked conversion with named refusals, bounded integers are ranges with obligations, Euclidean and
   truncating division under distinct names, reals only as solver symbols, no floating point in the first slice.
-- [Derivation and test-driven development](issues/14-derivation-and-test-driven-development.md) (resolved
+- Ticket 14, [Derivation and test-driven development](issues/14-derivation-and-test-driven-development.md) (resolved
   2026-11-23): a refuted obligation is the next failing test; sampled postconditions are labelled checked, never proved;
   derivation comes before code and joins the lz-tdd cycle at the failing test; the premise and derivation are
   analogous, a plugin concern.
 
-- [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
+- Ticket 02, [What the 1972 monographs offer the design](issues/02-what-the-1972-monographs-offer.md): sourced support for
   structured control (one entry, one exit), testing as not proof, levels of abstraction, `bigint`-like unbounded
   integers with checked conversions, reals only symbolic, class invariants, and simulation by coroutines; no calculus.
 
@@ -127,5 +128,5 @@ Graduated on 2026-11-23 into tickets 16 to 26. Nothing else is in view yet.
 
 ## Out of scope
 
-- [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
+- Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
   core packages exist; the AI parts of the runtime research left with it.

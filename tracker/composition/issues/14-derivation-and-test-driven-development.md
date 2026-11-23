@@ -35,10 +35,10 @@ Prepared by Claude with the oracle as advisor; the consult on the manuscripts is
 **How they meet in the packages** (Claude's proposal):
 
 1. **A counterexample is the next failing test.** When an obligation is refuted, the checker returns a concrete
-   state (measured in "Spike: a weakest-precondition calculator and a solver"); the test API writes it out as a
+   state (measured in ticket 07, "Spike: a weakest-precondition calculator and a solver"); the test API writes it out as a
    runnable test. This is testing in the sources' sense: it shows a bug exists.
 2. **A postcondition is a property test, not a proof.** The test API samples the precondition's domain and checks
-   the postcondition (measured in "Spike: one contract, three surfaces"). The packages label such a result as checked,
+   the postcondition (measured in ticket 06, "Spike: one contract, three surfaces"). The packages label such a result as checked,
    never as proved.
 3. **Two loops, one cycle.** Derivation runs before code: specification, invariant and variant, then steps, each
    checked. Test-driven development runs on code: a failing test, the smallest change, a refactoring. They join at the

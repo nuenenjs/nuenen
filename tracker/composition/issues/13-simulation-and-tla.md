@@ -27,7 +27,7 @@ every enabled step turns a simulator into a small explicit-state model checker, 
 **Proposal** (Claude's design):
 
 1. **In the core, an interpreter that is also a simulator.** Running a program value chooses among true guards with a
-   seeded choice ("How programs and predicates are written", point 7). For a small state space the same interpreter
+   seeded choice (ticket 08, "How programs and predicates are written", point 7). For a small state space the same interpreter
    can enumerate every choice and check the invariant in every reached state: bounded, exhaustive exploration, reported
    with its bound and never as a proof.
 2. **Random exploration through fast-check's model-based commands**, where each guarded command is a command whose

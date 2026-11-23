@@ -5,8 +5,8 @@ tickets: "use the oracle's recommendations for the interview round". Each packag
 and runs in Node.js 26 and in browsers, except `cli`, which runs in Node.js only. `pstack:architect` turns this spec
 into types and signatures.
 
-Four tickets this spec rests on are proposed and wait for Lars: "How far proof reaches ordinary TypeScript", "The
-shape of contract calls", "Publishing and documentation" and "The plugin's shape". The first sets everything about
+Four tickets this spec rests on are proposed and wait for Lars: ticket 16, "How far proof reaches ordinary TypeScript", ticket 20, "The
+shape of contract calls", ticket 25, "Publishing and documentation" and ticket 26, "The plugin's shape". The first sets everything about
 source, from "What can be proved" to the `source` and `cli` packages and the order of work. Those parts are
 provisional until Lars confirms it.
 
@@ -24,7 +24,7 @@ oracle answer, cited where the claim is made.
 | A specification first, then the program step by step            | Guidance through the derivation, later                                                                 | the Claude Code plugin                                                                              |
 
 A program value is built with the `calculus` builder or the `gcl` tagged template. The history of this design is in
-the ticket "How far proof reaches ordinary TypeScript".
+ticket 16, "How far proof reaches ordinary TypeScript".
 
 ### What can be proved
 
@@ -72,7 +72,7 @@ A result on source reads "proved, of the lowered model" and adds:
    `source`) makes it hold.
 5. What ships is the checked text, apart from type stripping and the removal of contract calls. Type stripping, the
    bundler and the engine are trusted.
-6. For a function over arrays, the three array premises of the ticket "Arrays in the calculus and the verifiable
+6. For a function over arrays, the three array premises of ticket 18, "Arrays in the calculus and the verifiable
    subset".
 
 The interrogation of 2026-11-23 measured the evidence for premise 4 and the boundary check. Its report and probes
@@ -107,7 +107,7 @@ needs a correctness argument of its own (Claude's inference).
 The docs and the plugin lead with derivation: the specification, the invariant and the variant come first, then the
 body. Per the oracle, the sources put the structure of the proof before the program and call proving a finished
 program the wrong order (EWD361 and EWD340). Reading that as a rule for this subset is the oracle's inference.
-Derivation is offered, not required (ticket "Derivation and test-driven development"). Checking existing code stays
+Derivation is offered, not required (ticket 14, "Derivation and test-driven development"). Checking existing code stays
 available, labelled the weaker route.
 
 ## The packages
@@ -138,7 +138,7 @@ Programs, predicates and specifications as immutable data, built by a typed buil
     one form (_Predicate Calculus and Program Semantics_ Ch.7 and Ch.9, per the oracle).
   - A loop yields a sufficient precondition from its required invariant and variant, as obligations, with
     termination as a separate obligation. A summed variant, one that decreases across several guarded commands
-    together, emits obligations that span them (ticket "How programs and predicates are written").
+    together, emits obligations that span them (ticket 08, "How programs and predicates are written").
   - The variant ranges over natural numbers in the first slice. Lexicographic tuples come next. The loop theorem of
     _Predicate Calculus and Program Semantics_ Ch.9 holds for any well-founded order, and _The Science of Programming_
     Ch.17 turns a decreasing tuple into one integer bound, both per the oracle.
@@ -157,7 +157,7 @@ Reads TypeScript and turns it into program values, and later prints program valu
   refusals that name the node and the reason. The module tree carries the type annotations and the import
   declarations that `lower` checks.
 - Today the parser is typescript-estree, which runs on the installed TypeScript 6. The TypeScript 7.1 API becomes an
-  adapter when it leaves beta. Measured in the spike "How far proof reaches ordinary TypeScript": the 7.1 beta API
+  adapter when it leaves beta. Measured in the spike of ticket 16, "How far proof reaches ordinary TypeScript": the 7.1 beta API
   returned a walkable tree of 42 nodes from Node.js 26. Running the parser and `lower` in a browser is not measured.
 - The subset is an allowlist inside `lower`, so turning off a lint rule cannot widen what is proved.
 - First slice, named in full:
@@ -203,7 +203,7 @@ Reads TypeScript and turns it into program values, and later prints program valu
 
 ### `cli` (new)
 
-The check command that ticket "Compile time and run time" decided, in Node.js only, also run as an Nx target.
+The check command that ticket 10, "Compile time and run time" decided, in Node.js only, also run as an Nx target.
 
 - It checks the functions its input names: files, or functions in files. For each, it parses the file, calls
   `lower`, decides the obligations with `check`, replays each counterexample, and writes the manifest.
@@ -213,7 +213,7 @@ The check command that ticket "Compile time and run time" decided, in Node.js on
   obligations and results, the premises, and the package versions. A manifest whose digest no longer matches makes
   the command fail and report the stale functions.
 - QuickJS in Wasm is the optional sandbox for running a module whose code is not trusted, during replay (tickets
-  "Runtime AI and execution platforms" and "Compile time and run time").
+  ticket 04, "Runtime AI and execution platforms" and ticket 10, "Compile time and run time").
 
 ### `notation`
 
@@ -247,12 +247,12 @@ Worth borrowing from the Command Code branch: its Executor seam for Workers, and
 
 Emits an obligation's negation as SMT-LIB and adapts a solver to it. Unsat means proved, sat means refuted with the
 solver's model, and unknown stays unknown. Every partial term carries its definedness condition, so no result rests
-on an unspecified value for division by zero. Reals appear only as solver symbols (ticket "The number model").
+on an unspecified value for division by zero. Reals appear only as solver symbols (ticket 09, "The number model").
 
 - The z3 adapter is optional. It loads 39 MB of Wasm, 5.4 MB with Brotli, and needs a cross-origin-isolated page in
-  browsers (ticket "The solver in a browser").
+  browsers (ticket 23, "The solver in a browser").
 - Nonlinear terms go to the solver with a time budget. Lars, 2026-11-23, approving that recommendation of ticket
-  "Compare with the Command Code branch": "3: OK".
+  ticket 15, "Compare with the Command Code branch": "3: OK".
 
 ### `interpreter`
 
@@ -273,12 +273,12 @@ can strip it.
 
 - `requires` and the loop calls are checked at run time in development and sampled by `testing`. `check` proves all
   of them when the function is in the subset. Outside the subset their results read "checked", never "proved".
-- A failed contract call reports its text position, as a run-time check does (ticket "Compile time and run time").
+- A failed contract call reports its text position, as a run-time check does (ticket 10, "Compile time and run time").
 - Predicates passed to them must be free of side effects. Otherwise, stripping them would change behaviour.
 - The checked conversion from JavaScript `number` refuses each of these by name: non-integers, `NaN`, infinities,
   `-0`, and values beyond the safe range.
 
-Waiting for Lars: the ticket "The shape of contract calls" proposes the call names and how `ensures` is checked. This
+Waiting for Lars: ticket 20, "The shape of contract calls" proposes the call names and how `ensures` is checked. This
 section and the table already follow that proposal; `ensures` is checked in tests and by proof, not at run time.
 Until he confirms it, `pstack:architect` designs `contracts` last.
 
@@ -298,16 +298,16 @@ Turns contracts and program values into Vitest tests.
 ### `lint`
 
 ESLint rules for structured control in any code, on by default with named opt-outs. Lars, 2026-11-23, approving that
-recommendation of ticket "Compare with the Command Code branch": "2: OK".
+recommendation of ticket 15, "Compare with the Command Code branch": "2: OK".
 
 - Banned: labels, `continue`, a `break` out of a loop, a `return` inside a loop, switch fall-through, a switch that
   is not exhaustive, loose equality, side effects in guards, assignment to a `for` counter in its body, `for...in`,
-  `var`, and mutable state shared across calls (ticket "The structured-programming lint subset").
+  `var`, and mutable state shared across calls (ticket 12, "The structured-programming lint subset").
 - A loop exit belongs in the loop condition, and the rule message says so.
 - Conditions are booleans.
 - Allowed: `do...while`, recursion, and guard clauses at the top of a function. "One return at the end" is an
   opt-in rule. Per the oracle, nothing in the sources asks for one return per function, and a guard clause at the top
-  of a body reads as an `if` with an `else` (the oracle's inference, ticket "The structured-programming lint subset").
+  of a body reads as an `if` with an `else` (the oracle's inference, ticket 12, "The structured-programming lint subset").
 - These rules allow more than the verifiable subset does. Inside the subset, `lower` refuses guard clauses and
   `do...while` in the first slice.
 
@@ -328,7 +328,7 @@ Rules that read program values and contracts.
 - A refuted obligation leads to a recalculation, not a patch, and pairs with the lz-tdd cycle at the failing test.
 - It uses the LemmaScript exporter of `source`, and a TLA+ exporter read with the `statechart` skill of pstack.
 
-Waiting for Lars: the ticket "The plugin's shape" proposes its parts.
+Waiting for Lars: ticket 26, "The plugin's shape" proposes its parts.
 
 ## Dependencies
 
@@ -353,9 +353,9 @@ Sampled tests need `testing`, which does.
 
 - The packages test with Vitest 5, one test file in a Node.js project and a Browser Mode project on Playwright's
   headless Chromium. Benchmarks use Vitest's `bench` fixture, and a timing limit inside a test uses `node:bench`
-  (ticket "Test runner, browser testing and benchmarks").
-- StrykerJS with its Vitest runner mutation-tests each package once per checkpoint (ticket "Mutation-testing setup").
-- Releases and docs: ticket "Publishing and documentation", proposed.
+  (ticket 21, "Test runner, browser testing and benchmarks").
+- StrykerJS with its Vitest runner mutation-tests each package once per checkpoint (ticket 22, "Mutation-testing setup").
+- Releases and docs: ticket 25, "Publishing and documentation", proposed.
 
 ## Order of work
 
@@ -371,12 +371,12 @@ The first slice is steps 1 to 3.
 5. Read-only arrays and bounded quantifiers. This step decides whether the subset is useful beyond integer
    algorithms.
 6. `print`, the LemmaScript exporter, and recursion. Recursion needs a source for its rule first, or the docs label
-   the rule as this project's own (ticket "Recursion and unbounded choice").
+   the rule as this project's own (ticket 19, "Recursion and unbounded choice").
 
 ## Not in the first slice
 
 Steps 4 to 6 above, and with no step yet: floating point, a simulation layer with processes and a clock,
-class and multi-object invariants, the TLA+ exporter, typed arrays (proposed in the ticket "Arrays in the calculus
+class and multi-object invariants, the TLA+ exporter, typed arrays (proposed in ticket 18, "Arrays in the calculus
 and the verifiable subset"), and anything with language models, which Lars deferred. A statement with unbounded
 choice stays out of every planned step.
 
@@ -387,11 +387,11 @@ choice stays out of every planned step.
 - That a bundler keeps a verified function's text apart from removing contract calls is untested. The interrogation
   found no bundler installed.
 - Parsing TypeScript in a browser is not measured, so the verifiable subset has no browser route yet.
-- The spike for the ticket "Arrays in the calculus and the verifiable subset" proved a linear search over a
+- The spike for ticket 18, "Arrays in the calculus and the verifiable subset" proved a linear search over a
   `readonly bigint[]`. Element assignment and its solver cost are not measured.
 - `bigint` costs 6.7 to 20 times as much as `number` on two of three measured algorithms, in Node.js 26 and in
-  Chromium, and wins on the third (ticket "The cost
+  Chromium, and wins on the third (ticket 24, "The cost
   of `bigint`"). The number model stays. A `number` or Wasm `i64` version for proved ranges is a later translation
   with its own proof.
 - The three books admitted on 2026-11-23 were checked through partial reads. No oracle opened every chapter. The
-  ticket "Check the spec against the three books" lists the chapters each oracle left unread.
+  ticket 17, "Check the spec against the three books" lists the chapters each oracle left unread.

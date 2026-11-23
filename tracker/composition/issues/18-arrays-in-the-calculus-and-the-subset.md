@@ -3,8 +3,8 @@
 Type: prototype
 Status: resolved
 Resolved: Claude, 2026-11-23. The spike answers the question, and the representation follows the sources. The
-contract call names wait on the ticket "The shape of contract calls". Provisional: the subset it extends comes from
-"How far proof reaches ordinary TypeScript", proposed until Lars confirms it. The section on typed arrays is a
+contract call names wait on ticket 20, "The shape of contract calls". Provisional: the subset it extends comes from
+ticket 16, "How far proof reaches ordinary TypeScript", proposed until Lars confirms it. The section on typed arrays is a
 proposal for Lars.
 Blocked by: 17
 
@@ -100,4 +100,4 @@ Recommendation:
 - `Int32Array` and the other `number` typed arrays stay out, because the subset has no `number`. They also wrap and
   truncate on writes without an error (measured: 2^31 stored as -2^31, and 1.5 stored as 1).
 
-The spike named the variant call `decreases`. The proposed name is `variant` (ticket "The shape of contract calls").
+The spike named the variant call `decreases`. The proposed name is `variant` (ticket 20, "The shape of contract calls").
