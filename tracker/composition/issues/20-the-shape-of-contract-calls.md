@@ -37,19 +37,21 @@ annotations wherever they run.
 
 **How `ensures` sees the result.** Recommendation: a statement form that only tests and proof check.
 
-- The call is `ensures((result) => ...)`, the first statement of the body, before `requires`. In production it does nothing, and
-  a bundler deletes it like the other contract calls.
+- The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
+  that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
+  like the other contract calls.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
   result. This works for code outside the subset too, because it needs no lowering.
-- The collector must take the tested function's own predicate, not a callee's. Three rules make the first collected
-  predicate the right one:
-  - A `lint` rule requires `ensures` to be the first statement of any function that calls it, and refuses default
-    parameter values that call functions in such a function, since defaults run before the body.
-  - The test tells `testing` whether the function has an `ensures`. With one, `testing` takes the first collected
-    predicate and fails when none arrives. Without one, it ignores what it collects.
-  - Later `ensures` calls, from callees or recursive calls, are ignored.
+- The collector must take the tested function's own predicate, not a callee's. `testing` decides that from the
+  function's source, with the parser `source` uses, not from a flag the test sets or from `lint`:
+  - When the body opens with `ensures` and the parameters have no default values and no destructuring, nothing runs
+    before that call, so the first collected predicate is the function's own. Later `ensures` calls, from callees or
+    recursive calls, are ignored.
+  - When the body has no `ensures`, `testing` ignores what it collects.
+  - Any other layout, and async functions and generators, are reported as "postcondition not checkable" with the
+    reason. Their results are a promise or an iterator, which needs its own form.
 - Open: outside the subset, `old(x)` inside the predicate runs after the return and would see the parameter's final
   value. Recommendation: refuse `old` outside the subset for now. A form that hands the predicate the entry arguments
   can come later with the call names.

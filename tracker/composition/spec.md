@@ -189,7 +189,7 @@ Reads TypeScript and turns it into program values, and later prints program valu
 - The boundary check of an exported function in the subset is ordinary code, not a contract call, so removing
   contract calls never removes it. It is one `if` per argument, `if (typeof x !== 'bigint') { throw new TypeError(...) }`,
   then one `if` that throws a `RangeError` when the precondition fails. `lower` accepts exactly this form at the top
-  of the body and reads it as the precondition. The interrogation measured that a `requires` call alone, or an
+  of the body, after any `ensures` and `requires` calls, and reads it as the precondition. The interrogation measured that a `requires` call alone, or an
   `instanceof BigInt` test, let `10.5`, `"9"`, `true`, an object with `valueOf` and a Proxy through. It also
   measured that removing a boundary precondition changed what a caller outside the contract got: `-4n` returned `0n`
   and broke `ensures`.
