@@ -37,6 +37,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   `design/arena-proposals` and finished its planned work at `37b0907` on 2026-11-22 (Lars: "The Command Code branch
   has completed its planned work"). Tickets compare against it; merging it is Lars's call.
 - This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
+- On 2026-11-23 each of the six proposals was put to the oracle (eight consults, Lars: "For each of the proposals, ask
+  the oracle"). Each proposal's "Revised after the oracle review" section supersedes its first answer where they
+  differ; the gists below describe the first answers. The reviews are condensed in
+  `.scratch/research/oracle-review-*.md`.
 
 ## Decisions so far
 
