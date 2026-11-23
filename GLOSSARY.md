@@ -28,6 +28,10 @@ entry; the **curator** is the only agent that adds to or changes the store.
 A question to the oracle about how a source's author would approach a design question, rather than about what the
 source says.
 
+**Decision brief**:
+A section above a ticket's question that summarises what is settled, what the decision turns on, and the choices
+left for Lars.
+
 **Gate**:
 One run of the oracle reviewer on a draft against one entry, ending in pass, revise or blocked.
 

@@ -54,7 +54,7 @@
       "outputs": []
     },
     "overlap": {
-      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents",
+      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills",
       "cache": false
     }
   }
