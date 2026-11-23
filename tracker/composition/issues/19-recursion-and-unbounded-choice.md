@@ -17,7 +17,13 @@ calculus need to add, and what stays out of the first slice?
 From the three book consults of 2026-11-23, condensed in `.scratch/research/oracle-books-2026-11-23.md`
 (git-ignored).
 
-**Recursion: no source in the store gives a rule.**
+**Recursion: none of the three books gives a rule. The store gives a partial-correctness rule (EWD372) and a
+termination method for loops, but no rule for recursive calls with termination or parameters.** Later consults of
+2026-11-23 found EWD372 (1973) proving a recursive procedure's pair by assuming it at the inner calls, limited to
+parameterless, deterministic procedures without locals, which keeps termination as a separate hypothesis and gives no
+method to establish it; and _Predicate Calculus and Program
+Semantics_ Ch.9 proving loop termination by well-founded induction over a variant in a proof free of program concepts
+(per the oracle). Ticket 34, "The recursion rule's unsourced half", records them.
 
 - _A Discipline of Programming_ leaves procedures and recursion out on purpose. Its preface says a loop needs a
   recurrence over predicates, while general recursion needs one over predicate transformers, which it judges much
@@ -37,17 +43,19 @@ What the calculus would add, as Claude's inference from outside the store:
 2. A recursive call is then checked the same way, assuming the function's own contract. A variant must decrease at
    each recursive call, so the assumption is well founded.
 
-The second step has no source in the store. Before it ships, an oracle consult on a work that treats recursion would
-confirm it, or the docs label it as this project's own rule. The spec keeps recursion at step 6.
+The second step has a partial source in the store: EWD372 for assuming the function's own contract, and
+_Predicate Calculus and Program Semantics_ Ch.9 for the variant's method, given there for loops. Applying the variant
+to recursive calls, and extending the rule to parameters and locals, has none, so the docs label those parts as this
+project's own, as ticket 34 proposes. The spec keeps recursion at step 6.
 
 **Unbounded choice: _A Discipline of Programming_ and _Predicate Calculus and Program Semantics_ disagree.**
 
-- _A Discipline of Programming_ Ch.9 shows that every construct is continuous, because every guard set is finite. A
-  statement that always terminates and picks any positive integer cannot exist under that property. The book
-  calls such a statement unimplementable (per the oracle).
+- _A Discipline of Programming_ Ch.9 shows that every construct is continuous, because every guard set is finite. It
+  follows that no program in the book's language can always terminate while choosing from an infinite set of values,
+  and the book argues that admitting one would stand in the way of implementing the language (per the oracle).
 - _Predicate Calculus and Program Semantics_ admits unbounded choice and calls the old ban a defect it removes. Its
   loop theorem uses any well-founded order and no continuity. The iterated form of a loop's weakest precondition
-  holds only for continuous bodies (per the oracle).
+  is proved for continuous bodies, and Ch.10 shows it can fail without continuity (per the oracle).
 
 What the calculus would add: a statement that picks a value from an unbounded set, laws tagged by whether they need
 continuity, and variants over well-founded orders beyond the natural numbers. Ticket 17, "Check the spec against the

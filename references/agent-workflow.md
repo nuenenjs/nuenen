@@ -61,6 +61,11 @@ resolve grilling tickets by using the oracle as advisor."
 | `grilling`  | Claude prepares one with an oracle consult, the options and a recommendation. When the oracle's answer settles it, Claude resolves it (Lars, 2026-11-23: "When grilling tickets can be resolved via the oracle, do so"). When the sources leave the point open and it is product direction, a contract or public vocabulary, it stays a proposal until Lars confirms it: the ticket resolves as `Status: proposed`, and its answer says so. Before Lars grills it, the `pre-grilling-brief` skill puts a decision brief on top (Lars, 2026-11-23, quoted in `tracker/composition/decision-log.md`). |
 | `task`      | As wayfinder describes it. A task that needs a document converted to Markdown goes to Lars, who starts a refactoring-oracle session for it ([`oracle-store.md`](oracle-store.md)).                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
+Where a ticket's answer could rest on the sources or on prior art (other verifiers, contract languages, notations), the
+oracle's answer wins, above all where the two conflict; prior art serves as inspiration where the oracle holds no
+opinion. Lars, 2026-11-23: "Generally, oracle takes priority over aligning with prior art, especially where they
+conflict. When the oracle doesn't hold an opinion, consider prior art as inspiration."
+
 A ticket's answer that draws on an oracle answer keeps the oracle's citation and its stated-versus-inferred marks, and
 the `overlap` target checks `tracker/` like any other tracked prose.
 
