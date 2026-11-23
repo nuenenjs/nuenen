@@ -1,8 +1,70 @@
 # The shape of contract calls
 
 Type: grilling
-Status: proposed
-Blocked by: 16, 17
+Status: claimed
+Blocked by:
+
+## Decision brief
+
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### What is already settled
+
+1. Contracts are calls in the function body, each taking an arrow function. Ticket 16, "How far proof reaches ordinary
+   TypeScript", fixed this and the subset they live in.
+2. `invariant` does not clash with the calculus: the call means the relation a loop keeps, the word all three books
+   use for it (per the oracle).
+3. The loop calls go at the head of the loop body, so they run at every step; `lower` reads them as the loop's
+   annotations. This is Claude's reasoning on where a run-time check must sit, not a source's rule.
+4. `old(x)` lowers to a fresh name fixed on entry, as _The Science of Programming_ Ch.6 names entry values (per the
+   oracle). No book has an `old` operator in the chapters read.
+5. Bundlers: Rollup and Vite remove calls by the annotation on the declarations; esbuild needs one at each call
+   (ticket 16's bundler spike).
+
+### What the decision turns on
+
+| `ensures` as                                   | Production                                                 | Exported function      | Bundler removes it |
+| ---------------------------------------------- | ---------------------------------------------------------- | ---------------------- | ------------------ |
+| A statement at the head of the body (proposed) | No postcondition check; tests sample it, `check` proves it | Unchanged              | Yes, one call      |
+| A wrapper around the function                  | Checked on every call                                      | New identity, `length` | No                 |
+
+### What each source gives
+
+| Source                                            | Position                                                                                                           | Gated |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| _A Discipline of Programming_                     | "invariant" for the loop relation; "bound" for array bounds and bounded choice; its oracle advised against `bound` | Yes   |
+| _The Science of Programming_                      | "invariant"; "bound function"; annotations above the loop; entry values by name                                    | Yes   |
+| _Predicate Calculus and Program Semantics_        | "invariant"; "variant" for the decreasing function                                                                 | Yes   |
+| esverify, Theorem, LemmaScript (prior-art survey) | `requires`, `ensures`, `invariant`, `old`; Theorem and LemmaScript say `decreases`                                 | No    |
+| Bundler spike                                     | Declaration annotation works in Rollup and Vite, not esbuild                                                       | No    |
+
+The books settle the meaning of `invariant` and `variant`, not what a TypeScript call should be called; that is public
+vocabulary.
+
+### What only Lars can decide
+
+1. **The call names** `requires`, `ensures`, `old`, `invariant`, `variant`, `forall`, `exists`. Recommendation: yes.
+   The one split with prior art is `variant`: Theorem, LemmaScript and Dafny say `decreases`. `variant` keeps the
+   word of the calculus the packages implement, which ticket 17, "Check the spec against the three books" kept.
+2. **`ensures` as a statement**, checked by tests and proof but not in production. Recommendation: yes. A wrapper can
+   be added later as an opt-in without changing the statement.
+3. **`old` refused outside the subset**, where it would see the parameter's final value. Recommendation: yes, for now.
+4. **esbuild users**: annotate the declarations only, and document the call-site annotation for esbuild.
+   Recommendation: yes; a `lint` fixer that adds it can come later.
+
+Round table: all four rows are independent; round 1 takes them together.
+
+### What belongs to other tickets
+
+- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the esbuild note is written.
+- `pstack:architect`: how `testing` gets a function's source text, methods and constructors.
+
+## Errata
+
+- The advice against `bound` (brief, sources table): it is the oracle's advice, not the book's; the book only uses the
+  word for other things. The body already said so. Commit: "docs(tracker): brief ticket 20".
 
 ## Question
 
@@ -16,7 +78,7 @@ names and the call shapes?
 Resolved through the oracle where it settles the question (Lars, 2026-11-23: "When grilling tickets can be resolved
 via the oracle, do so"). The call names are public vocabulary, so the ticket stays proposed until Lars confirms. The
 consults are condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored). It builds on ticket 16, "How far proof
-reaches ordinary TypeScript", itself proposed.
+reaches ordinary TypeScript", which Lars confirmed on 2026-11-23.
 
 **Call names.** Recommendation: `requires`, `ensures`, `old`, `invariant`, `variant`, `forall` and `exists`.
 
