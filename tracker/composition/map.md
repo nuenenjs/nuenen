@@ -11,7 +11,8 @@ at run time in Node.js and the browser, the role of language models, and the too
 method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirms or redraws it. Reached on
 2026-11-23 as [`spec.md`](spec.md), after Lars resolved the proposals with the oracle's recommendations. Narrowed on
 2026-11-23 to the packages: the Claude Code plugin has [its own map](../claude-plugin/map.md) (Lars: "Extract a
-second map for the Claude plugin").
+second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the first slice](../first-slice/spec.md)
+(steps 1 to 3) and [the structured-programming lint package](../structure-lint/spec.md).
 
 ## Notes
 
