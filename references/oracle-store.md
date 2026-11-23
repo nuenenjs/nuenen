@@ -2,14 +2,15 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry                                         | Holds                                                                                           | Index                                                         |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `dijkstra-notes-on-structured-programming/`   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`   |
-| `hoare-notes-on-data-structuring/`            | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`            |
-| `dahl-hoare-hierarchical-program-structures/` | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md` |
-| `dijkstra-ewd-manuscripts/`                   | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                   |
-| `dijkstra-a-discipline-of-programming/`       | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`       |
-| `gries-the-science-of-programming/`           | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`           |
+| Entry                                                         | Holds                                                                                           | Index                                                                         |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `dijkstra-notes-on-structured-programming/`                   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`                   |
+| `hoare-notes-on-data-structuring/`                            | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`                            |
+| `dahl-hoare-hierarchical-program-structures/`                 | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                 |
+| `dijkstra-ewd-manuscripts/`                                   | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                                   |
+| `dijkstra-a-discipline-of-programming/`                       | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`                       |
+| `dijkstra-scholten-predicate-calculus-and-program-semantics/` | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`           | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md` |
+| `gries-the-science-of-programming/`                           | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`                           |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -146,3 +147,13 @@ Appendix 4 stay in the Appendix 4 file, and some displayed formulas are missing.
 The file Lars supplied as Dijkstra and Scholten's _Predicate Calculus and Program Semantics_ (1990) is EWD1060, the
 three-page course introduction of 1989, not the book. It was transcribed by vision from the handwritten scan, not
 proofread, and added to the manuscript collection, which now holds 18 works. The book is still pending with Lars.
+
+### 2026-11-23: Predicate Calculus and Program Semantics
+
+Lars then supplied the 1990 book (his words, as the `refactoring-oracle-40` session relayed them:
+".source/predicate-calculus-and-program-semantics/: Look again"). That session built it the same way as the other two
+books, from the scan's OCR (Springer 1990, 234 pages), build commit `990a1e4`: 17 files, 413,754 bytes, front matter,
+preface, contents, chapters 1 to 12 and the index, and no figures. The prose is reliable; the calculational proofs
+lost their layout, and square brackets and some symbols are misread, so the proofs are rough. The curator copied it,
+checked it with `diff -r`, file counts and byte totals, wrote its `index.md` and `README.md` line, and deleted the
+intake folder. store-check: all seven entries consistent.

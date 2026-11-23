@@ -56,6 +56,9 @@ export const permittedPhrases: readonly string[] = [
   'The Science of Programming',
   'David Gries',
   'D. Gries',
+  'Predicate Calculus and Program Semantics',
+  'Carel S. Scholten',
+  'C. S. Scholten',
 ];
 
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.
