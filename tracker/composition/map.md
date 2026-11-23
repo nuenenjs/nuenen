@@ -106,7 +106,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - Ticket 20, [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) `requires`, `ensures`,
   `invariant`, `variant`, `forall`, `exists`; no `old`, parameters unassignable; `ensures` a statement; the check
   level `dijkstraRuntimeChecks` removes calls in production builds. Confirmed by Lars.
-- Ticket 25, [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): releases and docs.
+- Ticket 25, [Publishing and documentation](issues/25-publishing-and-documentation.md) one fixed version
+  while 0.x, Conventional Commits, docs for newcomers and AI coding agents. Confirmed by Lars.
 - Ticket 26, [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): a specify, derive, check, repair loop.
 - Ticket 07, [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;

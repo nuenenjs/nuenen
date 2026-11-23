@@ -1,7 +1,7 @@
 # Publishing and documentation
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -29,6 +29,8 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What only Lars can decide
 
+All five rows were decided by Lars on 2026-11-23; the answers are under `## Answer`.
+
 1. **Versions: independent or fixed.** Recommendation: fixed while the family is 0.x. Most packages depend on
    `calculus`, and one version number is easier to match than eleven ranges; independent versions can follow at 1.0.
    The body recommended independent; this row is where Lars picks.
@@ -54,12 +56,25 @@ How are the packages published and documented: versioning and release, the `ATTR
 README claims checked by `oracle-reviewer`, and how the docs present the method (derivation first, checked against
 proved)?
 
-## Answer (proposed, 2026-11-23; Lars confirms)
+## Answer (2026-11-23)
 
 The oracle settles none of this, because it is about this repository's releases, not the sources. Some of it is already
-decided in `AGENTS.md`. The rest is Claude's recommendation. Releases are Lars's call, and publishing stays his gate.
-The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", which Lars confirmed on
-2026-11-23.
+decided in `AGENTS.md`. Lars decided the rest on 2026-11-23, answering the decision brief: "Q1: OK", "Q2: OK",
+"Q3: OK", "Q4: OK. Documentation should target developer new to the domain and AI coding agents looking to use the
+package(s).", "Q5: OK". Publishing stays his gate.
+
+**Decided:**
+
+- One fixed version for every package while the family is 0.x, through an Nx Release group; independent versions can
+  follow at 1.0. This replaces the first recommendation, independent versions, kept below as the record.
+- Conventional Commits drive the bump and the changelog.
+- 1.0 waits until `calculus`, `check` and `lang-typescript` have each had a release in use.
+- The docs' shape: reference READMEs, one tutorial that derives the integer square root, explanation pages.
+- The docs' readers: developers new to the domain, and AI coding agents that want to use the packages. Neither is
+  assumed to know the calculus.
+- The `contracts` docs show the production setting of `dijkstraRuntimeChecks` per bundler and recommend `'requires'`.
+  The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", which Lars confirmed on
+  2026-11-23.
 
 **Already decided** (`AGENTS.md`):
 

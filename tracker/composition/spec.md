@@ -7,8 +7,8 @@ into types and signatures.
 
 Ticket 16, "How far proof reaches ordinary TypeScript", which sets everything about source, from "What can be proved"
 to the `lang-typescript` and `cli` packages and the order of work, was confirmed by Lars on 2026-11-23, as was ticket 20,
-"The shape of contract calls". Two tickets this spec rests on are proposed and wait for him: ticket 25, "Publishing and
-documentation" and ticket 26, "The plugin's shape".
+"The shape of contract calls", and ticket 25, "Publishing and documentation". Ticket 26, "The plugin's shape", is
+proposed and waits for him.
 
 The Command Code branch `design/arena-proposals` is inspiration only. Lars, 2026-11-23: "The Command Code branch
 should only serve as inspiration. The wayfinder map will steer our direction." Every claim about a source rests on an
@@ -360,7 +360,9 @@ Sampled tests need `testing`, which does.
   headless Chromium. Benchmarks use Vitest's `bench` fixture, and a timing limit inside a test uses `node:bench`
   (ticket 21, "Test runner, browser testing and benchmarks").
 - StrykerJS with its Vitest runner mutation-tests each package once per checkpoint (ticket 22, "Mutation-testing setup").
-- Releases and docs: ticket 25, "Publishing and documentation", proposed.
+- Releases: Nx Release with one fixed version for every package while 0.x, Conventional Commits driving the bump and
+  the changelog (ticket 25, "Publishing and documentation"). Docs are written for developers new to the domain and for
+  AI coding agents that use the packages.
 
 ## Order of work
 
