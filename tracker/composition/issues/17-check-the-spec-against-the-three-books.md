@@ -9,8 +9,7 @@ Blocked by: 16
 ## Question
 
 _A Discipline of Programming_ and _The Science of Programming_ were admitted on 2026-11-23, after every oracle review
-the spec rests on. Do the spec's calculus, contracts, interpreter and testing sections agree with these two books, and
-with _Predicate Calculus and Program Semantics_, admitted later the same day:
+the spec rests on. Do the spec's calculus, contracts, interpreter and testing sections agree with the books:
 terms, laws, the loop rule, empty guard sets, definedness, and what the books leave out? Which terms should change?
 
 Widened on 2026-11-23 to _Predicate Calculus and Program Semantics_, admitted the same day.

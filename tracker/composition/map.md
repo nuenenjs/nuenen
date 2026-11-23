@@ -47,7 +47,7 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 ## Decisions so far
 
 - [Toolchain facts](issues/05-toolchain-facts.md): TypeScript 7.0.2 is `latest` and 7.1 is in beta, and the
-  workspace now lints through typescript-eslint's experimental tsgo backend on 7.1 beta and type-checks with 7.1 beta; ESLint 10.15 has no next major; `node:bench` needs Node.js 26.9, and Lars
+  workspace now lints through typescript-eslint's experimental tsgo backend on 7.1 beta and type-checks with 7.1 beta; ESLint 10.15 has no next major; `node:bench` arrived in Node.js 26.9 and runs reliably from 26.12, and Lars
   accepts requiring Node.js 26; StrykerJS can mutate under Vitest Browser Mode (Lars, against its docs); lz-node-test
   is pinned from a checkout, not npm.
 

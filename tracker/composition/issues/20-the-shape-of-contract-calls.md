@@ -37,18 +37,22 @@ annotations wherever they run.
 
 **How `ensures` sees the result.** Recommendation: a statement form that only tests and proof check.
 
-- The call is `ensures((result) => ...)` at the top of the body, beside `requires`. In production it does nothing, and
+- The call is `ensures((result) => ...)`, the first statement of the body, before `requires`. In production it does nothing, and
   a bundler deletes it like the other contract calls.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
   result. This works for code outside the subset too, because it needs no lowering.
-- The collector keeps only the first `ensures` that runs after it is activated. Because `ensures` sits at the top of
-  the body, that is the tested function's own, and the `ensures` of a callee or a recursive call that runs later is
-  ignored.
+- The collector must take the tested function's own predicate, not a callee's. Three rules make the first collected
+  predicate the right one:
+  - A `lint` rule requires `ensures` to be the first statement of any function that calls it, and refuses default
+    parameter values that call functions in such a function, since defaults run before the body.
+  - The test tells `testing` whether the function has an `ensures`. With one, `testing` takes the first collected
+    predicate and fails when none arrives. Without one, it ignores what it collects.
+  - Later `ensures` calls, from callees or recursive calls, are ignored.
 - Open: outside the subset, `old(x)` inside the predicate runs after the return and would see the parameter's final
-  value. Recommendation: `testing` passes the entry arguments it called with, and `old` is refused outside the subset
-  until a form for that is chosen with the call names.
+  value. Recommendation: refuse `old` outside the subset for now. A form that hands the predicate the entry arguments
+  can come later with the call names.
 - A wrapper was rejected. It changes the exported function's identity, its name, and its `length`, and a bundler
   cannot strip it by deleting one call. It would also add a run-time check to code whose result is proved, or, outside
   the subset, a check that tests already make.
