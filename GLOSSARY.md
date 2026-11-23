@@ -8,7 +8,7 @@ guarded command and the rest) are defined in the packages' docs, not here.
 
 **Store**:
 The repository's git-ignored folder of copyrighted sources: manuscripts, books, papers and transcripts.
-_Avoid_: corpus (except as the overlap tool's name for any text it compares against), library
+_Avoid_: corpus, library
 
 **Entry**:
 One work, or one set of works, in the store, with an index of its own.
@@ -30,7 +30,6 @@ source says.
 
 **Gate**:
 One run of the oracle reviewer on a draft against one entry, ending in pass, revise or blocked.
-_Avoid_: hand-back gate (the hook that sends an oracle agent back to rewrite is the hand-back hook)
 
 **Firewall**:
 The rules, hooks, mods and tools that keep the store's wording out of every session's context and everything it
