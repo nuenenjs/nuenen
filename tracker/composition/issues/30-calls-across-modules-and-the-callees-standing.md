@@ -297,6 +297,16 @@ confidence 70).
   rewritten to meet the same postcondition leaves the caller's argument untouched (row 4). Not covered in these five:
   a specification change, module boundaries, a dependency record.
 
+**Hoare, _The Emperor's Old Clothes_** (read in full; confidence 85). Not covered: where a caller finds a callee's
+specification, a caller's standing while a callee is missing or unchecked, rechecking rules, dependency records. Row 3,
+stated: the lecture cites Turing's proposal that assertions be checked one at a time so that the whole follows, and
+judges a language unreliable when each part's soundness depends on every other part avoiding its traps; reading this as
+local checks composing to the whole is the oracle's inference. Row 4, the oracle's inference: an axiomatic language
+definition leaves implementers free under fixed properties, a counterpart of a contract that leaves the body free.
+
+The entries left unasked hold no semantics for procedures, per ticket 34's consults: _A Discipline of Programming_,
+_Predicate Calculus and Program Semantics_ and _Notes on Data Structuring_.
+
 What the second round changes (Claude's reading): rows 1 to 4 keep their recommendations, now with the store behind
 them. Row 1 reads only the callee's contract calls from its source, which is the separate statement _Notes on
 Structured Programming_ asks for; _Hints_ asks for strict compile-time checking of calls across parts, and that reading
