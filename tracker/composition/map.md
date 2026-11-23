@@ -139,6 +139,17 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
 2026-11-23, waits for the first slice to ship.
 
+Opened on 2026-11-23 for the parts of steps 4 to 6 that the Nuenen program's charter waits on (Lars: "Opening the
+wayfinder tickets: OK"):
+
+- Ticket 29, [The variant call for a lexicographic variant](issues/29-the-variant-call-for-a-lexicographic-variant.md).
+- Ticket 30, [Calls across modules and the callee's standing](issues/30-calls-across-modules-and-the-callees-standing.md).
+- Ticket 31, [The `gcl` grammar](issues/31-the-gcl-grammar.md).
+- Ticket 32, [Element assignment](issues/32-element-assignment.md).
+- Ticket 33, [The LemmaScript exporter and a second prover](issues/33-the-lemmascript-exporter-and-a-second-prover.md).
+- Ticket 34, [The recursion rule's unsourced half](issues/34-the-recursion-rules-unsourced-half.md).
+- Ticket 35, [Real-world programs for the verifier](issues/35-real-world-programs-for-the-verifier.md).
+
 ## Out of scope
 
 - Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
