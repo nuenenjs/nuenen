@@ -40,7 +40,7 @@ What the calculus would add, as Claude's inference from outside the store:
 The second step has no source in the store. Before it ships, an oracle consult on a work that treats recursion would
 confirm it, or the docs label it as this project's own rule. The spec keeps recursion at step 6.
 
-**Unbounded choice: the two books disagree.**
+**Unbounded choice: _A Discipline of Programming_ and _Predicate Calculus and Program Semantics_ disagree.**
 
 - _A Discipline of Programming_ Ch.9 shows that every construct is continuous, because every guard set is finite. A
   statement that always terminates and picks any positive integer cannot exist under that property. The book

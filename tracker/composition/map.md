@@ -99,7 +99,7 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   per environment, a never-cached `mutate` target.
 - [The solver in a browser](issues/23-the-solver-in-a-browser.md): z3 works on an isolated page; it stays optional,
   loaded on demand.
-- [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 7 to 20 times `number` on small values; the number model
+- [The cost of `bigint`](issues/24-the-cost-of-bigint.md): 6.7 to 20 times `number` on two of three algorithms; the number model
   stays.
 - [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): call names and
   `ensures` as a statement form.

@@ -38,8 +38,8 @@ The download size comes from compressing the installed file with Node.js `zlib`:
 | gzip, level 9      | 8.9 MB  |
 | Brotli, quality 11 | 5.4 MB  |
 
-**Decision: the solver stays an optional adapter, loaded on demand.** Once loaded, z3 costs little: under a quarter
-second to start, and well under a second for each obligation measured. The download is the cost. It is 5.4 MB
+**Decision: the solver stays an optional adapter, loaded on demand.** Once loaded, z3 costs little: 234 to 328 ms
+to load and start, and under a second for each obligation measured (at most 967 ms). The download is the cost. It is 5.4 MB
 compressed with Brotli, and the page must be cross-origin isolated, which constrains which other resources it can
 embed. So:
 

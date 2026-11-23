@@ -135,8 +135,7 @@ Programs, predicates and specifications as immutable data, built by a typed buil
     for `true` conjoined with its weakest liberal precondition. For a loop, each transformer is an extreme solution
     of its own equation: the liberal one the weakest solution of an equation built on the body's liberal transformer,
     the total one the strongest solution of an equation built on the body's total transformer. The two equations share
-    one form (_Predicate Calculus and Program
-    Semantics_ Ch.7 and Ch.9, per the oracle).
+    one form (_Predicate Calculus and Program Semantics_ Ch.7 and Ch.9, per the oracle).
   - A loop yields a sufficient precondition from its required invariant and variant, as obligations, with
     termination as a separate obligation. A summed variant, one that decreases across several guarded commands
     together, emits obligations that span them (ticket "How programs and predicates are written").
@@ -279,7 +278,8 @@ can strip it.
 - The checked conversion from JavaScript `number` refuses each of these by name: non-integers, `NaN`, infinities,
   `-0`, and values beyond the safe range.
 
-Waiting for Lars: the ticket "The shape of contract calls" proposes the call names and how `ensures` is checked.
+Waiting for Lars: the ticket "The shape of contract calls" proposes the call names and how `ensures` is checked. This
+section and the table already follow that proposal; `ensures` is checked in tests and by proof, not at run time.
 Until he confirms it, `pstack:architect` designs `contracts` last.
 
 ### `testing`
@@ -375,7 +375,7 @@ The first slice is steps 1 to 3.
 
 ## Not in the first slice
 
-Arrays (step 5), recursive procedures (step 6), floating point, a simulation layer with processes and a clock,
+Steps 4 to 6 above, and with no step yet: floating point, a simulation layer with processes and a clock,
 class and multi-object invariants, the TLA+ exporter, typed arrays (proposed in the ticket "Arrays in the calculus
 and the verifiable subset"), and anything with language models, which Lars deferred. A statement with unbounded
 choice stays out of every planned step.
@@ -389,7 +389,8 @@ choice stays out of every planned step.
 - Parsing TypeScript in a browser is not measured, so the verifiable subset has no browser route yet.
 - The spike for the ticket "Arrays in the calculus and the verifiable subset" proved a linear search over a
   `readonly bigint[]`. Element assignment and its solver cost are not measured.
-- `bigint` costs 7 to 20 times as much as `number` on small values, in Node.js 26 and in Chromium (ticket "The cost
+- `bigint` costs 6.7 to 20 times as much as `number` on two of three measured algorithms, in Node.js 26 and in
+  Chromium, and wins on the third (ticket "The cost
   of `bigint`"). The number model stays. A `number` or Wasm `i64` version for proved ranges is a later translation
   with its own proof.
 - The three books admitted on 2026-11-23 were checked through partial reads. No oracle opened every chapter. The

@@ -43,6 +43,12 @@ annotations wherever they run.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
   result. This works for code outside the subset too, because it needs no lowering.
+- The collector keeps only the first `ensures` that runs after it is activated. Because `ensures` sits at the top of
+  the body, that is the tested function's own, and the `ensures` of a callee or a recursive call that runs later is
+  ignored.
+- Open: outside the subset, `old(x)` inside the predicate runs after the return and would see the parameter's final
+  value. Recommendation: `testing` passes the entry arguments it called with, and `old` is refused outside the subset
+  until a form for that is chosen with the call names.
 - A wrapper was rejected. It changes the exported function's identity, its name, and its `length`, and a bundler
   cannot strip it by deleting one call. It would also add a run-time check to code whose result is proved, or, outside
   the subset, a check that tests already make.
@@ -50,12 +56,9 @@ annotations wherever they run.
   tests only. If production checks are wanted later, an opt-in wrapper can be added without changing the statement
   form.
 
-**What changes in the spec once Lars confirms:**
-
-- The "Open for `pstack:architect`" note under `contracts` becomes these decisions.
-- "Contracts checked at run time" in the spec's table, and "The same calls are checked at run time" under
-  `contracts`, are narrowed: `requires` and the loop calls are checked at run time, and `ensures` is checked in
-  tests and by proof.
+**The spec already follows this proposal.** Its table and its `contracts` section check `requires` and the loop
+calls at run time, and `ensures` in tests and by proof, under a "Waiting for Lars" note. If Lars rejects the proposal,
+those lines change back.
 
 The names go into the `contracts` package's own glossary when it lands, not the workspace's `GLOSSARY.md`, which
 defines the workspace's words only.
