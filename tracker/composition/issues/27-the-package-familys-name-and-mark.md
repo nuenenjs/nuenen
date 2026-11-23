@@ -1,7 +1,7 @@
 # The package family's name and mark
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 20, 25
 
 ## Question
@@ -47,6 +47,16 @@ are the family's name and its mark?
   - Evening walks with his two dogs, on which he worked out programs (EWD413, per the oracle).
 - npm, measured 2026-11-23: free `touring-machine`, `tuesday-afternoon-club`, `mathematics-inc`, `plataanstraat`, and
   the `@nuenen` organisation; taken `ewd` (a 0.0.1 placeholder of 2023) and the `@ewd` organisation.
+
+- Checked 2026-11-23, when the ticket was claimed:
+  - GitHub: the name `nuenen` is a personal account (3 repositories, created 2020), so a `nuenen` organisation is not
+    available; `touring-machine` is free. 16 repositories carry "nuenen" in their names, none a software library.
+  - Web: no software, library or app named Nuenen found. The village is best known as Van Gogh's: he lived and worked
+    there from December 1883 to November 1885, and the municipality credits about a quarter of his works to that time
+    ([nuenen.nl](https://en.nuenen.nl/vincent-van-gogh); [Wikipedia](https://en.wikipedia.org/wiki/Nuenen)). The
+    name evokes Van Gogh before Dijkstra for most readers (Claude's reading).
+  - Trademark: a web search found no registration of "NUENEN"; the EUIPO, BOIP and USPTO registers (or TMview) were
+    not searched directly, and the municipality markets "Van Gogh Village Nuenen".
 
 ## Open before grilling
 
