@@ -1,7 +1,7 @@
 # Calls across modules and the callee's standing
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by:
 
 ## Decision brief
@@ -52,15 +52,24 @@ proved caller reports a callee in each standing:
 | Meyer, _Applying "Design by Contract"_                                             | Client relies on the contract only; blame by clause; interface view extracted from source; per-class checking                                                            | Pass  |
 | Dahl and Hoare, _Hierarchical Program Structures_                                  | Layers built on a lower level's stated invariants; no rule on a lower level that is unproved                                                                             | Pass  |
 | Rosenblum, _A Practical Approach to Programming With Assertions_                   | Checks live in the callee's compiled code; run-time checking as the practical route until proof scales                                                                   | Pass  |
+| Dijkstra, _Notes on Structured Programming_ §6, §9, §12 to §14                     | Upper level argued from the manual below only; complete but conditional; per-level list of what it rests on                                                              | Pass  |
+| Hoare, _Hints on Programming Language Design_ §3.3, §10                            | Strict compile-time checks of calls across separately compiled parts                                                                                                     | Pass  |
+| Dijkstra, EWD372, EWD550                                                           | Callers designed against callees' proposed postconditions (EWD550); a part replaced by one at least as capable (EWD372)                                                  | Pass  |
 | Prior art: Dafny, SPARK, Frama-C, Verus, Prusti, TypeScript (body, `## Prior art`) | Contract read from source inside a program; Frama-C's `valid_under_hyp` versus `surely_valid`; TypeScript re-checks dependents only when a declaration signature changes | No    |
 
-Each store row passed an `oracle-reviewer` gate on 2026-11-23, each after one round of revisions. The prior-art row
+Each store row of the first round passed an `oracle-reviewer` gate on 2026-11-23, each after one round of revisions;
+the second round's rows show their own gate. The prior-art row
 comes from each project's own docs or source at a named commit (body, `## Prior art`); it is not a store entry, so no
 gate applies. Lars, 2026-11-23: "Generally, oracle takes priority over aligning with prior art, especially where they
 conflict. When the oracle doesn't hold an opinion, consider prior art as inspiration." Prior art supports rows 1, 2, 3
-and 5, adds an option to row 4, and conflicts with no source position. The store falls short on one point: in the parts the consults read (all of
-three entries, five chapters of _The Science of Programming_), no entry says what standing a caller's proof has while a callee is unproved, unwritten or changed. The rows below fill that gap with this project's
-own rules, declared as such.
+and 5, adds an option to row 4, and conflicts with no source position. A second round (body, Second round) asked
+_Notes on Structured Programming_, _Hints on Programming Language Design_ and thirteen EWD manuscripts each row's
+question. _Notes_ §12 and §14 argue an upper level before the level below exists, and EWD550 designs each caller
+against a postcondition proposed for its callee; that this makes a caller's proof complete but conditional is the
+oracles' inference. EWD372 shows that replacing a part by one at least as capable keeps the whole at least as capable;
+carrying that to a callee changed within its specification is the oracle's inference. _Notes_ §9 lists per level what
+it rests on. No entry read names a standing for a caller while a callee is unproved, so the rows' labels ("verified",
+premise 7, "not verified: no current proof") are this project's own, declared as such.
 
 ### What only Lars can decide
 
@@ -83,10 +92,13 @@ own rules, declared as such.
    its file is in the workspace, as `cargo verus verify` and `tsc -b` do (added from prior art). Recommendation: (a),
    because the command checks only what its input names; (c) can come later as an opt-in. The existing rule that a
    stale manifest of an input file fails the command stays.
-5. **What the manifest records per call.** Recommendation: the callee's module path relative to the caller, its
-   exported name, a digest of its contract, and its standing at check time. The caller's manifest goes stale when its
-   own digest or a callee's contract digest changes, not when only the callee's body changes (settled item 1). Prior
-   art supports it: TypeScript re-checks dependents only when a file's declaration signature changes.
+5. **What the manifest records for each callee.** Recommendation: once per callee of each function, however many
+   calls it makes, the callee's module path relative to the caller, its exported name, a digest of its contract, and
+   its standing at check time; _Notes on Structured Programming_ §9 lists, per level, what it is expressed in terms of,
+   not each use. The caller's manifest goes stale when its own digest or a callee's contract digest changes, not when
+   only the callee's body changes (settled item 1). That rule is this project's design. It rests on an inference
+   from EWD372's monotonicity theorem (a part replaced by one at least as capable) and an analogy to §14 of the same
+   notes, where levels above a compatible replacement survive. Prior art supports it: TypeScript re-checks dependents only when a file's declaration signature changes.
 
 Round table: rows 1 and 2 have no prerequisite (round 1). Rows 3 to 5 refine row 2's option (a) and take round 2;
 under (b) or (c) rows 3 and 4 dissolve.
@@ -116,6 +128,10 @@ under (b) or (c) rows 3 and 4 dissolve.
   ticket 30.
 - Row 4 (brief and body): gains option (c), re-check a stale callee in the same run; the recommendation stays (a).
   Commit: the prior-art round of ticket 30.
+- Row 5 (brief and body, the manifest): the callees are recorded once per function, not once per call site, after
+  _Notes on Structured Programming_ §9. Commit: the second consult round of ticket 30.
+- "The store falls short" (brief): now scoped after the second round, which consulted three more entries. Commit: the
+  second consult round of ticket 30.
 
 ## Question
 
@@ -204,6 +220,92 @@ appendices).
 - Not covered: callers reading a callee's assertions, blame, a rule for mixing checked and unchecked units, stale interface
   declarations. Inference by the oracle: a passed run-time check proves nothing for a caller, and a callee built
   without checks gives the caller no evidence.
+
+### Second round, per question (2026-11-23)
+
+After Lars's instruction of 2026-11-23, "Release all tickets, the re-claim them one-by-one. For each question, ensure
+that the oracle and optionally prior art has been consulted before asking me.", three entries not asked in the first
+round were each asked the five questions of the brief's rows. Condensed in Claude's words.
+
+**Dijkstra, _Notes on Structured Programming_** (read in full; confidence 85).
+
+- Row 1, stated (§12 to §14): an upper level is written for a machine and argued from that machine's specification
+  only, the parts this program uses, never from how the machine works. Each level's operations have a "manual" in
+  prose, and the boundary between two levels is a manual for everything below, used by everything above. §6: the user
+  of a tool states the properties its proof relies on. §4.3: a named operation is used like a theorem without its
+  proof. Inference by the oracle: the specification is a statement separate from the callee's body.
+- Row 2, stated (§9, §12 to §14): an upper level can be argued correct before the lower machine exists, and stays
+  valid whichever lower implementation is chosen; the designer stays responsible for supplying the primitives later.
+  Inference by the oracle: the upper proof is complete but conditional on the lower levels meeting their manual, and
+  nothing grades it by whether the callee is proved.
+- Row 3, stated (§3, §6, §12, §14): a level's correctness is relative to the manual below it; a program of N parts each
+  correct with chance p is correct with chance about p to the power N. Inference by the oracle: the whole running
+  program is correct only when every level meets its manual, a composition of relative claims; the work states no
+  transitive rule as such.
+- Row 4, stated (§10, §12, §14): replacing a lower machine by a compatible one leaves the levels above unchanged. §14's
+  one case of a change is dropping a concept altogether, after which the levels in that concept's range of validity
+  are replaced and the bottom level is kept. Widening that to any change of a specification is Claude's inference.
+- Row 5, stated (§9, §13, §14): after each refinement the work lists the named entities the new level is expressed in
+  terms of, and each machine closes with the instructions it assumes. Not covered: a record per call site, or one kept
+  by a tool.
+- Also stated (§17): a recursive procedure cannot be split into an effect level and a mechanism level. This bears on
+  ticket 34, "The recursion rule's unsourced half".
+
+**Hoare, _Hints on Programming Language Design_** (read in full; confidence 85).
+
+- Row 1, stated (§3.3, §10, §11): the memo argues against independent compilation because it stops the compiler from
+  checking calls across separately compiled parts, where interface errors are most frequent and hardest to find; a
+  procedure interface deserves the strictest check at compile time, and declared types fix the boundaries between
+  parts. Its alternative is a whole-program compiler that keeps the declarations of an earlier precompiled part.
+  Inference by the oracle: a call is checked against declarations taken from the callee's own source, not from a
+  separate interface file.
+- Row 2, stated (§3.3): a precompiled procedure is replaced by declaring it again, and scope rules make the new
+  declaration hide the old. Not covered: a callee not yet written or not yet checked.
+- Row 3: not covered as a rule. Its aim of catching every error the compiler can (§2, §3.2) leans that way, by the
+  oracle's reading.
+- Row 4, stated (§3.3): independent compilation discourages changes to a representation because of the recompilation
+  they bring; the memo does not separate a body change from an interface change.
+- Row 5: not covered.
+
+**Dijkstra, EWD manuscripts** (EWD340, EWD361, EWD372, EWD418, EWD472, EWD473, EWD667 and EWD1060 read in full;
+confidence 70).
+
+- Row 1, stated: EWD372: A simple axiomatic basis for programming language constructs, 1973, builds a whole program's
+  predicate transformer from its parts' transformers, narrows a part's claim to states meeting a condition that each
+  invocation must be shown to meet, and proves a recursive body from an assumed pair for the inner call, not the call's
+  text. EWD1060: Predicate Calculus and Program Semantics (course introduction), 1989, counts the code, its
+  specification and the proof as the parts of one product. EWD473: On the teaching of programming, i.e. on the
+  teaching of thinking, 1975: modules exist to cut the total reasoning, joined through the thinnest interface.
+- Row 2, stated (EWD372): the recursive procedure's property is proved under the assumption about the call, and is
+  conditional on termination. Not covered: the standing of a caller while a callee is unwritten or unproved.
+- Row 3, stated (EWD361: Programming as a discipline of mathematical nature, 1973): the p to the power N argument.
+  Inference by the oracle: a proof is relative to what each part is assumed to do, and absolute only once each part
+  meets it.
+- Row 4, stated (EWD372, the monotonicity theorem): replacing a part by one at least as capable leaves the whole at
+  least as capable. Inference by the oracle: a body change that still meets the same pair, or a stronger one, keeps the
+  caller's proof; a specification that promises less does not.
+- Row 5: not covered.
+- A follow-up read EWD550, EWD813, EWD816, EWD821 and EWD835 in full (confidence 80). EWD550: A more formal treatment
+  of a less simple example, 1976, stated: procedures that call each other are designed top-down, each caller written
+  against a postcondition proposed for its callee before the callee exists; separate theorems show that the callee's
+  postcondition, with an extra condition, gives the caller's; the callee's postcondition is written as an assertion
+  after each call; assumptions used throughout are recorded and discharged only at the end. EWD816: Weakest
+  preconditions, liberal and not, 1982, and EWD835: Lecture notes "Predicate transformers" (Draft), 1982, stated: total
+  correctness is partial correctness together with termination, and each general theorem holds for a composite once it
+  holds for its parts. Inference by the oracle: a caller's proof stands provisionally, conditional on its callees'
+  stated postconditions, and becomes final once each callee is shown to meet its own (rows 2 and 3); a callee body
+  rewritten to meet the same postcondition leaves the caller's argument untouched (row 4). Not covered in these five:
+  a specification change, module boundaries, a dependency record.
+
+What the second round changes (Claude's reading): rows 1 to 4 keep their recommendations, now with the store behind
+them. Row 1 reads only the callee's contract calls from its source, which is the separate statement _Notes on
+Structured Programming_ asks for; _Hints_ asks for strict compile-time checking of calls across parts, and that reading
+the contract from the callee's source meets it is Claude's inference. Row 2's premise 7 is the conditional proof of
+§12 and §14. Row 3's transitive "verified" is the composition the oracle read into §3 and §14, with "proved" kept for
+the relative claim. Row 4 and row 5's staleness rule are this project's analogy to EWD372's monotonicity and to §14's compatible
+replacement. Row 5
+changes shape: the manifest records the callees once per function, as §9 lists what a level is expressed in terms of,
+not once per call site.
 
 ## Options
 
@@ -336,8 +438,9 @@ the stale-manifest behaviour are a contract and public vocabulary the sources le
 - **Verified.** A function is verified when every obligation is proved and every callee is verified in a fresh
   manifest. A missing or stale callee manifest makes the caller not verified; it does not fail the command. A stale
   manifest of a file in the command's input still fails it.
-- **The manifest.** Each call records the callee's relative module path, exported name, contract digest and standing.
-  The caller's manifest is stale when its own source digest or a callee's contract digest changes.
+- **The manifest.** Each function records its callees once each, however many calls it makes to one: the callee's
+  relative module path, exported name, contract digest and standing. The caller's manifest is stale when its own
+  source digest or a callee's contract digest changes.
 
 Smaller option, not recommended: refuse every cross-module call in step 4 and take this ticket up later. It removes
 rows 1 to 5 but leaves step 4's calls useful only inside one file.
