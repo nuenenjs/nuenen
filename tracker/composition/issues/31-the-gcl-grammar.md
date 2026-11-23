@@ -1,7 +1,7 @@
 # The `gcl` grammar
 
 Type: grilling
-Status: proposed
+Status: open
 Blocked by:
 
 ## Decision brief

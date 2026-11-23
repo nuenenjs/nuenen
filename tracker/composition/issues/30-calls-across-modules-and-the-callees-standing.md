@@ -1,7 +1,7 @@
 # Calls across modules and the callee's standing
 
 Type: grilling
-Status: proposed
+Status: open
 Blocked by:
 
 ## Decision brief
