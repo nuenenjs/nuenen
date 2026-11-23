@@ -162,6 +162,10 @@ are the family's name and its mark?
   `.scratch/sketches/bus-front-split-v.svg`: (J) split windscreen, V-shaped panel, the drum badge, rectangular
   headlights in place of round ones, and no letter on the drum. J keeps two of the three features the EUIPO Board
   named (Claude's reading); the remaining risk goes to a trademark check before the mark ships.
+  Lars, 2026-11-23: "Keep the G camper van look, make the tires taller, make the drum logo as big as on a VW camper
+  van". Claude's fifth sketch is `.scratch/sketches/bus-front-k.svg`: (K) variant G's front with round headlights,
+  taller tyres, and a drum badge about a third of the front's width, sized by Claude's estimate of the T1 badge. K
+  carries all three features the EUIPO Board named; the trademark check before the mark ships covers that.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
