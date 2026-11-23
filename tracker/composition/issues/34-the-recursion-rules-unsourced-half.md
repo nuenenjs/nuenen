@@ -60,8 +60,10 @@ documentation outside the store and is not gated.
    view; every tool in Prior art writes the measure among the contract clauses.
 3. Scope of the first version. Recommend direct recursion only: a call cycle through two or more functions is refused,
    and a recursive function without a variant is refused rather than given a partial-correctness result. The sources
-   hold no view; Dafny, Why3, SPARK and ACSL support mutual recursion with a variant per function, so it can follow in
-   that shape, and Dafny and Lean guess a missing measure, which this recommendation declines.
+   hold no view; Dafny, Lean, Why3, SPARK and ACSL support mutual recursion with a variant per function in one order,
+   so it can follow in that shape. For a missing measure, Dafny and Lean infer one, which this recommendation
+   declines; Why3, SPARK functions and ACSL leave termination owed and unproved, and no tool gives partial correctness
+   without an explicit marker, which agrees with refusing.
 
 Round table: all three rows are round 1. Row 2 and row 3 matter only if row 1 is (a).
 
@@ -162,27 +164,49 @@ priority over aligning with prior art, especially where they conflict. When the 
 consider prior art as inspiration." Read on 2026-11-23 from primary documentation, saved under
 `.scratch/research/t34-prior-art/` (git-ignored).
 
-| Tool                     | Where a recursive function's measure is written                  | Mutual recursion                                                     | No measure given                 |
-| ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------- |
-| Dafny (reference §7.1.3) | `decreases` clause in the function or method specification       | Checked at each call within a cycle, callee's measure below caller's | Usually guesses one              |
-| Lean (reference)         | `termination_by` clause after the definition                     | Not read                                                             | Searches parameters and measures |
-| Why3 (WhyML reference)   | `variant { ... }` in the spec of a `let rec` function            | `let rec ... with ...`, each function with its own variant           | Not read                         |
-| SPARK (user's guide 5.2) | `Subprogram_Variant` aspect, numeric or structural               | Every function in the cycle has a compatible variant                 | Not read                         |
-| ACSL (manual §2.5)       | `decreases` in the function contract, after `requires`           | Functions in one call-graph cluster share one relation               | Not read                         |
-| Theorem (README)         | `decreases(n)` in the body, after `requires` and `ensures`       | Not covered                                                          | Not covered                      |
-| LemmaScript (`SPEC.md`)  | `//@ decreases` before the first statement of a loop or function | Not covered                                                          | Not covered                      |
+| Tool                     | Where a recursive function's measure is written                  | Mutual recursion                                                           | No measure given                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Dafny (reference §7.1.3) | `decreases` clause in the function or method specification       | Checked at each call within a cycle, callee's measure below caller's       | Usually guesses one; a method may opt out with `decreases *`                                                            |
+| Lean (reference §7.6)    | `termination_by` clause after the definition                     | If one function in the group gives `termination_by`, all must, of one type | Infers a measure or rejects the definition; `partial` opts out                                                          |
+| Why3 (WhyML, source)     | `variant { ... }` in the spec of a `let rec` function            | `let rec ... with ...`; the variants' first components share one order     | Marked as possibly diverging; an unprovable termination goal and a warning unless the spec says `diverges`              |
+| SPARK (user's guide 5.2) | `Subprogram_Variant` aspect, numeric or structural               | Every function in the cycle has a compatible variant                       | A function's termination is checked by default; a procedure gets partial correctness unless it says `Always_Terminates` |
+| ACSL (manual §2.5)       | `decreases` in the function contract, after `requires`           | Functions in one call-graph cluster share one relation                     | Termination is owed by default (`terminates \true`); a `terminates` clause narrows or drops it                          |
+| Theorem (README)         | `decreases(n)` in the body, after `requires` and `ensures`       | Not covered                                                                | Not covered                                                                                                             |
+| LemmaScript (`SPEC.md`)  | `//@ decreases` before the first statement of a loop or function | Not covered                                                                | Not covered                                                                                                             |
+
+Where each "No measure given" and "Mutual recursion" cell comes from:
+
+- Dafny: `docs/DafnyRef/Specifications.md` (dafny-lang/dafny, `master`, fetched 2026-11-23), lines 123 to 158.
+- Lean: [reference, recursive definitions](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/),
+  the termination-analysis steps and §7.6.3.5 (Mutual Well-Founded Recursion). Inference also tries, for mutual groups,
+  a measure that ranks the functions themselves, so a call need not lower a parameter.
+- Why3: source at commit `788e434` on `gitlab.inria.fr/why3/why3`. `src/mlw/expr.ml` lines 1256 to 1271: the
+  functions of one `let rec` must share the well-founded order of the variant's first component, and a program function
+  with no variant gets the divergence effect. `src/mlw/vc.ml` lines 618 to 623: a divergent expression whose outer spec
+  lacks `diverges` raises the warning and adds a termination goal of `false`. Read, not run.
+- SPARK: [user's guide 5.2](https://docs.adacore.com/spark2014-docs/html/ug/en/source/subprogram_contracts.html),
+  §5.2.10 (functions' termination verified by default; procedures partial unless `Always_Terminates`), the passage on
+  recursive subprograms (their postcondition is assumed at recursive calls, provided they terminate), and the
+  `Subprogram_Variant` section (compatible variants for mutual recursion). What GNATprove prints for a recursive
+  function with no variant is not shown there; that it reports termination unproved is Claude's inference from
+  "verified by default".
+- ACSL: [manual](https://frama-c.com/download/acsl.pdf) §2.5.5 (a missing `terminates` clause means `terminates \true`)
+  and §2.5.6 (measures are owed only where the `terminates` condition holds). This is the specification language; what
+  Frama-C's WP plugin does was not checked.
 
 What it shows (Claude's reading): every tool puts the recursion measure among the function's contract clauses, as
 row 2 recommends; the only TypeScript tool with a recursion example, Theorem, uses the same call form in the body that
-this project uses. Mutual recursion is common (Dafny, Why3, SPARK, ACSL), always with a variant per function in a
-shared order, so refusing it in the first version, as row 3 recommends, is a narrower first step rather than a
-departure; it can come later in that shape. Dafny and Lean guess a measure when none is given; this project's sources
-give no basis for guessing, and a refusal keeps every result explicit. LemmaScript's spec names the placement but gives
-no rule for recursive calls; Theorem's README does not say what it checks at a call.
+this project uses. Mutual recursion is common (Dafny, Lean, Why3, SPARK, ACSL), always with a variant per function in
+one shared order, so refusing it in the first version, as row 3 recommends, is a narrower first step rather than a
+departure; it can come later in that shape. For a missing measure, Dafny and Lean infer one; Why3, SPARK functions and
+ACSL leave termination owed and unproved. None turns a missing measure into a silent partial-correctness result: each
+that allows partial correctness asks for an explicit marker (`decreases *`, `partial`, `diverges`, a SPARK procedure
+without `Always_Terminates`, `terminates`). That agrees with row 3's refusal; an explicit "may not terminate" marker is
+a possible later option, outside this ticket. LemmaScript's spec names the placement but gives no rule for recursive
+calls; Theorem's README does not say what it checks at a call.
 
-Not reached or not read: Dafny's rendered reference (too long for the fetch tools; its source chapter
-`docs/DafnyRef/Specifications.md` was read instead), Lean's treatment of mutual recursion, and the "no measure"
-behaviour of Why3, SPARK and ACSL.
+Not reached: Dafny's rendered reference (too long for the fetch tools; its source chapter was read instead). No tool
+was run: none is installed here, and installing one is outside this ticket's scope.
 
 ## Answer (proposed)
 
