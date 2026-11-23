@@ -173,7 +173,7 @@ are the family's name and its mark?
   curve with rounded outer corners beside a centre pillar. Scheme names from forum and dealer pages (web,
   2026-11-23: [classicregister.com](https://www.classicregister.com/guides/info-guide-1951-1955-volkswagen-deluxe-microbus-samba-bus),
   [TheSamba](https://www.thesamba.com/vw/forum/viewtopic.php?p=8021412)); the hex values are Claude's guesses, not
-  factory paint codes.
+  factory paint codes. Lars, 2026-11-23: "Turquoise and white colors", so variant L1.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
