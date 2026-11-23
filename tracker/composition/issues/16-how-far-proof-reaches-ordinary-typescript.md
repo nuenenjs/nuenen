@@ -58,8 +58,8 @@ Round table: row 1 first; rows 2 and 3 matter only under B.
 
 ### What belongs to other tickets
 
-- [Ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md): call names, `ensures`, and esbuild's
-  call-site annotation.
+- [Ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md): call names, `ensures`, and how
+  production builds remove contract calls.
 - [Ticket 18, "Arrays in the calculus and the verifiable subset"](18-arrays-in-the-calculus-and-the-subset.md):
   typed arrays.
 

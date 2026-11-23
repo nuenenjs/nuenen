@@ -20,8 +20,10 @@ correction here names the body claim it retires. Both directions are listed unde
    annotations. This is Claude's reasoning on where a run-time check must sit, not a source's rule.
 4. `old(x)` lowers to a fresh name fixed on entry, as _The Science of Programming_ Ch.6 names entry values (per the
    oracle). No book has an `old` operator in the chapters read.
-5. Bundlers: Rollup and Vite remove calls by the annotation on the declarations; esbuild needs one at each call
-   (ticket 16's bundler spike).
+5. Bundlers remove contract calls when a production build defines the development flag `dijkstraDevMode` as `false`:
+   esbuild, Rollup and Vite all did (ticket 16's bundler spike).
+6. Decided by Lars on 2026-11-23: the call names in row 1 ("Q1: OK"), pending row 3's question on `old`; and the
+   development flag in row 4 ("Q4, revised: OK").
 
 ### What the decision turns on
 
@@ -32,13 +34,13 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What each source gives
 
-| Source                                            | Position                                                                                                           | Gated |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
-| _A Discipline of Programming_                     | "invariant" for the loop relation; "bound" for array bounds and bounded choice; its oracle advised against `bound` | Yes   |
-| _The Science of Programming_                      | "invariant"; "bound function"; annotations above the loop; entry values by name                                    | Yes   |
-| _Predicate Calculus and Program Semantics_        | "invariant"; "variant" for the decreasing function                                                                 | Yes   |
-| esverify, Theorem, LemmaScript (prior-art survey) | `requires`, `ensures`, `invariant`, `old`; Theorem and LemmaScript say `decreases`                                 | No    |
-| Bundler spike                                     | Declaration annotation works in Rollup and Vite, not esbuild                                                       | No    |
+| Source                                            | Position                                                                                                               | Gated |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----- |
+| _A Discipline of Programming_                     | "invariant" for the loop relation; "bound" for array bounds and bounded choice; its oracle advised against `bound`     | Yes   |
+| _The Science of Programming_                      | "invariant"; "bound function"; annotations above the loop; entry values by name                                        | Yes   |
+| _Predicate Calculus and Program Semantics_        | "invariant"; "variant" for the decreasing function                                                                     | Yes   |
+| esverify, Theorem, LemmaScript (prior-art survey) | `requires`, `ensures`, `invariant`, `old`; Theorem and LemmaScript say `decreases`                                     | No    |
+| Bundler spike                                     | A development flag defined `false` removes the calls in esbuild, Rollup and Vite; declaration annotations miss esbuild | No    |
 
 The books settle the meaning of `invariant` and `variant`, not what a TypeScript call should be called; that is public
 vocabulary.
@@ -54,14 +56,15 @@ vocabulary.
 3. **Entry values.** Was: refuse `old` outside the subset. The consults found the sources name entry values with
    parameters that are never assigned. Recommendation now: drop `old`; a parameter may not be assigned, so in `ensures`
    it means its value on entry, inside the subset and out. This reopens `old` in row 1, which Lars accepted.
-4. **esbuild users**: annotate the declarations only, and document the call-site annotation for esbuild.
-   Recommendation: yes; a `lint` fixer that adds it can come later.
+4. **Removing the calls in production**: decided, a development flag `dijkstraDevMode` that production builds define
+   as `false` (body, "Removing contract calls in production"). It replaced the first proposal, declaration
+   annotations and an esbuild note.
 
 Round table: all four rows are independent; round 1 takes them together.
 
 ### What belongs to other tickets
 
-- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the esbuild note is written.
+- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the production-build setting of `dijkstraDevMode` is documented.
 - `pstack:architect`: how `testing` gets a function's source text, methods and constructors.
 
 ## Errata
@@ -105,10 +108,20 @@ annotations wherever they run.
 - The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
   that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
   like the other contract calls.
-- Open: esbuild 0.28.2 removes contract calls only with `/* @__PURE__ */` at each call, while Rollup and Vite need
-  only the annotation on the declarations (ticket 16's bundler spike, measured). Recommendation: annotate the
-  declarations in `contracts`, and document esbuild users' options (the call-site annotation, or calls that stay and
-  run). A `lint` fixer that adds the call-site annotation can come later.
+- Removing contract calls in production: a development flag, decided by Lars on 2026-11-23. Each checking body in
+  `contracts` tests `typeof dijkstraDevMode === 'undefined' || dijkstraDevMode` inline, after Angular's `ngDevMode`. A
+  production build defines `dijkstraDevMode` as `false`. Unset, the checks run.
+  - Measured in ticket 16's bundler spike (`.scratch/spikes/16-bundler/RESULT.md`): with the flag defined as `false`,
+    esbuild 0.28.2, Rollup 4.68.8 (with `@rollup/plugin-replace`) and Vite 8.3.8 each removed all four contract calls
+    and kept the boundary check and the loop. A test wrapped in a function was not inlined by esbuild or Vite, so the
+    test must be written in each body.
+  - It replaces the first proposal: annotations on the declarations, which esbuild ignored inside a function body, and
+    a note telling esbuild users to annotate each call.
+  - Cost: an application's production build must define the flag. Without it, the checks run in production, which is
+    correct because predicates are free of side effects, and slower. Node.js code without a bundler can set
+    `globalThis.dijkstraDevMode = false`; the calls then stay and do nothing.
+  - Lars proposed the idea and asked for an audit against the oracle, including the sources being curated; it waits
+    for that round.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the

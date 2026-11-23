@@ -270,8 +270,9 @@ seed always printed, many seeds, adversarial, or exhaustive for small state spac
 
 Contracts as calls in a function body: `requires`, `ensures`, old values, a loop's invariant and variant at the head
 of its body, and bounded `forall` and `exists` over `bigint` ranges. Each call takes an arrow function, so a bundler
-can strip it. Rollup and Vite strip it by an annotation on the contract declarations; esbuild needs one at each call
-(see Risks).
+can strip it. Each checking body tests the development flag `dijkstraDevMode` inline, and a production build defines
+it as `false`, which lets the bundler delete the calls (ticket 20, "The shape of contract calls"). Unset, the checks
+run.
 
 - `requires` and the loop calls are checked at run time in development and sampled by `testing`. `check` proves all
   of them when the function is in the subset. Outside the subset their results read "checked", never "proved".
@@ -387,9 +388,9 @@ choice stays out of every planned step.
 - The lowering is unverified, and it grows with every construct. The allowlist, the agreement test and the optional
   second proof limit the risk, but they do not remove it.
 - A bundler spike (ticket 16, "How far proof reaches ordinary TypeScript") measured one function in Rollup 4.68.8,
-  Vite 8.3.8 and esbuild 0.28.2: each kept the boundary check and the loop. Rollup and Vite removed the contract calls
-  by the annotation on the contract declarations; esbuild removed them only with an annotation at each call. Other
-  bundlers, other versions and other constructs are untested.
+  Vite 8.3.8 and esbuild 0.28.2: each kept the boundary check and the loop. With `dijkstraDevMode` defined as `false`, all three
+  removed every contract call. Other bundlers, other versions and other constructs are untested, and an application
+  that does not define the flag runs its checks in production.
 - Parsing TypeScript in a browser is not measured, so the verifiable subset has no browser route yet.
 - The spike for ticket 18, "Arrays in the calculus and the verifiable subset" proved a linear search over a
   `readonly bigint[]`. Element assignment and its solver cost are not measured.
