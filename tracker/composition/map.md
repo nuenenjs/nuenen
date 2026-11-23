@@ -149,6 +149,9 @@ wayfinder tickets: OK"):
 - Ticket 33, [The LemmaScript exporter and a second prover](issues/33-the-lemmascript-exporter-and-a-second-prover.md).
 - Ticket 34, [The recursion rule's unsourced half](issues/34-the-recursion-rules-unsourced-half.md).
 - Ticket 35, [Real-world programs for the verifier](issues/35-real-world-programs-for-the-verifier.md).
+- Ticket 36, [Real code bases for the lint run](issues/36-real-code-bases-for-the-lint-run.md) (Lars: "Bars that need
+  your call later: Can we resolve these as wayfinder map tickets after these tickets?").
+- Ticket 37, [Useful beyond integer algorithms](issues/37-useful-beyond-integer-algorithms.md) (same ruling).
 
 ## Out of scope
 
