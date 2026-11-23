@@ -138,6 +138,12 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   (resolved 2026-11-23): one `variant` call takes one or more arrow functions, most significant first; a refuted step
   reports both states, each component's values and the first component that changed and rose. Confirmed by Lars.
 
+- Ticket 30, [Calls across modules and the callee's standing](issues/30-calls-across-modules-and-the-callees-standing.md)
+  (resolved 2026-11-23): `nuenen check` reads a callee's contract calls from its `.ts` source through the resolved
+  import; a call adds premise 7 naming each callee and its standing; "verified" holds transitively; a stale or missing
+  callee manifest makes the caller not verified without failing the command; the manifest records each callee once per
+  function with its contract digest. Confirmed by Lars.
+
 ## Not yet specified
 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
