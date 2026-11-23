@@ -1,7 +1,9 @@
 # Compile time and run time
 
 Type: grilling
-Status: proposed
+Status: resolved
+Resolved: Lars, 2026-11-23: "I don't know much about the domain so use the oracle's recommendations for the interview
+round." The answer as revised after the oracle reviews stands.
 Blocked by: 03, 05, 06
 
 ## Question

@@ -93,3 +93,10 @@ The recommendation stands, and the merge is mechanically easy; deciding it is st
 Lars, 2026-11-22, on the two open rows: "2: OK" (lint: structured rules on by default with named opt-outs) and
 "3: OK" (nonlinear terms go to the solver with a time budget; a solver `unknown` stays `unknown`). Both reverse the
 branch's choice, so its `lint` presets and its `smt` emitter change when the branch is taken as the base.
+
+## Superseded: the branch is inspiration only (2026-11-23)
+
+Lars, 2026-11-23: "The Command Code branch should only serve as inspiration. The wayfinder map will steer our
+direction." The recommendation to take the branch's packages as the base and the trial merge above no longer apply:
+the branch is not merged, and the packages are built from [`spec.md`](../spec.md). The comparison table stays as a
+record of where the branch's ideas are worth borrowing.

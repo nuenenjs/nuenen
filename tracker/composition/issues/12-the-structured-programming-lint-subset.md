@@ -1,7 +1,9 @@
 # The structured-programming lint subset
 
 Type: grilling
-Status: proposed
+Status: resolved
+Resolved: Lars, 2026-11-23: "I don't know much about the domain so use the oracle's recommendations for the interview
+round." The answer as revised after the oracle review stands, with his earlier "2: OK" on the default.
 Blocked by: 02, 03
 
 ## Question

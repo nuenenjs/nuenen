@@ -1,7 +1,9 @@
 # Derivation and test-driven development
 
 Type: grilling
-Status: proposed
+Status: resolved
+Resolved: Lars, 2026-11-23: "I don't know much about the domain so use the oracle's recommendations for the interview
+round." The answer as revised after the oracle review stands.
 Blocked by: 01
 
 ## Question

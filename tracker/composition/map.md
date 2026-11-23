@@ -8,7 +8,8 @@ A spec of what dijkstra-js builds first: the npm packages and the Claude Code pl
 dependencies, the representation of programs and predicates, the number model, how checking works at compile time and
 at run time in Node.js and the browser, the role of language models, and the toolchain. It is ready for
 `pstack:architect` to turn into types and signatures, and every claim it makes about Dijkstra's or another author's
-method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirms or redraws it.
+method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirms or redraws it. Reached on
+2026-11-23 as [`spec.md`](spec.md), after Lars resolved the proposals with the oracle's recommendations.
 
 ## Notes
 
@@ -35,7 +36,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   check against the store: clean). Tickets weigh it as one proposal among others.
 - Also input, not a decision: the same Command Code session built six packages on its branch
   `design/arena-proposals` and finished its planned work at `37b0907` on 2026-11-22 (Lars: "The Command Code branch
-  has completed its planned work"). Tickets compare against it; merging it is Lars's call.
+  has completed its planned work"). It is not merged: Lars, 2026-11-23: "The Command Code branch should only serve as
+  inspiration. The wayfinder map will steer our direction."
 - This effort's AFK run of 2026-11-22 logs its calls in [`decision-log.md`](decision-log.md).
 - On 2026-11-23 each of the six proposals was put to the oracle (eight consults, Lars: "For each of the proposals, ask
   the oracle"). Each proposal's "Revised after the oracle review" section supersedes its first answer where they
@@ -53,9 +55,10 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   core decision; recommendation: the branch's tested packages as the base, grafting this map's division operators,
   `gcl` notation, thunk contracts, seeded interpreter, fast-check sampler and QuickJS sandbox; lint default and
   nonlinear terms open for Lars. Updated at the finished branch `37b0907`: a trial merge into `main` had no conflicts
-  and passed 20 of 21 tasks on the new toolchain, the 21st needing the oracle store.
+  and passed 20 of 21 tasks on the new toolchain, the 21st needing the oracle store. Superseded on 2026-11-23: the
+  branch is inspiration only, and the packages follow [`spec.md`](spec.md).
 
-- [Compile time and run time](issues/10-compile-time-and-run-time.md) (proposed, for Lars): types check shapes,
+- [Compile time and run time](issues/10-compile-time-and-run-time.md) (resolved 2026-11-23): types check shapes,
   ESLint checks structure and notation, a check command and the test API decide obligations, run-time guards check
   runs and erase; no compiler plugin, no custom runtime, the solver optional, QuickJS as the optional sandbox.
 
@@ -66,13 +69,13 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 - [Verification and testing prior art](issues/03-verification-and-testing-prior-art.md): specifications as values,
   fast-check as the solver-free checker, bundler erasure without compiler plugins, type-level parsing only for string
   literals, Standard Schema for validating tag holes.
-- [How programs and predicates are written](issues/08-how-programs-and-predicates-are-written.md) (proposed, for
-  Lars): programs and predicates as data with a typed builder; a `gcl` tag desugaring to it with schema-validated
+- [How programs and predicates are written](issues/08-how-programs-and-predicates-are-written.md) (resolved
+  2026-11-23): programs and predicates as data with a typed builder; a `gcl` tag desugaring to it with schema-validated
   holes and an ESLint rule for its text; call-shaped contracts for ordinary functions; no comments.
-- [The structured-programming lint subset](issues/12-the-structured-programming-lint-subset.md) (proposed, for
-  Lars): one entry and one exit per construct, boolean guards, strict by default with named opt-ins; structure rules
+- [The structured-programming lint subset](issues/12-the-structured-programming-lint-subset.md) (resolved
+  2026-11-23): one entry and one exit per construct, boolean guards, strict by default with named opt-ins; structure rules
   and semantic rules in two packages.
-- [Simulation and TLA+](issues/13-simulation-and-tla.md) (proposed, for Lars): a seeded interpreter that can also
+- [Simulation and TLA+](issues/13-simulation-and-tla.md) (resolved 2026-11-23): a seeded interpreter that can also
   explore every guard choice in small state spaces; fast-check for random exploration; TLA+ export only in the plugin.
 
 - [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
@@ -84,11 +87,11 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
   an optional add-on of 39 MB of Wasm (40 MB unpacked) that needs a cross-origin-isolated page in the browser.
-- [The number model](issues/09-the-number-model.md) (proposed, for Lars): `bigint` is the integer, `number` enters
+- [The number model](issues/09-the-number-model.md) (resolved 2026-11-23): `bigint` is the integer, `number` enters
   through a checked conversion with named refusals, bounded integers are ranges with obligations, Euclidean and
   truncating division under distinct names, reals only as solver symbols, no floating point in the first slice.
-- [Derivation and test-driven development](issues/14-derivation-and-test-driven-development.md) (proposed, for
-  Lars): a refuted obligation is the next failing test; sampled postconditions are labelled checked, never proved;
+- [Derivation and test-driven development](issues/14-derivation-and-test-driven-development.md) (resolved
+  2026-11-23): a refuted obligation is the next failing test; sampled postconditions are labelled checked, never proved;
   derivation comes before code and joins the lz-tdd cycle at the failing test; the premise and derivation are
   analogous, a plugin concern.
 
