@@ -30,8 +30,9 @@ condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
   Programming_ Ch.4; _The Science of Programming_ Ch.9). _Predicate Calculus and Program Semantics_ Ch.3 and Ch.7
   avoid the question by admitting total functions only. The spec's "is defined" condition on every partial
   operation matches the first two.
-- The loop rule: an invariant, a variant, and termination as its own obligation. All three books state it in this
-  shape.
+- The loop rule: an invariant, a variant, and termination as its own obligation. All three books give an invariant,
+  a variant and a bound premise. _Predicate Calculus and Program Semantics_ Ch.9 folds keeping the invariant and
+  decreasing the variant into one premise on the body's total transformer (per the oracle).
 - Testing as no proof, and proof before code (_The Science of Programming_ Ch.13 agrees with the manuscripts).
 - What the books leave out. None of them gives a rule for recursive procedures. _A Discipline of Programming_
   excludes unbounded choice, and _Predicate Calculus and Program Semantics_ admits it. The spec defers both, which
@@ -40,7 +41,8 @@ condensed in `.scratch/research/oracle-books-2026-11-23.md` (git-ignored).
 **Spec changes made by this ticket** (each source claim per the oracle):
 
 - The weakest liberal precondition is primary. The weakest precondition is that of `true` conjoined with it, and a
-  loop's transformers are the extreme solutions of one equation (_Predicate Calculus and Program Semantics_ Ch.7 and
+  loop's two transformers are extreme solutions of two equations that share one form, the liberal one weakest and the
+  total one strongest (_Predicate Calculus and Program Semantics_ Ch.7 and
   Ch.9).
 - Each simplifier law is tagged general, deterministic only, or continuity only. The iterated form of a loop's weakest
   precondition applies only to bodies with finite choice (_Predicate Calculus and Program Semantics_ Ch.6 and Ch.9).

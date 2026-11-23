@@ -20,16 +20,16 @@ JavaScript indexes with `number`? Does a spike prove a small array algorithm fro
 **What the sources say** (per the oracle, condensed in `.scratch/research/oracle-books-2026-11-23.md`):
 
 - An array is one variable whose value is a function from a contiguous block of integers. Its bounds belong to the
-  value, and an empty array still has a position (_A Discipline of Programming_ Ch.11; _The Science of Programming_
-  Ch.5).
+  value (_A Discipline of Programming_ Ch.11; _The Science of Programming_ Ch.5). An empty array still has a position
+  (_A Discipline of Programming_ Ch.11).
 - Reading an element is defined only for an index within the bounds. That condition joins the expression's
   definedness condition with a conditional and (_A Discipline of Programming_ Ch.4 and Ch.11; _The Science of
   Programming_ Ch.9).
 - Assigning one element assigns the whole array a changed copy: same bounds, a new value at one index. Its weakest
   precondition is the index range, then definedness, then the postcondition with the array replaced by the changed
   copy (both books).
-- _A Discipline of Programming_ also has operations that move or resize an array's domain. Those come after element
-  assignment.
+- _A Discipline of Programming_ also has operations that move or resize an array's domain, and it presents them
+  before the single-element update. This project plans them after element assignment (Claude's choice).
 
 **Spike.** `.scratch/spikes/18-arrays/` (git-ignored; `REPORT.md` there). Measured on Node.js 26.13.0 with z3, and
 re-run by Claude with the same verdicts:

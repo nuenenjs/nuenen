@@ -25,7 +25,7 @@ reaches ordinary TypeScript", itself proposed.
 - `variant` names the decreasing function, as in _Predicate Calculus and Program Semantics_. _The Science of
   Programming_ says "bound function", and the _A Discipline of Programming_ oracle advised against `bound`. That book
   also uses "bound" for array bounds and for bounded choice (per the oracle).
-- `old(x)` is the value of a parameter on entry. None of the three books has such an operator, per the oracle. _The Science of Programming_ Ch.6
+- `old(x)` is the value of a parameter on entry. In the chapters the consults read, none of the three books has such an operator, per the oracle (ticket 17 lists the chapters left unread). _The Science of Programming_ Ch.6
   names entry values with extra identifiers fixed in the precondition, per the oracle. The lowering does the same: a
   fresh name equal to the parameter on entry, so no user name is captured. This closes the interrogation's finding on
   reassigned parameters.

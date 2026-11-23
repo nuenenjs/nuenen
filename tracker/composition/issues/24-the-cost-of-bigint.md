@@ -39,8 +39,8 @@ the arithmetic of the proof is the arithmetic that runs, and a run that ends wit
 postcondition. For the algorithms the subset proves first, a call costs microseconds. A 7 to 20 times slowdown
 matters in an inner loop, not at the call boundary of a verified function.
 
-**Later options, each a translation that needs its own proof.** Under the spec, a translation needs a correctness
-argument of its own (EWD413, per the oracle).
+**Later options, each a translation that needs its own proof.** The spec requires a correctness argument of its own
+for every translation. That rule is Claude's inference; EWD413 is only the nearest worked case (per the oracle).
 
 - `number` for values proved to stay within the safe integer range. The proof adds a range obligation on every
   intermediate value. `print` emits the `number` version, and `check` proves the printed text again, as for every

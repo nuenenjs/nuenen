@@ -89,7 +89,8 @@ The text that was proved is the text that runs. Per the oracle, claims about a p
 program's own text (EWD372), and the text's structure should mirror the computation's (Notes on Structured
 Programming §7). In the works the two consults covered, the oracle found no proved design kept apart from a separate
 executable. The nearest case is EWD413, which carries a proved program to other variables through a coordinate
-transformation and justifies each step (per the oracle). From that, this project takes the rule that a translation
+transformation: it states the relations that couple the old variables to the new, translates the guards and moves
+through them, and presents the result (per the oracle). From that, this project takes the rule that a translation
 needs a correctness argument of its own (Claude's inference).
 
 - Ordinary code in the subset ships as written. Type stripping and the removal of contract calls are the only
@@ -131,8 +132,10 @@ Programs, predicates and specifications as immutable data, built by a typed buil
   it.
 - Transformers:
   - The weakest liberal precondition is primary. The weakest precondition of a statement is its weakest precondition
-    for `true` conjoined with its weakest liberal precondition. For a loop, the weakest liberal precondition is the
-    weakest solution of one equation and the weakest precondition the strongest (_Predicate Calculus and Program
+    for `true` conjoined with its weakest liberal precondition. For a loop, each transformer is an extreme solution
+    of its own equation: the liberal one the weakest solution of an equation built on the body's liberal transformer,
+    the total one the strongest solution of an equation built on the body's total transformer. The two equations share
+    one form (_Predicate Calculus and Program
     Semantics_ Ch.7 and Ch.9, per the oracle).
   - A loop yields a sufficient precondition from its required invariant and variant, as obligations, with
     termination as a separate obligation. A summed variant, one that decreases across several guarded commands

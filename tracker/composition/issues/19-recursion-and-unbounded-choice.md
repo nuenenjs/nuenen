@@ -22,8 +22,8 @@ From the three book consults of 2026-11-23, condensed in `.scratch/research/orac
 - _A Discipline of Programming_ leaves procedures and recursion out on purpose. Its preface says a loop needs a
   recurrence over predicates, while general recursion needs one over predicate transformers, which it judges much
   harder (per the oracle).
-- _The Science of Programming_ Ch.12 assumes procedures are not recursive. Ch.18 turns recursive procedures into
-  loops without proving the recursive form (per the oracle).
+- _The Science of Programming_ Ch.12 assumes procedures are not recursive. Ch.18 builds loops directly for
+  problems often solved by recursion, and shows the recursive versions without proving them (per the oracle).
 - _Predicate Calculus and Program Semantics_ has no semantics for recursive procedures. Its index points to one
   remark (per the oracle).
 - What the store does give is a rule for non-recursive calls. _The Science of Programming_ Ch.12 proves the callee's
