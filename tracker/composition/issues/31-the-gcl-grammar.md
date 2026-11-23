@@ -465,6 +465,40 @@ What the second round changes (Claude's reading):
   spelling, and so towards ASCII only, which settles nothing; no entry gives a specification statement a syntax; the parenthesised substitution of EWD418 and EWD472 and
   _Hints_' checks at interfaces fit value holes with a kind check, by the oracle's inference.
 
+### Third round: ASCII in code, symbols in reading (2026-11-24)
+
+Lars, 2026-11-24, on rows 1 and 2: "Code syntax should use ASCII. Comments and documentation may use Unicode. Is that
+allowed by the oracle?" Three entries were asked whether they separate the notation as typed for a machine from the
+notation as printed for a reader, and whether they would object to that split. Condensed in Claude's words.
+
+- **_The Science of Programming_** (Ch.1, Ch.22, the front matter and the opening of Ch.4 read; confidence 75). Stated:
+  §1.1 gives each connective a word for speaking it and for typing it where the symbol is missing; the front matter
+  says capital letters stand in for quantifier symbols the typesetting could not build easily; Ch.22 translates programs into
+  Pascal, PL/I and FORTRAN for running them and, with no construct for assertions, puts the assertions in comments.
+  Observed in Ch.22's translations, not stated as a rule: the code uses each language's own characters while the
+  comments keep the book's symbols. The oracle's inference: the book would not object, and Ch.22 practises the split.
+  Noted: `and`, `or` and `not` are the book's own words, while `==>` matches nothing in it; its word is `imp`.
+- **_A Discipline of Programming_** (Preface, Ch.1, 2, 4, 26 and 27 read; confidence 80). Stated: one program text has
+  two readings, as a predicate transformer for people and as instructions for a machine (Preface, Ch.4); a machine is
+  a secondary concern (Ch.1); Ch.27 names the transcription of a human text into one a machine accepts as a separate
+  concern, left out on purpose because it can be separated, and handled by other means such as proofreading and
+  redundancy. Character sets are not discussed. The oracle's inference: the split fits the book's separation of
+  concerns, provided the ASCII form maps mechanically and faithfully onto the symbols.
+- **EWD manuscripts** (EWD372, 418, 472, 667, 737, 1060 and 1300 read; confidence 75). No manuscript read separates a
+  typed form from a printed one as a topic. Stated in passing: EWD737: A notational alternative for quantification,
+  1980, typed with capital letters, says that print shows the quantifiers in other glyphs. EWD667's case for symbols
+  is against prose, not about how a formal symbol is spelled. The oracle's inference: Dijkstra treats spelling as
+  secondary to structure, so ASCII in code fits, provided it keeps EWD1300's structure (equal binding power for and
+  and or with a mixed chain refused, no unbracketed chain of implications, wider spacing around looser operators).
+
+What the third round changes (Claude's reading): no entry objects, and two practise or permit the split, so rows 1 and
+2 take Lars's rule. The notation in code is ASCII only, as row 2 (a) proposed; comments, docs and the `print` step may
+show the symbols. Ch.27 names proofreading and redundancy as the precautions for transcription; the oracle infers that
+the split holds if the mapping is faithful. This project's own answer: each ASCII form maps one to one onto one symbol
+through a published table and a tested function, so the rendered docs and the code cannot drift apart. Rows 3, 4 and 6 are unaffected:
+their forms are ASCII already. Row 1's spelling of implication (`==>` or a word) stays open; the symbol shown in docs
+is the double arrow either way.
+
 ## Prior art (2026-11-23)
 
 Lars, 2026-11-23, on ticket 29's TypeScript syntax: "For the TypeScript syntax, consult prior art." The coordinator
@@ -546,6 +580,15 @@ Per row, against the store:
 Prepared by Claude from the consults of both rounds, the prior art and the spike. It is public vocabulary, so it waits for
 Lars. The grammar is this project's own text. Where a choice follows a book, the citation is given; where it follows
 prior art, the tool is named; the rest is Claude's design.
+
+### Lars's rulings
+
+- 2026-11-24, rows 1 and 2: "Code syntax should use ASCII. Comments and documentation may use Unicode. Is that allowed
+  by the oracle?" Consults on the split between the typed and the printed notation went to the EWD manuscripts, _The
+  Science of Programming_ and _A Discipline of Programming_ the same day.
+- 2026-11-24, rows 3, 4 and 6: "3-4 and 6: OK unless affected by 1-2."
+- 2026-11-24, row 5: "The oracle curator may curate "Programming from Specifications" from the web edition at
+  https://www.cs.ox.ac.uk/publications/books/PfS/". The curator was briefed the same day.
 
 ### Grammar
 
@@ -633,7 +676,9 @@ Rules the EBNF does not show:
 
 ASCII only in the first version. The symbols the store's entries print, taken together and not each in every entry (the arrow U+2192, the box U+25A1, the wedge and vee U+2227 and
 U+2228, negation U+00AC, the double arrows U+21D2 and U+21D0, equivalence U+2261, U+2260, U+2264 and U+2265, the
-quantifier letters U+2200 and U+2203) are refused with the ASCII form named. Accepting them later is additive.
+quantifier letters U+2200 and U+2203) are refused in code with the ASCII form named. Comments, docs and the `print`
+step may show them, through one published table that maps each ASCII form to one symbol, backed by a tested function
+(Lars, 2026-11-24: "Code syntax should use ASCII. Comments and documentation may use Unicode.").
 
 ### Three examples, written fresh
 
