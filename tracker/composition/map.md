@@ -79,10 +79,34 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   explore every guard choice in small state spaces; fast-check for random exploration; TLA+ export only in the plugin.
 
 - [Admit the later works](issues/01-admit-the-later-works.md): 13 EWD manuscripts admitted as one collection; three
-  books and four scanned manuscripts wait on conversions from Lars.
+  books and four scanned manuscripts wait on conversions from Lars. Since then, on 2026-11-23: the four manuscripts,
+  EWD1060 and all three books were admitted (`references/oracle-store.md`).
 - [Spike: one contract, three surfaces](issues/06-spike-one-contract-three-surfaces.md): one contract value serves
   production checks, a lint rule and sampled tests, but function predicates cannot be proved, and TypeScript cannot
-  see a tagged template's text; the proof surface needs programs as data.
+  see a tagged template's text; the proof surface needs programs as data. Narrowed by "How far proof reaches
+  ordinary TypeScript": a closure cannot be proved, but its source can, inside a subset.
+- [How far proof reaches ordinary TypeScript](issues/16-how-far-proof-reaches-ordinary-typescript.md) (proposed,
+  for Lars): a `source` package lowers TypeScript in a verifiable subset to program values; results read "proved,
+  of the lowered model" with premises; verified code ships as written; derivation first.
+- [Check the spec against the two books](issues/17-check-the-spec-against-the-two-books.md): the spec agrees on
+  empty guard sets, definedness and the loop rule; it now makes the liberal precondition primary, tags laws by
+  continuity, plans lexicographic variants, names loop failures by five obligations, and reads a real run as the
+  liberal guarantee; "variant" stays.
+- [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
+  recursion rule, so recursive calls through their own contract and a variant stay at step 6 and need a source or a
+  label; unbounded choice stays out, since every guard set the subset lowers is finite.
+- [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5
+  with a Node.js project and a Browser Mode project on headless Chromium, its `bench` fixture, `node:bench` for timing
+  limits in tests; `tooling` keeps `node:test`.
+- [The shape of contract calls](issues/20-the-shape-of-contract-calls.md) (proposed, for Lars): `requires`,
+  `ensures`, `old`, `invariant`, `variant`, `forall`, `exists`; loop calls at the head of the body; `ensures` a
+  statement form that only tests and proof check.
+- [Publishing and documentation](issues/25-publishing-and-documentation.md) (proposed, for Lars): Nx Release with
+  independent 0.x versions, a derivation-first tutorial, the spec's result wording in every page, an
+  `oracle-reviewer` gate per README.
+- [The plugin's shape](issues/26-the-plugins-shape.md) (proposed, for Lars): specify, derive, check, repair, with
+  mechanical steps in the packages and choices with the model; three skills, one derivation subagent, no hooks or
+  mods; a derivation record per verified file.
 - [Spike: a weakest-precondition calculator and a solver](issues/07-spike-wp-calculator-and-solver.md): programs as
   data give weakest preconditions that z3 proves or refutes in Node.js, with counterexamples replayable as tests;
   simple nonlinear obligations prove in milliseconds and hard ones run out the time budget; the solver is
@@ -101,19 +125,7 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
 
 ## Not yet specified
 
-- The plugin's shape: which skills, subagents, hooks, mods and workflow scripts, and which loop they run (propose,
-  check, repair), once the packages are known.
-- The rest of the toolchain decision (test runner, browser testing, mutation-testing setup, benchmarking), from
-  "Toolchain facts". Decided already, by Lars: TypeScript 7.1 beta through typescript-eslint's tsgo backend, and
-  Node.js 26 as the minimum. The mutation-testing setup starts from his `stryker-playwright-runner` repository.
-- Measuring the solver in a browser (load size and time on a cross-origin-isolated page), once a bundler and browser
-  testing are chosen.
-- How the packages are published and documented: `ATTRIBUTION.md`, README claims checked by `oracle-reviewer`, and
-  versioning.
-- Recursive procedures in the statement set, with their own invariance theorem (EWD372 treats a loop as one), and
-  unbounded nondeterminacy (deferred to EWD830, which is not in the store).
-- Whether derivations themselves become artifacts (a derivation ledger, a teaching tool), after the core
-  representation is chosen.
+Graduated on 2026-11-23 into tickets 17 to 26. Nothing else is in view yet.
 
 ## Out of scope
 

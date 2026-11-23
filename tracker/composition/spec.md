@@ -47,7 +47,9 @@ A result on source reads "proved, of the lowered model" and lists these premises
 1. The lowering is faithful to JavaScript for the subset. The lowering is tested, not proved. An agreement test runs
    the real function and the interpreter on the lowered value over generated inputs.
 2. Integers are `bigint`, so the arithmetic of the proof is the arithmetic that runs. Memory is the only resource the
-   proof assumes. The subset has no `number`.
+   proof assumes. The subset has no `number`. The proof is about a machine without limits. A real run that ends
+   without a capacity error (a `bigint` `RangeError`, out of memory) meets the postcondition, and termination is
+   known from the proof, not from a run. This reading follows _A Discipline of Programming_ Ch.26, per the oracle.
 3. The types hold at run time. TypeScript does not guarantee this. Measured: the spike's function, without a run-time
    guard and called with `10.5`, returned `3n` and raised no error. An exported verified function therefore keeps a
    run-time guard on its argument types and its `requires`.
@@ -96,10 +98,17 @@ Programs and predicates as immutable data, built by a typed builder, and the tra
   unbounded integer widen freely and narrow with a check. Every partial operation emits an "is defined" condition.
 - Transformers: the weakest precondition and the weakest liberal precondition. A loop yields a sufficient
   precondition from its required invariant and variant, as obligations, with termination as a separate obligation.
-  Summed variants emit obligations that span several guarded commands.
+  Summed variants emit obligations that span several guarded commands. The variant ranges over natural numbers in the
+  first slice. Lexicographic tuples come next. The loop theorem of _Predicate Calculus and Program Semantics_ Ch.9
+  holds for any well-founded order, and _The Science of Programming_ Ch.17 turns a decreasing tuple into one integer
+  bound, both per the oracle.
+- The weakest liberal precondition is primary. The weakest precondition is that of `true` conjoined with it, and a
+  loop's two transformers are the weakest and the strongest solutions of one equation (_Predicate Calculus and Program
+  Semantics_ Ch.7 and Ch.9, per the oracle).
 - Derive the guard: the part of a candidate step's precondition that the invariant does not already give.
-- A simplifier whose allowed and forbidden laws are published and tested per statement kind. It does not distribute
-  over disjunction for nondeterministic statements.
+- A simplifier whose allowed and forbidden laws are published and tested per statement kind. Each law is tagged as
+  general, deterministic only, or continuity only. It does not distribute over disjunction for nondeterministic
+  statements. The iterated form of a loop's weakest precondition applies only to bodies with finite choice.
 
 ### `source` (new)
 
@@ -152,6 +161,9 @@ Decides obligations and says how far each answer goes. The answers are: proved b
 declared domain, refuted with a counterexample that replays, not refuted after sampling, unknown, and refused.
 
 - Every proved result lists its premises.
+- A loop's failures are named by its five obligations: the invariant holds on entry, each step keeps it, the
+  invariant and the negated guards give the goal, the variant is positive while a guard holds, and each step lowers
+  the variant (_The Science of Programming_ Ch.11, per the oracle).
 - A result on source carries "of the lowered model" and points at source lines. Its counterexample replays against
   the real function.
 - A partly refined program is checked against the contracts of its unrefined parts.
@@ -193,10 +205,10 @@ function, so a bundler can strip it. The boundary guard of an exported verified 
 - The checked door for JavaScript `number` refuses each of these by name: non-integers, `NaN`, infinities, `-0`, and
   values beyond the safe range.
 
-Open for `pstack:architect`:
+Open for `pstack:architect` until Lars confirms the ticket "The shape of contract calls". Its proposal:
 
-- The loop contract's call name, settled in `GLOSSARY.md`, because "invariant" belongs to loops in the calculus.
-- How `ensures` sees the result at run time: a wrapper, or a statement form that only tests and proof check.
+- The call names are `requires`, `ensures`, `old`, `invariant`, `variant`, `forall` and `exists`.
+- `ensures` is a statement form that only tests and proof check, not a wrapper.
 
 ### `testing`
 
@@ -243,7 +255,7 @@ Rules that read program values and contracts.
   Users never write those comments.
 - A TLA+ exporter, read with the `statechart` skill of pstack.
 
-The plugin's shape is decided after the packages.
+The plugin's shape is proposed in the ticket "The plugin's shape", for Lars to confirm.
 
 ## Dependencies
 
@@ -280,6 +292,5 @@ deferred.
   door.
 - The speed of `bigint` against `number` in verified code is not measured.
 - A proved result on source must never lose "of the lowered model" and its premises.
-- _A Discipline of Programming_ and _The Science of Programming_ were admitted on 2026-11-23, after the tickets'
-  oracle reviews. The calculus's laws and terms get an oracle check against both books before `pstack:architect`
-  starts.
+- The three books admitted on 2026-11-23 were checked through partial reads: no oracle opened every chapter. The
+  ticket "Check the spec against the two books" lists the chapters each oracle left unread.
