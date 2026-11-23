@@ -56,8 +56,9 @@ Three oracle consults, 2026-11-22, one per entry. Each oracle's full answer, con
 
 - Stated (§3, §4, §6, §7): classes as lasting objects with typed references; coroutines and semicoroutines; prefixing
   as subclassing; chains of prefixed classes as levels of abstraction.
-- Stated (no section given by the oracle): class invariants proved by every operation preserving them while clients
-  cannot touch the representation.
+- Stated (§6.2, §7.3, per a later oracle review of 2026-11-23): class invariants proved by induction, every operation
+  preserving them, holding whenever control is outside the class. Clients can reach the representation in that
+  language; the guarantee holds while user code keeps the discipline of not assigning it directly.
 - Stated (§7.1 to §7.3): simulation runs processes as coroutines in pseudo-parallel under a scheduler; active phases
   take no simulated time, and a sequencing set orders processes by reactivation time. No guarded-command
   nondeterminism, true concurrency or model checking. The oracle's reading: it showcases the hierarchy idea as an

@@ -50,3 +50,33 @@ Prepared by Claude with the oracle as advisor; the consult on the manuscripts is
 
 What changes for a consumer: nothing in the core API; it settles the wording of results (proved, refuted with a
 counterexample, checked by sampling, unknown) and the test API's output.
+
+## Revised after the oracle review (2026-11-23)
+
+The oracle's review on the EWD manuscripts (seven read in full, confidence 80/100; condensed in
+`.scratch/research/oracle-review-14-derivation.md`) supports the sourced claims above, adds that the calculus is a set
+of rules, not an algorithm, and that first attempts are often incomplete (a guard shortfall calls for another
+alternative; EWD418, EWD472, stated), and changes the proposal as follows.
+
+- **Repair is a recalculation, not a patch.** A refuted obligation is reported both as a counterexample state and as
+  a predicate: the part of the weakest precondition the guards do not cover. The next step is to recompute a guard or
+  strengthen the invariant; the counterexample test stays as a regression record. In the manuscripts a failed
+  obligation decides the next step by calculation, not by running (EWD413, EWD418, EWD472, stated); that a
+  counterexample stands for a class of states, so fixing one state is the wrong repair, is the oracle's inference.
+- **The cycle is reordered.** Specification (inputs as constants), invariant (by weakening the goal), variant, then
+  steps, each with its weakest precondition computed, the leftover becoming its guard, until the invariant and no
+  guard give the goal; then efficiency (EWD413, stated). Tests come after the specification and invariant. Checking
+  code after it passes stays available but is labelled the weaker route (EWD340, EWD361: proving a finished program
+  is the backwards order). Derivation is offered, not required for every program (EWD413; EWD418, EWD472 call the
+  calculus one tool, stated).
+- **"Checked by sampling" is defined narrowly:** partial correctness on the sampled states that terminated;
+  termination is reported separately and stays unknown without a variant argument (termination is part of
+  correctness, EWD418, EWD472; the definition is the oracle's inference).
+- **The Transformation Priority Premise analogy is narrowed.** Derivation has stated local preferences (the weaker
+  guard, constant-to-variable generalisation, one variable per step, a guaranteed decrease; EWD413) but no ranking by
+  complexity; inventing the invariant and variant stays human work (EWD472; EWD418's doubts about automatic
+  programming, stated). The oracle's inference is that the analogy fails at its start: a program designs a class of
+  computations (EWD361), while the premise starts from code right for one example. So when only examples exist, the
+  plugin skill first writes a postcondition from them, before code, rather than reaching for the premise.
+- **Terminology:** "bound function" is not the manuscripts' term; the glossary settles one name for the decreasing
+  function (variant, as used so far).
