@@ -142,6 +142,13 @@ are the family's name and its mark?
   camper van and a turing machine look like?". Claude's rough sketch, three variants, is
   `.scratch/sketches/touring-machine.svg` (git-ignored): (A) the van as the head on a road of tape cells, with the
   state on a roof sign; (B) windows as tape cells and wheels as reels; (C) variant A at 128 and 32 pixels.
+  Lars, 2026-11-23, redirected it: "It should resemble Alan Turing's "Bombe" machine which broke the Enigma code" and
+  "A hybrid between "Bombe" and a camper van". Claude's second sketch is `.scratch/sketches/bombe-mark.svg`: (D) a
+  Bombe face alone, three banks of drums; (E) a camper van whose side carries rows of drums in place of windows, its
+  wheels two more drums; (F) variant E at 128 and 32 pixels. Bombe facts (web, 2026-11-23): 36 Enigma equivalents,
+  each a vertical set of three drums, in three banks ([TNMOC](https://tnmoc.org/bh-10-bombe-description)); a drum's
+  colour tells which Enigma wheel it copies, and the rebuild's colours are disputed
+  ([Rutherford Journal](https://museum.cs.auckland.ac.nz/rutherfordjournal/article030108.html)).
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
