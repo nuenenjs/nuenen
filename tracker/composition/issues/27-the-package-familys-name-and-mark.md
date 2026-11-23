@@ -166,6 +166,14 @@ are the family's name and its mark?
   van". Claude's fifth sketch is `.scratch/sketches/bus-front-k.svg`: (K) variant G's front with round headlights,
   taller tyres, and a drum badge about a third of the front's width, sized by Claude's estimate of the T1 badge. K
   carries all three features the EUIPO Board named; the trademark check before the mark ships covers that.
+  Lars, 2026-11-23: "Now give it traditional VW camper bus colors" and "The windows' shape should more closely
+  resemble a VW camper bus". Claude's sixth sketch is `.scratch/sketches/bus-front-l.svg`: variant K with the light
+  colour above the V and the strong colour below it, as on two-tone buses, in three period schemes (L1 turquoise and
+  white, L2 sea blue and white, L3 chestnut brown over sealing-wax red), and windscreen panes that follow the roof's
+  curve with rounded outer corners beside a centre pillar. Scheme names from forum and dealer pages (web,
+  2026-11-23: [classicregister.com](https://www.classicregister.com/guides/info-guide-1951-1955-volkswagen-deluxe-microbus-samba-bus),
+  [TheSamba](https://www.thesamba.com/vw/forum/viewtopic.php?p=8021412)); the hex values are Claude's guesses, not
+  factory paint codes.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
 - The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
