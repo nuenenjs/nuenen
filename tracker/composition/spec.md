@@ -169,8 +169,9 @@ Reads TypeScript and turns it into program values, and later prints program valu
   - one `return` at the end;
   - the boundary check at the top of an exported function (below).
 - Later: truncating `/` and `%` with definedness, guard clauses, `throw` as abort, the counted `for`, calls to
-  contracted functions through their contracts, read-only `bigint` arrays with bounded quantifiers, and recursion
-  with a variant.
+  contracted functions through their contracts, read-only `bigint` arrays (`readonly bigint[]`, and `BigInt64Array`
+  with a constant-time guard and its element range as a premise) with bounded quantifiers, and recursion with a
+  variant.
 - Never planned: `number` arithmetic, mutable objects and aliasing, classes, `this`, closures over mutable state,
   `async`, exceptions as control flow, `any`, casts and the non-null `!`.
 - The spike's lowering was not yet an allowlist. The interrogation of 2026-11-23 measured programs that the spike
@@ -377,16 +378,15 @@ The first slice is steps 1 to 3.
 3. `testing` with the agreement test, premises on every result, and the `verifiable` rule. If the agreement test
    finds a lowering defect that a new test of `lower` cannot pin down, stop and rethink.
 4. Wider control and arithmetic, calls through contracts, lexicographic variants, and `notation`.
-5. Read-only arrays and bounded quantifiers. This step decides whether the subset is useful beyond integer
-   algorithms.
+5. Read-only arrays (`readonly bigint[]` and `BigInt64Array`) and bounded quantifiers. This step decides whether the
+   subset is useful beyond integer algorithms.
 6. `print`, the LemmaScript exporter, and recursion. Recursion needs a source for its rule first, or the docs label
    the rule as this project's own (ticket 19, "Recursion and unbounded choice").
 
 ## Not in the first slice
 
 Steps 4 to 6 above, and with no step yet: floating point, a simulation layer with processes and a clock,
-class and multi-object invariants, the TLA+ exporter, typed arrays (proposed in ticket 18, "Arrays in the calculus
-and the verifiable subset"), and anything with language models, which Lars deferred. A statement with unbounded
+class and multi-object invariants, the TLA+ exporter, and anything with language models, which Lars deferred. A statement with unbounded
 choice stays out of every planned step.
 
 ## Risks

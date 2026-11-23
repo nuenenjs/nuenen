@@ -1,11 +1,11 @@
 # Arrays in the calculus and the verifiable subset
 
 Type: prototype
-Status: claimed
+Status: resolved
 Resolved: Claude, 2026-11-23. The spike answers the question, and the representation follows the sources. The
 contract call names come from ticket 20, "The shape of contract calls", and the subset it extends from ticket 16, "How
-far proof reaches ordinary TypeScript"; Lars confirmed both on 2026-11-23. The section on typed arrays is a proposal for
-Lars.
+far proof reaches ordinary TypeScript"; Lars confirmed both on 2026-11-23. The section on typed arrays was decided by
+Lars on 2026-11-23, answering the decision brief: "1: OK", for option (b), `BigInt64Array`.
 Blocked by: 17
 
 ## Decision brief
@@ -165,7 +165,8 @@ assignment, a mutable array parameter, array methods, and an alias such as `let 
 **Element assignment, later.** It adds substitution over array reads, mutable parameters and with them aliasing, and
 quantified invariants over changed arrays, whose solver cost is not measured. It stays after step 5.
 
-**Typed arrays (proposed, for Lars).** Lars, 2026-11-23, while this ticket was open: "Using the Wasm types would also
+**Typed arrays (decided by Lars, 2026-11-23: "1: OK", for `BigInt64Array` as a second read-only form;
+`BigUint64Array` waits for a caller who needs it).** Lars, 2026-11-23, while this ticket was open: "Using the Wasm types would also
 be an option", then "What I meant was _JavaScript typed arrays_". Measured on Node.js 26.13.0 (probes and benchmarks
 in `.scratch/spikes/21-test-runner/src/typed.bench.ts`, results in `.scratch/spikes/21-test-runner/RESULTS.md`, both
 git-ignored):

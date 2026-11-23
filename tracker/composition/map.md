@@ -94,7 +94,7 @@ second map for the Claude plugin").
 - Ticket 17, [Check the spec against the three books](issues/17-check-the-spec-against-the-three-books.md): the spec agrees
   with the books; five refinements folded in; "variant" stays.
 - Ticket 18, [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): read-only
-  `bigint` arrays proved in a spike; typed arrays proposed for Lars as a second form.
+  `bigint` arrays proved in a spike; `BigInt64Array` accepted as a second read-only form (Lars).
 - Ticket 19, [Recursion and unbounded choice](issues/19-recursion-and-unbounded-choice.md): no source in the store gives a
   recursion rule; both stay out of the first slice.
 - Ticket 21, [Test runner, browser testing and benchmarks](issues/21-test-runner-browser-testing-and-benchmarks.md): Vitest 5 in
