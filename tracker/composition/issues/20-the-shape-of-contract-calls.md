@@ -48,9 +48,12 @@ vocabulary.
 1. **The call names** `requires`, `ensures`, `old`, `invariant`, `variant`, `forall`, `exists`. Recommendation: yes.
    The one split with prior art is `variant`: Theorem, LemmaScript and Dafny say `decreases`. `variant` keeps the
    word of the calculus the packages implement, which ticket 17, "Check the spec against the three books" kept.
-2. **`ensures` as a statement**, checked by tests and proof but not in production. Recommendation: yes. A wrapper can
-   be added later as an opt-in without changing the statement.
-3. **`old` refused outside the subset**, where it would see the parameter's final value. Recommendation: yes, for now.
+2. **`ensures` as a statement**, checked by tests and proof but not in production. Recommendation: yes; the three
+   consults of 2026-11-23 on postcondition checks (body) side with proof and testing, and none advocates a check on
+   every call. A wrapper can be added later as an opt-in without changing the statement.
+3. **Entry values.** Was: refuse `old` outside the subset. The consults found the sources name entry values with
+   parameters that are never assigned. Recommendation now: drop `old`; a parameter may not be assigned, so in `ensures`
+   it means its value on entry, inside the subset and out. This reopens `old` in row 1, which Lars accepted.
 4. **esbuild users**: annotate the declarations only, and document the call-site annotation for esbuild.
    Recommendation: yes; a `lint` fixer that adds it can come later.
 
@@ -136,6 +139,30 @@ annotations wherever they run.
 **The spec already follows this proposal.** Its table and its `contracts` section check `requires` and the loop
 calls at run time, and `ensures` in tests and by proof, under a "Waiting for Lars" note. If Lars rejects the proposal,
 those lines change back.
+
+**Consults on postcondition checks (2026-11-23).** Lars asked of the statement form: "What would be aligned with the
+oracle? Does this affect Q3?" One consult each went to the EWD manuscripts, _A Discipline of Programming_ and _The
+Science of Programming_. No source discusses executable assertions in a delivered program, so what follows is what each
+says nearby; the step to this design is Claude's inference.
+
+- Proof and testing, not per-call checks. Testing shows errors but not their absence, and proof grows with the program
+  (EWD340, EWD361, EWD372; _A Discipline of Programming_ Ch.27; _The Science of Programming_ Ch.13). A program ships
+  with its specification and its argument (EWD1060). Running one state proves nothing general (EWD372), so a check on
+  every call cannot replace the proof. _The Science of Programming_ keeps testing to raise confidence (Ch.13). Its
+  opening story shows production checks as a view its characters outgrow; it never rules on keeping them.
+- The one run-time check _A Discipline of Programming_ requires belongs to the implementation: a machine that runs out
+  of capacity must refuse recognisably (Ch.26). The boundary check and `bigint`'s `RangeError` play that part here.
+- Cheap robustness comes from guards, not added checks: the weakest guard that works, so an overshoot does not end in a
+  wrong state (EWD413; _A Discipline of Programming_ Ch.8; _The Science of Programming_ Ch.14 frames the same aim as
+  strong guards). A diagnostic beats a wrong answer (EWD667).
+- Entry values. All three name them with values that are never assigned: "temporary constants" (EWD413; _A Discipline
+  of Programming_ Ch.8), capital-letter inputs copied into working variables (EWD418, EWD472), and extra identifiers fixed
+  in the precondition (_The Science of Programming_ Ch.6). _The Science of Programming_ Ch.12 lets a postcondition name a
+  value parameter when it is never assigned. None has an `old` operator.
+
+From this Claude infers: the statement form fits the sources; and `old` is not needed if parameters are never
+assigned, which removes the question of what `old` sees outside the subset. A function that needs a changing value
+copies the parameter into a `let`, as the sources' examples do.
 
 The names go into the `contracts` package's own glossary when it lands, not the workspace's `GLOSSARY.md`, which
 defines the workspace's words only.
