@@ -33,7 +33,9 @@ Writing comes first. Researching first produces answers to questions nobody show
    choice between stated options, not a request for more evidence. A row with options and a recommendation is finished
    even if a further option might exist; more asking past that point makes the ticket longer, not the decision easier.
 4. **Fold the answers into the brief.** Rows the oracle settled move to section 2 with their citation; the body keeps
-   every analysis block. Done when no row in section 6 is answered by anything in the body. If section 6 is now empty,
+   every analysis block. Done when no row in section 6 is answered by anything in the body, and the brief says whether
+   the store falls short ([`references/synthesis-pass.md`](references/synthesis-pass.md), When the store falls short).
+   If section 6 is now empty,
    the sources settled the ticket: resolve it as `references/issue-tracker.md` (Resolve) says, and stop here.
 5. **Flush the cache, then grill.** Done when every claim repaired since the last gate, or since the brief was written,
    has a line in `## Errata`, in both directions: a claim repaired in the brief is repaired in the body, and a claim the

@@ -62,3 +62,15 @@ Step 3's done criterion in `SKILL.md` governs. Two rows look unfinished and are 
 - A row no entry answers. Say so, name the entries asked and the names searched, and hand it to Lars as a coinage or
   a ruling. A negative is only as good as its search.
 - A row blocked on another ticket. That is a `Blocked by:` edge, the only place the frontier can see it.
+
+## When the store falls short
+
+Lars, 2026-11-23: "For each ticket, consider whether additional oracle store entries should be curated, depending on
+the answers and confidence from the oracle based on the existing store entries".
+
+Once the answers are routed, judge each row the sources were asked about. The store falls short of a row when no entry
+answers it, when the answer rests mostly on the oracle's or Claude's inference, or when the gates report low confidence
+or a source declining. For each such row, name a work that would answer it, why, and whether the `oracle-curator` can
+fetch it or Lars must supply a copy. Write the verdict into the brief's section 6 as a row (curate, with the works, or
+proceed on the current store); when the store suffices, say so in one line of section 2. Curation itself waits for
+Lars's answer, as on ticket 20, "The shape of contract calls".
