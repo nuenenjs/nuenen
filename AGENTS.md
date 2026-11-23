@@ -31,15 +31,19 @@ Everything below applies that rule. When a situation is not covered here, decide
 Every entry in the store is **sealed**: you may not open its text. Reach it only through the oracle agents. A source
 gets a row here in the same change that admits it.
 
-| Entry                                                                                                    | Path                                                                  | Tier   |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------ |
-| Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                | `.oracle/dijkstra-notes-on-structured-programming/`                   | Sealed |
-| C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                          | `.oracle/hoare-notes-on-data-structuring/`                            | Sealed |
-| Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972) | `.oracle/dahl-hoare-hierarchical-program-structures/`                 | Sealed |
-| Edsger W. Dijkstra, manuscripts EWD340 to EWD1300 (1972 to 2000), a collection of 18                     | `.oracle/dijkstra-ewd-manuscripts/`                                   | Sealed |
-| Edsger W. Dijkstra, _A Discipline of Programming_ (1976)                                                 | `.oracle/dijkstra-a-discipline-of-programming/`                       | Sealed |
-| Edsger W. Dijkstra and Carel S. Scholten, _Predicate Calculus and Program Semantics_ (1990)              | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/` | Sealed |
-| David Gries, _The Science of Programming_ (1981)                                                         | `.oracle/gries-the-science-of-programming/`                           | Sealed |
+| Entry                                                                                                    | Path                                                                   | Tier   |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
+| Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                | `.oracle/dijkstra-notes-on-structured-programming/`                    | Sealed |
+| C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                          | `.oracle/hoare-notes-on-data-structuring/`                             | Sealed |
+| Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972) | `.oracle/dahl-hoare-hierarchical-program-structures/`                  | Sealed |
+| Edsger W. Dijkstra, manuscripts EWD340 to EWD1300 (1972 to 2000), a collection of 18                     | `.oracle/dijkstra-ewd-manuscripts/`                                    | Sealed |
+| Edsger W. Dijkstra, _A Discipline of Programming_ (1976)                                                 | `.oracle/dijkstra-a-discipline-of-programming/`                        | Sealed |
+| Edsger W. Dijkstra and Carel S. Scholten, _Predicate Calculus and Program Semantics_ (1990)              | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Sealed |
+| David Gries, _The Science of Programming_ (1981)                                                         | `.oracle/gries-the-science-of-programming/`                            | Sealed |
+| C. A. R. Hoare, _Hints on Programming Language Design_ (1973)                                            | `.oracle/hoare-hints-on-programming-language-design/`                  | Sealed |
+| C. A. R. Hoare, _The Emperor's Old Clothes_ (1981)                                                       | `.oracle/hoare-the-emperors-old-clothes/`                              | Sealed |
+| Bertrand Meyer, _Applying "Design by Contract"_ (1992)                                                   | `.oracle/meyer-applying-design-by-contract/`                           | Sealed |
+| David S. Rosenblum, _A Practical Approach to Programming With Assertions_ (1995)                         | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/` | Sealed |
 
 ### What you need, and the permitted route
 

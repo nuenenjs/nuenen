@@ -59,6 +59,14 @@ export const permittedPhrases: readonly string[] = [
   'Predicate Calculus and Program Semantics',
   'Carel S. Scholten',
   'C. S. Scholten',
+  'Hints on Programming Language Design',
+  "The Emperor's Old Clothes",
+  'Applying "Design by Contract"',
+  'Design by Contract',
+  'A Practical Approach to Programming With Assertions',
+  'Bertrand Meyer',
+  'David S. Rosenblum',
+  'David Rosenblum',
 ];
 
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.

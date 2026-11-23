@@ -2,15 +2,19 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry                                                         | Holds                                                                                           | Index                                                                         |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `dijkstra-notes-on-structured-programming/`                   | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`                   |
-| `hoare-notes-on-data-structuring/`                            | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`                            |
-| `dahl-hoare-hierarchical-program-structures/`                 | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                 |
-| `dijkstra-ewd-manuscripts/`                                   | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                                   |
-| `dijkstra-a-discipline-of-programming/`                       | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`                       |
-| `dijkstra-scholten-predicate-calculus-and-program-semantics/` | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`           | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md` |
-| `gries-the-science-of-programming/`                           | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`                           |
+| Entry                                                          | Holds                                                                                           | Index                                                                          |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
+| `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
+| `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
+| `dijkstra-ewd-manuscripts/`                                    | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
+| `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
+| `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`           | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
+| `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`                            |
+| `hoare-hints-on-programming-language-design/`                  | Hoare's keynote (1973), one Markdown file                                                       | `.oracle/hoare-hints-on-programming-language-design/index.md`                  |
+| `hoare-the-emperors-old-clothes/`                              | Hoare's Turing Award lecture (1980, printed 1981), one Markdown file                            | `.oracle/hoare-the-emperors-old-clothes/index.md`                              |
+| `meyer-applying-design-by-contract/`                           | Meyer's IEEE Computer article (1992), one Markdown file                                         | `.oracle/meyer-applying-design-by-contract/index.md`                           |
+| `rosenblum-practical-approach-to-programming-with-assertions/` | Rosenblum's IEEE TSE article (1995), one Markdown file                                          | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md` |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -157,3 +161,16 @@ preface, contents, chapters 1 to 12 and the index, and no figures. The prose is 
 lost their layout, and square brackets and some symbols are misread, so the proofs are rough. The curator copied it,
 checked it with `diff -r`, file counts and byte totals, wrote its `index.md` and `README.md` line, and deleted the
 intake folder. store-check: all seven entries consistent.
+
+### 2026-11-23: four works on run-time checking
+
+Lars, 2026-11-23: "Curation: I want additional source(s) curated", after the consults for ticket 20, "The shape of
+contract calls" found no entry that discusses checking assertions in a delivered program. The curator searched the
+web for works from 1965 to 2000 on both sides and fetched four, each as the PDF's text layer converted by
+markdown.new, one file per work with a header and page markers, not proofread: Hoare's _Hints on Programming Language
+Design_ (1973, 29 pages, from cs.princeton.edu), Hoare's _The Emperor's Old Clothes_ (1981, 13 pages, from
+cs.princeton.edu), Meyer's _Applying "Design by Contract"_ (1992, 12 pages, from kth.se) and Rosenblum's _A Practical
+Approach to Programming With Assertions_ (1995, 13 pages, from cs.toronto.edu). All four copies are hosted by
+universities, not by the publishers (ACM and IEEE). store-check: all 11 entries consistent. Not acquired: Randell
+(1975) on recovery blocks, a scan with no text layer; a mid-1980s paper on an annotation language for Ada, with no free
+copy; Meyer's book on object-oriented software construction, which is paid.
