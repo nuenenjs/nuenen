@@ -107,6 +107,8 @@ method rests on an oracle answer. Proposed by Claude on 2026-11-22; Lars confirm
   testing are chosen.
 - How the packages are published and documented: `ATTRIBUTION.md`, README claims checked by `oracle-reviewer`, and
   versioning.
+- Recursive procedures in the statement set, with their own invariance theorem (EWD372 treats a loop as one), and
+  unbounded nondeterminacy (deferred to EWD830, which is not in the store).
 - Whether derivations themselves become artifacts (a derivation ledger, a teaching tool), after the core
   representation is chosen.
 
