@@ -9,7 +9,7 @@ Blocked by:
 
 ## Decision brief
 
-Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles nothing
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-24. It adds no finding and settles nothing
 that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
 correction here names the body claim it retires. Both directions are listed under `## Errata`.
 
@@ -22,7 +22,7 @@ correction here names the body claim it retires. Both directions are listed unde
    catching errors before the run (per the oracle). Whether a run-time check stays as well is row 4.
 3. No array parameter becomes mutable, so ticket 20's unassignable parameters stand and name the entry value, as
    Gries Ch.12 and Dijkstra Ch.8 name entry values with quantities the program never assigns (per the oracle).
-4. Aliasing is refused: a store goes only into a fresh local array, and `lower` keeps refusing `let c = b`. Hoare §8
+4. Aliasing is refused: a store goes only into a fresh local array, and `lower` keeps refusing `let c = b`. _Hints_ §8
    and §10 want variables disjoint (per the oracle); the spike refuted the aliased case and proved it with a
    distinctness premise.
 5. A loop obligation may assume only precondition facts about names the body never assigns (spike, measured: without
@@ -34,9 +34,9 @@ Ways to make the local array that a function changes and returns:
 
 | Form                                                                                            | Sources                                                                                                                                                                                                                                                                                               | Prior art                                      | Cost                                                                                             |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Spread copy `[...a]`, `new BigInt64Array(a)`                                                    | Withheld by Dijkstra Ch.11: a copy priced like its size, written as if it were cheap                                                                                                                                                                                                                  | LemmaScript copies freely                      | One pass                                                                                         |
-| Empty, grown by `push`; zero-filled `BigInt64Array`                                             | Empty start follows Dijkstra Ch.11; the zero fill is Claude's extension, its cost hidden                                                                                                                                                                                                              | Not surveyed                                   | One pass                                                                                         |
-| No local array; mutate parameters                                                               | Hoare §6 favours in place for large data, §8 and §10 value disjointness; Gries Ch.12                                                                                                                                                                                                                  | Theorem, SPARK, Dafny, ACSL                    | No copy                                                                                          |
+| Spread copy `[...a]`, `new BigInt64Array(a)`                                                    | Withheld by Dijkstra Ch.11: a copy priced like its size, written as if it were cheap. Hoare's _Notes on Data Structuring_ makes every assignment a copy in concept (§2.2) but wants hidden whole-value costs removed from concrete programs (§1.4, §6.1)                                              | LemmaScript copies freely                      | One pass                                                                                         |
+| Empty, grown by `push`; zero-filled `BigInt64Array`                                             | Empty start follows Dijkstra Ch.11 and Hoare's sequences (_Data Structuring_ §8.1). Zero start: Hoare's constant array (§6.1, §11.1) and SIMULA's zeroed locals (Dahl and Hoare §3.1); _Notes on Structured Programming_ §13 replaces a full clear with a count, and the rest undefined               | Not surveyed                                   | One pass                                                                                         |
+| No local array; mutate parameters                                                               | _Hints_ §6 favours in place for large data, §8 and §10 value disjointness; Gries Ch.12                                                                                                                                                                                                                | Theorem, SPARK, Dafny, ACSL                    | No copy                                                                                          |
 | Value-style store `b = b.with(Number(i), v)`, or a first store `a.with(...)` from the parameter | Same meaning as the element change in both books; Dijkstra Ch.11 withholds it as a computed whole-array assignment and prices the element change like a primitive (that it runs in place is the oracle's inference); Gries Ch.5 writes the element form in programs and says no fresh array is needed | LemmaScript rewrites `arr[i] = v` to this form | One pass per store: a fill of 1,000 runs at 0.020 (plain) and 0.005 (typed) of the in-place rate |
 
 The third row reopens ticket 20 and is not offered now. The fourth row's solver cost equals the in-place store's: its
@@ -44,13 +44,22 @@ obligations are the same SMT text (measured).
 
 ### What each source gives
 
-| Source                                          | Position                                                                                                                                                                               | Gated               |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| _The Science of Programming_                    | Range in the wp (Ch.9); entry values by never-used names; disjointness as a rule hypothesis; `with` is its meaning of element assignment, programs write the element form (Ch.5, Ch.9) | Yes: pass (round 3) |
-| _Hints on Programming Language Design_          | Catch before the run, check cheaply otherwise; disjoint variables; in place for large data                                                                                             | Yes: pass (round 4) |
-| _A Discipline of Programming_                   | Arrays as values; no array-to-array copy, so no `with` form; the element change costs like a primitive; grow and shrink at the ends as base operations                                 | Yes: pass (round 5) |
-| Spike, `.scratch/spikes/32-element-assignment/` | Solver cost, proved versus checked ranges, aliasing, push, pop and slice; run-time cost of `with`, of the checks and of copying                                                        | No                  |
-| Prior art (eight tools)                         | Copy-as-value (LemmaScript) or in place with `old` and an aliasing rule (the rest)                                                                                                     | No                  |
+| Source                                          | Position                                                                                                                                                                                                               | Gated               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| _The Science of Programming_                    | Range in the wp (Ch.9); entry values by never-used names; disjointness as a rule hypothesis; `with` is its meaning of element assignment, programs write the element form (Ch.5, Ch.9)                                 | Yes: pass (round 3) |
+| _Hints on Programming Language Design_          | Catch before the run, check cheaply otherwise; disjoint variables; in place for large data                                                                                                                             | Yes: pass (round 4) |
+| _A Discipline of Programming_                   | Arrays as values; no array-to-array copy, so no `with` form; the element change costs like a primitive; grow and shrink at the ends as base operations                                                                 | Yes: pass (round 5) |
+| _The Emperor's Old Clothes_                     | Every subscript checked on every use, kept in production; admitting a feature not yet understood is irreversible                                                                                                       | Yes: pass (round 2) |
+| _Notes on Data Structuring_                     | Copy in concept, hidden costs removed in concrete code; constant arrays; element store abbreviates the value update; growth belongs to sequences; no slices; compile-time checks preferred, run-time ones often needed | Yes: pass (round 2) |
+| _Hierarchical Program Structures_               | Fixed local arrays, zeroed by the language and changed in place; no array returned, structured results as references; static checks first                                                                              | Yes: pass (round 2) |
+| _Notes on Structured Programming_               | Fixed capacity plus a count, not a cleared whole array; push and pop emulated by the count; machine limits stated as assumptions of the proof                                                                          | Yes: pass (round 2) |
+| _Predicate Calculus and Program Semantics_      | No arrays; the mechanism belongs to the implementor; an imitation of the unbounded machine must announce its failures                                                                                                  | Yes: pass (round 2) |
+| EWD manuscripts                                 | No array variables; overflow as abort; visible failure preferred; entry values as never-assigned constants                                                                                                             | Yes: pass (round 2) |
+| Meyer, _Applying "Design by Contract"_ (1992)   | No arrays; a trusted library may drop postcondition monitoring, preconditions kept; a condition belongs in the precondition or the body, never both                                                                    | Yes: pass (round 2) |
+| Rosenblum (1995)                                | Returns an array with postconditions; range constraints on indices; overhead reported negligible; an entry value of a pointer needs a copy of the contents                                                             | Yes: pass (round 2) |
+| Morgan, _Programming from Specifications_       | Element store defined as the whole-value update; value parameters are local copies; growth refined onto a fixed array plus a count; capacity as a precondition; a partial index only behind an assumption              | Yes: pass (round 2) |
+| Spike, `.scratch/spikes/32-element-assignment/` | Solver cost, proved versus checked ranges, aliasing, push, pop and slice; run-time cost of `with`, of the checks and of copying                                                                                        | No                  |
+| Prior art (eight tools)                         | Copy-as-value (LemmaScript) or in place with `old` and an aliasing rule (the rest)                                                                                                                                     | No                  |
 
 ### What only Lars can decide
 
@@ -67,13 +76,34 @@ obligations are the same SMT text (measured).
      oracle). Measured: each `with` copies the array, so a fill loop is quadratic: 0.75 (plain) and 0.18 (typed) of
      the in-place rate at 10 elements, 0.020 and 0.005 at 1,000, and about 8 s and 21 s for a whole fill of 100,000
      (from the per-store rate, inferred). `with` also wraps a `BigInt64Array` element silently (measured).
-   - Recommendation: (b). Its empty start follows Dijkstra Ch.11.
-     The zero-filled typed array is Claude's extension and hides a cost in its length, as the copy does; it is offered
-     because a `BigInt64Array` cannot grow. (a) departs from Ch.11, for a shorter program, and would be declared as this
-     project's choice.
+   - Second round (per the oracle): Hoare's _Notes on Data Structuring_ defines the element store as shorthand for
+     assigning the whole updated value (§6.1, §12.4), the meaning (d) writes out, and treats every assignment as a copy
+     in concept, whose cost a better representation can sometimes reduce or the concrete program can remove (§2.2); it
+     also wants a compiled program's costs visible and expensive whole-value operations removed (§1.4, §6.1), which
+     leans toward Ch.11 rather than toward (a). It starts arrays from a constant
+     with every element one value (§6.1) and a count array at zero (§11.1); SIMULA zeroes every declared local
+     (_Hierarchical Program Structures_ §3.1). _Notes on Structured Programming_ §13 goes the other way: its better
+     representation of a fixed array replaces a full clear with a count that marks the defined prefix, leaving the rest
+     undefined; its objection to the first version is chiefly the needless work of printing the blanks.
+     _Predicate Calculus and Program Semantics_ leaves the mechanism to the implementor (Ch.10; that this makes (b) and
+     (d) two implementations of one transformer is the oracle's inference). Morgan defines the element store as
+     shorthand for the whole-value update (Ch.10 §10.6), starts a local with an arbitrary value (Ch.6 §6.3.1), and
+     makes a value parameter a fresh local copy the body may change (Ch.11 §11.2, §11.4; that this is (a) for an array is the
+     oracle's inference, since every example is a scalar).
+   - Recommendation: (b). Its empty start follows Dijkstra Ch.11 and Hoare's sequences (_Data Structuring_ §8.1). The
+     zero-filled typed array now has sources (_Data Structuring_ §6.1 and §11.1, Dahl and Hoare §3.1) but hides a cost in its length, as the copy does,
+     and reading _Notes on Structured Programming_ §13's count as weighing against it is Claude's inference; it is offered because a `BigInt64Array`
+     cannot grow. (a) departs from Ch.11 for a shorter program, and no entry argues for it: Hoare's copy in concept
+     (§2.2) is about meaning, and his cost rules (§1.4, §6.1) agree with Ch.11 (Claude's reading of the oracle).
 2. **The array return type.** Options: (a) a function may return `bigint[]` or `BigInt64Array`, with `ensures` over
    the result; (b) no array returns, so a changed local array serves only a `bigint` result. Recommendation: (a);
-   without it, element assignment cannot express fill, reverse or partition.
+   without it, element assignment cannot express fill, reverse or partition. Second round (per the oracle): Rosenblum's
+   sort example returns an array with postconditions over it (§II-A); Hoare's functions return trees and sets freely
+   (_Data Structuring_ §9, §11.1); EWD550 hands back a grown ghost string with postconditions. Against the plain
+   return: no procedure of Dahl and Hoare's returns an array, and structured results come back as references (§3); and _Notes on Structured Programming_ states whole-array
+   conditions over a changed state, and none of its composed routines returns an array (§9, §13, §17; that this fits an output parameter
+   better is the oracle's reading). _Predicate Calculus and Program Semantics_ has no return values; a run's output is read from its final state
+   (Ch.7).
 3. **The order of the array operations.** Options: (a) element assignment, then `push` and `pop`, then slicing, as the
    question proposed; (b) element assignment with `push` and `pop` together, slicing refused; (c) element assignment
    alone, the rest later. Recommendation: (b): under row 1 (b) the local array is built with `push`, Dijkstra Ch.11
@@ -81,18 +111,48 @@ obligations are the same SMT text (measured).
    a value (Gries's sequences, a separate type, can drop a prefix). Under row 1 (d) the order would not change:
    `with` stores need no `push` to start a local, but slicing stays out for the same reason, and the other
    copy-returning methods both array forms have (`toReversed`, `toSorted`; `toSpliced` on `Array` only, measured)
-   are hidden copies of the same kind.
+   are hidden copies of the same kind. Second round (per the oracle): Hoare gives arrays no `push`, `pop` or slice;
+   growth is a sequence operation, append at the end, and concatenation is very inefficient (_Data Structuring_ §8,
+   §8.1, §1.4); the order element assignment, then the end operations, then slices last or never is the oracle's
+   inference from it. _Notes on Structured Programming_ builds `push` and `pop` from a count and a store (§9, §16,
+   §17) and reverses by walking backwards instead of copying (§16); Dahl and Hoare permute and rotate right by swaps in place, leaving reversal as an exercise (§4.2);
+   EWD413 changes a row only by swapping two elements. _The Emperor's Old Clothes_ treats admitting a feature before
+   it is understood as a step that cannot be undone, while omitting one can be repaired. None of these offers a slice
+   in programs. Morgan has a subsegment, take, drop, reverse and a sorted conversion as terms of specifications (Ch.9
+   §9.3, Ex.14.6), leaves whether a term is code to the compiler (Appendix B, answer 17.22), and refines take, drop and
+   concatenation out of a finished program while keeping front, all but the last element (Ch.17 §17.7.2).
 4. **A run-time refusal on every store, besides the proof.** Options: (a) proof only, no check emitted, as the spike
    measured; (b) proof plus a check on every store that throws on an index or element out of range; (c) the check
    alone. For the `BigInt64Array` element range, a capacity limit, _A Discipline of Programming_ Ch.26 holds an
    explicit refusal by the machine essential and treats relying on a capacity proof over a machine that does not check
-   as a burden that makes it unfit (per the oracle). For the index, Ch.26 does not speak (Ch.11 treats a store outside
-   the domain as an abort, a failed precondition); the check there is Claude's extension, in line with _Hints_ §3.2,
-   which keeps checks in production (per the oracle). An in-place store refuses neither (measured); `with` refuses the
+   as a burden that makes it unfit (per the oracle). _Predicate Calculus and Program Semantics_ Ch.7 says the same of
+   overflow: imitating the unbounded machine is acceptable only if the implementation announces when it fails, and a
+   check that almost never fires belongs in the machine so that nobody is pressed to drop it. For the index, Ch.26
+   does not speak (Ch.11 treats a store outside the domain as an abort, a failed precondition), but _The Emperor's Old
+   Clothes_ does: Hoare's ALGOL compiler checked every subscript against both bounds on every use, and its customers,
+   asked whether they wanted the checks off in production, declined (per the oracle). Hoare's _Notes on Data
+   Structuring_ §1.3 prefers errors made impossible or caught by the compiler, and calls run-time subscript checks
+   often necessary though costlier; Rosenblum reports a self-checking
+   build 3.7% larger with no speed difference noticed (§IV) and calls the overhead negligible (§V), which Claude reads
+   as cheap enough to keep; EWD372 illustrates its monotonicity theorem with an overflow that aborts, and EWD413 keeps
+   the weakest guard in a program shown correct so that a later error fails visibly (that both lean toward the check
+   is Claude's inference). Against: Meyer lets a library trusted after
+   release drop its postcondition monitoring while its preconditions stay checked, and rejects testing one condition both as a
+   precondition and in the body (the oracle's inference: a proved range check is redundant); Dahl and Hoare check
+   references statically first and trap at run time only what cannot be checked statically (§3); their checks concern
+   references, not subscripts, and reading them as leaning against a store check is Claude's inference. In answers
+   17.24 and 17.29 Morgan writes capacity limits as preconditions or assumptions, not run-time refusals, and Ex.9.16
+   lets a compiler either emit code that never fails or prove an index defined; the chapters read are silent on
+   checking beside a proof. _Notes on Structured
+   Programming_ §6 states the machine's limits as assumptions the proof relies on, which bears on the proof, not the
+   check. An in-place store refuses neither (measured); `with` refuses the
    index but wraps the element (measured), so under row 1 (d) only the element check is emitted. Measured cost of the
    check on an in-place fill: 0.69 to 0.75 of the unchecked rate on `bigint[]` (index check) and 0.55 to 0.65 on
    `BigInt64Array` (index and element), about 5 to 7 ns a store at 1,000 elements. Recommendation: (b). The proof
-   reports the bug before the run; the check is the refusal.
+   reports the bug before the run; the check is the refusal. No source argues against it in so many words: Meyer and Dahl and Hoare lean against it only by inference (the
+   oracle's for Meyer, Claude's for Dahl and Hoare), and the
+   sources that speak to production checks (Hoare in _Hints_ §3.2 and _The Emperor's Old Clothes_, Dijkstra Ch.26, Dijkstra and Scholten Ch.7) outweigh
+   it.
 
 Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there needs `push`.
 
@@ -134,6 +194,14 @@ Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there ne
 - Zero-filled `BigInt64Array` (brief, "turns on" table and row 1; verdict item 3; body, the form): no longer credited
   to Ch.11; declared Claude's extension with a hidden cost. Commit: pending, as above.
 
+- Zero-filled `BigInt64Array` (brief, "turns on" table and row 1; verdict item 3; body, the form): "Claude's
+  extension" retired; sourced to Hoare's _Notes on Data Structuring_ §6.1 and §11.1 and _Hierarchical Program
+  Structures_ §3.1, with _Notes on Structured Programming_ §13's count against it by Claude's inference. Commit: pending, the second-round commit.
+- The index check (brief row 4; verdict item 2; body, part 2 and the bearing paragraph): "Claude's extension" retired;
+  sourced to _The Emperor's Old Clothes_. Commit: pending, as above.
+- The spread copy (brief, "turns on" table and row 1): Hoare's _Notes on Data Structuring_ recorded: a copy in
+  concept (§2.2), with cost rules that agree with Dijkstra Ch.11 (§1.4, §6.1). Commit: pending, as above.
+
 ## Question
 
 Step 5 of [the spec](../spec.md) admits read-only arrays (`readonly bigint[]` and `BigInt64Array`). Ticket 18, "Arrays
@@ -167,13 +235,13 @@ wayfinder tickets: OK. Claimd and resolve them now one-by-one if possible."
    element range of a `BigInt64Array` store as an obligation too. A run-time check bought nothing for the proof of the
    index in the three programs, and JavaScript gives no check for free (measured). The oracle adds a run-time refusal
    on top: _A Discipline of Programming_ Ch.26 favours a machine that checks its capacity (the element range), and
-   _Hints_ §3.2 keeps checks in production, so the recommendation is proof plus a check on every store; the index check
-   is Claude's extension of the same reading (brief row 4).
+   _Hints_ §3.2 keeps checks in production, so the recommendation is proof plus a check on every store; for the index,
+   _The Emperor's Old Clothes_ keeps subscript checks in production (brief row 4).
 3. No array parameter becomes mutable. Element assignment applies only to a local array that the function makes and
    then returns. A fresh local array cannot alias anything, and the parameter keeps naming the entry value, as ticket
    20 needs (measured on the programs; the design reading is Claude's). The oracle changes how the local array is made:
    _A Discipline of Programming_ Ch.11 withholds copying one array into another, so the recommended local array starts
-   empty and grows with `push` (or starts as a zero-filled `BigInt64Array`, Claude's extension), not as a spread copy
+   empty and grows with `push` (or starts as a zero-filled `BigInt64Array`, as the constant arrays of Hoare's _Notes on Data Structuring_ do), not as a spread copy
    `[...a]` (see "The form this recommends").
 4. Mutable parameters with a distinctness precondition are affordable for the solver later (measured). They need an
    entry-value name, which ticket 20 dropped, and a disjointness check at the boundary. That makes them a decision of
@@ -281,9 +349,9 @@ proved 7 of 7, although JavaScript turns `[1, 2, 3]` into `[3, 2, 3]` where the 
     must refuse explicitly rather than carry on with a wrong result, and a machine that does not check, relying on a
     separate proof that the computation fits, is the burdensome route the chapter calls unfit (per the oracle's gate
     of this ticket). JavaScript wraps silently there (measured above). Ch.26 concerns capacity, not an index outside
-    the domain, which Ch.11 treats as an abort; checking the index too is Claude's extension, in line with _Hints_
-    §3.2, which keeps checks in production rather than removing them once a program is believed correct (per the
-    oracle).
+    the domain, which Ch.11 treats as an abort. The index check follows _The Emperor's Old Clothes_, which keeps every
+    subscript checked in production, and _Hints_ §3.2, which keeps checks in production rather than removing them once
+    a program is believed correct (per the oracle).
   - The measurement alone pointed to the proof without a check; the check is added because the sources take priority.
     Its cost is measured in part 5: a fill runs at 0.69 to 0.75 of the unchecked rate on `bigint[]` and 0.55 to 0.65
     on `BigInt64Array`. Lars decides it as brief row 4.
@@ -314,7 +382,8 @@ The entry value of `a` is a ghost `a0`.
 - A function may store into a local array that it makes and returns. The parameter stays read only and names the entry
   value, so `ensures` relates the result to the parameter with no `old`, as all programs above do.
 - The local array starts empty, `const b: bigint[] = []`, and grows with `b.push(e)`, or it starts as a zero-filled
-  `new BigInt64Array(Number(n))`. The zero fill is Claude's extension, offered because a typed array cannot grow; like
+  `new BigInt64Array(Number(n))`. The zero fill follows the constant arrays of Hoare's _Notes on Data Structuring_ and SIMULA's zeroed locals (second
+  round, below), and is offered because a typed array cannot grow; like
   the spread copy, it hides work in proportion to its length behind a short expression, which Ch.11's rule of listed
   constants is meant to keep visible (per the oracle's gate). Then it changes by `b[Number(i)] = e`. A function that needs the parameter's elements first
   pushes them in a loop, which the push program above proved at 94 ms (measured).
@@ -491,10 +560,156 @@ assignment):
   Ch.9; the oracle's inference). This differs from Dijkstra Ch.11, which withholds it.
 
 How the consults bear on the answer (Claude's reading): the stored range as an obligation follows Gries Ch.9 and
-Hoare §2; the entry value named by the never-assigned parameter follows Gries Ch.12 and Dijkstra Ch.8; refusing
-aliasing follows Hoare §8 and §10; the run-time check on the element range follows Dijkstra Ch.26 and Hoare §3.2, and on the index Hoare §3.2 alone; distinctness would be a hypothesis of the rule as in Gries Ch.12; building the
+_Hints_ §2; the entry value named by the never-assigned parameter follows Gries Ch.12 and Dijkstra Ch.8; refusing
+aliasing follows _Hints_ §8 and §10; the run-time check on the element range follows Dijkstra Ch.26 and _Hints_ §3.2, and on the index _Hints_ §3.2 and (second round) _The Emperor's Old Clothes_; distinctness would be a hypothesis of the rule as in Gries Ch.12; building the
 local array from empty, and refusing the spread copy, slicing and the value-style `with` store, follows Dijkstra Ch.11,
 where Gries Ch.5 and Ch.9 would allow a whole-array assignment and so does not settle it alone.
+
+### Second round, per question (2026-11-24)
+
+Nine more entries, each asked the same four questions plus aliasing and entry values, recorded in Claude's words.
+Each read its entry in full, except _Predicate Calculus and Program Semantics_ (Ch.5 and Ch.8 not opened; its index
+lists nothing on arrays there) and Morgan (the chapters on types, entry values, sequences, arrays, procedures,
+sorting, data refinement and wp read in full; Ch.1 to 5, 7, 13, 16, 18, 20 and 22 not opened).
+
+_The Emperor's Old Clothes_ (confidence 90):
+
+- Row 4: Hoare's ALGOL compiler checked every subscript against both bounds on every use; asked later whether they
+  wanted the checks off in production, its customers declined, knowing subscript errors happen in production. Hoare
+  likens dropping such checks to skipping safety measures other engineering would forbid. The only reason given for
+  dropping them is efficiency on production runs, without figures (stated). Element ranges: not covered.
+- Row 3: admitting a feature before it is understood cannot be undone, whereas an omission can be repaired later
+  (stated; that this argues for a small first set is the oracle's inference). Rows 1 and 2, aliasing and entry values: not covered.
+
+_Notes on Data Structuring_ (confidence 85):
+
+- Row 1: every assignment is a full copy in concept, whose cost a better representation can sometimes reduce or the
+  concrete program can remove (§2.2); a compiled program's costs should be visible and expensive whole-value operations
+  removed (§1.4, §6.1); shared copies are
+  never updated part by part (§2.3). An array is a finite mapping over a fixed domain whose storage the declaration
+  fixes (§4, §6, §8). A constant constructor gives an array with every element one value (§6.1), and a count array
+  starts at zero (§11.1). The element store is defined as shorthand for assigning the whole updated value (§6.1,
+  §12.4), so in place and value style differ only in cost (the oracle's inference).
+- Row 2: functions return trees, expressions and sets freely (§9, §9.2, §11.1); there is no pre and post notation.
+- Row 3: arrays have a constructor, element update, subscript and element-wise operations, and no `push`, `pop` or
+  slice. Growth belongs to sequences: empty and append build them, taking from the back acts as a pop, and
+  concatenation is very inefficient (§8.1, §12.6, §1.4). The order element assignment, then the end operations, then
+  slices last or never is the oracle's inference.
+- Row 4: an error can be made impossible, caught at compile time or caught at run time, with a subscript out of range
+  as the run-time example; run-time checks are often necessary but cost more, and good design checks most subscripts
+  for free (§1.3). Converting into a subrange includes a range check (§3.2); overflowing a fixed area stops the
+  program (§8.2.1).
+- Aliasing: sharing is only an economy, and no part held in common may be updated piecemeal (§9.1). Entry values: not
+  covered.
+
+_Hierarchical Program Structures_ (confidence 85):
+
+- Row 1: parameter-sized local arrays changed in place (§3.1, §4.2, §7.3); SIMULA sets every declared variable to a
+  neutral value, zero for numbers (§3.1). No growing arrays and no value-style stores. Arrays are not passed by value,
+  so a procedure works on the caller's array (§2.2).
+- Row 2: no procedure returns an array; functions return references (§3, §5.1, §5.2, §6.2), and an object holds the
+  array it updates (§4.2).
+- Row 3: arrays have subscript and element assignment only (§2.1); permutation and right rotation by swaps in place, reversal left as an exercise (§4.2); a
+  two-way list has insert at the end, insert before, remove, first, last and empty (§6.2).
+- Row 4: array range checks not covered. Reference checks were designed to run at compile time, to avoid the cost and
+  trouble of run-time errors, with only a few left to run time (§3, §6); misuse of the list class stops the program at
+  once (§6.2).
+- Aliasing: separate symbols for reference assignment and equality (§3); the list invariants hold only by a rule of
+  use (§6.2). Entry values: not covered.
+
+_Notes on Structured Programming_ (confidence 85):
+
+- Row 1: no array is copied; scalar inputs stay constant and working copies change (§5). Arrays have fixed bounds,
+  justified in advance, and fill in index order with a count (§9, §13, §16, §17). §13 replaces a full clear with a
+  count reset, leaving the rest undefined, objecting to the first version chiefly for printing needless blanks; a later note prefers the
+  form that keeps the index below the count at every store. Updates are in place.
+- Row 2: none of the routines it composes returns an array or other structured value (given primitives return scalars);
+  whole-array conditions are stated over a changed state (§9, §13, §17).
+- Row 3: element read and assignment only; `push` and `pop` are built from a count and a store (§9, §16, §17);
+  reversal walks the buffer backwards instead of copying (§16). No slices.
+- Row 4: run-time checks not covered. A proof meant to hold on a real machine states the operations' needed
+  properties as assumptions up front (§6); a hidden number-theory premise kept one lookup in range (§9).
+- Aliasing: not covered. Entry values: no notation; the inputs stay constants never assigned, and the result is stated
+  in terms of them (§5).
+
+_Predicate Calculus and Program Semantics_ (confidence 85):
+
+- No arrays, procedures or results: the statements are havoc, abort, skip, assignment to one simple variable, sequence
+  and IF (Ch.7), and DO (Ch.9). The theory ignores speed (Ch.7), and the implementor chooses the mechanism (Ch.10).
+- Row 4: the idealised machine is unbounded; a fixed-width machine imitating it is acceptable only if it nearly always
+  works and announces when it does not, and such a rarely firing check belongs in the machine so nobody is pressed to
+  drop it (Ch.7).
+- Row 3: the book argues against admitting only reversible assignments, since losing information is much of a
+  program's use (Ch.12).
+- Aliasing: distinct names are independent coordinates of the state space (Ch.1, Ch.6). Entry values: no notation; a
+  rigid logical variable fixes a value before the loop body (Ch.9), and the strongest postcondition names a prior
+  value with a fresh bound name (Ch.12).
+
+EWD manuscripts (all 18; confidence 85):
+
+- No manuscript treats arrays as program variables. EWD413 (c. 1974) changes a row only by swapping two elements with
+  both indices in range; EWD550 (1976) grows a ghost string from empty and hands it back with postconditions; EWD737
+  (1980) states a permutation with the count quantifier.
+- Row 4: EWD372 (1973) treats overflow as an abort and a larger capacity as a weaker transformer; EWD835 (1982) makes
+  evaluation outside an expression's domain a non-termination; EWD667 counts error messages over wrong answers as
+  progress. None rules on explicit run-time checks in a proved program, but EWD413 argues that a program already shown
+  correct should still use the weakest guard, so that a later error or change shows as visible non-termination rather
+  than a silently wrong result; reading that as leaning toward the check is Claude's inference. EWD372's abort is an
+  illustration of monotonicity, not a prescription.
+- Entry values: EWD413 fixes values through constants never assigned. Aliasing, copies, `push`, `pop` and slices: not
+  covered.
+
+Meyer, _Applying "Design by Contract"_ (1992; confidence 85):
+
+- No arrays. Eiffel gives every local a default value, zero for integers. Assertions are side-effect-free boolean
+  expressions with no quantifiers. Inserting into a bounded queue requires spare room; popping an empty stack is the
+  client's precondition.
+- Row 4: monitoring is chosen per class at five levels, preconditions only by default; a violation is always a bug;
+  monitoring serves mainly debugging; once a library is trusted its postcondition checks may go and its precondition
+  checks stay; a condition is either a precondition or tested in the body, never both. Production against
+  development builds and proved code: not covered.
+- Entry values: `old`, in postconditions only, shown on an integer. Aliasing: not covered.
+
+Rosenblum (1995; confidence 85):
+
+- Row 2: a sort returns an array with postconditions over it (§II-A).
+- Row 4: range constraints on numeric values and array indices (§III-A.6); a self-checking build 3.7% larger with no
+  noticeable speed difference (§IV); overhead negligible (§V); assertions may stay in production, after Meyer (§I).
+- Entry values: an entry value of a pointer captures only the pointer, so the contents need a copy at entry
+  (§III-A.5). Aliasing: one precondition that two pointers differ.
+
+Morgan, _Programming from Specifications_ (1994; confidence 80; a text extracted from PostScript, formulas flattened):
+
+- Sequences are the book's arrays, indexed from 0, with fixed-length sequence types (Ch.9 §9.3, Ch.10).
+- Row 1: `a[i] := E` is defined as shorthand for assigning `a` its value overridden at `i` (Ch.10 §10.6), with a
+  proviso bounding the index. A local starts with an arbitrary value of its type (Ch.6 §6.3.1, Ch.23 §23.3.4). A value
+  parameter is a fresh local initialised from the argument, which the body may change without effect outside (Ch.11
+  §11.2, §11.4). Growth appears by data refinement: a set or stack becomes a fixed-length sequence plus a count, adding
+  assumes the count is below capacity, stores at the count and raises it (Appendix B, answers 17.24 and 17.29). On cost,
+  §11.8 rates reference passing, which works in place and admits aliasing, as often cheaper than the kinds that copy in
+  and out.
+- Row 2: no function returns a value; results leave through result and value-result parameters copied out to distinct
+  plain variables (Ch.11 §11.4.1, §11.6). Postconditions over whole sequences are common (Ch.10, Ch.12, Ch.17).
+- Row 3: as in brief row 3. No order of admission.
+- Row 4: every expression terminates; a partial one becomes code only behind an assumption, which a compiler can
+  enforce (Ch.6 §6.7). An index read under abort semantics needs an assumption of its range, and the compiler may either
+  emit code that never fails or prove definedness (Ex.9.16); a failed assumption aborts (Ch.23). In answers 17.24
+  and 17.29, capacity limits are preconditions or assumptions, not run-time refusals. Fixed-width elements and run-time checks
+  beside a proof: not covered (the oracle's reading: a static obligation, with an aborting assumption where the
+  language needs one).
+- Aliasing: reference passing is renaming and is shown giving a wrong result with two formals bound to one variable;
+  value, result and value-result passing stay correct, and arguments for results may not repeat (Ch.11 §11.8,
+  §11.4.1). A simultaneous assignment rewritten as two sequential ones caused a real bug (Ch.19).
+- Entry values: a variable with subscript 0 names its starting value, grounded in a logical constant, with a special
+  form of the composition law (Ch.8); sorting holds the entry contents as a constant bag (Ch.10, Ch.12).
+
+How the second round bears on the answer (Claude's reading): rows 1 and 2 keep their recommendations, with sources now
+on both sides of the zero fill and the copy (brief row 1). Row 3 keeps (b): no entry offers an array slice, and the
+end operations appear either as sequence operations (Hoare) or as a count over a fixed array (_Notes on Structured Programming_), beside the base end operations of _A
+Discipline of Programming_ Ch.11. Row 4 gains
+sources for the index check and for the element check, and one source read as leaning against both (Meyer, by the oracle's inference). The settled items stand:
+entry values named by never-assigned quantities (EWD413, _Notes on Structured Programming_ §5, and, by
+Claude's argument, Rosenblum §III-A.5, whose entry-state operator needs a copy of the contents behind a pointer) and aliasing refused (_Data Structuring_ §9.1, Claude's reading).
 
 ## Prior art
 
