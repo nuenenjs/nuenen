@@ -2,19 +2,20 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry                                                          | Holds                                                                                           | Index                                                                          |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`     | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
-| `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                        | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
-| `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`               | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
-| `dijkstra-ewd-manuscripts/`                                    | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                    | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
-| `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`          | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
-| `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`           | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
-| `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/` | `.oracle/gries-the-science-of-programming/index.md`                            |
-| `hoare-hints-on-programming-language-design/`                  | Hoare's keynote (1973), one Markdown file                                                       | `.oracle/hoare-hints-on-programming-language-design/index.md`                  |
-| `hoare-the-emperors-old-clothes/`                              | Hoare's Turing Award lecture (1980, printed 1981), one Markdown file                            | `.oracle/hoare-the-emperors-old-clothes/index.md`                              |
-| `meyer-applying-design-by-contract/`                           | Meyer's IEEE Computer article (1992), one Markdown file                                         | `.oracle/meyer-applying-design-by-contract/index.md`                           |
-| `rosenblum-practical-approach-to-programming-with-assertions/` | Rosenblum's IEEE TSE article (1995), one Markdown file                                          | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md` |
+| Entry                                                          | Holds                                                                                            | Index                                                                          |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`      | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
+| `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                         | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
+| `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`                | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
+| `dijkstra-ewd-manuscripts/`                                    | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
+| `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`           | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
+| `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`            | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
+| `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/`  | `.oracle/gries-the-science-of-programming/index.md`                            |
+| `hoare-hints-on-programming-language-design/`                  | Hoare's keynote (1973), one Markdown file                                                        | `.oracle/hoare-hints-on-programming-language-design/index.md`                  |
+| `hoare-the-emperors-old-clothes/`                              | Hoare's Turing Award lecture (1980, printed 1981), one Markdown file                             | `.oracle/hoare-the-emperors-old-clothes/index.md`                              |
+| `meyer-applying-design-by-contract/`                           | Meyer's IEEE Computer article (1992), one Markdown file                                          | `.oracle/meyer-applying-design-by-contract/index.md`                           |
+| `rosenblum-practical-approach-to-programming-with-assertions/` | Rosenblum's IEEE TSE article (1995), one Markdown file                                           | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md` |
+| `morgan-programming-from-specifications/`                      | Morgan's book (second edition, 1994), front matter, 23 chapters, 3 appendices, references, index | `.oracle/morgan-programming-from-specifications/index.md`                      |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -174,3 +175,17 @@ Approach to Programming With Assertions_ (1995, 13 pages, from cs.toronto.edu). 
 universities, not by the publishers (ACM and IEEE). store-check: all 11 entries consistent. Not acquired: Randell
 (1975) on recovery blocks, a scan with no text layer; a mid-1980s paper on an annotation language for Ada, with no free
 copy; Meyer's book on object-oriented software construction, which is paid.
+
+### 2026-11-24: Morgan's _Programming from Specifications_
+
+Lars, 2026-11-24, on ticket 31, "The gcl grammar": "The oracle curator may curate "Programming from Specifications"
+from the web edition at https://www.cs.ox.ac.uk/publications/books/PfS/". The author's web edition of the second
+edition (1994) is 32 gzipped PostScript files from dvips, with every glyph a bitmap and no text layer, and no
+rasteriser was installed. The curator fetched them with curl and extracted the text with a throwaway script that maps
+each drawn string through its TeX font's encoding, so the characters are the book's own, not recognition guesses.
+The entry is 30 files, 616,014 bytes: front matter, chapters 1 to 23, appendices A to C, references and the book's
+index; every printed page from 1 to 331 has its marker. Nobody checked the text against page images: formulas laid out in two dimensions are
+flattened to one line, figures drawn from line glyphs are lost, words hyphenated at a line end stay broken, a few
+symbols rest on the curator's recollection of TeX font layouts, and six glyphs are bracketed placeholders. The author's
+full solutions set, sent by email only, was not acquired. The script and intake folder are deleted. store-check: all
+12 entries consistent.

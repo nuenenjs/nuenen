@@ -67,6 +67,9 @@ export const permittedPhrases: readonly string[] = [
   'Bertrand Meyer',
   'David S. Rosenblum',
   'David Rosenblum',
+  'Programming from Specifications',
+  'https://www.cs.ox.ac.uk/publications/books/PfS/',
+  'Carroll Morgan',
 ];
 
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.
