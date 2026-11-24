@@ -44,6 +44,7 @@ gets a row here in the same change that admits it.
 | C. A. R. Hoare, _The Emperor's Old Clothes_ (1981)                                                       | `.oracle/hoare-the-emperors-old-clothes/`                              | Sealed |
 | Bertrand Meyer, _Applying "Design by Contract"_ (1992)                                                   | `.oracle/meyer-applying-design-by-contract/`                           | Sealed |
 | David S. Rosenblum, _A Practical Approach to Programming With Assertions_ (1995)                         | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/` | Sealed |
+| Carroll Morgan, _Programming from Specifications_ (second edition, 1994)                                 | `.oracle/morgan-programming-from-specifications/`                      | Sealed |
 
 ### What you need, and the permitted route
 
