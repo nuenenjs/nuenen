@@ -7,7 +7,7 @@
 | `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`      | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
 | `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                         | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
 | `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`                | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
-| `dijkstra-ewd-manuscripts/`                                    | A collection: 30 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
+| `dijkstra-ewd-manuscripts/`                                    | A collection: 43 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
 | `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`           | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
 | `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`            | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
 | `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/`  | `.oracle/gries-the-science-of-programming/index.md`                            |
@@ -217,3 +217,25 @@ Waiting on a conversion: EWD360 exists in the archive only as a scan; the curato
 collection's index with no file. EWD779, EWD825 and EWD946 are scan-only too and marginal by title.
 
 store-check: all 14 entries consistent.
+
+### 2026-11-28: manuscripts on machines, language and convincing proofs, for the plugin
+
+Lars asked how Dijkstra's trust in a proof a person has read carries over to a plugin in which a language model
+writes or reads the proof, and whether more manuscripts should be curated. Claude proposed four topics for a search of
+the archive's index by title: natural-language programming and anthropomorphic talk about machines; artificial
+intelligence; mechanical theorem proving after 1980; teaching and communicating proofs. Lars, 2026-11-28: "Run that
+curator round now, in parallel with the remaining tickets, and record its findings on claude-plugin ticket 0: OK".
+
+The curator fetched on 2026-11-28, from the archive's HTML transcriptions, thirteen manuscripts into the existing
+collection, which now holds 43: EWD562, EWD729, EWD731, EWD732, EWD889, EWD936, EWD991, EWD1036, EWD1051, EWD1068,
+EWD1073, EWD1237 and EWD1239, 195,020 bytes in all. The archive's index lists no dates, so the years in the entry's
+index come from the numbering, except EWD936 (its text gives 1985) and EWD1237 (its title gives Fall 1996). The
+curator chose by title and, where needed, a manuscript's opening; EWD562 was chosen from its title alone.
+
+Thin topics: no title in the archive's index names a prover, a proof checker or machine verification, so the third
+topic rests on EWD562 and on EWD574 and EWD581 from the earlier round.
+
+Waiting on a conversion (scan only, not stored): EWD899, EWD946, EWD999, EWD1065, EWD1090 and EWD1150, beside EWD360.
+Fetched and left out as off the topics: EWD854, EWD926 and EWD932c.
+
+store-check: the collection has 43 indexed files, none missing, empty or unindexed; the other entries are consistent.
