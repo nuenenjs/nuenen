@@ -72,6 +72,10 @@ export const permittedPhrases: readonly string[] = [
   'Carroll Morgan',
   'Social Processes and Proofs of Theorems and Programs',
   'How to Believe a Machine-Checked Proof',
+  'Richard A. De Millo',
+  'Richard J. Lipton',
+  'Alan J. Perlis',
+  'Robert Pollack',
   'An Experimental Evaluation of the Assumption of Independence in Multiversion Programming',
 ];
 
