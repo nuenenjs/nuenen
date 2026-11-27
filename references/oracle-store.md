@@ -7,7 +7,7 @@
 | `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`      | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
 | `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                         | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
 | `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`                | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
-| `dijkstra-ewd-manuscripts/`                                    | A collection: 18 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
+| `dijkstra-ewd-manuscripts/`                                    | A collection: 30 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
 | `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`           | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
 | `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`            | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
 | `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/`  | `.oracle/gries-the-science-of-programming/index.md`                            |
@@ -16,6 +16,8 @@
 | `meyer-applying-design-by-contract/`                           | Meyer's IEEE Computer article (1992), one Markdown file                                          | `.oracle/meyer-applying-design-by-contract/index.md`                           |
 | `rosenblum-practical-approach-to-programming-with-assertions/` | Rosenblum's IEEE TSE article (1995), one Markdown file                                           | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md` |
 | `morgan-programming-from-specifications/`                      | Morgan's book (second edition, 1994), front matter, 23 chapters, 3 appendices, references, index | `.oracle/morgan-programming-from-specifications/index.md`                      |
+| `demillo-lipton-perlis-social-processes-and-proofs/`           | De Millo, Lipton and Perlis's CACM article (1979), one Markdown file                             | `.oracle/demillo-lipton-perlis-social-processes-and-proofs/index.md`           |
+| `pollack-how-to-believe-a-machine-checked-proof/`              | Pollack's BRICS report (1997), one Markdown file                                                 | `.oracle/pollack-how-to-believe-a-machine-checked-proof/index.md`              |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -189,3 +191,29 @@ flattened to one line, figures drawn from line glyphs are lost, words hyphenated
 symbols rest on the curator's recollection of TeX font layouts, and six glyphs are bracketed placeholders. The author's
 full solutions set, sent by email only, was not acquired. The script and intake folder are deleted. store-check: all
 12 entries consistent.
+
+### 2026-11-27: sources on trusting proofs, for ticket 33
+
+The first oracle round on ticket 33, "The LemmaScript exporter and a second prover", found no entry that discusses a
+second prover or how far a machine-checked proof may be trusted. Claude proposed a targeted search of the EWD archive
+and three papers; Lars, 2026-11-27: "1: OK including the two optional sources." The curator fetched on 2026-11-27:
+
+- **Twelve more EWD manuscripts**, from the archive's HTML transcriptions, into the existing collection, which now
+  holds 30: EWD303, EWD450, EWD524, EWD563, EWD574, EWD581, EWD627, EWD636, EWD638, EWD720, EWD1012 and EWD1219, 183,035
+  bytes in all. The curator chose them by their titles in the archive's index, not by reading them, so the relevance of
+  EWD303, EWD524, EWD574, EWD581 and EWD636 is a judgment from the title. EWD450 opens with a stray fragment left by
+  the conversion.
+- **De Millo, Lipton and Perlis, _Social Processes and Proofs of Theorems and Programs_ (1979)**: one file, 55,631
+  bytes, from the text layer of a university-hosted copy of the ten-page article, with a marker per page. Not
+  proofread.
+- **Pollack, _How to Believe a Machine-Checked Proof_ (1997)**: one file, 56,062 bytes, from the text layer of the
+  report's PDF in its institute's series. Not proofread; formulas and layout may be flattened.
+
+Not acquired: Knight and Leveson's _An Experimental Evaluation of the Assumption of Independence in Multiversion
+Programming_ (1986). The curator found no free full text (the publisher's copy is paywalled, and the one open hit was
+a third party's three-page summary), and stored nothing.
+
+Waiting on a conversion: EWD360 exists in the archive only as a scan; the curator added a pointer row to the
+collection's index with no file. EWD779, EWD825 and EWD946 are scan-only too and marginal by title.
+
+store-check: all 14 entries consistent.
