@@ -460,7 +460,105 @@ second prover, so the choice stays product direction. Three points sharpen it:
   this way is the oracle's inference. It supports reporting "not proved by Lean", never "refuted", and leaving
   refutation to `check`'s counterexamples and Dafny, as the proposal already does.
 
-### Lars's rulings
+### The second oracle round, on the admitted sources (2026-11-28)
+
+Lars admitted more sources for this row (Lars's rulings, 2026-11-27). The curator stored twelve more EWD manuscripts,
+De Millo, Lipton and Perlis's article and Pollack's report; Knight and Leveson's article was not acquired, and EWD360
+exists only as a scan (`references/oracle-store.md`). The three were asked the first round's four questions.
+Everything below is per the oracle, restated, with the same marks as the first round. This round retires the first
+round's headline for two of its three points: the store now holds a source on an independent second check and on how
+far a machine-checked proof may be trusted (Pollack). No entry weighs prover tooling against assurance in engineering
+terms.
+
+- **Pollack, _How to Believe a Machine-Checked Proof_ (1997)** (whole entry read). Independent checking is the
+  paper's central proposal.
+  - Q1: §1.1 splits belief in a formal proof into two questions: is the object a derivation under the logic's rules,
+    and does the final formula mean what its author says. The first is settled by running the proof again through a
+    separate, small checker. That checker takes a fully explicit derivation and confirms each step against the rules;
+    it does no search and uses no decision procedure or heuristic; its source should be small beside the proofs it
+    judges and simple enough for a person to read and believe. §3.2 adds that a prover's script of instructions is
+    not a proof: the tool must emit the whole derivation. §1.1 and §3.2 say what independence means: the proof can be
+    run through a different checker, the compiler, operating system and hardware under a checker can be exchanged,
+    and a defect in the checking program survives a change of platform, so the independence of the checking program
+    counts most. §3.4 admits it is very doubtful in practice that two tools implement the same logic, so sharing a
+    proof needs a common syntax or translations one can believe. §1.2 and §3.4 accept De Millo, Lipton and Perlis's
+    view that social processes give a proof its credibility and reject their claim that a machine-checked proof can
+    only be taken blindly: independent checking is how that process works on formal proofs.
+  - Q2: §1 and §2 rest belief on a person's understanding, with certainty out of reach for formal and informal
+    mathematics alike; with a machine check the person understands the checker instead of the proof. §3.4 holds that
+    a formal proof can earn more confidence than a journal proof. The limits: only a person can judge whether the
+    formal statement and its definitions mean what is claimed (§1.1, §3.3); verifying the whole platform cannot fully
+    succeed (§3.2.2); a checker whose code outweighs the proofs it checks gains nothing (§1.1). §1.2 says automated
+    proof search serves to build proofs and is not the part that earns trust.
+  - Q3: silent. The oracle's inference: the design avoids the question, because a simple checker handed an explicit
+    derivation either accepts it or names the offending step, while a search that gives up says nothing.
+  - Q4: §3.4 builds trust from readers repeating the check when unsure and from many competent people doing so
+    separately. The weights it does weigh are the size of the trusted code beside the proofs (§1.1, §3.2.1), the cost
+    of expanding tactics into full proofs (§3.2.1) and the size of derivations (§4.1). Silent on tooling cost in
+    engineering terms and on when a second check is worth its cost.
+  - The oracle's inference: the paper's second check is "re-check the certificate", not "search for the proof again
+    with a different prover". The paper is about proof assistants and does not discuss SMT solvers.
+- **De Millo, Lipton and Perlis, _Social Processes and Proofs of Theorems and Programs_ (1979)** (whole entry read).
+  - Q1: the article states that errors in proofs are corrected by other mathematicians, and tells of two groups whose
+    calculations about one object contradicted each other, neither finding the other's flaw, until a third,
+    independent proof tipped the balance. It draws two lessons: one proof alone adds little confidence, and a proof
+    made of calculation can still be wrong. Several independent proofs of one theorem build belief. It adds that a
+    program matching its specification is worth something only if the two were arrived at separately. Once designers
+    believe a structure provably right they tend to strip out its redundancy. Silent on a second mechanical prover;
+    one clause admits that a verifier's verdict could itself come from a fault in the verifier.
+  - Q2: strongly against. A formal verification cannot be read or communicated, so it is taken on blind faith or
+    rejected; a fully automatic verifier is ruled out by the size of formal derivations; a verifier's verdict says
+    nothing about how reliable the program is or within what limits it works. The article concedes that
+    verifications of small textbook algorithms are comparable to mathematical proofs and get read; it disputes that
+    this scales to production systems. The oracle's inference: small integer programs sit inside the conceded area.
+  - Q3: the article pictures a verifier that keeps rejecting a real program because the program is flawed. It also
+    tells of a numerical algorithm that had no proof for years, worked well and was later shown superior by an
+    informal proof. The oracle's inference: "not provable then" did not mean wrong. Silent on telling the cases
+    apart.
+  - Q4: resources are finite and formal detail wastes them; confidence should come from social processes, use and
+    engineering practice. The oracle's inference: the authors would probably see a second prover as buying more
+    formal certainty where they want confidence from people and from use.
+- **Dijkstra's EWD manuscripts, the twelve added** (all twelve read: EWD303, EWD450, EWD524, EWD563, EWD574, EWD581,
+  EWD627, EWD636, EWD638, EWD720, EWD1012, EWD1219; the curator chose them by title, and EWD581 bears on nothing here).
+  - Q1: silent on a second, independent method or prover. EWD638 (c. 1978) is Dijkstra's reply to De Millo, Lipton
+    and Perlis: he accepts that mathematicians communicating is essential to mathematics and rejects their conclusion
+    that program proofs are never communicated and judged by peers. EWD563 (c. 1976) says understanding cannot be
+    handed to another person or to a machine. The oracle's inference: Dijkstra's second check is a person reading
+    the proof, not a second tool.
+  - Q2: EWD450 (1975) is sceptical: automatic provers and verifiers manage only toy problems, and proving
+    correctness mechanically after the fact is one of three things he calls condescending. EWD563 rejects the notion
+    that a proof cannot be relied on unless a machine has checked it, since a proof expresses understanding, and
+    judges the proofs he had seen from mechanical systems harshly. EWD574 (1976) concludes that bare code is the
+    wrong starting point for verification: the programmer should hand over the invariants and lemmas with the code.
+    EWD636 (1977) expects machine derivations to be long and hard to find, and accepts that routine formal labour
+    can be mechanised. EWD720 (c. 1979) notes that a proof millions of steps long would be rejected because nobody
+    can read it. Silent on whether a checker is sound and on how far its verdict can be trusted.
+  - Q3: silent. EWD638 says some statements have no proof or only impossibly long ones, and that the task is to
+    arrange arguments so short proofs exist. EWD1219 (c. 1995) sets out an algebra of having a proof, in which
+    proving a disjunction does not mean a proof of either part. The oracle's inference: these fit the view that "not
+    proved" is no evidence of a wrong program; Dijkstra does not draw it.
+  - Q4: EWD720 judges a tool's cost against the size of the job and rules out one whose cost grows quadratically or
+    worse. EWD303 (c. 1971) takes confidence from reasoning about a program's structure. EWD638 says a correctness
+    proof can raise confidence dramatically. Silent on the cost of a second checker. The oracle's inference: the
+    manuscripts lean against tooling weight added for a second machine verdict.
+
+**Bearing on row 1 after the second round** (Claude's inference throughout). The row is still product direction: no
+source says "add a second prover" or "do not". The round changes what each option means:
+
+- The two candidate checks differ in kind by Pollack's measure. Dafny's verdict is a solver's search result with no
+  derivation to re-check, the same kind of evidence as `check`'s own. Lean's result is a proof term that a kernel
+  checks (this ticket, The Lean round trip, inferred for the kernel), which is close to Pollack's small checker
+  re-checking an explicit derivation. So the Lean route adds the kind of evidence Pollack argues earns trust, and a
+  second SMT-backed prover does not.
+- Pollack's doubt that two tools implement the same logic applies here: the Lean route checks the program as
+  LemmaScript translates it, so a proof by Lean is evidence about `print` plus that translation, not about this
+  project's lowering. That is the differential check the ticket already describes, with its limit stated.
+- Dijkstra (EWD450, EWD563, EWD574) and De Millo, Lipton and Perlis both place confidence in a proof a person reads,
+  and Dijkstra wants the invariants handed over with the code. This project already does the second: the program
+  value carries its invariants and variants, and `print` shows them. Neither source gives a machine verdict weight
+  of its own, which argues for keeping Lean an opt-in extra and never the reason a program counts as proved.
+- De Millo, Lipton and Perlis's warning about stripping redundancy once something is believed proved argues against
+  dropping `check`'s own tests or Dafny because Lean passed.
 
 - 2026-11-23, row 1: "When to build the exporter: OK" (Dafny-only in step 6, pinned to an exact LemmaScript version,
   first used as a differential check in this project's tests).
