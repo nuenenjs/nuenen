@@ -467,3 +467,10 @@ second prover, so the choice stays product direction. Three points sharpen it:
 - 2026-11-23, row 2: "The Lean probe: Run it now. You proposed skipping "until the plugin map takes up the Lean route".
   Could the composition not benefit from a Lean route?" The probe runs before this ticket resolves. It ran the same
   day (The Lean round trip, above).
+- 2026-11-27, on the oracle round leaving row 1 open: "The sources don't settle the row: Should the oracle curator
+  research additional sources?" Claude proposed a targeted search of the EWD archive, Pollack's _How to Believe a
+  Machine-Checked Proof_ (1997), a prior-art pass, and as optional De Millo, Lipton and Perlis's _Social Processes and
+  Proofs of Theorems and Programs_ (1979) and Knight and Leveson's N-version experiment (1986). Lars: "1: OK
+  including the two optional sources."
+- 2026-11-27, row 1 (the Lean backend in step 6): "2: Wait for the sources." The row stays open until the new entries
+  have been asked the round's four questions.
