@@ -6,7 +6,7 @@ Blocked by:
 
 ## Decision brief
 
-Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-27. It adds no finding and settles
 nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
 correction here names the body claim it retires. Both directions are listed under `## Errata`.
 
@@ -24,6 +24,12 @@ correction here names the body claim it retires. Both directions are listed unde
 6. Lean 4.34.0 with Velvet 2 and Mathlib also runs here with no install and every cache in the spike folder: the
    linear search proved with the default two-line proof, the bisection with one hint, and the broken variant was not
    proved. About 13 GB on disk, 20 to 40 s per function. Measured, Answer (The Lean round trip).
+7. The sources do not settle row 1: no store entry discusses a second, independent prover, how far a
+   machine-checked proof may be trusted, or the weight of prover tooling against assurance. Per the oracle, Answer (The oracle round); each entry's silence covers
+   the parts the oracle read, which the Answer names. The row stays with Lars.
+8. An unproved step may still be true (Morgan Ch.21 §21.3, stated; Gries Ch.23, a reported result). That a positive
+   check separates the two cases (Morgan's feasibility check; a counterexample in Gries Ch.3) is the oracle's
+   inference. So Lean's result is reported as "not proved", never "refuted".
 
 ### What the decision turns on
 
@@ -35,12 +41,23 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What each source gives
 
-| Source                                     | Position                                                       | Gated |
-| ------------------------------------------ | -------------------------------------------------------------- | ----- |
-| Spike, `.scratch/spikes/33-lemmascript/`   | Both round trips work here; Lean needs `.toNat` on the variant | No    |
-| LemmaScript repository and npm, 2026-11-23 | 0.6.11, MIT, both backends, Dafny 4.11.0 and Lean 4.34.0       | No    |
-| Dafny, Lean and elan release pages         | Windows builds are x64 only                                    | No    |
-| Oracle                                     | Not asked: the question is about tools, not the sources        | -     |
+| Source                                     | Position                                                                        | Gated               |
+| ------------------------------------------ | ------------------------------------------------------------------------------- | ------------------- |
+| Spike, `.scratch/spikes/33-lemmascript/`   | Both round trips work here; Lean needs `.toNat` on the variant                  | No                  |
+| LemmaScript repository and npm, 2026-11-23 | 0.6.11, MIT, both backends, Dafny 4.11.0 and Lean 4.34.0                        | No                  |
+| Dafny, Lean and elan release pages         | Windows builds are x64 only                                                     | No                  |
+| EWD manuscripts                            | Silent on a second prover; modest programming languages preferred (EWD340)      | Yes: pass (round 2) |
+| _Notes on Structured Programming_          | Silent; a proof holds only relative to what it assumes of the operations (§6)   | Yes: pass (round 1) |
+| _A Discipline of Programming_              | Silent in the parts read; confidence from a short argument (Ch.0, Ch.1)         | Yes: pass (round 2) |
+| _Predicate Calculus and Program Semantics_ | Silent in the parts read; a strict format settles what is a proof (Ch.0)        | Yes: pass (round 2) |
+| Gries, _The Science of Programming_        | Silent in the parts read; test after deriving; an unproved program may be right | Yes: pass (round 2) |
+| Morgan, _Programming from Specifications_  | Silent on provers in the parts read; a stuck step is unproved or false (Ch.21)  | Yes: pass (round 2) |
+| Hoare, _Hints_                             | Silent on the four questions; two compilers that disagree diagnose nothing      | Yes: pass (round 2) |
+| Hoare, _The Emperor's Old Clothes_         | Silent on a second prover; trust in results rests on the compiler (p.3)         | Yes: pass (round 2) |
+| Hoare, _Notes on Data Structuring_         | Silent; machine checking of proofs as a future hope (§12)                       | Yes: pass (round 1) |
+| Rosenblum, _Programming With Assertions_   | Silent on a second prover, proof trust; verification impractical at scale (V)   | Yes: pass (round 4) |
+| Meyer, _Applying "Design by Contract"_     | Silent on provers and proof trust; weighs only how much run-time checking       | Yes: pass (round 2) |
+| Dahl and Hoare, _Hierarchical Structures_  | Silent on provers; compile-time checks preferred to run-time ones (§3)          | Yes: pass (round 3) |
 
 ### What only Lars can decide
 
@@ -61,6 +78,9 @@ Round 1 holds this one row.
   Windows 11 ARM64). Why: this ticket's Lean-probe commit.
 - Mathlib's cache size: was "several GB, not measured"; now 448 MB downloaded and 6.4 GB of build output, 13 GB for
   the whole spike (Answer, The Lean round trip). Why: this ticket's Lean-probe commit.
+- The oracle: was "not asked: the question is about tools, not the sources' content"; now every store entry was asked
+  four questions about row 1 (Answer, The oracle round). Why: Lars's rule of 2026-11-23 that the oracle is consulted
+  on every question before it reaches him.
 - `lake build` of the Lean output: was "not run"; now run for all three functions (Answer, The Lean round trip). Why:
   this ticket's Lean-probe commit.
 - Recommendation: was Dafny only with Lean after the plugin map; now Lean beside Dafny in step 6 as an opt-in target
@@ -277,7 +297,168 @@ Then copy the three `.ts` files into `examples/` with `.toNat` on each `decrease
 each, add the `.proof.lean` files and a `Spike33` library naming them to `lakefile.lean` (all kept in the spike), and
 run `lake.exe build «isqrt.proof»` and the same for the other two.
 
-No oracle consult: the question is about tools, not the sources' content.
+### The oracle round, per question (2026-11-27)
+
+Asked by Claude under Lars's rule that every row is checked against the oracle before it reaches him. Each store entry
+got the same four questions about row 1: (Q1) a second check of a proof or a proved program by independent means; (Q2)
+machine-checked proof beside proof a person writes and reads, and how far to trust the former; (Q3) what a failed proof
+attempt means; (Q4) the cost of verification machinery against the confidence it buys, and where confidence comes
+from. Everything below is per the oracle, in its words restated; "stated" is the source's claim, and each inference is
+marked as the oracle's or Claude's. A "silent" covers the parts the oracle read, which each paragraph names.
+
+**No entry discusses a second, independent prover, how far a machine-checked proof may be trusted, or the weight of
+prover tooling against the assurance gained.** All twelve are silent on those three points as asked. Several weigh
+other costs (human proof effort, run-time checks, a debugging compiler), noted per entry. What they do hold:
+
+- **Dijkstra's EWD manuscripts** (all 18 read).
+  - Q1: silent. EWD372 (1973) puts two demands on a proof: it rests on axioms, and a person can produce, verify and
+    follow it. EWD550 (1976) has Dijkstra re-examine his own earlier correctness argument, find it barely persuasive
+    and rebuild it: a re-check by the same author, not an independent one. EWD413 (c. 1974) prefers a guard under
+    which a mistake elsewhere shows as non-termination over a quiet wrong result. Per the gate's reviewer, EWD372's
+    acknowledgements credit a colleague with finding a gap in a first proof: an instance of an independent human
+    check, which the manuscript does not discuss as a method.
+  - Q2: EWD340 (1972) states that some rules can be enforced by machine through the language, that others would need
+    an automatic theorem prover, and that Dijkstra has no proof one can exist, so those stay the programmer's
+    discipline. EWD418 (1973 per the store's index; the manuscript closes with a 1974 date) says the calculus deepened his doubt about automatic programming, because a loop needs
+    invention. EWD473 (1975) says formal manipulation is settled in method and beyond dispute in whether it was carried
+    out correctly, and that people need mechanical aids for large amounts of it (its example of such an aid is pencil
+    and paper, per the gate's reviewer). The oracle's inference, a stretch on that example: this fits mechanical
+    checking, yet the entry always places confidence in a proof a person finds persuasive.
+  - Q3: silent on the claim itself. EWD418 and EWD472 (1975) show a failed candidate naming what is missing: guards
+    that do not cover every state, or a guard set too narrow for the invariant to give the postcondition at exit.
+    The oracle's inference: in the source's method a failed obligation points at one missing piece, which says far
+    more than a bare "not proved".
+  - Q4: EWD340, EWD361 (1973) and EWD372 state that running cases can expose faults but cannot establish that none
+    remain, and that only a persuasive proof built with the program raises confidence much. EWD340 prefers small,
+    systematic programming languages, which it calls the programmer's basic tool; EWD667 (c. 1978) notes that a new
+    interface can add work on both sides; EWD473 says, of how many assumptions one unit of reasoning should take in,
+    to stop once an addition gains less than it costs. Carrying those remarks to a second prover is the oracle's
+    extrapolation.
+- **_Notes on Structured Programming_** (whole entry read).
+  - Q1: silent. §8 sets aside comparing programs written separately by different authors; §10 aims at reusing one
+    correctness argument across versions. The oracle's inference: the method rests on one convincing argument.
+  - Q2: silent on provers. §11 declares attempts to automate equivalence proofs outside the book's scope. §6 states
+    that a proof holds only relative to the properties it assumes of the primitive operations, which should be stated
+    like axioms; a proof for idealised arithmetic says nothing about a machine without those properties. The oracle's
+    inference: the risk sits in the encoding, and a second prover with a different encoding tests that gap.
+  - Q3: silent. §4.2 reads a long proof of a simple loop as a warning about difficulty, not about wrongness.
+  - Q4: §3 gives the testing remark and the argument that N parts each right with chance p are all right with chance
+    about p to the N. §4.2 calls a full formal proof for every simple loop impractical and relies on named theorems.
+- **_A Discipline of Programming_** (foreword, preface, Ch.0, Ch.1, Ch.26, Ch.27 read; Ch.2 to Ch.25 not opened).
+  - Q1: silent. Ch.27 names redundancy (proofreading, doing the work twice) as the guard for getting a text into a
+    machine unchanged, a concern the book sets aside; it is not about the proof.
+  - Q2: silent. Ch.27 calls formal proof secondary to keeping programs understandable.
+  - Q3: silent. Ch.26 requires a finite machine to stop recognisably when a run outgrows it; the link to a prover is
+    an analogy the book does not draw (the oracle's inference).
+  - Q4: Ch.0 and Ch.1 rest confidence on a short argument whose length does not grow with the number of computations.
+- **_Predicate Calculus and Program Semantics_** (Ch.0, Ch.4, Ch.7, Ch.9, Ch.10 and the index read).
+  - Q1: silent. Ch.0 says a strict format lets two proofs of one theorem be compared by their texts; it gives the
+    comparison no purpose. Ch.10 rebuilds the loop's semantics operationally and reports agreement with Ch.9's definition; the oracle's
+    inference is that this is in effect a second route, never offered as a check.
+  - Q2: Ch.0 states that a strict format makes a proof more trustworthy because whether a text is a proof is settled
+    against fixed criteria, and notes in passing that mechanical proof verification stresses this aspect.
+  - Q3: silent. Ch.7 accepts a real machine that reports when it has not succeeded (overflow detection).
+  - Q4: silent on prover tooling. Ch.7 weighs how little one overflow test tells against the pressure on implementors
+    to drop it, and asks for dedicated hardware; Ch.0 reports that strict-format proofs came out short and easy to
+    check. Both concern a run-time check and human proof effort, not prover tooling.
+- **_The Science of Programming_** (preface, Part 0, Ch.2, Ch.3, Ch.6, Ch.13, Ch.14, Ch.23 read; 17 chapters and
+  the 4 appendices unread).
+  - Q1: silent on a second proof. Ch.13 and Part 0 state that errors still happen with proofs, that mistakes in
+    mathematical proofs are common and program proofs no exception, and advise testing thoroughly after a careful
+    derivation: a second check by a different means, running the program (the oracle's reading).
+  - Q2: Ch.23 records the 1970s positions (only a verifier gives a formal proof; mechanical proofs are useless for
+    their detail or unreadable) and takes a middle course, a proof developed with the program that mixes formality
+    and common sense.
+  - Q3: Ch.23 reports a relative-completeness result: when a program cannot be proved in such a system, the cause is
+    not the language's rules but something else, such as the incompleteness of any axiomatisation of the integers.
+    Ch.3 shows, for propositional puzzles, a stalled proof suggesting a state in which to look for a counterexample.
+    The oracle's inference: the book separates "wrong" from "not proved" by a checked counterexample.
+  - Q4: Part 0 tells a story whose narrators lean toward keeping run-time assertion checks on in production. Silent
+    on tooling.
+- **Morgan, _Programming from Specifications_** (front matter, Ch.1, Ch.2, Ch.6, Ch.19, Ch.21 and the index read).
+  - Q1: silent on a second prover. Ch.19 reports that a case study's code was converted by hand to another language
+    and tested; testing found two errors, one made in the conversion (a multiple assignment split into two sequential
+    ones) and one from a single mistake in the derivation, found by re-checking the refinement steps.
+  - Q2: no position on provers. Ch.2 §2.1 keeps proof obligations few and adopts no particular deduction system.
+  - Q3: addressed. Ch.21 §21.3 separates two cases of a stuck step: the step is true and no proof was found (the
+    approach is too hard or the person proving lacks the skill), or the step is false (a hypothesis that is too weak
+    is the likely cause, and a stronger invariant the usual fix). It links the two to a feasible and an infeasible loop body (Ch.1
+    §1.7, Ch.6 §6.5, Ch.21 §21.2). §21.3 also calls the failed attempt useful, because it reveals what was missing.
+    The oracle's inference: the failed attempt starts the diagnosis, and a separate positive check classifies it.
+  - Q4: Ch.19 puts confidence in the development history, each step justified by a named law, and keeps testing.
+    Ch.2 §2.1 leaves feasibility checks out of most steps, weighing the proof effort against the harm an infeasible
+    step can do (none to the code, only lost time): a weighing of human proof effort, not of tooling.
+- **Hoare, _Hints on Programming Language Design_** (the store's whole copy read).
+  - Q1: silent on a second check of a proof (§12 names a simple proof rule as a feature's highest praise). §3.2
+    argues against a separate checking compiler beside the standard one: the two often differ in reliability, nothing guarantees they agree on a subtly wrong program, and a disagreement gives the
+    programmer no help in finding the fault. The oracle's inference: that is about two implementations, and if it
+    carries over it warns that a disagreement alone diagnoses nothing.
+  - Q2 and Q3: silent. §2 wants the compiler fully reliable, so surprises can be blamed on the user's program.
+  - Q4: §3.2 weighs the price of a large debugging package against the errors it catches and argues for keeping
+    checks on in production; §3.4 calls optimising compilers usually bulky and unreliable. That is a weighing of
+    debugging and checking tools, not of prover tooling. The oracle's inference: the stance favours light, reliable tooling; applying it to a prover is extrapolation.
+- **Hoare, _The Emperor's Old Clothes_** (whole entry read; page numbers are the store copy's markers).
+  - Q1: silent on a second check of a proof. p.8 covers the axiomatic approach to proving programs, and Turing's
+    assertions, which let a checker who is not the programmer verify a routine piece by piece: an independent human
+    check, not a second one (per the gate's reviewer). p.3 defends the redundancy of compulsory declarations as a
+    guard against costly errors, even at the price of longer programs. The oracle's inference: Hoare accepts a real
+    cost for mechanical error catching.
+  - Q2: silent on provers. p.3 states that unless the compiler is known correct no program's results can be trusted.
+    The oracle's inference: a program is only as trustworthy as its tools; extending that to a solver is its reading.
+  - Q3: silent.
+  - Q4: p.11 says reliability needs designs kept as simple as possible. The oracle's inference: the lecture holds two themes that pull
+    apart here, paying for redundant error detection and added complexity costing reliability.
+- **Hoare, _Notes on Data Structuring_** (whole entry read).
+  - Q1: silent. §12 gives axioms to remove, or rule out, misunderstanding of the informal descriptions: a check on
+    the meaning of the types, not on a proof.
+  - Q2: §12 states that the axioms are not for proving non-trivial programs directly, since such proofs would be far
+    too long; they yield the known laws an informal proof leans on. It adds that computers might one day check such
+    proofs, which would first need stronger formal proof languages and decision procedures. Silent on trust. The
+    oracle's reading: machine checking is a future hope here, neither compared with human proof nor called enough.
+  - Q3: silent.
+  - Q4: §1.2 names three conditions of success (the axioms fit the real world, the program is free of error relative
+    to them, the running cost is acceptable) and wants near-certainty before coding, the costliest stage.
+- **Rosenblum, _A Practical Approach to Programming With Assertions_** (whole entry read).
+  - Q1: silent on a second proof. Section III allows that an assertion hard to make simpler than its function may
+    still be useful: a mismatch between the two would point to an incomplete grasp of the requirement behind both.
+  - Q2: silent on trust. The introduction offers two uses of high-level specifications together, generated run-time
+    checks and static consistency analysis, as the practical alternative to machine proof. Section V puts assertion
+    checking forward for large systems, where it finds verification does not yet scale. The oracle's inference: a
+    judgment about practicality, not about how trustworthy a machine-checked proof is.
+  - Q3: silent.
+  - Q4: for assertion tooling only. Among the introduction's reasons for the low use of earlier assertion tools is
+    their poor fit with existing development tools; Sections IV and V measure executables a few percent larger with
+    no slowdown anyone noticed.
+- **Meyer, _Applying "Design by Contract"_** (whole entry read).
+  - Q1: silent. The article argues against the caller and the routine both testing one condition, because the
+    redundant test adds complexity. The oracle's inference: that argument is about code inside the program and does
+    not carry over to a checker outside it, in either direction.
+  - Q2 and Q3: silent. A run-time assertion violation always means a bug, with a named party at fault; the oracle
+    notes that this is the unambiguous meaning a "not proved" result lacks.
+  - Q4: for run-time monitoring only: checking levels are chosen per class, and a mature library may drop its
+    postcondition checks while its preconditions stay checked.
+- **Dahl and Hoare, _Hierarchical Program Structures_** (whole entry read). Silent on Q1 to Q3, and on prover
+  tooling under Q4. On Q4 otherwise, per the gate's reviewer: confidence rests on informal invariant arguments, and §3 prefers compile-time to
+  run-time checks, a checking trade-off and not prover tooling. Its
+  correctness arguments (§5.2, §6.2, §7.3) are informal and written for a reader; §6.2 and §7 value a layer by how
+  well it resists misuse. The oracle advises that neither side of the row cite this entry.
+
+**Bearing on row 1** (Claude's inference throughout). The sources do not settle the row: none argues for or against a
+second prover, so the choice stays product direction. Three points sharpen it:
+
+- For (a): _Notes on Structured Programming_ §6 makes a proof hold only relative to what it assumes of the
+  operations, and _The Emperor's Old Clothes_ p.3 ties trust in a program's results to its compiler; carrying the
+  second to the tools that carry a proof is Claude's extension. Those are the risks a prover sharing neither Z3 nor
+  this project's encoding addresses. Morgan's Ch.19 error, a multiple assignment mistranslated by hand, is the kind of
+  defect in `print` and the lowering that a second translation would catch.
+- Against (a): EWD340 prefers modest programming languages, and _Hints_ and _The Emperor's Old Clothes_ prefer
+  simple, reliable language tools; applying either to a prover is Claude's extrapolation. _Hints_ §3.2 warns that two
+  compilers which disagree leave the programmer without a diagnosis.
+- On the report wording: Morgan's Ch.21 §21.3 states that an unproved step may be true, and Gries's Ch.23 reports a
+  result implying the same for a program. Each book also shows a positive check that separates the cases
+  (feasibility in Morgan; a counterexample in Gries's Ch.3, for propositional puzzles); that the cases are separated
+  this way is the oracle's inference. It supports reporting "not proved by Lean", never "refuted", and leaving
+  refutation to `check`'s counterexamples and Dafny, as the proposal already does.
 
 ### Lars's rulings
 
