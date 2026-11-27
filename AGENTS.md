@@ -36,7 +36,7 @@ gets a row here in the same change that admits it.
 | Edsger W. Dijkstra, _Notes on Structured Programming_, in _Structured Programming_ (1972)                                | `.oracle/dijkstra-notes-on-structured-programming/`                    | Sealed |
 | C. A. R. Hoare, _Notes on Data Structuring_, in _Structured Programming_ (1972)                                          | `.oracle/hoare-notes-on-data-structuring/`                             | Sealed |
 | Ole-Johan Dahl and C. A. R. Hoare, _Hierarchical Program Structures_, in _Structured Programming_ (1972)                 | `.oracle/dahl-hoare-hierarchical-program-structures/`                  | Sealed |
-| Edsger W. Dijkstra, manuscripts EWD303 to EWD1300 (c. 1971 to 2000), a collection of 30                                  | `.oracle/dijkstra-ewd-manuscripts/`                                    | Sealed |
+| Edsger W. Dijkstra, manuscripts EWD303 to EWD1300 (c. 1971 to 2000), a collection of 43                                  | `.oracle/dijkstra-ewd-manuscripts/`                                    | Sealed |
 | Edsger W. Dijkstra, _A Discipline of Programming_ (1976)                                                                 | `.oracle/dijkstra-a-discipline-of-programming/`                        | Sealed |
 | Edsger W. Dijkstra and Carel S. Scholten, _Predicate Calculus and Program Semantics_ (1990)                              | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Sealed |
 | David Gries, _The Science of Programming_ (1981)                                                                         | `.oracle/gries-the-science-of-programming/`                            | Sealed |
