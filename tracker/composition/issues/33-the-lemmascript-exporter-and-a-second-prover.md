@@ -6,7 +6,7 @@ Blocked by:
 
 ## Decision brief
 
-Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-27. It adds no finding and settles
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-28. It adds no finding and settles
 nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
 correction here names the body claim it retires. Both directions are listed under `## Errata`.
 
@@ -27,6 +27,9 @@ correction here names the body claim it retires. Both directions are listed unde
 7. The sources do not settle row 1: no store entry discusses a second, independent prover, how far a
    machine-checked proof may be trusted, or the weight of prover tooling against assurance. Per the oracle, Answer (The oracle round); each entry's silence covers
    the parts the oracle read, which the Answer names. The row stays with Lars.
+   The second round (2026-11-28) changes this for two of the three points: Pollack's report argues for an independent
+   re-check of a formal proof by a small checker and says how far a machine-checked proof can be trusted. The row
+   still stays with Lars: no source says to add a second prover or not to.
 8. An unproved step may still be true (Morgan Ch.21 §21.3, stated; Gries Ch.23, a reported result). That a positive
    check separates the two cases (Morgan's feasibility check; a counterexample in Gries Ch.3) is the oracle's
    inference. So Lean's result is reported as "not proved", never "refuted".
@@ -59,11 +62,23 @@ correction here names the body claim it retires. Both directions are listed unde
 | Meyer, _Applying "Design by Contract"_     | Silent on provers and proof trust; weighs only how much run-time checking       | Yes: pass (round 2) |
 | Dahl and Hoare, _Hierarchical Structures_  | Silent on provers; compile-time checks preferred to run-time ones (§3)          | Yes: pass (round 3) |
 
+Second round, 2026-11-28 (Answer, The second oracle round; gates pending):
+
+| Source                                            | Position                                                                    | Gated   |
+| ------------------------------------------------- | --------------------------------------------------------------------------- | ------- |
+| Pollack, _How to Believe a Machine-Checked Proof_ | For an independent re-check by a small checker of an explicit derivation    | Pending |
+| De Millo, Lipton and Perlis (1979)                | Against trusting machine verification at scale; concedes small algorithms   | Pending |
+| EWD manuscripts, the twelve added                 | Sceptical of mechanical verification; trust in a proof a person reads       | Pending |
+| Prior art, `.scratch/research/`                   | Kernel re-check of an untrusted search is the pattern; a second SMT is rare | No      |
+
 ### What only Lars can decide
 
 1. **The Lean backend in step 6.** (a) Beside Dafny, as an opt-in Nx target and its own CI job outside `npm run check`;
    the exporter writes the default proof, and a function Lean does not prove is reported as "not proved by Lean";
-   (b) Dafny only in step 6, Lean when the plugin can write proof hints. Recommendation: (a).
+   (b) Dafny only in step 6, Lean when the plugin can write proof hints. Recommendation: (a), with three conditions
+   from the second round (Claude's inference): Lean stays opt-in and is never the reason a program counts as proved;
+   Dafny and `check`'s own tests are not dropped because Lean passed; the report says the result covers `print` and
+   LemmaScript's translation, not this project's lowering.
 
 Round 1 holds this one row.
 
@@ -81,6 +96,9 @@ Round 1 holds this one row.
 - The oracle: was "not asked: the question is about tools, not the sources' content"; now every store entry was asked
   four questions about row 1 (Answer, The oracle round). Why: Lars's rule of 2026-11-23 that the oracle is consulted
   on every question before it reaches him.
+- "No entry discusses a second, independent prover or how far a machine-checked proof may be trusted": was true of
+  the twelve entries of the first round; now Pollack's report covers both (Answer, The second oracle round; brief
+  item 7). Why: Lars admitted more sources on 2026-11-27.
 - `lake build` of the Lean output: was "not run"; now run for all three functions (Answer, The Lean round trip). Why:
   this ticket's Lean-probe commit.
 - Recommendation: was Dafny only with Lean after the plugin map; now Lean beside Dafny in step 6 as an opt-in target
@@ -467,8 +485,8 @@ De Millo, Lipton and Perlis's article and Pollack's report; Knight and Leveson's
 exists only as a scan (`references/oracle-store.md`). The three were asked the first round's four questions.
 Everything below is per the oracle, restated, with the same marks as the first round. This round retires the first
 round's headline for two of its three points: the store now holds a source on an independent second check and on how
-far a machine-checked proof may be trusted (Pollack). No entry weighs prover tooling against assurance in engineering
-terms.
+far a machine-checked proof may be trusted (Pollack). No entry weighs the cost of prover tooling against assurance; De
+Millo, Lipton and Perlis weigh verification effort in general against engineering reliability.
 
 - **Pollack, _How to Believe a Machine-Checked Proof_ (1997)** (whole entry read). Independent checking is the
   paper's central proposal.
@@ -477,19 +495,22 @@ terms.
     separate, small checker. That checker takes a fully explicit derivation and confirms each step against the rules;
     it does no search and uses no decision procedure or heuristic; its source should be small beside the proofs it
     judges and simple enough for a person to read and believe. §3.2 adds that a prover's script of instructions is
-    not a proof: the tool must emit the whole derivation. §1.1 and §3.2 say what independence means: the proof can be
-    run through a different checker, the compiler, operating system and hardware under a checker can be exchanged,
-    and a defect in the checking program survives a change of platform, so the independence of the checking program
-    counts most. §3.4 admits it is very doubtful in practice that two tools implement the same logic, so sharing a
+    not a proof: the tool can write the whole derivation out, and the approach needs it to. §1.1 and §3.2 say what
+    independence means: the proof can be run through a different checker, the compiler, operating system and hardware
+    under a checker can be exchanged, and a defect in the checking program survives a change of platform, so §3.2
+    puts validating the checking program first, by verifying it or by using other trusted simple checkers. §3.4 admits it is very doubtful in practice that two tools implement the same logic, so sharing a
     proof needs a common syntax or translations one can believe. §1.2 and §3.4 accept De Millo, Lipton and Perlis's
     view that social processes give a proof its credibility and reject their claim that a machine-checked proof can
     only be taken blindly: independent checking is how that process works on formal proofs.
   - Q2: §1 and §2 rest belief on a person's understanding, with certainty out of reach for formal and informal
     mathematics alike; with a machine check the person understands the checker instead of the proof. §3.4 holds that
     a formal proof can earn more confidence than a journal proof. The limits: only a person can judge whether the
-    formal statement and its definitions mean what is claimed (§1.1, §3.3); verifying the whole platform cannot fully
-    succeed (§3.2.2); a checker whose code outweighs the proofs it checks gains nothing (§1.1). §1.2 says automated
-    proof search serves to build proofs and is not the part that earns trust.
+    formal statement and its definitions mean what is claimed (§1.1, §3.3); in the author's opinion, verifying the
+    platform does not reach his philosophical goal of putting belief in a machine-checked proof on the footing of a
+    conventional one, though it does improve reliability (§3.2.2); a footnote in §1.1 reports another researcher's
+    remark about one prover, that a checker larger than the proofs it checks is a doubtful gain. §1.2 expects
+    automated proof search to make formal mathematics practical; §1.1 and §3.2 are where search is kept out of the
+    part that earns trust.
   - Q3: silent. The oracle's inference: the design avoids the question, because a simple checker handed an explicit
     derivation either accepts it or names the offending step, while a search that gives up says nothing.
   - Q4: §3.4 builds trust from readers repeating the check when unsure and from many competent people doing so
@@ -553,12 +574,37 @@ source says "add a second prover" or "do not". The round changes what each optio
 - Pollack's doubt that two tools implement the same logic applies here: the Lean route checks the program as
   LemmaScript translates it, so a proof by Lean is evidence about `print` plus that translation, not about this
   project's lowering. That is the differential check the ticket already describes, with its limit stated.
-- Dijkstra (EWD450, EWD563, EWD574) and De Millo, Lipton and Perlis both place confidence in a proof a person reads,
-  and Dijkstra wants the invariants handed over with the code. This project already does the second: the program
+- Dijkstra (EWD450, EWD563, EWD574) places confidence in a proof a person reads and wants the invariants handed over
+  with the code. De Millo, Lipton and Perlis place it in community processes, use and engineering practice, and deny
+  that one proof alone adds much. This project already does the second: the program
   value carries its invariants and variants, and `print` shows them. Neither source gives a machine verdict weight
   of its own, which argues for keeping Lean an opt-in extra and never the reason a program counts as proved.
 - De Millo, Lipton and Perlis's warning about stripping redundancy once something is believed proved argues against
   dropping `check`'s own tests or Dafny because Lean passed.
+
+### Prior art on a second prover (2026-11-28)
+
+A researcher agent surveyed how established verifiers use a second prover or checker; its file is
+`.scratch/research/second-prover-prior-art.md`, with each claim marked read or inferred and its URL. In short:
+
+- **A second SMT solver as a soundness cross-check has almost no prior art** [read]. Why3, SPARK, Frama-C/WP and
+  Sledgehammer run several provers for coverage: the first success settles the goal. Dafny, F\* and Viper rest on Z3
+  alone.
+- **An untrusted search re-checked by a small kernel or certificate checker is the established pattern** [read]:
+  Sledgehammer's proof reconstruction, CoqHammer, SMTCoq, certificate checkers for solver proofs, and CompCert's
+  translation validators. The Lean route is that pattern [inferred by the researcher].
+- **The documented gains are side effects** [read]: reconstruction and fuzzing found soundness bugs in several SMT
+  solvers, Z3 among them.
+- **Every tool words one prover's failure as "not established"**, per prover; "false" needs a counterexample [read].
+  That matches "not proved by Lean".
+- The researcher's conditions for option (a) [inferred]: opt-in and outside the default check, a status per prover,
+  an expectation that some true goals stay unproved, a statement that LemmaScript's shared front end is not covered,
+  and pinned versions.
+
+Per Lars's rule the oracle takes priority and prior art is inspiration. Here the two agree: Pollack's small checker
+re-checking an explicit derivation is the pattern prior art uses (Claude's inference).
+
+### Lars's rulings
 
 - 2026-11-23, row 1: "When to build the exporter: OK" (Dafny-only in step 6, pinned to an exact LemmaScript version,
   first used as a differential check in this project's tests).
