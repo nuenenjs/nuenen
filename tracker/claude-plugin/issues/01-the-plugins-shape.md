@@ -91,6 +91,39 @@ Round table: all six rows are independent; round 1 takes them together.
   loops; dropped. Body: the guard bullet gains the variant's part, EWD413's "options, not a procedure" is marked as the
   oracle's reading, and EWD340's hedge is restored. Commit: "docs(tracker): brief ticket 26".
 
+## Input of 2026-11-28: who reads the proof
+
+Input, not a decision. It came out of ticket 33, "The LemmaScript exporter and a second prover", on the composition
+map, whose second oracle round is the source of the claims about Pollack, De Millo, Lipton and Perlis and the EWD
+manuscripts cited here.
+
+Lars, 2026-11-28, on the oracle's report that Dijkstra places trust in a proof a person has read and understood: "How
+does this translate to modern programming and the Age of AI option of our Nuenen packages + a Claude plugin where the
+LLM represents _a person reading and understanding_?" and "Should we curate more EWD manuscripts to the oracle store?"
+Then: "Did Dijkstra reflect on a future with AI as mature as today? How about different packagess, subagent types
+and/or skills for writing the proof and reading/understanding/verifying/reviewing/auditing the result?" and the same
+two questions about Pollack's report.
+
+Lars, 2026-11-28, on Claude's recommendation to brief the curator by topic for more EWD manuscripts (natural-language
+programming and anthropomorphic talk about machines, artificial intelligence, mechanical theorem proving after 1980,
+teaching and communicating proofs): "Run that curator round now, in parallel with the remaining tickets, and record
+its findings on claude-plugin ticket 0: OK". This retires the brief's settled item 7 ("The store suffices") for the
+question of who reads the proof; it stands for the tool and person split.
+
+A candidate role split, Claude's inference, not yet put to the oracle as a whole and not decided:
+
+- The model proposes: the invariant, the variant, proof hints. A wrong proposal costs nothing, because the checker
+  rejects it.
+- The checker proves: `check`, and Dafny or Lean through the exporter.
+- A person reads what Pollack leaves to people (ticket 33, second round, §1.1 and §3.3): whether the specification
+  and its definitions mean what is intended. The invariants are handed over with the code, as EWD574 asks.
+- Whether a second model, in a separate subagent type or skill that never sees the first one's reasoning, can take
+  part of the reading (restating a specification in plain words, flagging a specification that says nothing,
+  reviewing a derivation record) is open. Two questions go to the oracle first: whether any manuscript in the store
+  considers a machine in the reader's place, and whether Pollack's report does.
+
+Findings of the curator round and of those two consults are recorded here when they arrive.
+
 ## Question
 
 Which skills, subagents, hooks, mods and workflow scripts make up the Claude Code plugin, and which loop do they run
