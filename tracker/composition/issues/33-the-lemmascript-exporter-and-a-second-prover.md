@@ -1,7 +1,7 @@
 # The LemmaScript exporter and a second prover
 
 Type: prototype
-Status: open
+Status: claimed
 Blocked by:
 
 ## Decision brief
