@@ -62,14 +62,14 @@ correction here names the body claim it retires. Both directions are listed unde
 | Meyer, _Applying "Design by Contract"_     | Silent on provers and proof trust; weighs only how much run-time checking       | Yes: pass (round 2) |
 | Dahl and Hoare, _Hierarchical Structures_  | Silent on provers; compile-time checks preferred to run-time ones (§3)          | Yes: pass (round 3) |
 
-Second round, 2026-11-28 (Answer, The second oracle round; gates pending):
+Second round, 2026-11-28 (Answer, The second oracle round):
 
-| Source                                            | Position                                                                    | Gated   |
-| ------------------------------------------------- | --------------------------------------------------------------------------- | ------- |
-| Pollack, _How to Believe a Machine-Checked Proof_ | For an independent re-check by a small checker of an explicit derivation    | Pending |
-| De Millo, Lipton and Perlis (1979)                | Against trusting machine verification at scale; concedes small algorithms   | Pending |
-| EWD manuscripts, the twelve added                 | Sceptical of mechanical verification; trust in a proof a person reads       | Pending |
-| Prior art, `.scratch/research/`                   | Kernel re-check of an untrusted search is the pattern; a second SMT is rare | No      |
+| Source                                            | Position                                                                    | Gated               |
+| ------------------------------------------------- | --------------------------------------------------------------------------- | ------------------- |
+| Pollack, _How to Believe a Machine-Checked Proof_ | For an independent re-check by a small checker of an explicit derivation    | Yes: pass (round 2) |
+| De Millo, Lipton and Perlis (1979)                | Against trusting machine verification at scale; concedes small algorithms   | Yes: pass (round 3) |
+| EWD manuscripts, the twelve added                 | Sceptical of mechanical verification; trust in a proof a person reads       | Yes: pass (round 2) |
+| Prior art, `.scratch/research/`                   | Kernel re-check of an untrusted search is the pattern; a second SMT is rare | No                  |
 
 ### What only Lars can decide
 
@@ -543,23 +543,26 @@ Millo, Lipton and Perlis weigh verification effort in general against engineerin
   EWD627, EWD636, EWD638, EWD720, EWD1012, EWD1219; the curator chose them by title, and EWD581 bears on nothing here).
   - Q1: silent on a second, independent method or prover. EWD638 (c. 1978) is Dijkstra's reply to De Millo, Lipton
     and Perlis: he accepts that mathematicians communicating is essential to mathematics and rejects their conclusion
-    that program proofs are never communicated and judged by peers. EWD563 (c. 1976) says understanding cannot be
-    handed to another person or to a machine. The oracle's inference: Dijkstra's second check is a person reading
+    that program proofs are never communicated and judged by peers. EWD563 (c. 1976) treats a proof as a reflection of its
+    author's own understanding. The oracle's inference: Dijkstra's second check is a person reading
     the proof, not a second tool.
-  - Q2: EWD450 (1975) is sceptical: automatic provers and verifiers manage only toy problems, and proving
-    correctness mechanically after the fact is one of three things he calls condescending. EWD563 rejects the notion
+  - Q2: EWD450 (1975) is sceptical: it observes that automatic provers and verifiers had managed toy problems and
+    doubts that this will scale, and it finds proving correctness mechanically after the fact condescending in
+    flavour. EWD563 rejects the notion
     that a proof cannot be relied on unless a machine has checked it, since a proof expresses understanding, and
     judges the proofs he had seen from mechanical systems harshly. EWD574 (1976) concludes that bare code is the
     wrong starting point for verification: the programmer should hand over the invariants and lemmas with the code.
-    EWD636 (1977) expects machine derivations to be long and hard to find, and accepts that routine formal labour
-    can be mechanised. EWD720 (c. 1979) notes that a proof millions of steps long would be rejected because nobody
-    can read it. Silent on whether a checker is sound and on how far its verdict can be trusted.
+    EWD636 (1977) is about systems that transform one program into another from a library of transformations: it
+    argues that the derivation paths between programs are likely to be long and hard to find, so success is
+    unlikely, and it accepts that the routine formal labour of such a system's second stage can be mechanised.
+    EWD720 (c. 1979) notes that mathematicians who put understanding first are inclined to reject a proof millions
+    of steps long. Silent on whether a checker is sound and on how far its verdict can be trusted.
   - Q3: silent. EWD638 says some statements have no proof or only impossibly long ones, and that the task is to
     arrange arguments so short proofs exist. EWD1219 (c. 1995) sets out an algebra of having a proof, in which
     proving a disjunction does not mean a proof of either part. The oracle's inference: these fit the view that "not
     proved" is no evidence of a wrong program; Dijkstra does not draw it.
-  - Q4: EWD720 judges a tool's cost against the size of the job and rules out one whose cost grows quadratically or
-    worse. EWD303 (c. 1971) takes confidence from reasoning about a program's structure. EWD638 says a correctness
+  - Q4: EWD720 judges a tool's cost against the size of the job: inside a question it leaves open, it holds that
+    cost growing quadratically or worse disqualifies a tool meant to scale by orders of magnitude. EWD303 (c. 1971) takes confidence from reasoning about a program's structure. EWD638 says a correctness
     proof can raise confidence dramatically. Silent on the cost of a second checker. The oracle's inference: the
     manuscripts lean against tooling weight added for a second machine verdict.
 
@@ -574,11 +577,13 @@ source says "add a second prover" or "do not". The round changes what each optio
 - Pollack's doubt that two tools implement the same logic applies here: the Lean route checks the program as
   LemmaScript translates it, so a proof by Lean is evidence about `print` plus that translation, not about this
   project's lowering. That is the differential check the ticket already describes, with its limit stated.
-- Dijkstra (EWD450, EWD563, EWD574) places confidence in a proof a person reads and wants the invariants handed over
-  with the code. De Millo, Lipton and Perlis place it in community processes, use and engineering practice, and deny
-  that one proof alone adds much. This project already does the second: the program
-  value carries its invariants and variants, and `print` shows them. Neither source gives a machine verdict weight
-  of its own, which argues for keeping Lean an opt-in extra and never the reason a program counts as proved.
+- Dijkstra places confidence in a proof a person understands (EWD563, EWD720; EWD450 by Claude's reading, since it
+  criticises mechanical verification after the fact without speaking of a reader) and wants the invariants handed
+  over with the code (EWD574). This project already hands the invariants over: the program value carries its
+  invariants and variants, and `print` shows them. De Millo, Lipton and Perlis place confidence in community
+  processes, use and engineering practice, and deny that one proof alone adds much. In the twelve manuscripts read
+  and in the article, neither gives a machine verdict weight of its own, though EWD636 accepts mechanising routine
+  formal steps. That argues for keeping Lean an opt-in extra and never the reason a program counts as proved.
 - De Millo, Lipton and Perlis's warning about stripping redundancy once something is believed proved argues against
   dropping `check`'s own tests or Dafny because Lean passed.
 
