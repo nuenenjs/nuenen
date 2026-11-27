@@ -24,21 +24,24 @@ correction here names the body claim it retires. Both directions are listed unde
    termination by well-founded induction over a variant, in a proof that uses no program concept. Carrying it to
    recursive calls is an inference (the oracle's and Claude's), not a source's statement.
 4. The non-recursive call rule with parameters has a source: _The Science of Programming_ Ch.12 (ticket 19).
-5. Dijkstra gives no rule for recursion and is reserved about it: §17 of the 1972 notes and EWD303 (c. 1971) hold
-   that a recursive procedure has to be understood on one level and class it with repetition, and EWD450 (1975)
-   records a doubt about recursion as a language feature. None of them forbids a proof rule.
+5. Beyond EWD372's partial-correctness theorem, Dijkstra gives no rule for recursion in the entries read, and treats
+   it as a way of sequencing. §17 of the 1972 notes holds that a recursive procedure has to be understood on one
+   level and classes it with repetition; EWD303 (c. 1971) recommends recursion as one of the disciplined sequencing
+   means, beside the conditional, alternative and repetitive clauses. The 1972 notes back recursion as a language
+   feature (§12); EWD450 (1975) records a later, tentative doubt about it as a language feature. None of them
+   forbids a proof rule.
 6. A parameter is never assigned and there is no `old` (spec, `contracts`), so a variant over parameters means its
    value on entry at every call site in the body.
 
 ### 4. What the decision turns on
 
-| Part of the rule                                   | Source                                          | Label in the docs            |
-| -------------------------------------------------- | ----------------------------------------------- | ---------------------------- |
-| Assume the function's own contract at a call       | EWD372 (formal, narrow); Dahl and Hoare (loose) | Credited to EWD372           |
-| Termination by a variant falling at each call      | Morgan Ch.13 §13.2 (stated, not proved)         | Credited to Morgan           |
-| Soundness of that rule                             | Dijkstra and Scholten Ch.9, for loops only      | Our own argument, after Ch.9 |
-| Parameters: substitute the arguments into the pair | Gries Ch.12; Morgan Ch.11 with Ch.13            | Credited to both             |
-| Locals: each call changes nothing but its result   | none (Hoare §11.1 only saves and restores)      | Our own, from the subset     |
+| Part of the rule                                   | Source                                                                    | Label in the docs            |
+| -------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------- |
+| Assume the function's own contract at a call       | EWD372 (formal, narrow); Dahl and Hoare (loose)                           | Credited to EWD372           |
+| Termination by a variant falling at each call      | Morgan Ch.13 §13.2 (stated; not proved in the book, the oracle's reading) | Credited to Morgan           |
+| Soundness of that rule                             | Dijkstra and Scholten Ch.9, for loops only                                | Our own argument, after Ch.9 |
+| Parameters: substitute the arguments into the pair | Gries Ch.12; Morgan Ch.11 with Ch.13                                      | Credited to both             |
+| Locals: each call changes nothing but its result   | none (Hoare §11.1 only saves and restores)                                | Our own, from the subset     |
 
 ### 5. What each source gives
 
@@ -54,16 +57,16 @@ correction here names the body claim it retires. Both directions are listed unde
 
 Second round, 2026-11-28 (The oracle round on the remaining entries):
 
-| Entry                                       | Position on recursive calls                                            | Gated   |
-| ------------------------------------------- | ---------------------------------------------------------------------- | ------- |
-| Morgan, _Programming from Specifications_   | Ch.13: own specification assumed only with a falling variant; no proof | Pending |
-| Dijkstra, _Notes on Structured Programming_ | No rule; §17: recursion understood on one level, like repetition       | Pending |
-| EWD manuscripts, the twelve added           | No rule; EWD303 as §17; EWD450 doubts recursion as a feature           | Pending |
-| Hoare, _The Emperor's Old Clothes_          | No reasoning; recursion valued in practice                             | Pending |
-| Meyer, 1992                                 | Not covered; no variant at all                                         | Pending |
-| Rosenblum, 1995                             | Not covered; run-time checks only                                      | Pending |
-| De Millo, Lipton and Perlis, 1979           | Not covered                                                            | Pending |
-| Pollack, 1997                               | Not covered                                                            | Pending |
+| Entry                                       | Position on recursive calls                                                                             | Gated               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------- |
+| Morgan, _Programming from Specifications_   | Ch.13: own specification assumed only with a falling variant; not proved in the book (oracle's reading) | Yes: pass (round 2) |
+| Dijkstra, _Notes on Structured Programming_ | No rule; §17: recursion understood on one level, like repetition                                        | Yes: pass (round 2) |
+| EWD manuscripts, the twelve added           | No rule; EWD303: recursion as a sequencing means; EWD450: a tentative doubt                             | Yes: pass (round 2) |
+| Hoare, _The Emperor's Old Clothes_          | No reasoning; recursion valued in practice                                                              | Yes: pass (round 1) |
+| Meyer, 1992                                 | Not covered; no variant at all                                                                          | Yes: pass (round 1) |
+| Rosenblum, 1995                             | Not covered; run-time checks only                                                                       | Yes: pass (round 1) |
+| De Millo, Lipton and Perlis, 1979           | Not covered                                                                                             | Yes: pass (round 1) |
+| Pollack, 1997                               | Not covered                                                                                             | Yes: pass (round 1) |
 
 Every first-round row is gated by `oracle-reviewer`, on 2026-11-23, against this ticket. The Prior art table is from primary
 documentation outside the store and is not gated.
@@ -71,9 +74,10 @@ documentation outside the store and is not gated.
 ### 6. What only Lars can decide
 
 1. Ship recursion, and how to credit it. (a) Ship the rule in Answer (proposed) with the labels in section 4: EWD372
-   for the assumption, Morgan Ch.13 for the variant discipline, and a note in the docs that Dijkstra himself gave no
-   rule for recursion and was reserved about it (settled item 5). (b) Leave recursion out of the packages, on
-   Dijkstra's reserve. Recommend (a): the rule is sourced in full since 2026-11-28, and no source forbids it; the
+   for the assumption, Morgan Ch.13 for the variant discipline, and a note in the docs that Dijkstra gave no
+   termination rule for recursion and classed it with repetition (settled item 5). (b) Leave recursion out of the
+   packages, on the doubt EWD450 records. Recommend (a): since 2026-11-28 the assumption, the variant discipline and the parameters each have a source
+   (the soundness argument and the locals clause stay this project's own, section 4), and no source forbids it; the
    note keeps the docs from passing the rule off as Dijkstra's method. The earlier option of waiting for Hoare's
    1971 paper is withdrawn, since Morgan supplies the rule.
 2. Where a function's variant is written. Recommend a `variant` call in the function body's opening contract calls,
@@ -204,10 +208,11 @@ Condensed in Claude's words; "stated" and "the oracle's inference" are the oracl
   book's index read; the other 19 files not opened). This entry sources the termination half.
   - Q1, stated: Ch.13 §13.1 first refines an inner step into a call of the procedure itself on the strength of its
     own specification, marks the step as doubtful, and shows that the same move would justify a body that does
-    nothing but call itself. Ch.13 §13.2 gives the discipline that repairs it. The developer names a variant at the
-    body's first refinement step: a fresh name `V` bound to an integer expression `E`. Each recursive reference is
-    then justified as if the precondition also held `0 <= E < V`; calls from outside carry no such conjunct. The
-    rule is in prose, without a numbered law. Parameters: the recursive call goes through Ch.11's ordinary
+    nothing but call itself. Ch.13 §13.2 gives the discipline that repairs it. A variant is declared where the
+    body's development starts: an integer measure of the procedure's state, whose value on entry gets a name. A
+    recursive call may then rely on the procedure's specification only where the measure is at least zero and
+    below that entry value. A call from elsewhere needs no such bound. The rule is in prose, without a numbered
+    law. Parameters: the recursive call goes through Ch.11's ordinary
     parameter laws, and Ch.15 §15.8.1 develops a recursive procedure with a value and a result parameter the same
     way. Locals: that example keeps the results of two recursive calls in local variables by the ordinary means.
     That the book has no recursion-specific rule for parameters or locals is the oracle's inference. Ch.23 §23.3.9
@@ -238,23 +243,22 @@ Condensed in Claude's words; "stated" and "the oracle's inference" are the oracl
     Parameters: not covered for recursion; §17's procedure has none.
   - Q2: none. §17 calls its program correct at that level of detail and gives no proof. Q3: silent; the monograph has
     no notation for a procedure's pre- and postcondition.
-  - Q4: §12 notes that ALGOL 60 lets a procedure call itself directly or indirectly, and says no more. Silent on a
-    recursion with no termination argument. Stated, §12: the case against recursion was efficiency, and machines that
-    penalise it are old-fashioned.
+  - Q4: §12 notes that ALGOL 60 lets a procedure call itself directly or indirectly, and says no more about
+    indirect calls. Silent on a recursion with no termination argument. Stated, §12: the case against recursion was
+    efficiency; the author ventures, as a softened opinion, that machines which penalise it heavily are out of date.
 - **Dijkstra's EWD manuscripts, the twelve added on 2026-11-27** (confidence 90; all twelve read; EWD563's formulas
   are damaged in the transcription).
   - Q1: no rule. Stated, EWD303 (c. 1971): induction is often used explicitly to understand a recursive subroutine;
-    recursion is filed under sequencing rather than operational abstraction, because the level that explains how the
-    operation works is also a level where it is used. Stated, EWD563 (c. 1976): four annotated procedures, each
+    recursion is recommended as a sequencing means and not counted as operational abstraction, since a recursive
+    definition merges the level of use with the level of working. Stated, EWD563 (c. 1976): four annotated procedures, each
     caller proved from what its callee establishes; one grammar alternative makes a recursive call possible, and the
     manuscript sets it aside. That the callee's specification is in effect used at the call is the oracle's
     inference; the manuscript never says this is sound for a recursive call. Parameters and locals: not covered.
   - Q2: absent for recursion. Q3, stated, EWD563: the precondition sits in braces after the procedure heading, and
     the postcondition is a separate numbered formula given before the body. Where a measure goes: not covered.
   - Q4: mutual recursion is not named; that EWD563's possible recursive call is indirect is the oracle's inference.
-    Stated, EWD450 (1975): Dijkstra found a graph algorithm that used four explicit stacks, compared it with a
-    published recursive version, and concluded that recursion favours a single hidden stack, which led him to doubt
-    recursion as a language feature.
+    Stated, EWD450 (1975): comparing a design with several explicit stacks against a recursive one prompted a
+    tentative doubt about recursion as a language feature; the manuscript calls its evidence inconclusive.
 - **Hoare, _The Emperor's Old Clothes_** (confidence 92; whole lecture read). Q1 to Q3: nothing. Q4, stated: the
   author's ALGOL compiler was designed as mutually recursive procedures, and recursion in ALGOL 60 is what let him
   write Quicksort. That the lecture approves of recursion as a feature is the oracle's inference. Silent on reasoning
@@ -277,18 +281,23 @@ Condensed in Claude's words; "stated" and "the oracle's inference" are the oracl
   the two things this ticket labelled as this project's own: the procedure's specification may be assumed at an
   inner call only together with a variant that is below its entry value and not below zero, and parameters go
   through the ordinary call laws. Obligations 1 to 3 of Answer (proposed) are that discipline in this project's
-  notation. Obligation 4's "nothing else changes" still rests on this project's subset.
-- Row 1's option (b), waiting for a further source, loses its reason. The remaining gap is a soundness proof: Morgan
-  states the rule without proving it, and _Predicate Calculus and Program Semantics_ Ch.9 proves the loop case only.
+  notation, with two adaptations of this project's own: the entry value needs no name, because parameters are never
+  assigned, and the variant may be a lexicographic tuple, where §13.2 has an integer and the wider measures are in
+  other sections. Obligation 4's "nothing else changes" still rests on this project's subset.
+- Row 1's option (b), waiting for a further source, loses its reason. The remaining gap is a soundness proof within the
+  store: in the chapters read, Morgan states the rule without proving it (the oracle's reading) and Ch.23 refers the
+  reader to other works for recursive procedures; _Predicate Calculus and Program Semantics_ Ch.9 proves the loop
+  case only.
 - Row 2: Morgan writes the variant at the start of the body's development, apart from the precondition and the
   postcondition. A `variant` call among the body's opening contract calls matches that. Morgan's variant for a loop
   is written differently from his variant for a recursion; this project uses one call for both, which is its own
   choice.
 - Row 3: Morgan refuses a recursion without a variant as an invalid refinement and treats the partial-correctness
   result as a quick check only. That supports refusing. No entry gives a rule for mutual recursion.
-- Dijkstra's own position needs stating beside the rule. §17 of the 1972 notes and EWD303 hold that a recursive
-  procedure cannot be split into a "what" and a "how" and class it with repetition; EWD450 records a doubt about
-  recursion as a language feature. None of the three gives or forbids a proof rule. The docs must not present the
+- Dijkstra's own position needs stating beside the rule. §17 of the 1972 notes holds that a recursive
+  procedure cannot be split into a "what" and a "how" and classes it with repetition; EWD303 groups recursion with
+  the sequencing clauses in general and recommends it; EWD450 records a tentative doubt about recursion as a
+  language feature. None of the three gives or forbids a proof rule. The docs must not present the
   recursion rule as Dijkstra's method: the assumption half is EWD372's theorem, and the variant discipline is
   Morgan's.
 
