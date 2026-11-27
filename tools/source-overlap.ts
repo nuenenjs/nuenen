@@ -70,6 +70,9 @@ export const permittedPhrases: readonly string[] = [
   'Programming from Specifications',
   'https://www.cs.ox.ac.uk/publications/books/PfS/',
   'Carroll Morgan',
+  'Social Processes and Proofs of Theorems and Programs',
+  'How to Believe a Machine-Checked Proof',
+  'An Experimental Evaluation of the Assumption of Independence in Multiversion Programming',
 ];
 
 // A work's title is a name, so the titles a collection's index lists (one work per row) are permitted.
