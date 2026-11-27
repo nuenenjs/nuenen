@@ -6,14 +6,18 @@ Blocked by:
 
 ## Decision brief
 
-Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-23. It adds no finding and settles
+Written 2026-11-23 by Claude from this ticket's own body; last revised 2026-11-28. It adds no finding and settles
 nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
 correction here names the body claim it retires. Both directions are listed under `## Errata`.
 
 ### 1. What is already settled
 
-1. The store does not bear on this ticket: it holds no npm code and no licence terms, so no oracle was consulted and no
-   `oracle-reviewer` gate applies. Every finding below comes from the npm registry and the packages' published files.
+1. The store holds no npm code and no licence terms, so the set and the licences come from the npm registry and the
+   packages' published files. The store does bear on method. All 14 entries were asked on 2026-11-28 (The oracle
+   round): the entries that weigh evidence from practice count real systems as the evidence; the sources that treat
+   proof hold that a program written without its proof is hard to prove afterwards; a rewritten program is the same
+   program only as far as it meets the same specification; no entry, in the parts read, gives a meaning to bit
+   operations on integers; and one entry gives a meaning to an expression that chooses a value.
 2. Real-world functions in the right shape exist under permissive licences: 19 functions from 7 MIT packages, plus one
    LGPL-3.0 function as a measure-only case (Answer, The proposed set) [measured: registry metadata and the published
    files, read on 2026-11-23].
@@ -38,7 +42,7 @@ again each time.
 
 ### 3. What each source gives
 
-None of these rows is gated by `oracle-reviewer`; all come from the open web or downloaded files.
+None of the rows of this first table is gated by `oracle-reviewer`; all come from the open web or downloaded files.
 
 | Source                                    | What it gives                                                          |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
@@ -46,7 +50,24 @@ None of these rows is gated by `oracle-reviewer`; all come from the open web or 
 | Published tarballs, read, not run         | Each function's source, size and refusal codes [measured by reading]   |
 | `extra-bigint` GitHub repository          | The TypeScript source its tarball lacks, at a pinned commit [measured] |
 | Licence texts (MIT, Apache-2.0, LGPL-3.0) | What a fixture must carry [inferred reading; not legal advice]         |
-| The store                                 | Declines: holds no npm code or licence terms; no consult made          |
+
+Second round, 2026-11-28, from the store (The oracle round). "Stated" and "inference" are the oracle's marks.
+
+| Entry                                              | What it gives for this ticket                                                             | Gated |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----- |
+| De Millo, Lipton and Perlis (1979)                 | Real systems as the evidence; a specification written from the code proves little; stated | No    |
+| Rosenblum (1995)                                   | Calls for case studies on real systems and reports one with counts; stated                | No    |
+| Dijkstra, _Notes on Structured Programming_ (1972) | No step from a small case to a much larger one; equivalence by overall result; stated     | No    |
+| Dijkstra, _A Discipline of Programming_ (1976)     | Why its examples are small; proof built with the program; conditional conjunction; stated | No    |
+| Dijkstra, EWD manuscripts (20 of 43 read)          | Proving existing programs disappointed (EWD361); same specification, same program; stated | No    |
+| Gries, _The Science of Programming_ (1981)         | A program written beforehand is too hard to verify; one type per parameter; stated        | No    |
+| Morgan, _Programming from Specifications_ (1994)   | Equality as refinement both ways; fitting a target language is a refinement; stated       | No    |
+| Hoare, _Hints_ (1973) and _Emperor's_ (1981)       | Names the conditional expression; against implicit conversion; stated                     | No    |
+| Pollack (1997)                                     | A translation into a formal language needs a reader's judgement; stated                   | No    |
+| Meyer (1992)                                       | Experience with libraries, no counts; subclass arguments; stated                          | No    |
+| Dijkstra and Scholten (1990)                       | Equal statements have equal predicate transformers; total expressions; stated             | No    |
+| Dahl and Hoare (1972)                              | References to a class or its subclasses, tested before use; stated                        | No    |
+| Hoare, _Notes on Data Structuring_ (1972)          | A value-yielding case discrimination; tagged unions; no operators on bits; stated         | No    |
 
 ### 4. What only Lars can decide
 
@@ -56,15 +77,21 @@ None of these rows is gated by `oracle-reviewer`; all come from the open web or 
    `NOTICE` there, and the LGPL one stays measure-only; (b) measure every function only, from pinned tarballs in
    `.scratch/`, and record counts. Recommendation: (a). It keeps the ported functions as permanent regression tests at
    the price of one notice file; a fixtures project is never published (audit C1), so no package's `ATTRIBUTION.md`
-   changes.
+   changes. After the oracle round, with two conditions (Claude's inference): each fixture is named and reported as a
+   port and lists its edits, and each contract records whether it came from the package's documentation or tests, or
+   was written from the body.
 3. **When and how the measure runs.** (a) One recorded run in M006, whose result feeds step 5's written verdict
    (audit C7); (b) a baseline run after M003 plus the M006 run; (c) a gated milestone deliverable with a reach
    threshold. Recommendation: (a). A baseline after M003 would mostly count refusals this ticket already predicts, and
-   a threshold would turn a measurement into a pass/fail number nobody has a basis for.
+   a threshold would turn a measurement into a pass/fail number nobody has a basis for. The oracle round supports
+   running it (real systems are the evidence two entries ask for) and predicts a low count of unmodified functions,
+   which the report presents as the expected result for code written without contracts.
 4. **Gaps the set exposes.** Bitwise operators (`&`, `|`, `>>`, `<<`) and `**`, the conditional expression `?:`, and
    `number | bigint` parameters appear in most candidates, and no step plans them. (a) Record them as the run's
    findings only; (b) open a ticket now on whether step 4 takes any of them. Recommendation: (a); the M006 run gives
-   the counts a ticket would need.
+   the counts a ticket would need. The oracle round found no entry that gives bit operations on integers a meaning
+   or a parameter two types without a tag, so the store argues for neither; `?:` has a source (Hoare's value-yielding
+   case discrimination) and is the first candidate if a ticket follows.
 
 Round 1: rows 1 and 2 (no prerequisite). Row 3 depends on row 2 only for where the fixtures live. Row 4 stands alone.
 
@@ -247,3 +274,161 @@ option for Lars.
 
 Pinning: each run fetches the exact versions above, checks each tarball against the registry's `dist.integrity`, and
 uses the GitHub commit named for `extra-bigint`, whose tarball has no TypeScript source.
+
+## The oracle round (2026-11-28)
+
+Lars's rule of 2026-11-28 sends every question of a ticket to every store entry before it reaches him. The research
+above asked none, on the ground that the store holds no npm code. That ground covers the packages and the licences
+only. Three questions of this ticket are questions of method, and each of the 14 entries was asked all three:
+
+1. How should a method or a checking tool be tried: on small examples written for the purpose, or on programs that
+   exist in practice?
+2. What happens to a program that does not fit the restricted notation, and is a rewritten program the same program?
+3. Does the source give a meaning to a conditional expression, to bit operations, shifts or exponentiation, and to a
+   parameter of more than one type?
+
+Each finding is marked "stated" (the source says it, by the oracle's report) or "the oracle's inference". Every "not
+covered" holds for the parts the oracle read, which each entry names. Several entries are unproofread conversions, so
+an absence in the store is not proof of an absence in print.
+
+### Trying a method on real programs
+
+- **De Millo, Lipton and Perlis, _Social Processes and Proofs of Theorems and Programs_ (1979)**, whole article read.
+  Stated: checking a program against a specification means something only when the two were arrived at independently,
+  which is easy for small programs written for the purpose and not how real development goes (p.275); real
+  specifications are long and change often (pp.275-276); the authors grant that algorithms and model programs can be
+  verified, and reject the step from there to production systems (pp.277-278); a verification does not carry over to
+  a modified program (pp.277-278). The oracle's inference: their implied standard of evidence is real, working,
+  changing systems.
+- **Rosenblum, _A Practical Approach to Programming With Assertions_ (1995)**, whole paper read. Stated: one reason
+  assertions see little use is that nobody knows which kinds catch faults, for want of case studies on real systems
+  (§I); the paper reports its own tool on real C systems, with counts of annotated regions, assertions and faults
+  found (§IV); it calls for studies on larger systems with several developers (§V). The oracle's reading: a call for
+  more evidence, not a warning about small examples.
+- **Dijkstra, _Notes on Structured Programming_ (1972)**, whole monograph read. Stated: the examples must be small
+  beside the programs the author has in view, and he refuses the step from a small case to a much larger one built
+  "the same way", because sizes far apart are not comparable (§2); skill at one size is no assurance at a far larger
+  one (§10); how far a program can be shown correct depends on how it is built (§3). Programs that already exist in
+  production: not covered.
+- **Dijkstra, _A Discipline of Programming_ (1976)**, 11 of 29 parts read (Foreword, Preface, Ch.0, 1, 4, 8, 10, 11,
+  12, 26, 27). Stated: the formal derivations of small programs are not a claim that such programs should be built
+  that way; they serve to practise the formalism and to show what it can make rigorous (Ch.8); what share of
+  computing tasks the formal system can handle is outside the book's scope (Ch.26); proof and program are built
+  together, the proof slightly ahead, and not program first (Ch.27); none of the book's programs was run (Preface).
+  No criterion for trying the method on existing programs, in the parts read.
+- **Dijkstra, the EWD manuscripts**, 20 of 43 read. Stated: EWD563 (c. 1976) defends experiments on small programs as
+  practical, calls the conclusion that formal techniques suit only small programs an oversimplification, and reports
+  one larger experiment of the author's own; EWD361 (1973) reports that attempts to prove existing programs correct
+  were disappointing, the proofs too long to convince, and that developing proof and program together works much
+  better; EWD303 (c. 1971) and EWD340 (1972) restrict attention to programs shaped to fit their proof; EWD574 (1976)
+  holds that bare code is too poor a basis to verify from; EWD1012 (c. 1988) grants that scaling up is a real
+  problem. The oracle's inference: none of the 20 lays out a way to try a method on a body of existing programs, and
+  the evidence in them is always programs the author derived.
+- **Gries, _The Science of Programming_ (1981)**, front matter, Ch.4, 9, 12, 13, 18 to 23 and Appendix 2 read.
+  Stated: the preface accepts that the approach had so far been shown on short problems and denies that this is a
+  reason to set it aside; verifying a program written beforehand is too hard, and the proof should grow with the
+  code (Ch.13); the history chapter records the same lesson (§23.1). Applying the method to existing code: not
+  covered.
+- **Morgan, _Programming from Specifications_ (1994)**, all but Ch.8, 13, 16, 20 and Appendices A and B read. Stated:
+  the method is justified by a model and a check of each law against it (Ch.23), and the case studies were picked for
+  being familiar (preface); the one practical trial reported is a hand transliteration of one case study's code into
+  a real language, tested, with two errors found, one of them a slip in the derivation (Ch.19); the book concludes
+  that rigour makes errors rarer and that testing stays necessary (Ch.19). Existing or industrial code: not covered.
+- **Hoare, _The Emperor's Old Clothes_ (1981)**, whole lecture read. Stated: his first compiler implemented a
+  restricted subset and its users rarely complained (p.3); users offered the choice to turn off run-time subscript
+  checks declined it, from experience of such errors in live use (p.2). Small examples against existing programs:
+  not covered.
+- **Hoare, _Hints on Programming Language Design_ (1973)**, whole memo read. Stated: the designer of one feature
+  writes several example programs to weigh it against alternatives, and the designer of a language leaves out ideas
+  that have not been tried (§12). Small examples against existing programs: not covered.
+- **Pollack, _How to Believe a Machine-Checked Proof_ (1997)**, whole paper read. Its subject is trust in a checked
+  proof, not a programming method. Stated: a proposal must be feasible for real formal proofs that someone checks
+  (§1, §4). It reports no trial of its own proposal.
+- **Meyer, _Applying "Design by Contract"_ (1992)**, whole article read. Stated, without counts: experience with the
+  Eiffel libraries is cited for strict preconditions, and precondition checks in released library classes caught
+  errors in newer callers. Small examples against real programs: not covered.
+- **Dijkstra and Scholten, _Predicate Calculus and Program Semantics_ (1990)**, Ch.0, 3, 7, 10 and the subject index
+  read. Not covered in those parts; the authors judge their calculus by the proofs it yields (Ch.0, stated).
+- **Dahl and Hoare, _Hierarchical Program Structures_ (1972)**, whole monograph read. Not covered as a question of
+  method. The oracle's inference: every example is written to show a language mechanism, and none is offered as
+  evidence from a large existing program.
+- **Hoare, _Notes on Data Structuring_ (1972)**, whole monograph read. Small examples against existing programs: not
+  covered. Stated: the axioms are not meant for direct use in proving sizeable programs, whose proofs would grow far
+  too long; they serve to derive the laws of each data type, which proofs then use informally (§12).
+
+### A program that does not fit, and whether its port is the same program
+
+None of the entries, in the parts read, says what to do with an existing program that does not fit a restricted
+notation. What they give is a test for "the same program", and a few positions near the question:
+
+- _Notes on Structured Programming_, stated: two programs that reach the same overall result are equivalent on that
+  ground alone, and comparing them pays off only where their computations break into steps that pair up (§8).
+- _A Discipline of Programming_ (Ch.4) and _Predicate Calculus and Program Semantics_ (Ch.7), stated: mechanisms,
+  or statements, with the same predicate transformers are equal. The oracle's inference in both: a rewrite is the
+  same program exactly when its transformers agree; neither book applies this to code written elsewhere.
+- EWD1012, stated: two programs are semantically equivalent when they meet the same specifications. EWD524 (1975),
+  stated: certification could exclude programs that are unverifiable by the way they were written. EWD340, stated:
+  the author expects resistance from users who think their old programs too important to rewrite.
+- Gries, stated: a transformed program should be readable without retracing the steps and should have a correctness
+  argument of its own (§18.3). The oracle's inference: a rewritten program is a new artefact that needs its own
+  proof.
+- Morgan, stated: two programs are equal when each refines the other (Ch.3); fitting code to a target language is a
+  further refinement, not an equality (Ch.18); where the target's division can abort, only the assignment guarded by
+  an assumption of a non-zero divisor counts as code (Ch.6 §6.7).
+- Hoare, _Notes on Data Structuring_, stated: the notation is for design and documentation, and the programmer turns
+  an abstract program into a concrete one by hand, which may rework data layout and algorithm (§1.4); a program
+  rewritten for another data representation is described as the same algorithm seen abstractly (§7.3). The oracle's
+  reading: one algorithm under two representations, not the same program text.
+- Pollack, stated: whether a formal statement means the informal claim is a question a machine cannot settle; the
+  reader judges it from the definitions the statement depends on (§1.1, §3.3). Different formal representations of
+  one concept are not interchangeable in general (§4.2). The oracle's inference: each translation needs its own
+  justification; the paper does not say this of programs.
+- De Millo, Lipton and Perlis, stated: verifiability should not dominate the design of languages or software
+  (abstract, p.279). The oracle's inference: the article leans against bending real code to fit a verifier.
+
+### The three constructs of row 4
+
+| Construct              | What the entries give, in the parts read                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conditional expression | One entry gives an expression that chooses a value a meaning. Stated: Hoare's case discrimination has a form that yields a value, its limbs expressions of one type, each selector value met exactly once; an if-then-else that yields a value is used in his axioms without a rule of its own (_Notes on Data Structuring_ §3.1, §12). Stated: conditional conjunction, and in two of them conditional disjunction, as Boolean connectives with a meaning (Gries §4.1 and §9.1; _A Discipline of Programming_ Ch.4; EWD835, 1982). Stated: Hoare names ALGOL 60's conditional expression and builds his case construction on it (_Hints_ §6 and §7; _The Emperor's Old Clothes_ p.4); that he approves of it is the oracle's inference. Stated: Dahl and Hoare's programs use one, with no rule given (§3.1, §5.1, §6.2). Stated: expressions must be total (_Predicate Calculus and Program Semantics_ Ch.7); that a total conditional expression would not break this is the oracle's inference.                                          |
+| Bit operations, shifts | No entry gives them a meaning as operators on integers. Stated: Hoare leaves operators on single bits out of his notation on purpose, so that the choice of representation can wait, and uses shifts and masks only to represent packed records, arrays and sets, whose abstract operations have axioms (_Notes on Data Structuring_ §4, §6.2, §7). Stated: halving and doubling are done by integer division and multiplication (Gries Appendix 2; _A Discipline of Programming_ Ch.8; Morgan Ch.6 §6.2). Stated: a high-level language should let the programmer ignore bit patterns (EWD524).                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Exponentiation         | Stated: used in formulae and assertions, absent from the operator lists, and programmed by a loop where needed (Gries Appendix 2 and §19.1; _A Discipline of Programming_ Ch.8; EWD413, c. 1974; Morgan Ch.6 §6.2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Mixed-type parameter   | Stated: each parameter or variable has one type (Gries §12.1; _Notes on Structured Programming_ §13; EWD372, 1973). Stated: Dijkstra wants to postpone functions that accept arguments of several types, and keeps the option open (_A Discipline of Programming_ Ch.10 and Ch.11). Stated: Morgan has a tagged union, taken apart by a tagged alternative (Ch.15). Stated: Hoare gives each value one type, makes a union a tagged type of its own, calls use under the wrong alternative a serious error, proposes a discrimination a compiler can check, and advises against untagged unions (_Notes on Data Structuring_ §2, §5). Stated: Hoare rejects implicit conversion between types (_Hints_ §11). Stated: Meyer's arguments may be of any subclass, with rules on redefined contracts. Stated: in Dahl and Hoare a reference may denote an object of its declared class or of a subclass, a simple variable holds one type, and the program tests which subclass it has before using what the subclass adds (§2.1, §3, §6, §6.2). |
+
+### What the round changes
+
+All of this subsection is Claude's inference from the findings above.
+
+- **The measure is worth running, and its design is ours.** The entries that weigh evidence from practice (De Millo,
+  Lipton and Perlis; Rosenblum) count real systems as the evidence, and _Notes on Structured Programming_ warns
+  against carrying a result from a small case to a much larger one. None of the parts read gives a procedure for
+  trying a method on existing programs, so the three levels of this ticket credit no source.
+- **Level 1 will be low, and that is the expected result.** EWD361, Gries Ch.13 and _A Discipline of Programming_
+  Ch.27 all hold that a program written without its proof is hard to prove afterwards. The prediction of 1 function
+  in 20 at level 1 agrees with them. The report should present the level 1 count as what these authors would
+  expect of code written without contracts, and the refusal counts as the finding.
+- **A level 2 result is about the port.** By the tests above, a port is the same program as the published function
+  only as far as it meets the same contract or has the same transformer. The run's report should therefore say
+  "the port of `f` is proved", never "`f` is proved", and each port's fixture should list its edits. Where the run
+  may execute package code, comparing port and original on sample inputs is cheap added evidence.
+- **Where the contract comes from matters.** After De Millo, Lipton and Perlis (p.275), a check says little when the
+  specification was written from the code. A contract for a function of the set should come from the package's
+  documentation or its tests where they exist, and the run should record which contracts were written from the body.
+- **Row 4.** The entries give no meaning to bit operations on integers and keep a value to one type or a tagged
+  union, so nothing in the store argues for a step that adds bitwise operators or `number | bigint`; a port by `/`,
+  `%` and `*` follows the sources' own practice. A TypeScript union narrowed by `typeof` resembles the checked
+  discrimination that _Notes on Data Structuring_ proposes, with the run-time type in the place of the tag; that
+  likeness is ours and no entry states it. Claude's note on
+  the language, to be confirmed by a test when the port is written: on a negative `bigint`, `>>` rounds down and `/`
+  truncates, so the port is exact only under a precondition of a non-negative operand. The conditional expression is
+  the one gap a source supports: _Notes on Data Structuring_ gives a value-yielding discrimination a meaning, and
+  `&&` and `||`, which the first slice already takes, are the conditional connectives that three entries define.
+  Recording the gaps as the run's findings still stands; if a ticket follows,
+  `?:` is the first candidate.
+
+## Errata
+
+- 2026-11-28: the brief's settled item 1 said the store does not bear on this ticket and that no oracle was
+  consulted. Retired: the store does not bear on the packages or the licences, and it does bear on how reach is
+  measured, on what a port proves and on the gaps of row 4 (The oracle round). The body's research section is
+  unchanged; its method paragraph still describes the first round only.
