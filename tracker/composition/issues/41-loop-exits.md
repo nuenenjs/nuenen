@@ -47,6 +47,11 @@ Gap: to fill after the round.
 - 2026-11-29, Next: "a proofread of one of them needs the file delivered to the intake folder again" was stale; the
   store record shows the PDFs were delivered again and kept in their entries. Repaired in the body; the brief never
   carried the claim.
+- 2026-11-29, Oracle round, Knuth: the rule for Dahl's loop named B as the condition for staying, from a garbled
+  glyph; after the proofread Knuth's B is the exit test and the staying condition is its negation, written C here.
+  The logic is unchanged. Repaired in the body; the brief never carried the claim.
+- 2026-11-29, Oracle round, Huisman and Jacobs: "Which premises are total and which partial is the oracle's
+  moderately confident reading" is retired by the proofread, which confirms the reading. Repaired in the body.
 
 ## Question
 
@@ -138,6 +143,28 @@ in a rule this ticket depends on, the curator proofreads the passage (Lars, 2026
 symbols where they matter, the curator should proofread them"). Lars delivered the three PDFs a second time the same day, and
 the curator keeps each in its entry beside the conversion, so a proofread needs no further delivery
 (`references/oracle-store.md`, the 2026-11-28 record). The lint run's counts (ticket 36) are the other input.
+
+## Early returns in ticket 35's functions (2026-11-29)
+
+Ticket 35 refuses 10 of its 20 functions for a `return` before the end (code R1). Claude read the published source of
+each at the version ticket 35 names (unpkg, fetched 2026-11-29) [measured, by reading]:
+
+| #   | Function                | Where the early `return`s are                                           |
+| --- | ----------------------- | ----------------------------------------------------------------------- |
+| 1   | `factorial`             | one guard at the top, before the loop                                   |
+| 2   | `sign`                  | two guards, then the final `return`                                     |
+| 3   | `abs`                   | one guard                                                               |
+| 7   | `sqrt` (with `sqrtPos`) | one guard in `sqrt`; `sqrtPos` returns once, at the end                 |
+| 10  | `gcd`                   | two guards at the top, before the loops                                 |
+| 13  | `pow`                   | two guards, and a `return` at the end of the square-and-multiply branch |
+| 17  | `checksort`             | inside the `for` loop, on the first pair out of order                   |
+| 18  | `max(...values)`        | two guards, before the loop                                             |
+| 19  | `indexOf`               | inside the `while` loop, on a match                                     |
+| 20  | `sqrt` (`bigint-isqrt`) | two guards, before the `do ... while`                                   |
+
+Eight of the ten return early only outside any loop, as guards or at the end of a branch; two (rows 17 and 19, both
+JavaScript and port-only for other reasons) return from inside a loop, which is Roberts's search case. None of the
+ten has a loop `break` [measured, by reading]; the other ten were not reread for this.
 
 ## Oracle round (2026-11-29)
 
@@ -271,8 +298,12 @@ conclusion by line order and marks one reading below as only moderately confiden
 - Loop with a `break` (S, §6.1, §6.2). Partial: from the invariant alone, a normal pass of the body restores the
   invariant and a `break` from the body reaches Q; then a loop left by that `break` ends in Q. Total: from the
   invariant with the loop condition, the body with the `break` caught always ends normally (total), a normal pass
-  keeps the invariant and the condition and lowers a variant, and a `break` reaches Q. Which premises are total and
-  which partial is the oracle's moderately confident reading. The exit may come on any pass.
+  keeps the invariant and the condition and lowers a variant, and a `break` reaches Q. The exit may come on any pass.
+- After the curator's proofread of §5, §6.1 and §6.2 (2026-11-29), the oracle reread the rules (S): the first premise
+  of the total rule is total and the other two partial, as first read; the `return` statement's rule is a partial
+  axiom with no premises; in the total `break` rule the catcher for the label encloses the loop body after the
+  condition is evaluated, not the whole pass; a normal pass keeps the condition true, which the paper's prose also
+  says.
 - The oracle's readings (I): the total rule fits loops that leave only by the exit, such as an always-true condition,
   because a normal pass keeps the condition true; no rule is printed for a loop that may end either way, nor for a
   `return` out of a loop, which §7 uses but does not print, nor for a lone `break` or for `continue` (§4.4 and §6 say
@@ -298,8 +329,11 @@ with a topic of its own. The conversion garbles symbols (inequality, negation ba
   cites Kosaraju: exits express every program without jumps or extra work only if one exit may cross any number of
   levels. The language he would design has Dahl's loop, Zahn's construct, a `for` loop and `if ... fi`.
 - Proof rules (S, part 1, simple iterations; part 2, the axioms of jumps). For Dahl's loop, a Hoare-style rule: if P
-  before the first half yields Q, and Q with B before the second half yields P again, then P before the loop yields Q
-  with B false at its end, where B is the condition for staying. "B false" is the oracle's reading of a garbled glyph.
+  before the first half yields Q, and Q with C before the second half yields P again, then P before the loop yields Q
+  with C false at its end. C is the condition for staying, which Knuth writes as the negation of his exit test; P is
+  the invariant at the start of each pass and Q the assertion at the test in the middle. Read again after the
+  curator's proofread of the rule (2026-11-29); the negation is now printed plainly. The text around the rule, which
+  introduces Dahl's syntax, is not proofread and still drops negation marks.
   For jumps, Hoare's treatment as Knuth reports it: each label has one assertion, which a jump to it must establish,
   and a jump never falls through, so its postcondition is false. Clint and Hoare had covered jumps that enter no loop
   or conditional. Each event has an assertion of its own, apart from the loop invariant (part 1, comparing features;
