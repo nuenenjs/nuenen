@@ -74,7 +74,12 @@ gated.
    - Natural-number components: inherited from ticket 29 and ticket 34, "The recursion rule's unsourced half",
      both confirmed by Lars. Natural numbers are one instance of Ch.9's well-founded set.
    - A tuple of fixed length, compared lexicographically: Ch.9's construction, applied here to calls (applying it
-     to calls is Claude's inference; Ch.9 states it for loops).
+     to calls is Claude's inference; Ch.9 gives it as a fact about well-founded sets in general, inside its
+     chapter on loops, and says nothing about calls).
+   - What natural numbers exclude: _Programming from Specifications_ states its loop and recursion rules for an
+     integer variant, and widens them in Ch.15 to the structural order on a recursive data type (per the oracle;
+     Morgan on variants, below). The first version has no recursive data types, so that order has nothing to range
+     over yet (Claude's inference).
    - The same length across a cycle, with the name written as a number: added by this row, so that `check` has one
      fixed comparison per call (Claude's reason).
 
@@ -134,6 +139,8 @@ Repairs after the gates of 2026-11-28, each made in the brief and the body alike
 - "It also matches Dafny, Why3, SPARK and ACSL" (brief, row 3): wrong for Dafny on equal length, which its manual
   does not require; Verus does. The row now lists what each tool was read for. The same row's "this project's own
   restriction" is restated as a narrowing in three parts, after Lars asked on 2026-11-28 what backs it.
+- "Ch.9 states it for loops" (brief, row 3; gate of 2026-11-28 against _Predicate Calculus and Program
+  Semantics_): the tuple order is given for well-founded sets in general, inside the chapter on loops.
 - The round for row 3, Soloway, Bonar and Ehrlich (gate of 2026-11-28): "every program in the study has one loop
   and no subprograms" is narrowed to the one task the study set and the programs the paper prints, and marked as the
   oracle's observation.
@@ -351,6 +358,36 @@ component of the `variant` tuple does. And the source gives no reason to prefer 
 it has none. Equal-length tuples of natural numbers remain a narrowing chosen by this project of a rule that admits
 any well-founded order (brief, row 3, lists its three parts and where each comes from); the source says nothing on
 what that narrowing costs.
+
+## Morgan on variants (2026-11-28)
+
+Lars, 2026-11-28, on whether natural-number components should be reopened: "Check Morgan's entry via oracle ask".
+One call to _Programming from Specifications_. Read in full: Ch.5, 7, 11, 13, 14, 15, 19, 21, 23, Appendix B and the
+book's index; 17 parts left unread, chosen by the book's index entries for variants, orders and recursion.
+
+- Stated, Ch.13 §13.2 and §13.4: the variant of a recursive procedure or a recursion block is an integer expression,
+  and each recursive call must find it lower and not below zero.
+- Stated, Ch.13 §13.3: one recursive search takes the size of a finite set as its variant, which is still a natural
+  number. Appendix B's answer to an exercise of that chapter mentions, as an aside, that variants could range over
+  ordinals.
+- Stated, Ch.5 §5.4: the loop law takes an integer variant; a footnote says more general variants range over
+  well-founded sets.
+- Stated, Ch.15 §15.6 and §15.7: for programs over recursive data types the variant can be a value of the type,
+  compared by the order in which a part is below the whole. The book requires that order to be well-founded, lists
+  that as a condition the developer meets in its law for loops over such types, and presents the integer rule as a
+  special case. §15.8.1 uses it for a recursive procedure over a tree.
+- Stated, Ch.15 §15.8.2: when that recursion is turned into a loop over a stack of trees, the structural order on
+  the stack fails, and the book replaces it with a natural number, a count of nodes, remarking that such variants
+  are harder to find.
+- The oracle's observations of absence, in the parts read: no tuple or lexicographic variant; no procedures that
+  call each other in a cycle; nothing on reconciling measures of different shapes; no case where an integer variant
+  is impossible; no claim that a wider measure can always be replaced by a natural number.
+- Inferred (oracle): the wider order is applied to recursion only in the one worked example, and a node count would
+  have served there too.
+
+From this Claude infers: the one wider order this source uses needs recursive data types, which the verifiable
+subset does not have, and the source's own worked difficulty ends with a natural number. Natural-number components
+therefore cost nothing this source shows for the first version. The question returns with recursive data types.
 
 ## Next
 
