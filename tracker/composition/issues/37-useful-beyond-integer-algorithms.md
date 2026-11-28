@@ -77,6 +77,11 @@ has passed; until then the column reads "No".
    ticket 35's real functions proved, with a threshold. (c) A written verdict with no bar. Recommendation: (a). The
    books show reach by named programs (the oracle's inference), no entry offers a share of practice, and ticket 35 expects a low count for
    code written without contracts, which would make (b) a bar set to fail. (c) gives the roadmap nothing to branch on.
+   - Decided: Lars, 2026-11-28: "T37R1: A fixed list of small programs over read-only arrays first, then attempt a
+     share of ticket 35's real functions proved, setting the threshold, if any, after the fact to the share that is
+     proven". Claude's reading: (a) decides step 5's verdict; the run on ticket 35's real functions follows it, and
+     the share it proves is recorded as a measured baseline that may become a floor for later runs. No threshold is
+     set before that run.
 2. **The list.** (a) The audit's five: a linear search for the first occurrence (`indexOf`), the maximum, a count of
    occurrences, a test for order, a binary search. (b) Those five plus five more that the sources work or set as
    exercises: the sum of an array, a test that every element equals a given value, equality of two arrays, the
@@ -368,8 +373,8 @@ Proposed by Claude on 2026-11-28; waits on Lars (decision brief, "What only Lars
 3. **The bar.** Every program proved with no `unknown`; every faulty variant refuted with a counterexample; no
    obligation at the 10 s solver timeout. The report gives, per program, the invariant reworks, the lines of contract
    against the lines of code, and the median solver time.
-4. **Beside the verdict.** The count from ticket 35's recorded run on real functions is reported with it and does not
-   decide it.
+4. **After the verdict.** The run on ticket 35's real functions follows the list and does not decide the verdict. The
+   share it proves is reported; a threshold, if any, is set afterwards to that share (Lars, 2026-11-28, row 1).
 5. **If the verdict is no.** The packages ship for integer programs and say so; the array steps after step 5 wait; the
    report names each failing program and its cause, and a ticket decides between a stronger encoding and a smaller
    class.
