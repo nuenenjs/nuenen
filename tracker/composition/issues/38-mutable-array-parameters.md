@@ -70,26 +70,26 @@ Two things that were decided for other reasons now pull against the in-place for
 Every row is one oracle answer of 2026-11-28, detailed under `## Oracle round`, and each is gated before a row goes
 to Lars. Eight verification tools are compared under `## Prior art`; they are not sources and are not gated.
 
-| Source                                     | Changing an argument                                                                                  | Entry value                                                          | Distinct arguments                                                                                   |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Hoare, _Procedures and Parameters_ (1971)  | Two lists in the declaration: changed, and the rest; address passing favoured for arrays              | No device                                                            | Distinct names required of every call; easy to test; a breaking call left undefined                  |
-| Gries, _The Science of Programming_        | Four kinds; reference favoured for arrays                                                             | A name never used in the program                                     | Hypothesis of the reference rules; two elements disjoint when their indices differ                   |
-| Morgan, _Programming from Specifications_  | Copying kinds; reference called dangerous, sound without aliasing; sorts change a global in the frame | A zero-subscripted logical constant                                  | Changed arguments differ; aliasing is the danger of reference                                        |
-| _A Discipline of Programming_              | No procedures; a block marks each inherited name changeable or constant                               | Never-assigned constants; none found for arrays in the chapters read | No aliasing between names found in the chapters read; an array is one variable, not subscripted ones |
-| _Hints on Programming Language Design_     | A call should show which parameters carry values in, out, or both                                     | Silent                                                               | One variable for two parameters breaks disjointness; who enforces that, left open                    |
-| _Notes on Data Structuring_                | No parameter mechanism discussed; selective update is efficient for large values                      | No notation                                                          | Sharing must stay invisible; never update a shared part                                              |
-| Dahl and Hoare                             | Arrays by reference; prefers the array to belong to the object that changes it                        | No device                                                            | Never discussed                                                                                      |
-| _Notes on Structured Programming_          | A level's shared variable; a parameter picks among variables of a type                                | No device                                                            | Silent                                                                                               |
-| EWD manuscripts (12 of 43)                 | No call rule with parameters; EWD340 doubts results through parameters                                | Free variables; never-assigned constants                             | Not found                                                                                            |
-| Meyer (1992)                               | A postcondition may promise a change through an argument                                              | `old`, cost not discussed                                            | Silent                                                                                               |
-| Rosenblum (1995)                           | Assertion classes for changed and for unchanged reference arguments                                   | An operator; contents need a copy                                    | One example requires two pointers to differ, without a reason                                        |
-| von Oheimb (1999)                          | One value parameter; changes through globals                                                          | An auxiliary value holding the entry state                           | Silent                                                                                               |
-| Nipkow (2002)                              | No parameters                                                                                         | An auxiliary state                                                   | Not treated                                                                                          |
-| America and de Boer (1990)                 | No parameters                                                                                         | A logical variable outside the program                               | Not treated                                                                                          |
-| Huisman and Jacobs (2000)                  | None changed                                                                                          | Silent                                                               | Silent                                                                                               |
-| _The Emperor's Old Clothes_                | Silent; a feature can be added once understood and never taken out                                    | Silent                                                               | Silent                                                                                               |
-| _Predicate Calculus and Program Semantics_ | No procedures, parameters or arrays                                                                   | A quantified variable, no named device                               | Absent; each variable is one coordinate of the state                                                 |
-| Spike (not gated)                          | Read-only markers in TypeScript 6.0.3                                                                 | Cost of the copy                                                     | A sound check for two typed views, and its cost                                                      |
+| Source                                     | Changing an argument                                                                                      | Entry value                                                          | Distinct arguments                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Hoare, _Procedures and Parameters_ (1971)  | Two lists in the declaration: changed, and the rest; address passing favoured for arrays                  | No device                                                            | Distinct names required of every call; easy to test; a breaking call left undefined                  |
+| Gries, _The Science of Programming_        | Four kinds; reference favoured for arrays                                                                 | A name never used in the program                                     | Hypothesis of the reference rules; two elements disjoint when their indices differ                   |
+| Morgan, _Programming from Specifications_  | Copying kinds; reference called dangerous, sound without aliasing; sorts change a global in the frame     | A zero-subscripted logical constant                                  | Changed arguments differ; aliasing is the danger of reference                                        |
+| _A Discipline of Programming_              | No procedures; a block marks each inherited name changeable or constant                                   | Never-assigned constants; none found for arrays in the chapters read | No aliasing between names found in the chapters read; an array is one variable, not subscripted ones |
+| _Hints on Programming Language Design_     | A call should show which parameters carry values in, out, or both                                         | Silent                                                               | One variable for two parameters breaks disjointness; who enforces that, left open                    |
+| _Notes on Data Structuring_                | No parameter mechanism discussed; selective update is efficient for large values                          | No notation                                                          | Sharing must stay invisible; never update a shared part                                              |
+| Dahl and Hoare                             | Arrays by reference; prefers the array to belong to the object that changes it                            | No device                                                            | Never discussed                                                                                      |
+| _Notes on Structured Programming_          | A level's shared variable; a parameter picks among variables of a type                                    | No device                                                            | Silent                                                                                               |
+| EWD manuscripts (12 of 43)                 | No call rule with parameters; EWD340 would ban two or more results through parameters                     | Free variables; never-assigned constants                             | Not found                                                                                            |
+| Meyer (1992)                               | One example's postcondition promises a change to an argument; no rule given                               | `old`, cost not discussed                                            | Silent                                                                                               |
+| Rosenblum (1995)                           | Assertion classes for changed and for unchanged reference arguments                                       | An operator; contents need a copy                                    | One example requires two pointers to differ, without a reason                                        |
+| von Oheimb (1999)                          | One value parameter; changes reach the caller through the result and globals (the oracle's reading)       | An auxiliary value holding the entry state                           | Silent                                                                                               |
+| Nipkow (2002)                              | No parameters                                                                                             | An auxiliary state                                                   | Not treated                                                                                          |
+| America and de Boer (1990)                 | No parameters                                                                                             | A variable outside the program text                                  | Not treated                                                                                          |
+| Huisman and Jacobs (2000)                  | None changed                                                                                              | Silent                                                               | Silent                                                                                               |
+| _The Emperor's Old Clothes_                | Silent; a general remark: a feature left out can be added later, one admitted too early cannot be removed | Silent                                                               | Silent                                                                                               |
+| _Predicate Calculus and Program Semantics_ | No procedures, parameters or arrays found in the index or the chapters read                               | A quantified variable, no named device                               | Not found in the chapters read; each variable is one coordinate of the state                         |
+| Spike (not gated)                          | Read-only markers in TypeScript 6.0.3                                                                     | Cost of the copy                                                     | A sound check for two typed views, and its cost                                                      |
 
 ### What only Lars can decide
 
@@ -102,7 +102,9 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
    - (b) In the first version, as a step after element assignment.
    - (c) Never; arrays are changed only as locals.
    - Sources: no entry requires the form (settled item 7), several give it a sound rule (item 6), and _The Emperor's
-     Old Clothes_ holds that a feature can be added once understood and never taken out (per the oracle, stated).
+     Old Clothes_ holds, of language features in general, that one left out can be added later once it is understood,
+     while one brought in before it is understood can never be taken out (per the oracle, stated). The lecture does
+     not speak of parameters; applying its remark to this decision is the oracle's inference.
      Lars's own position is settled item 2.
    - Array forms: no difference.
    - Recommendation: (a). It costs nothing now, and (b) adds a marker, an entry-value name and a distinctness rule
@@ -216,6 +218,31 @@ Ticket 10's run-time layer owns checks where `lower` does not run.
   condition. 2026-11-28.
 - _Notes on Structured Programming_ gate, round 1 (body, its block): the eight queens procedure restores its flag
   arrays and counter, not the array of column positions. Brief: unchanged. 2026-11-28.
+- Meyer gate, round 1 (source table): the cell no longer reads as a rule the article gives; it names the one example,
+  as the body's block already did. Body: unchanged. 2026-11-28.
+- von Oheimb gate, round 1 (source table; body, its block): the missing arrays, heap and reference parameters are an
+  observed absence, not a stated exclusion; the result is named as a second channel to the caller; the call rule
+  keeps the caller's locals except the one receiving the result; "each one by hand" is an inference and "no frame
+  rule" an observed absence. 2026-11-28.
+- Rosenblum gate, round 1 (body, its block): the missing cost figure, the missing reason for distinct pointers, the
+  missing assertion class and the silence on overlap are observed absences, not stated; comparing an entry copy is
+  the example's method, not a requirement of the paper. Brief: unchanged. 2026-11-28.
+- EWD manuscripts gate, round 1 (source table; body, its block): the table cell is narrowed to EWD340's ban on two or
+  more results through parameters; EWD413's capital letters are a pattern seen, not a stated convention; EWD550's
+  ghost variable is a history device and is withdrawn as an entry-value device; the two absences are marked and
+  limited to the 12 read. 2026-11-28.
+- America and de Boer gate, round 1 (source table; body, its block): the invariance rule's side condition covers
+  every variable occurring in the body, not only the assigned ones (the body said "written", which was wrong); the
+  conclusion about what a body may change is an inference; "logical variable" is this ticket's label; "no dedicated
+  notation" is an observed absence. 2026-11-28.
+- Huisman and Jacobs gate, round 1 (body, its block): "no changed array arguments" and "never applied to arrays" are
+  observed absences; that the store lacks the memory-model report is this repository's note, not the paper's.
+  Brief: unchanged. 2026-11-28.
+- _The Emperor's Old Clothes_ gate, round 1 (row 1, source table): the timing remark keeps both halves of its
+  condition and is marked as a general remark about language features, with its use for this decision marked as the
+  oracle's inference. Body: unchanged, its block already said so. 2026-11-28.
+- _Predicate Calculus and Program Semantics_ gate, round 1 (source table; body, its block): both absences in the
+  table are limited to the index and the chapters read, and so is the body's "never says it". 2026-11-28.
 - All blocks (body): "stated as absent" became "an absence the oracle observed", since the source does not state its
   own silence. 2026-11-28.
 
@@ -400,16 +427,18 @@ types and Ch.16 on modules among the 19 parts not read; the conversion is unchec
   (§II-A, stated). Each use is compiled into a temporary filled at the very start of the body (§II-C, stated).
   Applied to a pointer it saves the pointer, not the data behind it; to keep the data, the writer of the assertion
   applies it to an expression that makes a copy, and the tool frees that memory at exit (§III-A.5, stated). That the
-  writer therefore decides how much is saved is the oracle's inference. No cost figure for the operator alone; the
-  paper's overall claim is negligible overhead (§IV, §V, stated), and it does not discuss copying a large array.
+  writer therefore decides how much is saved is the oracle's inference. The paper's overall claim is
+  negligible overhead (§IV, §V, stated). It gives no cost figure for the operator alone and does not discuss copying
+  a large array (both absences the oracle observed).
 - Changed arguments: the paper classifies interface assertions, among them a postcondition relating the exit value
   of a reference argument to its entry value, a frame assertion that a reference argument or a global is left
-  unchanged, and range constraints on indices (§III-A.2, §III-A.5, §III-A.6, stated). Proof systems usually derive
-  frame conditions; run-time checking needs them written out, as a comparison of the entry copy with the data at
-  exit (§III-A.5, stated). Its sort returns a separate array, so it shows no postcondition for an array sorted in
+  unchanged, and range constraints on indices (§III-A.2, §III-A.5, §III-A.6, stated). The paper contrasts
+  proof systems with run-time checking, which needs frame conditions written out explicitly (§III-A.5, stated); its
+  one example does so by comparing an entry copy with the data at exit, which the paper does not make a requirement. Its sort returns a separate array, so it shows no postcondition for an array sorted in
   place (the oracle's inference).
-- Aliasing: one example's precondition requires its two pointers to differ; the paper gives no reason, has no
-  assertion class for distinct arguments, and is silent on overlapping storage (§II-A, §III-A.8, stated as found).
+- Aliasing: one example's precondition requires its two pointers to differ (§II-A, stated). The paper gives no
+  reason, has no assertion class for distinct arguments, and is silent on overlapping storage (absences the oracle
+  observed; §III-A.8 searched).
 - Field data: all 19 faults found after release in one system were interface faults; assertions caught 8 and
   unwritten ones could have caught 6 more (§IV, stated). None is described as a function wrongly changing an array
   it was handed (an absence the oracle observed).
@@ -501,43 +530,50 @@ so the oracle cites journal pages).
 **Dijkstra's EWD manuscripts** (12 of 43 read in full, chosen from the index: EWD372, EWD835, EWD413, EWD418,
 EWD472, EWD550, EWD563, EWD340, EWD303, EWD361, EWD636, EWD1300; the other 31 not read).
 
-- Procedures with parameters: none of the 12 gives a call rule for them (an absence the oracle observed). EWD372: A simple
-  axiomatic basis for programming language constructs, 1973, limits its recursion to a procedure with neither
+- Procedures with parameters: none of the 12 gives a call rule for them (an absence the oracle observed). EWD372: A
+  simple axiomatic basis for programming language constructs, 1973, limits its recursion to a procedure with neither
   parameters nor locals, acting on the shared state (stated). EWD550: A more formal treatment of a less simple
   example, 1976, builds on procedures without parameters that communicate through global variables (stated).
   EWD340: The humble programmer, 1972, doubts ALGOL 60's parameter mechanism as costly and hazardous, and gives
   forbidding a procedure that hands back two or more results through its parameters as a rule a language can enforce
   mechanically (stated).
 - Entry value: a free variable that keeps one value across a precondition and its postcondition, logical only
-  (EWD372, stated); quantities never assigned, with capital-letter names for given values (EWD413: The formal
-  treatment of some small examples, c. 1974, stated); a ghost variable the computation never reads (EWD550, stated).
-  No operator for an old value.
+  (EWD372, stated); quantities never assigned (EWD413: The formal treatment of some small examples, c. 1974,
+  stated); some of its examples name given values with capital letters, a pattern seen and not a stated convention.
+  EWD550's ghost variable records the input consumed during a call, so it is a history device and not a name for an
+  entry value. No operator for an old value in the 12 read (an absence the oracle observed).
 - Aliasing: not found in the 12.
-- In place against a new value: not weighed. EWD413 rearranges a row with the exchange of two elements as its only
+- In place against a new value: not weighed in the 12 read (an absence the oracle observed). EWD413 rearranges a row with the exchange of two elements as its only
   changing operation (stated).
 - That these texts model a state-changing procedure as a statement on global variables is the oracle's inference.
 
 **von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)** (whole paper read; the call rules,
 the rule for locals and the consequence rule were proofread against the PDF).
 
-- Parameters: one, by value, and one result; no arrays, heap, pointers or reference parameters (§2, stated). A
-  procedure changes what its caller sees only through global variables (the oracle's reading).
+- Parameters: one, by value, and one result (§2, stated). No arrays, heap, pointers or reference parameters appear;
+  the paper leaves the type of values open and lists no exclusions (an absence the oracle observed). A procedure
+  changes what its caller sees through two channels, the result assigned to a variable the caller names and the
+  global variables (the oracle's reading).
 - Entry value: assertions take an auxiliary value and the state, the auxiliary value may be the whole entry state,
   and the paper calls that essential because the postcondition can then relate start and end states (§3.1, stated).
 - Aliasing: silent; under call by value it cannot arise (the oracle's reading).
-- Unchanged: the caller's locals are kept by the call rule itself; a global left unchanged is stated with an
-  auxiliary variable, each one by hand, with no frame rule (§3.1, §3.3, stated; the last clause is the oracle's
-  reading).
+- Unchanged: the call rule itself keeps the caller's locals, except the one that receives the result (§3.3, stated).
+  A global left unchanged is stated with an auxiliary variable, as one example triple shows (§3.1, stated); that each
+  such global needs its own statement by hand is the oracle's inference. No frame rule (an absence the oracle
+  observed).
 
 **Huisman and Jacobs, _Java Program Verification via a Hoare Logic with Abrupt Termination_ (2000)** (whole paper
 read; the text layer is not proofread).
 
-- Changed array arguments: none. Its one verified method reads two array fields and writes only its locals (§7,
-  stated). The memory model is in a separate report that the store does not hold (§3.1, stated).
+- Changed array arguments: none (an absence the oracle observed across the paper). Its one verified method takes no
+  parameters, reads two array fields and writes only its locals, as its listing shows (§7). The paper defers its
+  memory model to a separate report (§3.1, stated); the store does not hold that report (a note from this
+  repository).
 - Entry value, aliasing, what stays unchanged: silent on all three (§3 to §8 searched).
 - Early exits: each kind of abrupt outcome carries the state at the moment of exit and has its own postcondition on
   it (§4.1, §5, stated). That a function which changes an array in place and then leaves early owes a statement
-  about the partly changed array is the oracle's inference; the paper never applies the idea to arrays.
+  about the partly changed array is the oracle's inference; the paper does not apply the idea to arrays
+  (an absence the oracle observed).
 
 **Dijkstra, _Notes on Structured Programming_** (all 17 sections read; the flowchart figures not opened).
 
@@ -568,15 +604,20 @@ read; the text layer is not proofread).
 garbled in the conversion and rebuilt by the oracle from the prose).
 
 - Parameters: none; a body changes what its caller sees by assigning to shared variables (§1, §2, stated).
-- Entry value: a logical variable absent from the program text, set equal to the program variable in the
-  precondition and used in the postcondition; no dedicated notation (§3, §5, stated).
-- Unchanged: an invariance rule carries across a call any formula whose free variables are disjoint from the
-  variables written in the body, so the frame is the set of variables the body names (§1, §2.2, §3, stated).
-- Aliasing, arrays, heap: not discussed; its distinctness conditions are about variable names in formulas (stated).
+- Entry value: a variable absent from the program text, set equal to the program variable in the precondition and
+  used in the postcondition (§3, §5, stated). "Logical variable" is this ticket's label for it; in the paper's
+  semantics it is an ordinary state variable that the program leaves untouched. No dedicated notation (an absence the
+  oracle observed).
+- Unchanged: an invariance rule carries across a call any formula whose free variables are disjoint from every
+  variable occurring in the body, read or assigned (§1, §2.2, §3, stated). That what a body may change is therefore
+  bounded by the variables it names is an inference from that side condition.
+- Aliasing, arrays, heap: not discussed (an absence the oracle observed). Its distinctness conditions are about
+  variable names in formulas (stated).
 
 **Hoare, _The Emperor's Old Clothes_ (1981)** (whole lecture read; it has no section numbers).
 
-- Parameter passing, procedures changing arguments, two names for one variable: silent on all three. Nearest: the
+- Parameter passing, procedures changing arguments, two names for one variable: silent on all three (an absence the oracle
+  observed). Nearest: the
   dominance of references is listed among the mistakes of one language design, without detail, and another design
   is faulted for leaving the programmer to control unexpected interactions between features (stated).
 - Restriction against efficiency: subscript checks stayed on in production because customers refused an option to
@@ -594,7 +635,7 @@ subject index read; Ch.3, 4, 5, 8 not read; formulas partly corrupted in the con
   given (an absence the oracle observed).
 - State: each variable is one coordinate of the state space, and an assignment leaves every variable other than its
   target unchanged (Ch.1, Ch.7, stated). That the assignment rule is sound only while names are independent
-  coordinates is the oracle's reading; the book never says it.
+  coordinates is the oracle's reading; the chapters read do not say it.
 - Entry value: no named device. A quantified variable pins a starting value in the repetition theorem (Ch.9) and
   stands for the old value in the strongest postcondition of an assignment (Ch.12, stated).
 
