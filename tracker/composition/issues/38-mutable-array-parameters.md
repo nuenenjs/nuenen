@@ -43,7 +43,7 @@ correction here names the body claim it retires. Both directions are listed unde
 11. The store answers the four questions; no further entry is proposed. Three things no entry analyses are an array
     passed together with one of its elements, overlapping sections as separate arguments, and a frame over part of an
     array. Each is an absence the oracle observed in what it read: all three in Hoare 1971, the first in Morgan's
-    Ch.11 and in the six chapters of Gries that were read (18 of its 27 parts were not), and the informal treatment
+    Ch.11 and in the six chapters of Gries that were read (the rest were not), and the informal treatment
     of sections in Gries Ch.16. Gries gives the rule for two elements (Ch.12 §12.3).
 
 ### The reframing
