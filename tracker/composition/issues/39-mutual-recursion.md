@@ -40,14 +40,14 @@ below do not depend on this.
 
 ### 5. What each source gives
 
-| Entry                       | Position on mutual recursion                                                   | Gated     |
-| --------------------------- | ------------------------------------------------------------------------------ | --------- |
-| Nipkow 2002                 | Rules for a cycle, partial and total; parameterless; machine-checked           | Not yet   |
-| Von Oheimb 1999             | Two rules for a cycle, partial only; a value parameter and locals              | Not yet   |
-| America and de Boer 1990    | No rule for a cycle; one procedure; shows an earlier proof system unsound      | Not yet   |
-| Hoare 1971                  | No rule for a cycle; one self-recursive procedure, partial; rule of adaptation | Not yet   |
-| Huisman and Jacobs 2000     | No rule for calls at all                                                       | Not yet   |
-| The 14 entries of ticket 34 | No rule for mutual recursion (ticket 34)                                       | Ticket 34 |
+| Entry                       | Position on mutual recursion                                                   | Gated         |
+| --------------------------- | ------------------------------------------------------------------------------ | ------------- |
+| Nipkow 2002                 | Rules for a cycle, partial and total; parameterless; machine-checked           | Pass, round 2 |
+| Von Oheimb 1999             | Two rules for a cycle, partial only; a value parameter and locals              | Pass, round 2 |
+| America and de Boer 1990    | No rule for a cycle; one procedure; shows an earlier proof system unsound      | Pass, round 2 |
+| Hoare 1971                  | No rule for a cycle; one self-recursive procedure, partial; rule of adaptation | Pass, round 2 |
+| Huisman and Jacobs 2000     | No rule for calls at all                                                       | Pass, round 2 |
+| The 14 entries of ticket 34 | No rule for mutual recursion (ticket 34)                                       | Ticket 34     |
 
 The prior-art table of ticket 34 (Dafny, Lean, Why3, SPARK, ACSL) is from documentation outside the store and is not
 gated.
@@ -97,6 +97,10 @@ Repairs after the gates of 2026-11-28, each made in the brief and the body alike
 - "orders the names first and the variables after" (body): reversed. The example compares the variables first.
 - "There is no modifies clause" under a "stated" mark, cited to §2 and §3.3 (body): it is an observed absence, and
   the auxiliary-variable example is §3.1.
+- "termination is set aside, and no soundness proof is given ... (pp.104, 109, stated)" (body, Hoare 1971): the
+  first rests on p.102, and the second is an observed absence.
+- "without giving one (§3.1, stated)" and "Of methods it says only ... (§4.2, stated)" (body, Huisman and Jacobs):
+  the absence and the "only" are the oracle's observations, not the source's statements.
 
 ## Question
 
@@ -202,8 +206,9 @@ the oracle's marks; "Claude's inference" is this ticket's.
   complete (§4, §5).
 - Von Oheimb 1999: no termination argument. A call-depth counter appears only inside the soundness proof for partial
   correctness, which is machine-checked in Isabelle/HOL (§4, stated).
-- Hoare 1971: termination is set aside, and no soundness proof is given; the rules are motivated informally and
-  explicitly not claimed complete (pp.104, 109, stated).
+- Hoare 1971: the meaning it gives its notation assumes the program terminates (p.102, stated), so termination is
+  set aside. The rules are motivated informally (p.109, stated) and explicitly not claimed complete (p.104, stated).
+  That the paper gives no soundness proof is an absence the oracle observed in a full read, not something it states.
 
 ### What a call changes
 
@@ -260,8 +265,10 @@ Still unproofread and damaged: von Oheimb's nested rule, its structural rules an
 
 Asked the same questions on 2026-11-28; the oracle read the entry in full. It has no rule for procedure or method
 calls, recursion or mutual recursion, and nothing on what a call leaves unchanged: its logic covers sequential code
-without objects (§1, stated), and it says recursion needs a dedicated logic without giving one (§3.1, stated). Of
-methods it says only that a body is wrapped so that a return becomes normal termination (§4.2, stated). Its variants
+without objects (§1, stated), and it says recursive programs need a dedicated logic (§3.1, stated); that it then gives
+no recursion rule is an absence the oracle observed. Of methods it says that a body is wrapped so that a return
+becomes normal termination (§4.2, stated); that this return mechanism is all it says of methods is the oracle's
+observation. Its variants
 are for loops (§3, §6.2). It adds nothing to this ticket; it stays a source for ticket 41, "Loop exits".
 
 ## Next
