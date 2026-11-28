@@ -218,6 +218,13 @@ wayfinder tickets: OK"):
   compared lexicographically, with a rank as a constant component; a narrowing chosen by this project of Nipkow
   2002, §5.2. The docs credit the termination order to Nipkow 2002, §5.2, and parameters, locals and the call-effect
   clause to von Oheimb 1999, §3.3; only joining the two is this project's own. Confirmed by Lars.
+- Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md) (resolved 2026-11-28): changing an
+  array parameter in place is not in the first version, and its design is recorded. The type annotation marks it:
+  `ReadonlyBigInt64Array`, a compile-time type of Nuenen's own, and `readonly bigint[]` are read-only, and the plain
+  types may be stored into, so step 5 uses `ReadonlyBigInt64Array` and refuses a plain `BigInt64Array` parameter from
+  the first version. The entry value is a constant bound by an `entry` contract call. `lower` writes a no-shared-storage
+  condition, proves it inside the subset and guards it at entry, in production builds too; an adaptation of Hoare
+  1971's condition on a call's arguments. Decided by Lars row by row.
 
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
