@@ -80,6 +80,9 @@ documentation outside the store and is not gated.
    (the soundness argument and the locals clause stay this project's own, section 4), and no source forbids it; the
    note keeps the docs from passing the rule off as Dijkstra's method. The earlier option of waiting for Hoare's
    1971 paper is withdrawn, since Morgan supplies the rule.
+   - Decided: (a). Lars, 2026-11-28, on that recommendation: "T34R1: OK". The locals clause holds for both array forms
+     while no parameter is stored into, and needs restating if ticket 38, "Mutable array parameters", admits in-place
+     stores (Claude's inference).
 2. Where a function's variant is written. Recommend a `variant` call in the function body's opening contract calls,
    after `requires`, the same call a loop uses at the head of its body. This is public vocabulary. Morgan writes a
    recursion's variant at the start of the body's development, apart from the precondition and the postcondition,
