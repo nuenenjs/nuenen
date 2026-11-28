@@ -78,6 +78,7 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
 
 1. **The set.** (a) The 20 functions of the Answer's table; (b) a smaller set of the 10 marked "core"; (c) a different
    set. Recommendation: (a), since each step's rows are few and the refusal counts need breadth.
+   - Decided: (a), all 20 functions. Lars, 2026-11-28: "T35R1: OK".
 2. **Fixtures or measure only.** (a) Ported MIT functions become fixtures in the private fixtures project, with a
    `NOTICE` there, and the LGPL one stays measure-only; (b) measure every function only, from pinned tarballs in
    `.scratch/`, and record counts. Recommendation: (a). It keeps the ported functions as permanent regression tests at
