@@ -176,6 +176,12 @@ wayfinder tickets: OK"):
   your call later: Can we resolve these as wayfinder map tickets after these tickets?").
 - Ticket 37, [Useful beyond integer algorithms](issues/37-useful-beyond-integer-algorithms.md) (same ruling).
 
+- Ticket 33, [The LemmaScript exporter and a second prover](issues/33-the-lemmascript-exporter-and-a-second-prover.md)
+  (resolved 2026-11-28): the exporter is built in step 6, pinned to LemmaScript, with Dafny; Lean runs beside it as an
+  opt-in Nx target and CI job outside `npm run check`, never the reason a program counts as proved, reported as "not
+  proved by Lean" and as covering `print` and LemmaScript's translation only. Whether the exporter handles a
+  `BigInt64Array` is owed at step 6's build. Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
