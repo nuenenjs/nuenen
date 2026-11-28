@@ -30,7 +30,8 @@ correction here names the body claim it retires. Both directions are listed unde
 
 6. Both array forms stay in play, the typed one by default. Lars, 2026-11-28, on whether plain `bigint` arrays alone
    would change row 1: "while we default to the `BigInt64Array` we already made, the choice is kept open in
-   `bigint[]` significantly changes the option or a recommendation of a ticket/row/question." Each row below
+   `bigint[]` significantly changes the option or a recommendation of a ticket/row/question.", corrected by him the
+   same day: "\"the choice is kept open **in case** ...\" is what I meant". Each row below
    therefore says what differs between `BigInt64Array` and `bigint[]`. Ticket 18, "Arrays in the calculus and the
    verifiable subset", accepted both as read-only forms.
 
