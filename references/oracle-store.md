@@ -324,3 +324,18 @@ the PDF, 697,027 bytes, verified byte for byte, and one Markdown file of 25,863 
 Not proofread, and no character recognition was run here.
 
 store-check: all 22 entries consistent.
+
+### 2026-11-29: proofread of two rule passages, for ticket 41
+
+The ticket 41 oracle round found garbled symbols in rules the ticket depends on, and the curator proofread them
+against the PDFs kept in the entries, under Lars's rule of 2026-11-28 ("If the oracle finds garbled symbols where they
+matter, the curator should proofread them"):
+
+- **Knuth (1974)**: the proof rule for Dahl's loop, PDF page 20; three lines corrected and a separator added. The
+  surrounding text that introduces the loop's syntax is not proofread and still drops negation marks.
+- **Huisman and Jacobs (2000)**: the `return` rules of §5 and the `break` loop rules of §6.1 and §6.2, PDF pages 15
+  to 17; sixteen lines corrected and eight added, so that each rule has premises above a separator and its
+  conclusion below, with partial and total judgements told apart as printed.
+
+Each entry's `index.md` row marks the passages as proofread on 2026-11-29. The curator read the pages through
+renders it made inside the entries and deleted them afterwards; each entry holds its PDF, `index.md` and conversion.
