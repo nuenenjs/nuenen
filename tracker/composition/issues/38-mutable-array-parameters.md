@@ -159,6 +159,7 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
      a line of its own that a reader can see. _A Discipline of Programming_ Ch.11 asks that a costly copy not look
      as cheap as a scalar assignment, and meets that by admitting no general array copy at all; a call named for the
      entry value is weaker than that, and whether its name signals the cost well enough is a judgement (Claude's).
+   - Ruling: (a). Lars, 2026-11-28, on the recommendation: "T38R3: OK".
 4. **How distinct arrays are guaranteed.**
    - (a) A condition on every function with `modifies`: each changed array parameter shares no storage with any
      other array parameter. `lower` proves it at each call inside the subset, and a guard checks it at entry for
