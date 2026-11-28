@@ -233,6 +233,11 @@ Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there ne
 - The spread copy (brief, "turns on" table and row 1): Hoare's _Notes on Data Structuring_ recorded: a copy in
   concept (§2.2), with cost rules that agree with Dijkstra Ch.11 (§1.4, §6.1). Commit: pending, as above.
 
+- Read-only typed array parameters (body, Question and throughout): this ticket writes the parameter type as plain
+  `BigInt64Array`. [Ticket 38, "Mutable array parameters"](38-mutable-array-parameters.md), row 2, changed that on
+  2026-11-28: the annotation is `ReadonlyBigInt64Array`, and a plain `BigInt64Array` parameter is refused. Local
+  arrays and return types here are unaffected. Body: left as written.
+
 ## Question
 
 Step 5 of [the spec](../spec.md) admits read-only arrays (`readonly bigint[]` and `BigInt64Array`). Ticket 18, "Arrays

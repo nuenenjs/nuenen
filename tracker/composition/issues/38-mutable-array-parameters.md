@@ -1,7 +1,7 @@
 # Mutable array parameters
 
 Type: prototype
-Status: claimed
+Status: resolved
 Blocked by: 32
 
 ## Decision brief
@@ -180,6 +180,8 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
    - Open inside (a): whether that guard stays in production builds, where the proof does not reach callers outside
      the subset.
    - Recommendation: (a), written by `lower` and not by the programmer, so that it cannot be forgotten.
+   - Ruling: (a), and the guard stays in production builds. Lars, 2026-11-28, on the two recommendations: "T38R4:
+     OK" and "The guard in production builds: OK".
 
 | Round | Rows    | Why                                                                         |
 | ----- | ------- | --------------------------------------------------------------------------- |
@@ -661,8 +663,8 @@ retired by this one.
 ## Run-time enforcement of a read-only array (2026-11-28)
 
 Asked by Lars on row 2: "Should we make a runtime-enforced variant of `ReadonlyBigInt64Array` and if so, what should
-it be named? What do oracles say about runtime immutable enforcement?" Four entries were asked again; none of these
-answers is gated yet.
+it be named? What do oracles say about runtime immutable enforcement?" Four entries were asked again, and each
+answer passed its gate the same day.
 
 Measured (spike, probe 4, Node.js 26.13.1, one run, rough):
 
@@ -676,21 +678,29 @@ Measured (spike, probe 4, Node.js 26.13.1, one run, rough):
 
 Per the oracle:
 
-- None of the four speaks of constants or read-only data as such (an absence each oracle observed over a full
-  read). What follows is each source's position on checks in general; applying it to read-only arrays is inference.
+- None of the four has read-only as a declared attribute or type of data (an absence each oracle observed over a
+  full read). For _Hints_, the lecture and Meyer, what follows is the source's position on checks in general, and
+  applying it to read-only arrays is inference. Rosenblum is the exception: its frame class is a run-time check that
+  a function leaves an argument passed by reference unchanged, so it applies directly, and only the step from C
+  pointers to JavaScript typed arrays is inference.
 - _Hints on Programming Language Design_: notation should leave little room for a mistake or let the compiler catch
   it; what the compiler cannot catch must be cheap to detect at run time; no error may have an effect that the
   language cannot explain (§2, stated). Checking should be as strict in production as in debugging (§3.2, stated).
   That the order is "impossible to write, then the compiler, then a cheap run-time check" is the oracle's inference.
 - _The Emperor's Old Clothes_: the compiler rejects what it can, and whatever it accepts must behave predictably;
-  subscript checks ran on every access and stayed on in production at the customers' wish; a failed check should stop
-  the program with a message in terms of the source program (stated). No cost is measured (an absence).
+  subscript checks ran on every access and stayed on in production at the customers' wish; every accepted program
+  should end in a result or in an error report that can be understood in terms of the source program (stated). That
+  a failed check should therefore halt the program is the oracle's inference. No cost is measured (an absence the
+  oracle observed).
 - Meyer: run-time monitoring is a compile option per class, with preconditions as the default level, and its main
   purpose is debugging (p.46, stated); a function used in an assertion must change nothing, as a demand on the
-  programmer (p.45, stated). No recommendation for production (an absence).
+  programmer (p.45, stated). For a library cluster released for general use it advises keeping precondition
+  monitoring on while client code is still young, which is one reason preconditions are the default level (p.46,
+  stated). Beyond that it gives no policy for production (an absence the oracle observed over the whole article).
 - Rosenblum: for run-time checking, a frame condition must be written out, and its example compares an entry copy
   with the data at exit (§III-A.5, stated); assertions can stay in shipped software, with the level chosen at run
-  time (§I, §II-B, §II-C, stated). It never mentions a compiler-enforced read-only rule (an absence).
+  time (§I, §II-B, §II-C, stated). It never mentions a compiler-enforced read-only rule (an absence the oracle
+  observed).
 
 Claude's reading: inside the subset `lower` already refuses every store into a read-only parameter, which is the
 sources' first two levels, so a run-time variant would guard nothing that a verified function can do. What it could
@@ -740,3 +750,42 @@ Kept as first written, for the record; the brief's rows replace it.
   marker: a type alias of Nuenen's or a contract call. Open.
 - Two `BigInt64Array` views can share one buffer while being different objects, so distinctness is a comparison of
   buffers and ranges, where for `bigint[]` it is `a !== b`.
+
+## Answer
+
+Decided by Lars on 2026-11-28, one row at a time; each ruling is quoted in the brief's row.
+
+1. **The in-place form is not in the first version.** Its design is recorded here and built after the read-only array
+   steps have shipped and [ticket 37, "Useful beyond integer algorithms"](37-useful-beyond-integer-algorithms.md),
+   has its verdict. "T38R1: OK".
+2. **The type annotation marks a changed parameter, with a read-only typed array type of Nuenen's own.**
+   `ReadonlyBigInt64Array` and `readonly bigint[]` are read-only; plain `BigInt64Array` and `bigint[]` may be stored
+   into. There is no `modifies` contract call and no run-time-enforced variant. "T38R2: OK. `readonly bigint[]` is
+   also not enforced at runtime so `ReadonlyBigInt64Array` matches its precedence."
+3. **The entry value is a named constant bound at entry by a contract call**, for example `const a0 = entry(a)`,
+   which the body never assigns and only contract calls read. "T38R3: OK".
+4. **Distinct arrays are a condition that `lower` writes.** A changed array parameter shares no storage with any
+   other array parameter; `lower` proves it at each call inside the subset, and a guard checks it at entry for calls
+   from outside. The guard stays in production builds. "T38R4: OK" and "The guard in production builds: OK".
+
+What this changes in the first version, although the in-place form itself waits:
+
+- Step 5 annotates a read-only typed array parameter as `ReadonlyBigInt64Array`, and `lower` refuses a parameter
+  annotated with the plain `BigInt64Array`, so that the plain type stays free to mean "changed" later. Callers still
+  pass an ordinary `BigInt64Array`. The spec's step 5 and ticket 32's Errata say so.
+- The packages export `ReadonlyBigInt64Array`. Which package exports it is not decided here (Claude's note); it
+  belongs with the package table of [the spec](../spec.md).
+
+What waits for the in-place form: the `entry` contract call, which extends the vocabulary of
+[ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md); the storage condition and its guard;
+and a storage check for typed arrays that compares buffers and byte ranges and treats an empty view as overlapping
+nothing (the spike's corrected check).
+
+Not asked of Lars and left open: a frame over part of an array, an array passed together with one of its elements,
+and overlapping sections as separate arguments, which no entry analyses (settled item 11); whether one function
+should accept both array forms; and a run-time-enforced array, which becomes cheap if the language's immutable array
+buffers ship without a flag (`ImmutableBigInt64Array` is the name recorded for it).
+
+On TypeScript versions, asked alongside row 2 (measured 2026-11-28): the read-only type behaves the same on
+TypeScript 6.0.3 and on the 7.1 beta, neither has a built-in read-only typed array, and a floor of 7.1 is not possible
+while typescript-eslint accepts only versions below 6.1. The spec's plan for a 7.1 parser adapter stands.
