@@ -119,6 +119,7 @@ has passed; until then the column reads "No".
    (_Notes on Data Structuring_ §1.2, stated of designing a program whose early guesses prove wrong, not of a proof
    method; applying it here is Claude's reading) and widens by small understood steps (_The Emperor's Old Clothes_ p.7,
    stated of a software project, not of a proof method).
+   - Decided: (a), hold the array steps and open a ticket on the cause. Lars, 2026-11-28: "T37R4: OK".
 
 Round table: rows 1 to 4 are round 1. Rows 2 and 3 matter only if row 1 is (a); row 4 stands under any answer to
 row 1.
