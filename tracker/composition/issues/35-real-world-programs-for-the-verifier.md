@@ -1,7 +1,7 @@
 # Real-world programs for the verifier
 
 Type: research
-Status: proposed
+Status: claimed
 Blocked by:
 
 ## Decision brief
