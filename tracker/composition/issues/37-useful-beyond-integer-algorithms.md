@@ -97,6 +97,7 @@ has passed; until then the column reads "No".
    specification, never from a source's text. The array form: the proofs should be the same in both forms, since no
    program stores an element; proving both shows it (Claude's inference). With `bigint[]` only the run halves and
    nothing else changes.
+   - Decided: (b), the ten programs, in both array forms. Lars, 2026-11-28: "T37R2: OK".
 3. **The bar.** (a) Every program on the list is proved with no `unknown`, every faulty variant is refuted with a
    counterexample, and no obligation reaches the 10 s solver timeout; the report adds, per program, how many times
    the invariant had to be reworked, the lines of contract against the lines of code, and the median solver time.
