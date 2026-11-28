@@ -64,15 +64,37 @@ gated.
 3. The shape it takes when it enters. Recommend: every function in a call cycle carries a `variant` of the same
    length, compared lexicographically; at a call to any function in the cycle, the callee's variant at the arguments
    must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
-   the author as a constant component of the tuple, so no new call or keyword is added. Nipkow §5.2 admits any
-   well-founded order over (name, state) pairs; lexicographic tuples of equal length, with the name written as a
-   number, are one such order, and limiting the rule to them is this project's own restriction. The source explains
-   its rule by treating the name as the value of one more program variable (§5.2; The round for row 3); that
-   writing the rank as a tuple component is the same move is Claude's inference. Knuth 1974, Roberts 1995 and Soloway, Bonar and Ehrlich 1983 say nothing on the question. It also matches Dafny,
-   Why3, SPARK and ACSL (ticket 34, Prior art). The alternative is a separate rank declaration per function, which
-   adds public vocabulary for the same order. Both array forms: no effect while array parameters are read-only; if
+   the author as a constant component of the tuple, so no new call or keyword is added.
+
+   This shape is a narrowing chosen by this project, not a rule any source states. It narrows two general
+   statements. Nipkow §5.2 admits any well-founded order over (name, state) pairs. _Predicate Calculus and Program
+   Semantics_ Ch.9 states its loop theorem for a variant over any well-founded set, and builds lexicographic order on
+   tuples of one fixed length as one such set (per the oracle; gated in ticket 29, "The variant call for a
+   lexicographic variant"). The narrowing has three parts, each inherited or added here:
+   - Natural-number components: inherited from ticket 29 and ticket 34, "The recursion rule's unsourced half",
+     both confirmed by Lars. Natural numbers are one instance of Ch.9's well-founded set.
+   - A tuple of fixed length, compared lexicographically: Ch.9's construction, applied here to calls (applying it
+     to calls is Claude's inference; Ch.9 states it for loops).
+   - The same length across a cycle, with the name written as a number: added by this row, so that `check` has one
+     fixed comparison per call (Claude's reason).
+
+   Nipkow explains its rule by treating the name as the value of one more program variable (§5.2; The round for
+   row 3); that writing the rank as a tuple component is the same move is Claude's inference. Knuth 1974, Roberts
+   1995 and Soloway, Bonar and Ehrlich 1983 say nothing on the question.
+
+   Prior art, not gated. Verus requires the same number of elements in the measures of any two mutually recursive
+   functions (its reference, "The decreases-measure", read 2026-11-28). Dafny does not: its manual says a "top"
+   element, above every value, follows the user's list, from which a shorter list reads as padded with top (the
+   padding reading is inferred; the manual gives no rule for two lists of different lengths). Lean, Why3, SPARK and
+   ACSL require one type or one shared order across the group (ticket 34, Prior art; not read for length). Both
+   Dafny and Verus admit components that are not numbers (sets, sequences, datatypes), which this narrowing
+   excludes.
+
+   The alternatives: a separate rank declaration per function, which adds public vocabulary for the same order;
+   or Dafny's padding, which lets lengths differ at the price of a comparison rule the code does not show. Both array forms: no effect while array parameters are read-only; if
    ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
    restating for both.
+
 4. The two labels of ticket 34. Recommend narrowing them in the docs. The soundness argument: "termination order
    after Nipkow 2002, §5.2, which proves it sound for parameterless procedures; parameters and locals after von
    Oheimb 1999, §3.3, proved sound there for partial correctness; joining the two is this project's own". The clause
@@ -109,6 +131,9 @@ Repairs after the gates of 2026-11-28, each made in the brief and the body alike
   is given" stood under a "Stated" mark and are observed absences; "Not covered: tuples of natural numbers, measures
   into the natural numbers" is narrowed to the form of the rule, since the examples use such orders; and "which is
   the same move" (brief, row 3) is marked as Claude's inference.
+- "It also matches Dafny, Why3, SPARK and ACSL" (brief, row 3): wrong for Dafny on equal length, which its manual
+  does not require; Verus does. The row now lists what each tool was read for. The same row's "this project's own
+  restriction" is restated as a narrowing in three parts, after Lars asked on 2026-11-28 what backs it.
 - The round for row 3, Soloway, Bonar and Ehrlich (gate of 2026-11-28): "every program in the study has one loop
   and no subprograms" is narrowed to the one task the study set and the programs the paper prints, and marked as the
   oracle's observation.
@@ -323,8 +348,9 @@ asked how the order over a cycle is chosen and written. Four `oracle` calls, eac
 What it changes for row 3 (Claude's inference): nothing in the options, and two things in their support. The source's
 own explanation treats a procedure's name as the value of one more variable, which is what writing the rank as a
 component of the `variant` tuple does. And the source gives no reason to prefer a separate ranking of procedures:
-it has none. Equal-length tuples of natural numbers remain this project's restriction of a rule that admits any
-well-founded order; the source says nothing on what that restriction costs.
+it has none. Equal-length tuples of natural numbers remain a narrowing chosen by this project of a rule that admits
+any well-founded order (brief, row 3, lists its three parts and where each comes from); the source says nothing on
+what that narrowing costs.
 
 ## Next
 
