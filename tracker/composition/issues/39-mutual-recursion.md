@@ -70,7 +70,7 @@ gated.
    statements. Nipkow §5.2 admits any well-founded order over (name, state) pairs. _Predicate Calculus and Program
    Semantics_ Ch.9 states its loop theorem for a variant over any well-founded set, and builds lexicographic order on
    tuples of one fixed length as one such set (per the oracle; gated in ticket 29, "The variant call for a
-   lexicographic variant"). The narrowing has three parts, each inherited or added here:
+   lexicographic variant"). The narrowing has three parts, each inherited or added here; a fourth bullet says what the first part excludes:
    - Natural-number components: inherited from ticket 29 and ticket 34, "The recursion rule's unsourced half",
      both confirmed by Lars. Natural numbers are one instance of Ch.9's well-founded set.
    - A tuple of fixed length, compared lexicographically: Ch.9's construction, applied here to calls (applying it
@@ -141,6 +141,8 @@ Repairs after the gates of 2026-11-28, each made in the brief and the body alike
   restriction" is restated as a narrowing in three parts, after Lars asked on 2026-11-28 what backs it.
 - "Ch.9 states it for loops" (brief, row 3; gate of 2026-11-28 against _Predicate Calculus and Program
   Semantics_): the tuple order is given for well-founded sets in general, inside the chapter on loops.
+- The Ch.5 footnote on wider variants (body, Morgan on variants; gate of 2026-11-28): was cited to §5.4 with the
+  loop law; it is in §5.3.
 - The round for row 3, Soloway, Bonar and Ehrlich (gate of 2026-11-28): "every program in the study has one loop
   and no subprograms" is narrowed to the one task the study set and the programs the paper prints, and marked as the
   oracle's observation.
@@ -370,7 +372,7 @@ book's index; 17 parts left unread, chosen by the book's index entries for varia
 - Stated, Ch.13 §13.3: one recursive search takes the size of a finite set as its variant, which is still a natural
   number. Appendix B's answer to an exercise of that chapter mentions, as an aside, that variants could range over
   ordinals.
-- Stated, Ch.5 §5.4: the loop law takes an integer variant; a footnote says more general variants range over
+- Stated, Ch.5 §5.4: the loop law takes an integer variant; a footnote in §5.3 says more general variants range over
   well-founded sets.
 - Stated, Ch.15 §15.6 and §15.7: for programs over recursive data types the variant can be a value of the type,
   compared by the order in which a part is below the whole. The book requires that order to be well-founded, lists
