@@ -1,7 +1,7 @@
 # Useful beyond integer algorithms
 
 Type: grilling
-Status: claimed
+Status: open
 Blocked by: 35
 
 ## Question
