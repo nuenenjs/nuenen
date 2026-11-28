@@ -114,6 +114,14 @@ obligations are the same SMT text (measured).
    conditions over a changed state, and none of its composed routines returns an array (§9, §13, §17; that this fits an output parameter
    better is the oracle's reading). _Predicate Calculus and Program Semantics_ has no return values; a run's output is read from its final state
    (Ch.7).
+   - Lars asked, 2026-11-28, whether the sources lean to (b) and whether that reopens ticket 20, "The shape of
+     contract calls". Answer given: no entry describes (b); the entries that return no array change the caller's array
+     in place, the form this brief's table marks as not offered now. Reading that as two source-backed positions in
+     tension is Claude's inference.
+   - Decided: (a); parameters stay unassignable, and in-place mutation of array parameters is a deferred option, to be
+     listed on the map with its costs (a name for the entry value of a changed array, a distinctness rule at every
+     call, and for `BigInt64Array` a comparison of buffers and ranges, since two views can share one buffer; the last
+     is Claude's inference). Lars, 2026-11-28, on that recommendation: "T32R2: OK".
 3. **The order of the array operations.** Options: (a) element assignment, then `push` and `pop`, then slicing, as the
    question proposed; (b) element assignment with `push` and `pop` together, slicing refused; (c) element assignment
    alone, the rest later. Recommendation: (b): under row 1 (b) the local array is built with `push`, Dijkstra Ch.11
