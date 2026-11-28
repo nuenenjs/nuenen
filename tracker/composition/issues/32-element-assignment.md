@@ -171,6 +171,8 @@ obligations are the same SMT text (measured).
    oracle's for Meyer, Claude's for Dahl and Hoare), and the
    sources that speak to production checks (Hoare in _Hints_ §3.2 and _The Emperor's Old Clothes_, Dijkstra Ch.26, Dijkstra and Scholten Ch.7) outweigh
    it.
+   - Decided: (b), the proof plus a check on every store that throws: the index on both array forms, and the element
+     range on a `BigInt64Array`. Lars, 2026-11-28, on that recommendation: "T32R4: OK".
 
 Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there needs `push`.
 
