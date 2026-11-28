@@ -71,3 +71,4 @@ store follows, as rows 1 to 3 of ticket 39's survey are; admitting them widens t
    has confirmed on the landing page that a lawful copy can be held, and row 4 once the curator has identified it and
    confirmed that it gives a rule for `return`. Row 3 only if row 4 cannot be held. Rows 6, 7, 8 and 10 only if the
    first five leave a gap.
+   - Decided: as recommended. Lars, 2026-11-28: "T41R1: OK".
