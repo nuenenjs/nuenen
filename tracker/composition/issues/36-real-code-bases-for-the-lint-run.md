@@ -97,6 +97,8 @@ From the store (The oracle round, 2026-11-28). "Stated" and "inference" are the 
    Discipline of Programming_ Ch.10); that this argues for adoption here is Claude's inference. Cost [inferred]: the
    lint package lints its own source, so the workspace's `lint` target depends on that package's source being
    loadable, and the two `continue` statements in `tools/source-overlap.ts` are rewritten or opted out.
+   - Decided: (a), adopt in the milestone that builds the package. Lars, 2026-11-28: "T36R4: OK". Whether the
+     workspace lints with the working copy or the last built version of the package is decided at that build.
 5. **The loop-exit rule's documentation.** Gries answers one example problem that others cite in
    favour of loop exits with a guarded loop, for a reader who has mastered his method (§15.2). Morgan defines a loop
    with an exit statement and shows how to develop one through a recursion block (Ch.13 §13.4), whose development
