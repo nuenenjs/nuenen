@@ -1,7 +1,8 @@
 # The LemmaScript exporter and a second prover
 
 Type: prototype
-Status: claimed
+Status: resolved
+Confirmed: Lars, 2026-11-28, row 1 (see `## Answer`).
 Blocked by:
 
 ## Decision brief
@@ -79,6 +80,7 @@ Second round, 2026-11-28 (Answer, The second oracle round):
    from the second round (Claude's inference): Lean stays opt-in and is never the reason a program counts as proved;
    Dafny and `check`'s own tests are not dropped because Lean passed; the report says the result covers `print` and
    LemmaScript's translation, not this project's lowering.
+   - Decided: (a) with the three conditions. Lars, 2026-11-28: "T33R1 Step 6 Lean backend: OK".
 
 Round 1 holds this one row.
 
@@ -125,6 +127,15 @@ tickets: OK. Claimd and resolve them now one-by-one if possible."
 - The spike runs under lars-mode's prototype playbook in `.scratch/spikes/33-lemmascript/`.
 
 ## Answer
+
+**Confirmed by Lars, 2026-11-28.** Row 1 is (a): Lean runs beside Dafny in step 6 as an opt-in Nx target and its own
+CI job outside `npm run check`, under three conditions: Lean is never the reason a program counts as proved; Dafny and
+`check`'s own tests are not dropped because Lean passed; the report says the result covers `print` and LemmaScript's
+translation, not this project's lowering. Lars, on that recommendation: "T33R1 Step 6 Lean backend: OK".
+
+Owed at step 6's build (Claude's note, not measured): the spike's three functions show `bigint` mapping to the
+unbounded integer, but not how LemmaScript translates a `BigInt64Array` parameter or its 64-bit element range. Until
+that is measured, the exporter is known to cover `bigint[]` programs only.
 
 Run by Claude on 2026-11-23. The measured part is settled; Lars confirmed building the exporter in step 6, and whether
 the Lean backend joins it there is product direction, so that part of the recommendation waits for Lars.
