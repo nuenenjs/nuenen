@@ -1,7 +1,7 @@
 # The conditional expression
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 35
 
 ## Question
