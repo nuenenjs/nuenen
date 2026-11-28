@@ -181,7 +181,10 @@ Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there ne
   Lars, 2026-11-28, on that future ticket's direction: "Personally, I am generally in favor of read-only/immutable
   arrays and OK with them as a limitation in Nuenen but performance-sensitive programs may call for mutable arrays
   which is a reason to not rule them out." He also asked whether data types or package APIs should let a consumer
-  program choose between mutable and immutable arrays; that question belongs to the same ticket.
+  program choose between mutable and immutable arrays; that question belongs to the same ticket. Decided: a new open
+  ticket, "Mutable array parameters", is written when this ticket resolves, with the choice carried by the parameter's
+  type annotation as its candidate answer and the marker for a `BigInt64Array` as an open question (both Claude's
+  proposal, no oracle round yet). Lars, 2026-11-28, on that recommendation: "T32R2 follow-up: OK".
 - The run-time route where `lower` does not run: [ticket 10, "Compile time and run time"](10-compile-time-and-run-time.md).
 
 ## Errata
