@@ -61,3 +61,4 @@ widens the store's scope; that is Lars's call per work.
 1. Which of these works to admit to the store. Recommendation (Claude's): rows 1, 2 and 3, each after the curator has
    confirmed on the landing page that a lawful copy can be held; row 8 as well if a lawful copy is found, since it is
    the one work in the store's own line. Rows 4 to 7 and 9 only if the first three leave a gap.
+   - Decided: rows 1, 2, 3 and 8, each only after a lawful copy is confirmed. Lars, 2026-11-28: "T39R1: OK".
