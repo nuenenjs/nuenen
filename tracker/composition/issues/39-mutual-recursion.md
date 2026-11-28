@@ -31,5 +31,33 @@ survey by the `oracle-curator` of candidate works, metadata only, with each admi
 
 ## The curator's survey
 
-Pending. The survey returns titles, authors, years, where each work can be obtained and under what terms; it admits
-nothing.
+Run on 2026-11-28 by the `oracle-curator`. It admitted nothing and opened no page in full: every judgment comes from
+search-result summaries of abstracts, author pages and library records, so each row is a lead to verify, not a
+finding. Licence and access terms were checked on no landing page and are all "not verified". (1) is a proof rule for
+mutually recursive procedures; (2) is a soundness argument for a total-correctness recursion rule with a variant.
+
+| Rank | Work                                                                                                                     | Covers, per the summaries                                                                           | Where a copy is listed                                    | Length           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------- |
+| 1    | Tobias Nipkow, "Hoare Logics for Recursive Procedures and Unbounded Nondeterminism", CSL 2002, LNCS 2471                 | (1) and (2); proofs machine-checked in Isabelle/HOL                                                 | Author's page; Archive of Formal Proofs for the theories  | About 17 pages   |
+| 2    | David von Oheimb, "Hoare Logic for Mutual Recursion and Local Variables", FSTTCS 1999, LNCS 1738                         | (1), with value parameters and local variables; (2) not verified                                    | Author-hosted copy                                        | About 13 pages   |
+| 3    | Pierre America and Frank de Boer, "Proving total correctness of recursive procedures", Information and Computation, 1990 | (2); (1) not verified                                                                               | CWI repository, and an earlier CWI report                 | About 34 pages   |
+| 4    | Krzysztof R. Apt, "Ten Years of Hoare's Logic: A Survey, Part I", ACM TOPLAS, 1981                                       | Probably both; a section on recursive procedures. A summary of row 3 calls one of its rules unsound | CWI repository copy, not tied to the title                | 53 pages         |
+| 5    | Thomas Kleymann, "Hoare Logic and Auxiliary Variables", Formal Aspects of Computing, 1999, and the 1998 Edinburgh thesis | Probably (2), for parameterless procedures, machine-checked; mutual recursion not verified          | Edinburgh LFCS report page                                | Thesis 252 pages |
+| 6    | Norbert Schirmer, PhD thesis on Simpl, c. 2006, and the Archive of Formal Proofs entry "Simpl"                           | Probably both; details not verified                                                                 | University page; Archive of Formal Proofs                 | Book length      |
+| 7    | Ralph-Johan Back and Joakim von Wright, _Refinement Calculus: A Systematic Introduction_, Springer, 1998                 | Neither confirmed; has a part on recursion and iteration                                            | Publisher (paid); a draft whose posting terms are unknown | 520 pages        |
+| 8    | C. A. R. Hoare, "Procedures and Parameters: An Axiomatic Approach", 1971                                                 | Unknown                                                                                             | A publication page exists; copy not verified              | Short            |
+| 9    | J. W. de Bakker, _Mathematical Theory of Program Correctness_, 1980                                                      | Unknown                                                                                             | None found; commercial                                    | Long             |
+
+The author's first name in row 5 is as Claude knows it; the curator's search results spelled it differently. The URLs
+are in the curator's report and are looked up again at admission.
+
+What the survey changes (Claude's inference): rows 1 to 3 are short papers that between them appear to cover both
+gaps, and rows 1 and 2 are the closest to this project's subset, which has value parameters and locals. They are
+later than, and outside, the line of Dijkstra, Hoare, Gries and Morgan that the store follows, so admitting them
+widens the store's scope; that is Lars's call per work.
+
+## What only Lars can decide
+
+1. Which of these works to admit to the store. Recommendation (Claude's): rows 1, 2 and 3, each after the curator has
+   confirmed on the landing page that a lawful copy can be held; row 8 as well if a lawful copy is found, since it is
+   the one work in the store's own line. Rows 4 to 7 and 9 only if the first three leave a gap.
