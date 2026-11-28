@@ -112,6 +112,10 @@ Round table: all three rows are round 1. Row 2 and row 3 matter only if row 1 is
 
 ## Errata
 
+- "the soundness argument and the locals clause stay this project's own" (brief; body; Answer): narrowed by ticket
+  39, "Mutual recursion", row 4. Nipkow 2002, §5.2, and von Oheimb 1999, §3.3, each source a part; only joining
+  them is this project's own. The Answer carries the new wording. Commit: the one that adds this line.
+
 - Section 5, _The Science of Programming_: "Declines" now reads "No rule" (the book limits itself for simplicity and
   still recommends recursion); body unchanged. Commit: the one that adds this line.
 - Section 5 and Consults, _Hints_: "Declines" now reads "No treatment of recursion", and §12 counts a simple proof rule
@@ -397,7 +401,10 @@ The docs credit, in the package's `ATTRIBUTION.md`: EWD372 for assuming the proc
 Morgan, _Programming from Specifications_ Ch.13, for the variant that falls at each recursive call, and Ch.11 with
 Gries, _The Science of Programming_ Ch.12, for the call rule with substituted arguments; Dijkstra and Scholten,
 _Predicate Calculus and Program Semantics_ Ch.9, for termination by well-founded induction over a variant, proved
-there for loops. They label as this project's own the soundness argument for calls, after Ch.9, and the clause that a
-call changes nothing but its result. They note that Dijkstra gave no termination rule for recursion and classed it
+there for loops. They label the soundness argument for calls in three parts: the termination order after Nipkow 2002, §5.2, which
+proves it sound for parameterless procedures; parameters and locals after von Oheimb 1999, §3.3, proved sound there
+for partial correctness; and joining the two, which is this project's own. They credit the clause that a call changes
+nothing but its result to von Oheimb 1999, §3.3, noting that this project has no globals a callee can write (ticket
+39, "Mutual recursion", row 4; Lars, 2026-11-28: "T39R4: OK"). They note that Dijkstra gave no termination rule for recursion and classed it
 with repetition. Before the docs are published, an `oracle-reviewer` gate per
 credited entry checks the wording.
