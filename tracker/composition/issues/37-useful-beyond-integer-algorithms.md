@@ -1,10 +1,7 @@
 # Useful beyond integer algorithms
 
 Type: grilling
-Status: claimed
-Proposed: Claude, 2026-11-28, from an oracle round on all 14 store entries and the spikes of tickets 18 and 32. The
-bar is product direction, so every row waits for Lars. Ticket 35 is `proposed`, so what this answer takes from it is
-provisional until Lars confirms that ticket.
+Status: resolved
 Blocked by: 35
 
 ## Decision brief
@@ -361,9 +358,15 @@ pp.277-278), so the verdict is worded as "the subset proves these programs", nev
 code in general". The list in row 2 is taken from programs the entries work or set, which is the nearest the store
 comes to saying what a method of this kind is expected to reach.
 
-## Answer (proposed)
+## Answer
 
-Proposed by Claude on 2026-11-28; waits on Lars (decision brief, "What only Lars can decide").
+Confirmed by Lars, 2026-11-28, one row at a time: "T37R1: A fixed list of small programs over read-only arrays first,
+then attempt a share of ticket 35's real functions proved, setting the threshold, if any, after the fact to the share
+that is proven", "T37R2: OK", "T37R3: OK", "T37R4: OK". Resolving now, during a peer session's eval run: "1: OK".
+
+Ticket 35, "Real-world programs for the verifier", is still `proposed`. This answer depends on that ticket's run
+taking place, not on how its rows are answered, since the run follows the verdict and does not decide it (Claude's
+reading of row 1).
 
 1. **The verdict's meaning.** Step 5's verdict is yes when the subset states and proves a fixed list of programs over
    read-only arrays and refutes a faulty variant of each. It is a statement about that list. The docs word it so and

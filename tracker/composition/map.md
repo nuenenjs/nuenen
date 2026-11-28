@@ -189,6 +189,14 @@ wayfinder tickets: OK"):
   contract calls, after `requires`; direct recursion only, and a recursive function without a variant is refused.
   Confirmed by Lars.
 
+- Ticket 37, [Useful beyond integer algorithms](issues/37-useful-beyond-integer-algorithms.md) (resolved
+  2026-11-28): step 5's verdict is yes when the subset proves a fixed list of ten programs over read-only arrays and
+  refutes a faulty variant of each, in both array forms, with no `unknown` and no obligation at the 10 s timeout; the
+  report gives invariant reworks, contract lines against code lines and median solver time. The run on ticket 35's
+  real functions follows the verdict, and a threshold, if any, is set afterwards to the share it proves. If the
+  verdict is no, the packages ship for integer programs, the array steps wait, and a ticket decides on the cause. The
+  bar is this project's own; no store entry gives one. Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
