@@ -86,6 +86,7 @@ The store does not fall short for this decision: the absence is the finding, and
 
 1. **Whether the subset takes `?:`, and when.** (a) At step 4, with the wider control. (b) After ticket 35's run, as one
    of its findings. (c) Never: the port by `if`/`else` stands.
+   - Ruling: (a), Claude's recommendation. Lars, 2026-11-28: "T40R1: OK".
 2. **Where it may stand.** (a) Only as the whole operand of a `return`, of an assignment or of a `const` or `let`
    initialiser, lowered to the two-guard alternative; a branch may itself be a `?:`. (b) Anywhere an expression may
    stand, contract calls included, as an expression form of its own.
