@@ -39,35 +39,35 @@ number beside it.
 
 ### What the decision turns on
 
-| Way to judge "useful beyond integer algorithms"    | Sources                                                                                                                                                                                                 | Cost                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| A fixed list of small array programs, each proved  | The books show reach by such programs (the oracle's inference; Gries Ch.13 gives the size of its own as one to twenty-five lines, stated); De Millo, Lipton and Perlis concede small algorithms (p.277) | Says nothing about real code                                          |
-| A share of real functions proved, with a threshold | Rosenblum asks for studies on real systems (§V, stated); De Millo, Lipton and Perlis hold that verification does not scale to production software (pp.277-278, stated)                                  | Ticket 35 predicts that few real functions pass unmodified (inferred) |
-| A written verdict with no bar                      | No entry gives a bar (settled item 2)                                                                                                                                                                   | Nothing checkable; the roadmap cannot branch on it                    |
+| Way to judge "useful beyond integer algorithms"    | Sources                                                                                                                                                                                                                                            | Cost                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| A fixed list of small array programs, each proved  | The books show reach by such programs (the oracle's inference; Gries Ch.13 gives the size of its own as one to twenty-five lines, stated); De Millo, Lipton and Perlis concede small algorithms (p.277)                                            | Says nothing about real code                                          |
+| A share of real functions proved, with a threshold | Rosenblum asks for larger controlled studies, with several developers, of how to use run-time assertions, not of proof (§V, stated); De Millo, Lipton and Perlis hold that verification does not scale to production software (pp.277-278, stated) | Ticket 35 predicts that few real functions pass unmodified (inferred) |
+| A written verdict with no bar                      | No entry gives a bar (settled item 2)                                                                                                                                                                                                              | Nothing checkable; the roadmap cannot branch on it                    |
 
 ### What each source gives
 
 "Stated", "not covered" and "inference" are the oracle's marks. Each row is gated by `oracle-reviewer` once the gate
 has passed; until then the column reads "No".
 
-| Entry                                              | Position                                                                                                                                                                                                           | Gated |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| Dijkstra, _A Discipline of Programming_ (1976)     | Small derivations are not a recommended way to develop such programs; proof length as a yardstick (Ch.8, Ch.27); programs over a given function (Ch.8, Ch.12), two that rearrange an array by swaps (Ch.13, Ch.14) | No    |
-| Dijkstra, EWD manuscripts (23 of 43 read)          | Small experiments gave the false impression the methods stop there (EWD563); one experiment measured in pages and weeks; no share of practice                                                                      | No    |
-| Dijkstra, _Notes on Structured Programming_ (1972) | Will not claim that a method shown on small examples carries over to far larger programs (§2); an over-long proof is a signal to simplify (§4.2)                                                                   | No    |
-| Dijkstra and Scholten (1990)                       | No arrays in the parts read; proofs judged short and easy to check (Ch.0); quantification over a range treated in depth (Ch.5)                                                                                     | No    |
-| Gries, _The Science of Programming_ (1981)         | Reports the objection that the method is used only on short programs and answers it (preface, Ch.13); many worked array programs and exercises                                                                     | No    |
-| Morgan, _Programming from Specifications_ (1994)   | Case studies from well known to harder (preface, Ch.19); a development that sticks reaches no code rather than wrong code, and is reworked with a stronger invariant (Ch.12, Ch.21)                                | No    |
-| Hoare, _Notes on Data Structuring_ (1972)          | Three conditions for a program's success, and a step back when early design guesses prove wrong (§1.2); the axioms are not meant for proving non-trivial programs directly (§12)                                   | No    |
-| Dahl and Hoare (1972)                              | Proof is not its subject; informal invariant arguments, none over arrays (§6.2, §7.3); a platform's usefulness tied to its ruggedness (§7)                                                                         | No    |
-| Hoare, _Hints_ (1973)                              | Proof is not its subject; success is what users really need at a fraction of the cost (§13)                                                                                                                        | No    |
-| Hoare, _The Emperor's Old Clothes_ (1981)          | Proof is not its subject; recovery by small understood steps (p.7); a feature omitted can be added later (pp.9-10)                                                                                                 | No    |
-| Meyer (1992)                                       | Proof is not its subject; no array program; quantified properties written as loop functions, the language not extended (p.45)                                                                                      | No    |
-| Rosenblum (1995)                                   | Proof is not its subject; measures a tool by counted faults caught and missed, with reasons (§IV); asks for larger studies (§V)                                                                                    | No    |
-| De Millo, Lipton and Perlis (1979)                 | Small algorithms can be verified, production software cannot (pp.277-278); reliability over perfection (p.279)                                                                                                     | No    |
-| Pollack (1997)                                     | Not about programs; a formal system must be understandable and its checking practical in time and space (§4.1)                                                                                                     | No    |
-| Spikes of tickets 18 and 32                        | Obligation counts and solver times for array programs                                                                                                                                                              | No    |
-| Ticket 35, "Real-world programs for the verifier"  | 20 real functions, none passing the first-slice subset unmodified (inferred there)                                                                                                                                 | No    |
+| Entry                                              | Position                                                                                                                                                                                                           | Gated               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Dijkstra, _A Discipline of Programming_ (1976)     | Small derivations are not a recommended way to develop such programs; proof length as a yardstick (Ch.8, Ch.27); programs over a given function (Ch.8, Ch.12), two that rearrange an array by swaps (Ch.13, Ch.14) | Yes: pass (round 3) |
+| Dijkstra, EWD manuscripts (23 of 43 read)          | Small experiments gave the false impression the methods stop there (EWD563); one experiment measured in pages and weeks; no share of practice                                                                      | Yes: pass (round 2) |
+| Dijkstra, _Notes on Structured Programming_ (1972) | Will not claim that a method shown on small examples carries over to far larger programs (§2); an over-long proof is a signal to simplify (§4.2)                                                                   | Yes: pass (round 2) |
+| Dijkstra and Scholten (1990)                       | No arrays in the parts read; proofs judged short and easy to check (Ch.0); quantification over a range treated in depth (Ch.5)                                                                                     | Yes: pass (round 2) |
+| Gries, _The Science of Programming_ (1981)         | Reports the objection that the method is used only on short programs and answers it (preface, Ch.13); many worked array programs and exercises                                                                     | Yes: pass (round 2) |
+| Morgan, _Programming from Specifications_ (1994)   | Case studies from well known to harder (preface, Ch.19); a development that sticks reaches no code rather than wrong code, and is reworked with a stronger invariant (Ch.12, Ch.21)                                | Yes: pass (round 2) |
+| Hoare, _Notes on Data Structuring_ (1972)          | Three conditions for a program's success, and a step back when early design guesses prove wrong (§1.2); the axioms are not meant for proving non-trivial programs directly (§12)                                   | Yes: pass (round 2) |
+| Dahl and Hoare (1972)                              | Proof is not its subject; informal invariant arguments, none over arrays (§6.2, §7.3); a platform's usefulness tied to its ruggedness (§7)                                                                         | Yes: pass (round 2) |
+| Hoare, _Hints_ (1973)                              | Proof is not its subject; success is what users really need at a fraction of the cost (§13)                                                                                                                        | Yes: pass (round 1) |
+| Hoare, _The Emperor's Old Clothes_ (1981)          | Proof is not its subject; recovery by small understood steps (p.7); a feature omitted can be added later (pp.9-10)                                                                                                 | Yes: pass (round 2) |
+| Meyer (1992)                                       | Proof is not its subject; no array program; quantified properties written as loop functions, the language not extended (p.45)                                                                                      | Yes: pass (round 2) |
+| Rosenblum (1995)                                   | Proof is not its subject; measures a tool by counted faults caught and missed, with reasons (§IV); asks for larger controlled studies of assertion use (§V)                                                        | Yes: pass (round 2) |
+| De Millo, Lipton and Perlis (1979)                 | Small algorithms can be verified, production software cannot (pp.277-278); reliability over perfection (p.279)                                                                                                     | Yes: pass (round 2) |
+| Pollack (1997)                                     | About proofs of mathematics, not program proofs; a formal system must be understandable and its checking practical in time and space (§4.1)                                                                        | Yes: pass (round 2) |
+| Spikes of tickets 18 and 32                        | Obligation counts and solver times for array programs                                                                                                                                                              | No                  |
+| Ticket 35, "Real-world programs for the verifier"  | 20 real functions, none passing the first-slice subset unmodified (inferred there)                                                                                                                                 | No                  |
 
 ### What only Lars can decide
 
@@ -197,21 +197,24 @@ entry names.
   and a share of practice: not covered. Stated, §12: a simple proof rule is the highest mark a language feature can
   earn. Stated, §13: the test of success for language design, applied also to methodology, is to find what users
   really need and deliver it at a small part of the cost of what they ask for.
-- _The Emperor's Old Clothes_ (whole lecture read). No proofs. A test of reach: not covered. Stated, pp.2-3 and
-  pp.10-12: it argues for subsets and small languages on grounds of reliability and simplicity.
+- _The Emperor's Old Clothes_ (whole lecture read). No proofs. A test of reach: not covered. Stated, p.2: a
+  first subset of a language was chosen because the team lacked the skill to implement the whole; p.3: a subset can
+  improve on the original; pp.10-12: the case for small languages on grounds of reliability and simplicity.
 - Meyer (whole article read). Proof is not its subject. A test of usefulness and a share of practice: not covered. Stated,
-  p.44: experience with Eiffel's libraries shows that consistent strong preconditions work well; no numbers. Stated,
+  p.44: experience with Eiffel's libraries suggests that consistent strong preconditions can work well; no numbers. Stated,
   p.45: assertions have no quantifiers, and a full specification language was judged not crucial for an industrial
   language.
 - Rosenblum (whole article read). No test of a proof method's reach. Stated, §V: verification and static analysis
   were not yet practical for large systems of many modules; it rests its own reach on systems of about 10,000 to
-  20,000 lines (§I, §IV), calls its evidence one developer's experience and asks for larger controlled studies.
+  20,000 lines (§I, §IV) and asks for larger controlled studies with several developers (§V). That its evidence is
+  one developer's experience is the oracle's inference.
 - De Millo, Lipton and Perlis (whole article read). Stated, pp.273-275: a proof earns trust through use by a
   community. Stated, p.277: it accepts that small algorithms will be studied, and rejects that this scales up, for
   lack of continuity between such algorithms and production software (pp.277-278). Stated, pp.277-278: a reported
   estimate that over half the code of a production system is user interface and error messages. Stated, abstract:
-  ease of verification should not drive language design. That it has no positive yardstick beyond acceptance by a
-  community is the oracle's inference.
+  a language should not be designed around how easily its programs can be verified. That it has no positive
+  yardstick for a proof beyond acceptance by a community is the oracle's inference; for a program it offers
+  reliability (p.279, under Q3).
 - Pollack (whole paper read). About proofs of mathematics. A test of a program-proof method's reach: not covered.
   Stated, §4.1: a formal system must be understandable by a person, and checking a derivation in it must be practical
   in time and space.
@@ -259,7 +262,7 @@ entry names.
   bounds and a rule for element assignment: not covered.
 - _Hints on Programming Language Design_, _The Emperor's Old Clothes_, Meyer, De Millo, Lipton and Perlis, Pollack:
   no array program proved or derived, and nothing on how arrays are modelled: not covered. Stated, _The Emperor's
-  Old Clothes_ p.2: every subscript was checked at run time against both bounds.
+  Old Clothes_ p.2: his first compiler bounds-checked subscripts on each access while the program ran.
 - Rosenblum. Nothing proved. Stated: a sort's result specified as ordered and a permutation of its input, with
   nested quantifiers (§II-A); quantifiers range over finite domains and are compiled to loops (§II-A, §II-C);
   assertions that bound subscripts are recommended (§III-A.6).
@@ -313,8 +316,9 @@ entry names.
   that as an answer to a method falling short is the oracle's.
 - _Hints on Programming Language Design_. Proof measures: not covered. Stated, §3.4: a loss of a few tens of percent
   in object-code efficiency is acceptable, factors of two to ten are not.
-- _The Emperor's Old Clothes_. A measure for a proof effort: not covered. Stated, of a software project, pp.5-7: it
-  recovered by taking only small requests the team understood and widening step by step. Stated, pp.9-10: a feature
+- _The Emperor's Old Clothes_. A measure for a proof effort: not covered. Stated, of a software project whose failure
+  pp.5-6 tell: the recovery (p.7) took the smallest requests, those easiest to fulfil, and let nothing go ahead that
+  the person in charge did not understand. Stated, pp.9-10: a feature
   left out can be added later, and one added before it is understood cannot be removed. That this favours
   restricting the problem over extending the tool is the oracle's reading; the lecture never applies it to a proof
   method.
@@ -326,9 +330,11 @@ entry names.
   §V: it plans extensions to the tool and accepts incomplete specifications as enough; reading that as an answer to
   a method falling short is the oracle's.
 - De Millo, Lipton and Perlis. Stated: verifications of small programs run to dozens of pages (p.276); the measure
-  it prefers is reliability, judged by output and a widening range of cases handled (p.279). Stated: verification
-  should give up all but a few critical areas (p.276), and shaping programs only so that they can be verified
-  invites failure (p.277). That it gives the class up, never weighing an extension, is the oracle's
+  it prefers is reliability, judged by output and a widening range of cases handled (p.279). Stated, p.276: the authors
+  grant the case of a few critical applications only for the sake of argument, say verification would then have to
+  give up every other area, and still hold that a system of real-world size cannot be verified. Stated, p.277:
+  shaping programs only so that they can be verified invites failure. The paper considers stronger languages and
+  fully automatic verifiers and dismisses them (p.276 onward, stated). That it gives the class up is the oracle's
   inference.
 - Pollack. A quantitative measure of a proof effort: not covered. Stated, §4.1: the size of a derivation and the cost
   of checking its side conditions decide feasibility. Stated, of logics and proofs of mathematics: a logic can be
@@ -339,8 +345,9 @@ entry names.
 
 All of this paragraph is Claude's inference. No entry supplies the number the question asks for, so the bar is this
 project's own and the docs must say so. Several entries share a form: named programs, each carried through
-(Gries, Morgan, _A Discipline of Programming_), and two report a cost (proof length in Dijkstra, counts with reasons
-in Rosenblum); the others report none. Two entries warn against
+(Gries, Morgan, _A Discipline of Programming_), and two report a measure: Dijkstra a cost (proof length), Rosenblum how
+well a tool worked (faults caught and missed, with reasons) and a cost (the executable's growth, §IV); the others
+report none. Two entries warn against
 reading a pass as a claim about practice (_Notes on Structured Programming_ §2; De Millo, Lipton and Perlis
 pp.277-278), so the verdict is worded as "the subset proves these programs", never "the subset is useful for array
 code in general". The list in row 2 is taken from programs the entries work or set, which is the nearest the store
