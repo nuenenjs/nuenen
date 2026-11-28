@@ -204,7 +204,7 @@ are the family's name and its mark?
   Volkswagen's 3D marks for the T1 front: N carries the split windscreen, the V and the round headlights.
 - Row 4, the run-time check setting: `dijkstraRuntimeChecks` of ticket 20, "The shape of contract calls" becomes
   `nuenenRuntimeChecks`. Lars, 2026-11-23: "Q4: OK".
-- The repository stays `LayZeeDK-Premium/dijkstra-js` for now. Lars, 2026-11-23: "We will find a suitable, available
+- The repository stays the private `dijkstra-js` repository for now. Lars, 2026-11-23: "We will find a suitable, available
   GitHub organization later, for example `nuenen-js`. For now, we will stay where we are."
 
 ## Open before grilling

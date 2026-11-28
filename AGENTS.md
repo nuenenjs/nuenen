@@ -112,7 +112,7 @@ record of what was imported: [`references/oracle-store.md`](references/oracle-st
 and lz-tdd to use for oracle work, and what each must not do near the store:
 [`references/agent-workflow.md`](references/agent-workflow.md).
 
-The firewall was ported on 2026-11-21 from the `lz-oop` repository (`LayZeeDK-Premium/lz-oop`),
+The firewall was ported on 2026-11-21 from Lars's private `lz-oop` repository,
 whose history records the failures these layers answer. The hooks, the mods and the tools meet the script bar in
 `~/.claude/references/lars-skill-authoring.md`: erasable-syntax TypeScript with `.test.ts` tests.
 
