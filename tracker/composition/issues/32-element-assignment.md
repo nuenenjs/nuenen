@@ -1,7 +1,8 @@
 # Element assignment
 
 Type: prototype
-Status: claimed
+Status: resolved
+Confirmed: Lars, 2026-11-28, rows 1 to 4 (see `## Answer`).
 Proposed: Claude, 2026-11-23, from the spike below, five oracle consults and a prior-art survey. Parameters stay
 unassignable, so ticket 20, "The shape of contract calls", is unchanged; the two new subset forms are public surface
 and wait for Lars.
@@ -139,6 +140,9 @@ obligations are the same SMT text (measured).
    in programs. Morgan has a subsegment, take, drop, reverse and a sorted conversion as terms of specifications (Ch.9
    §9.3, Ex.14.6), leaves whether a term is code to the compiler (Appendix B, answer 17.22), and refines take, drop and
    concatenation out of a finished program while keeping front, all but the last element (Ch.17 §17.7.2).
+   - Decided: (b), element assignment with `push` and `pop` together, slicing and the other copy-returning methods
+     refused. `push` and `pop` apply to a local `bigint[]` only, since a `BigInt64Array` has a fixed length. Lars,
+     2026-11-28, on that recommendation: "T32R3: OK".
 4. **A run-time refusal on every store, besides the proof.** Options: (a) proof only, no check emitted, as the spike
    measured; (b) proof plus a check on every store that throws on an index or element out of range; (c) the check
    alone. For the `BigInt64Array` element range, a capacity limit, _A Discipline of Programming_ Ch.26 holds an
@@ -251,7 +255,23 @@ wayfinder tickets: OK. Claimd and resolve them now one-by-one if possible."
   a change to that rule.
 - The spike runs under lars-mode's prototype playbook in `.scratch/spikes/32-element-assignment/`.
 
-## Answer (proposed)
+## Answer
+
+**Confirmed by Lars, 2026-11-28**, row by row in an interview (his words are under each row of the brief). Where the
+verdict below says "recommendation" or "an option for Lars", these four decisions replace it:
+
+1. The local array: a `bigint[]` that starts empty and grows with `push`, or a zero-filled
+   `new BigInt64Array(Number(n))`; then in-place stores `b[Number(i)] = v`. No spread copy, no `with` store.
+   "T32R1: OK".
+2. A function may return `bigint[]` or `BigInt64Array`, with `ensures` over the result. Parameters stay unassignable.
+   "T32R2: OK". Mutable array parameters go to
+   [ticket 38, "Mutable array parameters"](38-mutable-array-parameters.md). "T32R2 follow-up: OK".
+3. Element assignment ships with `push` and `pop` on a local `bigint[]`. Slicing and the other copy-returning methods
+   are refused. "T32R3: OK".
+4. Each store is proved in range and also checked at run time, throwing on an index out of range and, for a
+   `BigInt64Array`, on an element outside the 64-bit range. "T32R4: OK".
+
+Both array forms stay, the typed one by default (brief, settled item 6).
 
 **Verdict.**
 

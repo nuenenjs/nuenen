@@ -150,6 +150,13 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   and docs through one tested table; the specification statement `x: [pre, post]`; holes take the notation's own kinds
   plus a `checked(schema, value)` wrapper. Confirmed by Lars.
 
+- Ticket 32, [Element assignment](issues/32-element-assignment.md) (resolved 2026-11-28): stores go in place into a
+  local array only, a `bigint[]` grown with `push` or a zero-filled `BigInt64Array`, with no spread copy and no `with`
+  store; a function may return either array form with `ensures` over the result; `push` and `pop` ship with element
+  assignment on `bigint[]`, slicing and the other copy-returning methods are refused; each store is proved in range
+  and also checked at run time. Parameters stay unassignable. Both array forms stay, the typed one by default, and
+  each later question says where `bigint[]` would change an option. Confirmed by Lars.
+
 ## Not yet specified
 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
@@ -168,6 +175,10 @@ wayfinder tickets: OK"):
 - Ticket 36, [Real code bases for the lint run](issues/36-real-code-bases-for-the-lint-run.md) (Lars: "Bars that need
   your call later: Can we resolve these as wayfinder map tickets after these tickets?").
 - Ticket 37, [Useful beyond integer algorithms](issues/37-useful-beyond-integer-algorithms.md) (same ruling).
+
+Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
+
+- Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
 
 ## Out of scope
 
