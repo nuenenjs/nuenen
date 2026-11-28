@@ -24,12 +24,12 @@
     ]
   },
   "enabledPlugins": {
-    "oracle-scrub@dijkstra-js-dev": true,
-    "oracle-guard@dijkstra-js-dev": true,
+    "oracle-scrub@nuenen-dev": true,
+    "oracle-guard@nuenen-dev": true,
     "nx@nx-claude-plugins": true
   },
   "extraKnownMarketplaces": {
-    "dijkstra-js-dev": {
+    "nuenen-dev": {
       "source": {
         "source": "directory",
         "path": ".claude/mods"

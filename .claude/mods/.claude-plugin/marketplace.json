@@ -1,7 +1,7 @@
 {
-  "name": "dijkstra-js-dev",
+  "name": "nuenen-dev",
   "owner": { "name": "Lars Gyrup Brink Nielsen" },
-  "description": "Repository-internal mods for developing dijkstra-js. Not for consumers.",
+  "description": "Repository-internal mods for developing Nuenen. Not for consumers.",
   "plugins": [
     {
       "name": "oracle-scrub",

@@ -4,7 +4,7 @@ Label: `wayfinder:map`
 
 ## Destination
 
-A spec of the Claude Code marketplace plugin that uses the dijkstra-js packages: its skills, subagents, hooks, mods
+A spec of the Claude Code marketplace plugin that uses the Nuenen packages: its skills, subagents, hooks, mods
 and workflow scripts, the loop they run (specify, derive, check, repair), what a derivation leaves behind, and how it
 pairs with lz-tdd and pstack's statechart skill. It is ready for `pstack:architect`, and every claim it makes about
 Dijkstra's or another author's method rests on an oracle answer. Proposed by Claude on 2026-11-23; Lars confirms or

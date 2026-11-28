@@ -4,7 +4,7 @@ Label: `wayfinder:map`
 
 ## Destination
 
-A spec of what dijkstra-js builds first: the npm packages, their boundaries and
+A spec of what Nuenen builds first: the npm packages, their boundaries and
 dependencies, the representation of programs and predicates, the number model, how checking works at compile time and
 at run time in Node.js and the browser, the role of language models, and the toolchain. It is ready for
 `pstack:architect` to turn into types and signatures, and every claim it makes about Dijkstra's or another author's

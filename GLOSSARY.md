@@ -1,4 +1,4 @@
-# dijkstra-js workspace
+# Nuenen workspace
 
 The workspace that builds the JavaScript and TypeScript packages, and the tooling that keeps the sources they are
 researched from sealed. The concepts the packages take from those sources (weakest precondition, predicate transformer,
