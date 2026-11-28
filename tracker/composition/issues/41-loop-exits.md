@@ -42,6 +42,12 @@ the code bases but the run waits for the lint package.
 
 Gap: to fill after the round.
 
+## Errata
+
+- 2026-11-29, Next: "a proofread of one of them needs the file delivered to the intake folder again" was stale; the
+  store record shows the PDFs were delivered again and kept in their entries. Repaired in the body; the brief never
+  carried the claim.
+
 ## Question
 
 The lint spec bans `break` in a loop ([ticket 12, "The structured-programming lint subset"](12-the-structured-programming-lint-subset.md),
@@ -129,8 +135,9 @@ store follows, as rows 1 to 3 of ticket 39's survey are; admitting them widens t
 An oracle round on the five new works (Roberts, Soloway and others, Knuth, Huisman and Jacobs, EWD215), and on Gries
 §15.2 and Morgan Ch.13 again with this ticket's question, comes before any row on the rule itself. Each oracle says where it could not read a symbol; where that is
 in a rule this ticket depends on, the curator proofreads the passage (Lars, 2026-11-28: "If the oracle finds garbled
-symbols where they matter, the curator should proofread them"). The curator kept no PDF of the three delivered works,
-so a proofread of one of them needs the file delivered to the intake folder again. The lint run's counts (ticket 36) are the other input.
+symbols where they matter, the curator should proofread them"). Lars delivered the three PDFs a second time the same day, and
+the curator keeps each in its entry beside the conversion, so a proofread needs no further delivery
+(`references/oracle-store.md`, the 2026-11-28 record). The lint run's counts (ticket 36) are the other input.
 
 ## Oracle round (2026-11-29)
 
@@ -163,6 +170,155 @@ Read in full, references included; the conversion has minor letter-spacing noise
   basic structures suffice in theory and argues that sufficiency is not the test for what to teach.
 - Setting and limits (S, §1, §5): introductory courses and Stanford's move from Pascal to C; Modula-2, Ada and C all
   offer a loop exit and a `return`; intuitiveness may be individual bias, and students could abuse exits.
+
+### Gries, _The Science of Programming_ (1981)
+
+Read in full: Ch.6, Ch.8, Ch.10 to Ch.20, Ch.22, Ch.23 and the front matter. Not read: Ch.1 to Ch.5, Ch.7, Ch.9,
+Ch.21 and the appendices; the store does not hold the answers to exercises.
+
+- §15.2 (S): searching a two-dimensional array that may be empty, which the book names as the usual case made for
+  jumps or loop exits. Its answer is one loop with two guarded commands, one stepping the column while the cell is not
+  x (with conditional-and), one moving to the next row at a row's end; the result follows from the invariant and all
+  guards false, with a bound over untested cells and rows (termination again in Ch.17). It prints the conventional
+  version, nested loops with a jump out of the inner one, and prefers the guarded loop as simpler for a reader who
+  knows the method, derived rather than improvised from test cases, and no slower, since a compiler that analyses the
+  guards could produce the jump version's control paths. Its one concession: the loop's shape is unfamiliar to most.
+- No exit granted (S, by absence, parts read): no case where an exit, a jump or a mid-body test is accepted.
+- Elsewhere (S): abort has weakest precondition false and signals a wrong program or proof (Ch.8); an alternative
+  command with no true guard aborts (Ch.10); prefer strong guards in an alternative command and weak guards in a loop
+  (Ch.14, principle 14.10; Ch.15 §15.1, principle 15.1.2). Jumps get no rule; Ch.23 mentions their axiomatic
+  treatment in passing; Ch.22 §22.3 uses jumps only to translate guarded loops into FORTRAN and PL/I, one restart
+  label and one end target per loop, so that a command moves into another program unchanged. A procedure call means
+  copy in, run the body, copy out (Ch.12), with no `return` statement or early exit (S, by absence).
+- A test that falls mid-body (S, Ch.15 §15.1, strategy 15.1.4; §15.2): form the guard by negating what, with the
+  invariant, gives the result; keep an element access behind the index test with conditional-and; add guarded
+  commands until the invariant with all guards false gives the result. Linear search in Ch.16 §16.2 and §16.4, and,
+  where x may be missing, in Ch.11 (exercise 9) and Ch.12. Reading up to a stop value was not found in the parts read.
+- Costs (S): the flag is named as the conventional way to avoid an exit but its cost is not weighed; an extra
+  variable needs a reason (Ch.16 §16.3, principle 16.3.2); many weakly guarded commands make correctness easier
+  (Ch.16 §16.4, principle 16.4.6). That starting the loop with part of an iteration fails on empty input is the
+  oracle's inference from warnings in Ch.15 §15.1 and Ch.16 §16.3.
+- The oracle's reading (I): the book argues against relaxing either restriction and gives neither a proof rule.
+
+### EWD215: A case against the GO TO statement, 1968
+
+Read in full; published as _Go To Statement Considered Harmful_. No other manuscript's index row names loop exits,
+early exits or jumps, so no other was opened.
+
+- The argument (S): what a programmer makes is the process the text evokes, and people grasp static relations better
+  than processes in time, so the text should map simply onto the process. Progress is pinned by what one would record
+  to rerun a stopped process to the same point: one place in the text for a sequence and for conditional, alternative
+  and case clauses; a stack of such places for procedure calls; and a count of the current pass for each active
+  repetition, which is kept because induction lets us reason about it. These coordinates come from the program's
+  shape, not from the writer's choice, and a variable's value can only be read correctly once one knows where
+  execution stands. Free use of jumps leaves no useful coordinates.
+- Substitutes (S): the accepted clauses need not be the complete list; any further clause is acceptable if it keeps
+  the writer-independent coordinates workable, and "abortion clauses" is his one example, undefined. He recalls a
+  suggestion, perhaps Hoare's, to keep jumps for alarm exits, reported without a verdict. He warns that mechanically
+  removing jumps from an arbitrary flow diagram gives nothing clearer. These two paragraphs are in the printed version
+  and not in the typescript, by the transcriber's note.
+- Absence (S, by absence, the manuscript read in full): nothing on leaving a loop from the middle or a procedure
+  before its end.
+- The oracle's readings (I): a mid-loop exit and an early `return` each land at a fixed place, so on his test they sit
+  closer to the clauses he accepts than to a free jump; against that, each adds a second way out of a construct, which
+  loosens the link between the text's shape and the induction he keeps loops for. EWD215 neither forbids nor licenses
+  either relaxation; it gives a test.
+
+### Morgan, _Programming from Specifications_ (second edition, 1994)
+
+Read in full: Ch.13, Ch.23 and the book's index. Not read: the other chapters, among them Ch.19's history.
+
+- Meaning (S, Ch.13 §13.4): no new predicate transformer. A loop whose body is a first part A, an exit when G holds,
+  then a second part B, is defined as equal to a recursion block that runs A and, only if G is false, runs B and calls
+  itself. A recursion block is shorthand for a local procedure without parameters, declared and called once (§13.4);
+  its meaning is the least fixed point of its body in the refinement order, and the block that only calls itself is
+  abort (Ch.23 §23.3.9, Definition 23.12).
+- What is proved (S, Ch.13 §13.2, by absence of a loop-specific law in Ch.13 and Ch.23): no law of its own for the
+  loop with an exit; it is developed as a recursion block, with a variant fixed on entry that every recursive call
+  must lie strictly below and not below zero; a branch that does not recurse needs no variant. Ex.13.5 links this to
+  the invariant form.
+- The oracle's reading (I): the block's specification plays the invariant's part. On an exiting pass, A must make Q
+  hold where G holds, with no variant; on a normal pass, A then B must restore the specification's precondition with
+  a lower variant. In weakest-precondition terms the loop is the least fixed point of
+  `X ↦ wp(A, (G ⇒ R) ∧ (¬G ⇒ wp(B, X)))`.
+- Translations (S, §13.4, Ch.23 §23.3.9): plain iteration equals a tail-recursive block, which is how Ch.23 gives
+  iteration its meaning; the tail-recursive form reaches further than plain iteration. One exit in mid-body is covered
+  by an equality; Ex.13.3 (§13.5) has a body with two exits and asks for the recursion block instead. No direct
+  translation between the loop with an exit and plain iteration was found (S, by absence, parts read). The oracle's
+  inference (I): the loop equals `A; do ¬G → B; A od`, which repeats A.
+- Not found (S, by absence; index searched for exit, loop, return, goto, break, exception and handler): a meaning for
+  leaving a procedure early, for an exit across several loops, or for an exceptional exit. The nearest is abort, whose
+  weakest precondition is false (Ch.23 §23.3.1), a failure, not an exit.
+- Stance (S, by absence, parts read): none on whether exits are good practice; the stated reason for the form is to
+  make "repeat until an exit runs" precise and give a way to develop such programs.
+
+### Huisman and Jacobs, _Java Program Verification via a Hoare Logic with Abrupt Termination_ (2000)
+
+Read in full. The conversion loses inference bars and garbles arrows and brackets, so the oracle read premise from
+conclusion by line order and marks one reading below as only moderately confident.
+
+- Semantics (S, §2, §4): a statement maps a state to one of three results: it hangs, ends normally with a state, or
+  ends abnormally by an exception, a `return`, a `break` or a `continue`, the last two with an optional label. The
+  setting is higher-order logic shared by PVS and Isabelle/HOL; the rules are proved sound against it (§6.1, §6.2), and
+  no completeness claim was found (I). The tool is the authors' Java translator with PVS for the worked example (§7).
+- Judgement shape (S, §4.4, §5): one kind of judgement per outcome, each partial or total, rather than one judgement
+  with a postcondition per outcome. A partial judgement about one outcome says nothing about the others; a total one
+  requires that this outcome happens.
+- Rules printed (S, §5, §4.4, §6): a `return` ends in return mode with its precondition unchanged; a statement after
+  a `return` never runs; a method body catches a `return`, and partially it must show that both the return exit and
+  the normal exit reach the postcondition. A value `return` saves the value in a hidden variable first (§4.2), with no
+  proof rule printed for it. In a sequence an abnormal outcome of the first statement skips the second (§4.3).
+- Loop with a `break` (S, §6.1, §6.2). Partial: from the invariant alone, a normal pass of the body restores the
+  invariant and a `break` from the body reaches Q; then a loop left by that `break` ends in Q. Total: from the
+  invariant with the loop condition, the body with the `break` caught always ends normally (total), a normal pass
+  keeps the invariant and the condition and lowers a variant, and a `break` reaches Q. Which premises are total and
+  which partial is the oracle's moderately confident reading. The exit may come on any pass.
+- The oracle's readings (I): the total rule fits loops that leave only by the exit, such as an always-true condition,
+  because a normal pass keeps the condition true; no rule is printed for a loop that may end either way, nor for a
+  `return` out of a loop, which §7 uses but does not print, nor for a lone `break` or for `continue` (§4.4 and §6 say
+  these follow the `break` pattern).
+- Weakest preconditions (S, §1): the approaches it adapts, Cristian's and Leino and van de Snepscheut's, are mostly
+  phrased with weakest preconditions; the paper gives no weakest-precondition form, and neither Dijkstra's name nor
+  the term predicate transformer appears (S, by absence, whole paper read).
+- Limits (S, §1, §4.2, §6, §8): a sequential fragment of Java without objects; loop rules in full for `break` only;
+  `continue` and exceptions only sketched; extension to JML left for later.
+
+### Knuth, _Structured Programming with go to Statements_ (1974)
+
+Read in full, appendix and bibliography included. The paper numbers only its three parts, so the oracle cites the part
+with a topic of its own. The conversion garbles symbols (inequality, negation bars, the fraction in the loop's name).
+
+- The need (S, part 1, simple iterations): the most common real call for a jump is a loop whose test falls in the
+  middle, the "n and a half" loop, a name he credits to Dijkstra. He finds the usual work-arounds unsatisfactory.
+- What he endorses (S, part 1): Zahn's event construct, in a looping and a non-looping form, where each named event
+  leaves the construct and a tail clause gives the code for each event; Landin's restricted jump as Clint and Hoare
+  recast it, which means the same; and Dahl's loop, which puts its `while` test between two halves of the body, the
+  first proposal he credits with solving the mid-test case. He judges `exit`, `break` and `leave` statements nearly
+  equivalent to events but prefers events, because an event names the state reached rather than the next action. He
+  cites Kosaraju: exits express every program without jumps or extra work only if one exit may cross any number of
+  levels. The language he would design has Dahl's loop, Zahn's construct, a `for` loop and `if ... fi`.
+- Proof rules (S, part 1, simple iterations; part 2, the axioms of jumps). For Dahl's loop, a Hoare-style rule: if P
+  before the first half yields Q, and Q with B before the second half yields P again, then P before the loop yields Q
+  with B false at its end, where B is the condition for staying. "B false" is the oracle's reading of a garbled glyph.
+  For jumps, Hoare's treatment as Knuth reports it: each label has one assertion, which a jump to it must establish,
+  and a jump never falls through, so its postcondition is false. Clint and Hoare had covered jumps that enter no loop
+  or conditional. Each event has an assertion of its own, apart from the loop invariant (part 1, comparing features;
+  part 3).
+- The oracle's reading in weakest-precondition terms (I; the paper never uses wp): the precondition of a jump to a
+  label is that label's assertion whatever the postcondition, which suggests one postcondition per exit target.
+- Leaving a procedure early (S, by absence, whole paper read): not discussed as such. Nearest: an error exit across
+  several levels is best a direct jump (part 1, error exits); a procedure ending in a call may jump to the callee
+  (part 2, recursion removal).
+- What removing exits costs (S, part 1, part 2): merging two tests with a short-circuit `and` repeats a comparison,
+  reads and runs slightly worse, and fails once a statement sits between the tests; a flag tested in an inner loop
+  spreads the special case through the routine; copying shared code makes upkeep harder. Böhm and Jacopini's
+  construction removes every jump but keeps no structure; some programs provably need extra computation without
+  jumps. In the other direction, removing a flag by repeating code saved over a quarter of quicksort's partition time.
+- Examples (S, described in the oracle's words): table lookup with insertion, open-addressing hashing, a character
+  scanner, tree search with insertion, table overflow, read-then-process and convergence loops, binary search,
+  traversal with a stack, quicksort partitioning.
+- Empirical evidence (S): anecdotes and timings only, no controlled study (managers' reports relayed by Dijkstra, a
+  group of PL/I programmers whose favoured flag solution had a bug, profiles of where run time goes).
 
 ### Soloway, Bonar and Ehrlich, _Cognitive Strategies and Looping Constructs: An Empirical Study_ (1983)
 
