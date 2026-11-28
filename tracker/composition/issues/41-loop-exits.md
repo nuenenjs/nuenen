@@ -37,3 +37,37 @@ works, metadata only, with each admission waiting for his yes.
   of looping constructs; Roberts's 1995 paper on loop exits and structured programming; Dijkstra's 1968 letter on the
   `go to` statement, which predates the manuscripts the store holds.
 - The array form does not bear on the decision (Claude's inference).
+
+## The curator's survey
+
+Run on 2026-11-28 by the `oracle-curator`. It admitted nothing, downloaded nothing and opened no landing page: every
+row comes from search-result summaries or library records, so each is a lead to verify, not a finding. Licence and
+access terms are all "not verified". None of the works is in the store. Kinds: A is an argument for or against exits,
+P a proof rule for an exit, E an empirical study.
+
+| Rank | Work                                                                                                                                    | Kind, per the summaries                                            | Where a copy is listed                             | Length       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------- | ------------ |
+| 1    | Eric S. Roberts, "Loop exits and structured programming: reopening the debate", SIGCSE 1995                                             | A; internal loop exits and an embedded `return` (from an abstract) | ACM; a text copy on a university page              | 5 pages      |
+| 2    | Elliot Soloway, Jeffrey Bonar and Kate Ehrlich, "Cognitive Strategies and Looping Constructs: An Empirical Study", CACM 26(11), 1983    | E; compares loop forms, one with an exit                           | ACM; two course-page copies                        | 8 pages      |
+| 3    | "Verifying Programs with Logic and Extended Proof Rules: Deep Embedding v.s. Shallow Embedding", arXiv 2310.17616; authors not captured | P; a rule for `break`; `return` not verified                       | arXiv                                              | Not captured |
+| 4    | An LNCS chapter, DOI 10.1007/3-540-46428-X_20; authors, title and year not captured                                                     | P; `break`, `continue` and `return` as separate outcomes           | Springer, probably paid                            | Not captured |
+| 5    | Donald E. Knuth, "Structured Programming with go to Statements", Computing Surveys 6(4), 1974                                           | A; a proof rule not verified                                       | ACM; a third-party copy, which is not a licence    | 41 pages     |
+| 6    | Henry F. Ledgard and Michael Marcotty, "A Genealogy of Control Structures", CACM 18(11), 1975                                           | A; a survey of control structures                                  | ACM; a technical report of the same title at DTIC  | 11 pages     |
+| 7    | S. Rao Kosaraju, "Analysis of structured programs", STOC 1973; Journal of Computer and System Sciences 9(3), 1974                       | Unknown; only the record was seen                                  | Elsevier                                           | 24 pages     |
+| 8    | Charles T. Zahn, "A control statement for natural top-down structured programming", Programming Symposium, LNCS 19, 1974                | A; proposes a control statement                                    | Springer, probably paid                            | Not captured |
+| 9    | Edsger W. Dijkstra, "Go To Statement Considered Harmful", CACM 11(3), 1968 (EWD215)                                                     | A; on jumps in general, not loop exits                             | The Dijkstra Archive (transcription and scan); CWI | 2 pages      |
+| 10   | "VST-A: A Foundationally Sound Annotation Verifier", arXiv 1909.00097; authors not captured                                             | P; rules built into a tool, not stated as Hoare-style rules        | arXiv                                              | Not captured |
+
+Not found: a second empirical study. Roberts is the only work found on an early `return` as such, and row 4 the only
+one that may give it a proof rule. The URLs are in the curator's report and are looked up again at admission.
+
+What the survey changes (Claude's inference): the three kinds are each covered by one short work or more, so the
+store's gap on this rule can be closed with a few papers. Rows 3, 4 and 10 are later than, and outside, the line the
+store follows, as rows 1 to 3 of ticket 39's survey are; admitting them widens the store's scope.
+
+## What only Lars can decide
+
+1. Which of these works to admit to the store. Recommendation (Claude's): rows 1, 2, 5 and 9, each after the curator
+   has confirmed on the landing page that a lawful copy can be held, and row 4 once the curator has identified it and
+   confirmed that it gives a rule for `return`. Row 3 only if row 4 cannot be held. Rows 6, 7, 8 and 10 only if the
+   first five leave a gap.
