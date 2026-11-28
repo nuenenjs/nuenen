@@ -25,6 +25,7 @@
 | `nipkow-hoare-logics-for-recursive-procedures/`                                       | Nipkow's CSL paper (2002), one Markdown file and the PDF                                         | `.oracle/nipkow-hoare-logics-for-recursive-procedures/index.md`                                       |
 | `von-oheimb-hoare-logic-for-mutual-recursion/`                                        | von Oheimb's FSTTCS paper (1999), one Markdown file and the PDF                                  | `.oracle/von-oheimb-hoare-logic-for-mutual-recursion/index.md`                                        |
 | `america-de-boer-proving-total-correctness-of-recursive-procedures/`                  | America and de Boer's Information and Computation article (1990), one Markdown file and the PDF  | `.oracle/america-de-boer-proving-total-correctness-of-recursive-procedures/index.md`                  |
+| `hoare-procedures-and-parameters/`                                                    | Hoare's symposium paper (1971), one Markdown file and the PDF, a scan                            | `.oracle/hoare-procedures-and-parameters/index.md`                                                    |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -309,7 +310,11 @@ a marker per page, and the PDF kept beside it:
 
 None is proofread. `marker-pdf` is installed and fails on import, so the curator used the text layer.
 
-Not acquired: Hoare's _Procedures and Parameters: An Axiomatic Approach_ (1971). The publisher offers a paid preview
-only, and no author or institutional copy was found.
+The curator could not acquire Hoare's _Procedures and Parameters: An Axiomatic Approach_ (1971): the publisher offers
+a paid preview only, and no author or institutional copy was found. Lars downloaded it and delivered it to the intake
+folder (Lars, 2026-11-28: "Procedures and Parameters PDF placed in intake"). The curator filed it as a new entry:
+the PDF, 697,027 bytes, verified byte for byte, and one Markdown file of 25,863 bytes from the scan's own text layer,
+15 pages of 15. The prose is mostly readable; the rules and formulas are garbled, with brackets and symbols misread.
+Not proofread, and no character recognition was run here.
 
-store-check: all 21 entries consistent.
+store-check: all 22 entries consistent.

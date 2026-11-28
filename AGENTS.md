@@ -54,6 +54,7 @@ gets a row here in the same change that admits it.
 | Tobias Nipkow, _Hoare Logics for Recursive Procedures and Unbounded Nondeterminism_ (2002)                               | `.oracle/nipkow-hoare-logics-for-recursive-procedures/`                                       | Sealed |
 | David von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)                                          | `.oracle/von-oheimb-hoare-logic-for-mutual-recursion/`                                        | Sealed |
 | Pierre America and Frank de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)                             | `.oracle/america-de-boer-proving-total-correctness-of-recursive-procedures/`                  | Sealed |
+| C. A. R. Hoare, _Procedures and Parameters: An Axiomatic Approach_ (1971)                                                | `.oracle/hoare-procedures-and-parameters/`                                                    | Sealed |
 
 ### What you need, and the permitted route
 
