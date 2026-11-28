@@ -74,6 +74,10 @@ From the store (The oracle round, 2026-11-28). "Stated" and "inference" are the 
    a clone outside the repository; (b) this project's own code only; (c) a different outside pair. Recommendation:
    (a). Own code alone cannot show report rates on code written without the rules (section 2). No outside code enters
    the repository: the report names files, lines and counts.
+   - Decided: (a), with the outside two fetched by a committed script that clones each at a pinned commit into a
+     git-ignored folder and verifies the commit hash, listed in `.worktreeinclude`; the run goes in CI, not in
+     `npm run check`. Lars, 2026-11-28: "T36R1: OK". The script follows his ruling on ticket 35, "Real-world programs
+     for the verifier": "The fixtures setup should be reproducible for CI and contributor purposes."
 2. **What is recorded.** (a) Per rule and code base: the number of reports and reports per 1,000 lines; for a sample
    of up to 20 reports per rule and code base, a hand verdict from four classes (Answer, What is recorded); and for
    each named opt-out, the reports it removes; (b) counts only. Recommendation: (a). Counts alone cannot tell a rule
