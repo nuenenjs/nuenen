@@ -4,6 +4,85 @@ Type: research
 Status: claimed
 Blocked by: 34
 
+## Decision brief
+
+Written 2026-11-28 by Claude from this ticket's own body; last revised 2026-11-28. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### 2. What is already settled
+
+1. Which works to admit: rows 1, 2, 3 and 8 of the survey, all now in the store. Lars, 2026-11-28: "T39R1: OK".
+2. A proof rule for a cycle of procedures exists in the store. Partial correctness: von Oheimb 1999, §3.3 and §3.4,
+   and Nipkow 2002, §5.1. Total correctness: Nipkow 2002, §5.2 only.
+3. Nipkow's total-correctness rule is proved sound and machine-checked, for procedures without parameters.
+4. Von Oheimb's call rule states that a call leaves the caller's locals as they were, apart from the variable that
+   receives the result.
+5. Ticket 34, "The recursion rule's unsourced half", ships direct recursion only (Lars, 2026-11-28, "1-2: OK").
+
+### 4. What the decision turns on
+
+No source proves sound a total-correctness rule for procedures that have both value parameters and locals, which is
+what this project's functions are. The two halves have a source each, and joining them is this project's own step.
+
+| What the subset needs                            | Nipkow 2002                       | Von Oheimb 1999               |
+| ------------------------------------------------ | --------------------------------- | ----------------------------- |
+| A rule for a call cycle                          | Yes (§5.1, §5.2)                  | Yes (§3.3, §3.4)              |
+| Termination across the cycle                     | One order over (name, state)      | Not covered                   |
+| Value parameters and locals                      | Not covered                       | One parameter, locals (§3.3)  |
+| Soundness proved                                 | Machine-checked, both rules       | Machine-checked, partial only |
+| A call changes nothing of the caller but one var | Not covered (no variables at all) | Stated in the rule (§3.3)     |
+
+A second point, Claude's inference: America and de Boer's unsound system fails because a proof rule can quantify the
+termination counter away. In this project the variant is an expression over parameters that are never assigned, and
+`check` generates fixed obligations with no rule that could rebind it, so that failure has no route in. The rows
+below do not depend on this.
+
+### 5. What each source gives
+
+| Entry                       | Position on mutual recursion                                                   | Gated     |
+| --------------------------- | ------------------------------------------------------------------------------ | --------- |
+| Nipkow 2002                 | Rules for a cycle, partial and total; parameterless; machine-checked           | Not yet   |
+| Von Oheimb 1999             | Two rules for a cycle, partial only; a value parameter and locals              | Not yet   |
+| America and de Boer 1990    | No rule for a cycle; one procedure; shows an earlier total rule unsound        | Not yet   |
+| Hoare 1971                  | No rule for a cycle; one self-recursive procedure, partial; rule of adaptation | Not yet   |
+| Huisman and Jacobs 2000     | No rule for calls at all                                                       | Not yet   |
+| The 14 entries of ticket 34 | No rule for mutual recursion (ticket 34)                                       | Ticket 34 |
+
+The prior-art table of ticket 34 (Dafny, Lean, Why3, SPARK, ACSL) is from documentation outside the store and is not
+gated.
+
+### 6. What only Lars can decide
+
+2. When mutual recursion enters. (a) It stays refused in the first version, as ticket 34 decided, and this ticket
+   records the rule it will follow. (b) It enters the first version. Recommend (a): no fixture or real function named
+   in ticket 35, "Real-world programs for the verifier", or ticket 36, "Real code bases for the lint run", is recorded
+   as needing a call cycle, and the rule adds to what the first version admits without changing anything it already
+   accepts (Claude's inference), so it can follow without a breaking change. Both array forms: no effect.
+3. The shape it takes when it enters. Recommend: every function in a call cycle carries a `variant` of the same
+   length, compared lexicographically; at a call to any function in the cycle, the callee's variant at the arguments
+   must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
+   the author as a constant component of the tuple, so no new call or keyword is added. This is Nipkow §5.2's order
+   over (name, state) pairs in this project's notation, with the name written as a number; it also matches Dafny,
+   Why3, SPARK and ACSL (ticket 34, Prior art). The alternative is a separate rank declaration per function, which
+   adds public vocabulary for the same order. Both array forms: no effect while array parameters are read-only; if
+   ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
+   restating for both.
+4. The two labels of ticket 34. Recommend narrowing them in the docs. The soundness argument: "termination order
+   after Nipkow 2002, §5.2, which proves it sound for parameterless procedures; parameters and locals after von
+   Oheimb 1999, §3.3, proved sound there for partial correctness; joining the two is this project's own". The clause
+   that a call changes nothing but its result: credited to von Oheimb 1999, §3.3, with the note that this project
+   has no globals a callee can write. The alternative is to leave both as "this project's own", which undersells the
+   sources. Both works then get a line in the package's `ATTRIBUTION.md`.
+
+Round table: rows 2 and 4 are round 1. Row 3 matters whichever way row 2 goes, since (a) records the shape and (b)
+ships it, so it is round 1 too.
+
+### 7. What belongs to other tickets
+
+- In-place stores into array parameters: [ticket 38, "Mutable array parameters"](38-mutable-array-parameters.md).
+- A cycle across modules: ticket 30, "Calls across modules and the callee's standing".
+
 ## Question
 
 [Ticket 34, "The recursion rule's unsourced half"](34-the-recursion-rules-unsourced-half.md) ships direct recursion
