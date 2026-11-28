@@ -86,6 +86,15 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
    changes. After the oracle round, with two conditions (Claude's inference): each fixture is named and reported as a
    port and lists its edits, and each contract records whether it came from the package's documentation or tests, or
    was written from the body.
+   - Decided: (a), fixtures with a `NOTICE` and the two conditions. Lars, 2026-11-28: "T35R2: OK", and with it: "The
+     fixtures setup should be reproducible for CI and contributor purposes. `.worktreeinclude` may be used to copy
+     fixtures for subagents/sessions with separate worktreees." Claude's reading: the committed fixtures are
+     reproducible by being in git; the measure-only function, and any tarball a run reads, is fetched by one
+     committed script that pins each version and checks the registry's `dist.integrity`, so CI and a contributor get
+     the same files from a fresh clone; `.worktreeinclude` lists the fetched, git-ignored files so a worktree gets
+     them without a second fetch.
+   - The repository's licence is now chosen: MIT (Lars, 2026-11-28: "Nuenen should use an MIT license."). The
+     fixtures' MIT notices sit in an MIT repository; the body's "not yet chosen" (Licences) is retired, see Errata.
 3. **When and how the measure runs.** (a) One recorded run in M006, whose result feeds step 5's written verdict
    (audit C7); (b) a baseline run after M003 plus the M006 run; (c) a gated milestone deliverable with a reach
    threshold. Recommendation: (a). A baseline after M003 would mostly count refusals this ticket already predicts, and
@@ -442,6 +451,10 @@ All of this subsection is Claude's inference from the findings above.
   `?:` is the first candidate.
 
 ## Errata
+
+- 2026-11-28: the body (Licences) says the repository's own licence is not yet chosen. Retired: Lars chose MIT on
+  2026-11-28, and the root `LICENSE` records it. The reason for keeping the LGPL-3.0 function measure-only stands: a
+  copy would put a copyleft file in an MIT repository.
 
 - 2026-11-28: the brief's settled item 1 said the store does not bear on this ticket and that no oracle was
   consulted. Retired: the store does not bear on the packages or the licences, and it does bear on how reach is
