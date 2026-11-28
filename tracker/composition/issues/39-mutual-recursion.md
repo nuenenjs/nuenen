@@ -25,16 +25,16 @@ correction here names the body claim it retires. Both directions are listed unde
 No source proves sound a total-correctness rule for procedures that have both value parameters and locals, which is
 what this project's functions are. The two halves have a source each, and joining them is this project's own step.
 
-| What the subset needs                            | Nipkow 2002                       | Von Oheimb 1999               |
-| ------------------------------------------------ | --------------------------------- | ----------------------------- |
-| A rule for a call cycle                          | Yes (§5.1, §5.2)                  | Yes (§3.3, §3.4)              |
-| Termination across the cycle                     | One order over (name, state)      | Not covered                   |
-| Value parameters and locals                      | Not covered                       | One parameter, locals (§3.3)  |
-| Soundness proved                                 | Machine-checked, both rules       | Machine-checked, partial only |
-| A call changes nothing of the caller but one var | Not covered (no variables at all) | Stated in the rule (§3.3)     |
+| What the subset needs                            | Nipkow 2002                  | Von Oheimb 1999               |
+| ------------------------------------------------ | ---------------------------- | ----------------------------- |
+| A rule for a call cycle                          | Yes (§5.1, §5.2)             | Yes (§3.3, §3.4)              |
+| Termination across the cycle                     | One order over (name, state) | Not covered                   |
+| Value parameters and locals                      | Not covered                  | One parameter, locals (§3.3)  |
+| Soundness proved                                 | Machine-checked, both rules  | Machine-checked, partial only |
+| A call changes nothing of the caller but one var | Not covered (abstract state) | Stated in the rule (§3.3)     |
 
-A second point, Claude's inference: America and de Boer's unsound system fails because a proof rule can quantify the
-termination counter away. In this project the variant is an expression over parameters that are never assigned, and
+A second point, Claude's inference: the system of Apt's that America and de Boer examine is unsound because one of
+its rules can quantify away the termination counter that its recursion rule needs fixed. In this project the variant is an expression over parameters that are never assigned, and
 `check` generates fixed obligations with no rule that could rebind it, so that failure has no route in. The rows
 below do not depend on this.
 
@@ -44,7 +44,7 @@ below do not depend on this.
 | --------------------------- | ------------------------------------------------------------------------------ | --------- |
 | Nipkow 2002                 | Rules for a cycle, partial and total; parameterless; machine-checked           | Not yet   |
 | Von Oheimb 1999             | Two rules for a cycle, partial only; a value parameter and locals              | Not yet   |
-| America and de Boer 1990    | No rule for a cycle; one procedure; shows an earlier total rule unsound        | Not yet   |
+| America and de Boer 1990    | No rule for a cycle; one procedure; shows an earlier proof system unsound      | Not yet   |
 | Hoare 1971                  | No rule for a cycle; one self-recursive procedure, partial; rule of adaptation | Not yet   |
 | Huisman and Jacobs 2000     | No rule for calls at all                                                       | Not yet   |
 | The 14 entries of ticket 34 | No rule for mutual recursion (ticket 34)                                       | Ticket 34 |
@@ -62,8 +62,9 @@ gated.
 3. The shape it takes when it enters. Recommend: every function in a call cycle carries a `variant` of the same
    length, compared lexicographically; at a call to any function in the cycle, the callee's variant at the arguments
    must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
-   the author as a constant component of the tuple, so no new call or keyword is added. This is Nipkow §5.2's order
-   over (name, state) pairs in this project's notation, with the name written as a number; it also matches Dafny,
+   the author as a constant component of the tuple, so no new call or keyword is added. Nipkow §5.2 admits any
+   well-founded order over (name, state) pairs; lexicographic tuples of equal length, with the name written as a
+   number, are one such order, and limiting the rule to them is this project's own restriction. It also matches Dafny,
    Why3, SPARK and ACSL (ticket 34, Prior art). The alternative is a separate rank declaration per function, which
    adds public vocabulary for the same order. Both array forms: no effect while array parameters are read-only; if
    ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
@@ -82,6 +83,20 @@ ships it, so it is round 1 too.
 
 - In-place stores into array parameters: [ticket 38, "Mutable array parameters"](38-mutable-array-parameters.md).
 - A cycle across modules: ticket 30, "Calls across modules and the callee's standing".
+
+## Errata
+
+Repairs after the gates of 2026-11-28, each made in the brief and the body alike where both carried the claim.
+
+- "America and de Boer's unsound system" and "shows an earlier total rule unsound" (brief, sections 4 and 5), and
+  "makes a recursion rule unsound" (body): the unsound thing is Apt's proof system as a whole, through two rules
+  interacting, not a rule of America and de Boer's and not one rule alone.
+- "no variables at all" (brief, section 4): Nipkow's state is abstract; what it lacks is parameters and locals.
+- "This is Nipkow §5.2's order" (brief, row 3): Nipkow admits any well-founded order; equal-length lexicographic
+  tuples are this project's restriction.
+- "orders the names first and the variables after" (body): reversed. The example compares the variables first.
+- "There is no modifies clause" under a "stated" mark, cited to §2 and §3.3 (body): it is an observed absence, and
+  the auxiliary-variable example is §3.1.
 
 ## Question
 
@@ -176,7 +191,7 @@ the oracle's marks; "Claude's inference" is this ticket's.
   state, shared by the whole system of procedures. While a body is proved from a fixed entry state, a call may use
   the callee's specification only when the pair of the callee's name and the state at the call lies below the pair of
   the body's own name and its entry state. For one procedure (§4.2) the relation compares states. The source's
-  example orders the names first and the variables after (§5.2). Soundness is proved against a big-step operational
+  example compares the numeric variables first and lets the procedure names decide only when those are equal (§5.2). Soundness is proved against a big-step operational
   semantics and machine-checked in Isabelle/HOL (stated).
 - America and de Boer 1990 (stated): for one procedure, the measure is a natural-number counter that bounds how
   deeply calls can nest; the body is proved at the counter's successor with the call assumed at the counter (§3).
@@ -194,9 +209,10 @@ the oracle's marks; "Claude's inference" is this ticket's.
 
 - Von Oheimb 1999 (stated, §2, §3.3): the state is a store of globals and a store of locals. A call that assigns its
   result starts the callee with a fresh local store holding the one value parameter, and afterwards restores the
-  caller's locals and assigns the callee's result variable. Globals are neither saved nor restored. There is no
-  modifies clause: a fact about a global survives a call only if the callee's specification carries it, through an
-  auxiliary variable (the "only" is the oracle's inference). After the proofreading the rule for this call reads
+  caller's locals and assigns the callee's result variable. Globals are neither saved nor restored. The source
+  shows a specification that keeps a variable's value across a call by naming it with an auxiliary variable (§3.1,
+  stated). That the paper has no modifies clause is an absence the oracle observed, and that the auxiliary variable
+  is the only route for a fact about a global is the oracle's inference. After the proofreading the rule for this call reads
   cleanly, and the rule itself states that the caller's locals other than the assigned variable hold their values
   from before the call, that the assigned variable holds the callee's result, and that the argument is evaluated in
   the caller's state before its locals are set aside (§3.3, stated). The rule's premise is about the call of the
@@ -226,8 +242,8 @@ the oracle's marks; "Claude's inference" is this ticket's.
 - The clause that a call changes nothing but its result. Von Oheimb's assigning call is the same shape for locals:
   the caller's locals come back and one variable receives the result. This project's subset has no globals the
   callee can write, so the clause follows von Oheimb 1999, §3.3, which states it in the rule itself.
-- America and de Boer is a warning with a source: a variant that the proof rules themselves can quantify away makes
-  a recursion rule unsound. Ticket 34's rule should be checked against that failure.
+- America and de Boer is a warning with a source: a proof system in which another rule can quantify away the
+  counter its recursion rule relies on is unsound as a whole. ("Variant" is this ticket's word for that counter.) Ticket 34's rule should be checked against that failure.
 
 ### Legibility
 
