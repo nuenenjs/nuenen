@@ -178,6 +178,10 @@ Round table: rows 1, 2 and 4 in round 1; row 3 follows row 1, since (b) there ne
 
 - Mutable array parameters, an entry-value name and a disjointness check: a future ticket reopening
   [ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md).
+  Lars, 2026-11-28, on that future ticket's direction: "Personally, I am generally in favor of read-only/immutable
+  arrays and OK with them as a limitation in Nuenen but performance-sensitive programs may call for mutable arrays
+  which is a reason to not rule them out." He also asked whether data types or package APIs should let a consumer
+  program choose between mutable and immutable arrays; that question belongs to the same ticket.
 - The run-time route where `lower` does not run: [ticket 10, "Compile time and run time"](10-compile-time-and-run-time.md).
 
 ## Errata
