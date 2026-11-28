@@ -1,7 +1,7 @@
 # Real-world programs for the verifier
 
 Type: research
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -116,6 +116,9 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
    or a parameter two basic types without a tag (class references in Dahl and Hoare and in Meyer may denote
    subclass objects), so the store argues for neither; `?:` has a source (Hoare's value-yielding
    case discrimination) and is the first candidate if a ticket follows.
+   - Decided: the split. Bitwise operators with `**`, and `number | bigint` parameters, are recorded as findings of
+     the M006 run; `?:` gets a ticket now,
+     [ticket 40, "The conditional expression"](40-the-conditional-expression.md). Lars, 2026-11-28: "T35R4: OK".
 5. **The LGPL-3.0 function as a fixture.** Opened by Lars's requirement under row 3. The function is the integer
    square root of `bigint-isqrt` 0.3.2, which ships JavaScript, so only a port can be proved, and a port is a modified
    copy that the LGPL covers [Claude's reading of the licence; not legal advice]. (a) The package becomes a pinned
@@ -163,7 +166,24 @@ Opened by Claude on 2026-11-23 from the charter and roadmap audit (section C, re
 - Choosing the set of programs and its licences is product direction, so the answer is a proposal until Lars confirms
   it.
 
-## Answer (proposed)
+## Answer
+
+Confirmed by Lars, 2026-11-28, one row at a time: "T35R1: OK", "T35R2: OK", "T35R3: OK", "T35R5: OK", "T35R4: OK".
+The decisions, which win over the research text below where the two differ:
+
+1. **The set.** All 20 functions of the table.
+2. **Fixtures.** The ported MIT functions are fixtures in the private fixtures project with a `NOTICE`. Each fixture
+   is named and reported as a port and lists its edits, and each contract records whether it came from the package's
+   documentation or tests or was written from the body. The setup is reproducible for CI and contributors from a
+   fresh clone; `.worktreeinclude` may carry fetched, git-ignored files into a worktree.
+3. **The run.** One recorded run in M006, after step 5's ten-program verdict. The share it proves becomes the
+   baseline, and a later run that proves fewer functions fails the check. No threshold exists before that run.
+4. **The gaps.** Bitwise operators with `**`, and `number | bigint` parameters, are findings of the run. `?:` goes to
+   ticket 40, "The conditional expression".
+5. **The LGPL-3.0 function.** A pinned development dependency, tested unmodified, and a port in a folder of its own
+   under LGPL-3.0 with the licence texts and a header naming the origin and the changes. It is no longer measure-only.
+
+The repository is MIT-licensed (Lars, 2026-11-28).
 
 Researched by Claude on 2026-11-23. Method: npm registry search and metadata (`registry.npmjs.org`), each candidate's
 published tarball read in a session scratch folder outside the repository, and one TypeScript source read from its
@@ -471,6 +491,12 @@ All of this subsection is Claude's inference from the findings above.
   `?:` is the first candidate.
 
 ## Errata
+
+- 2026-11-28, at resolution: the research text keeps three statements that Lars's answers retire. "Measure only" for
+  row 20 (the set's table, Licences, How reach is measured): retired by row 5. "No threshold is proposed" and "its
+  numbers feed step 5's verdict" (Which milestone runs it): retired by row 3 and by ticket 37, "Useful beyond
+  integer algorithms", row 1; the run follows the verdict and its share becomes an enforced baseline. The brief's
+  "What the decision turns on" table lists LGPL-3.0 as measure only: retired by row 5 for this one function.
 
 - 2026-11-28, after the Rosenblum gate had passed: the brief said three times, and the body
   once under What the round changes, that Rosenblum asks for case studies on real systems. Repaired to what §V asks

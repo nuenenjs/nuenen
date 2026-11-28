@@ -197,6 +197,14 @@ wayfinder tickets: OK"):
   verdict is no, the packages ship for integer programs, the array steps wait, and a ticket decides on the cause. The
   bar is this project's own; no store entry gives one. Confirmed by Lars.
 
+- Ticket 35, [Real-world programs for the verifier](issues/35-real-world-programs-for-the-verifier.md) (resolved
+  2026-11-28): the verifier is measured on 20 published npm functions, once, in M006, after step 5's verdict; the
+  share proved becomes a baseline that later runs must not fall below. The ported MIT functions are fixtures in the
+  private fixtures project with a `NOTICE`, each reported as a port with its edits and the origin of its contract;
+  the one LGPL-3.0 function is a pinned development dependency with a port in its own LGPL-licensed folder. The setup
+  is reproducible for CI and contributors. Bitwise operators, `**` and `number | bigint` parameters are findings of
+  the run; `?:` goes to ticket 40. Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
@@ -204,6 +212,10 @@ Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 Opened on 2026-11-28 from ticket 34 (Lars: "1-2: OK"):
 
 - Ticket 39, [Mutual recursion](issues/39-mutual-recursion.md).
+
+Opened on 2026-11-28 from ticket 35 (Lars: "T35R4: OK"):
+
+- Ticket 40, [The conditional expression](issues/40-the-conditional-expression.md).
 
 ## Out of scope
 
