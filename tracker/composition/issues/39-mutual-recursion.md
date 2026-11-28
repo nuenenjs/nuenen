@@ -61,7 +61,9 @@ gated.
    accepts (Claude's inference), so it can follow without a breaking change. Both array forms: no effect.
    - Decided: (a). Call cycles stay refused in the first version. Lars, 2026-11-28, on that recommendation:
      "T39R2: OK".
-3. The shape it takes when it enters. Recommend: every function in a call cycle carries a `variant` of the same
+3. The shape it takes when it enters. Decided: equal-length tuples, as recommended. Lars, 2026-11-28, on that
+   recommendation over lengths that may differ (Dafny's reading) and a separate rank declaration: "T39R3: OK".
+   Recommend: every function in a call cycle carries a `variant` of the same
    length, compared lexicographically; at a call to any function in the cycle, the callee's variant at the arguments
    must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
    the author as a constant component of the tuple, so no new call or keyword is added.
