@@ -1,7 +1,7 @@
 # The recursion rule's unsourced half
 
 Type: grilling
-Status: claimed
+Status: proposed
 Blocked by:
 
 ## Decision brief
