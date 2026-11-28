@@ -170,7 +170,9 @@ Reads TypeScript and turns it into program values, and later prints program valu
   - `while`;
   - one `return` at the end;
   - the boundary check at the top of an exported function (below).
-- Later: truncating `/` and `%` with definedness, guard clauses, `throw` as abort, the counted `for`, calls to
+- Later: truncating `/` and `%` with definedness, guard clauses, `throw` as abort, the counted `for`, the conditional
+  expression `c ? a : b` as a whole right side (the operand of a `return`, an assignment or an initialiser, lowered to
+  an `if`/`else` with one assignment in each branch; refused anywhere else, per ticket 40), calls to
   contracted functions through their contracts, read-only `bigint` arrays (`readonly bigint[]`, and a typed array
   annotated `ReadonlyBigInt64Array`, with a constant-time guard and its element range as a premise) with bounded quantifiers, and recursion with a
   variant.
