@@ -82,6 +82,7 @@ From the store (The oracle round, 2026-11-28). "Stated" and "inference" are the 
    of up to 20 reports per rule and code base, a hand verdict from four classes (Answer, What is recorded); and for
    each named opt-out, the reports it removes; (b) counts only. Recommendation: (a). Counts alone cannot tell a rule
    that finds real breaches from one that misfires.
+   - Decided: (a). The report publishes each sampled report with its verdict. Lars, 2026-11-28: "T36R2: OK".
 3. **Gate or recorded result.** (a) A recorded result with one hard condition, that no rule throws on any file; (b) a
    gate with a threshold on false positives. Recommendation: (a). The store gives no threshold and its one measured
    study sets none (section 1, item 3); a rule that throws is a defect whatever the counts say.
