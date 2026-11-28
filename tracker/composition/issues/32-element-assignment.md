@@ -102,6 +102,9 @@ obligations are the same SMT text (measured).
      and reading _Notes on Structured Programming_ §13's count as weighing against it is Claude's inference; it is offered because a `BigInt64Array`
      cannot grow. (a) departs from Ch.11 for a shorter program, and no entry argues for it: Hoare's copy in concept
      (§2.2) is about meaning, and his cost rules (§1.4, §6.1) agree with Ch.11 (Claude's reading of the oracle).
+   - Decided: (b), with both array forms, the zero-filled `new BigInt64Array(Number(n))` kept. Lars, 2026-11-28, on
+     that recommendation and its open sub-choice (keep the zero-filled typed form, or `push` only on `bigint[]`):
+     "T32R1: OK".
 2. **The array return type.** Options: (a) a function may return `bigint[]` or `BigInt64Array`, with `ensures` over
    the result; (b) no array returns, so a changed local array serves only a `bigint` result. Recommendation: (a);
    without it, element assignment cannot express fill, reverse or partition. Second round (per the oracle): Rosenblum's
