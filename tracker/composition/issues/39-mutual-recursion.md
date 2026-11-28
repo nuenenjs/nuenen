@@ -72,8 +72,90 @@ widens the store's scope; that is Lars's call per work.
      Parameters PDF placed in intake"), and the curator filed it with its PDF. It is a scan; its rules are garbled in
      the text layer. All four approved works are now in the store.
 
+## What the four new entries say
+
+Asked on 2026-11-28, one `oracle` call per entry, each of which read its entry in full. "Stated" and "inferred" are
+the oracle's marks; "Claude's inference" is this ticket's.
+
+### A rule for a cycle of procedures
+
+- Von Oheimb 1999 gives two, both for partial correctness only (stated). The nested rule (§3.3) proves one
+  procedure's body with that procedure's own call specification assumed, so a cycle is handled by nesting and bodies
+  are proved more than once. The simultaneous rule (§3.4) picks a set of procedures containing the one called,
+  assumes the call specification of every member, and proves all their bodies together. The nested rule follows from
+  the simultaneous one (stated); that a one-member set gives plain self-recursion is the oracle's inference.
+- Nipkow 2002, §5.1, gives the simultaneous rule for partial correctness over all procedures at once, and says any
+  subset would do (stated). §5.2 gives one for total correctness, which the source calls new (stated): see below.
+- America and de Boer 1990 gives none: its syntax allows several procedures, but the paper treats one parameterless
+  procedure and calls the extension routine but laborious (§2.1, stated).
+- Hoare 1971 gives none: its recursion rule is for one procedure that calls itself, partial correctness (p.109,
+  stated; that all its rules are partial-correctness rules is the oracle's inference from p.102).
+
+### Termination and soundness
+
+- Nipkow 2002, §5.2 (stated): termination rests on one well-founded relation over pairs of a procedure name and a
+  state, shared by the whole system of procedures. While a body is proved from a fixed entry state, a call may use
+  the callee's specification only when the pair of the callee's name and the state at the call lies below the pair of
+  the body's own name and its entry state. For one procedure (§4.2) the relation compares states. The source's
+  example orders the names first and the variables after (§5.2). Soundness is proved against a big-step operational
+  semantics and machine-checked in Isabelle/HOL (stated).
+- America and de Boer 1990 (stated): for one procedure, the measure is a natural-number counter that bounds how
+  deeply calls can nest; the body is proved at the counter's successor with the call assumed at the counter (§3).
+  The system it examines, Apt's of 1981 built on Sokolowski's recursion rule, is unsound: it derives termination for
+  a procedure that never terminates, because one rule may quantify the counter away while the recursion rule needs
+  it fixed (§1, §3). The repair makes the counter a separate kind of variable that programs cannot mention and those
+  rules cannot touch (§4). The repaired system is proved sound by hand against a denotational semantics, and
+  complete (§4, §5).
+- Von Oheimb 1999: no termination argument. A call-depth counter appears only inside the soundness proof for partial
+  correctness, which is machine-checked in Isabelle/HOL (§4, stated).
+- Hoare 1971: termination is set aside, and no soundness proof is given; the rules are motivated informally and
+  explicitly not claimed complete (pp.104, 109, stated).
+
+### What a call changes
+
+- Von Oheimb 1999 (stated, §2, §3.3): the state is a store of globals and a store of locals. A call that assigns its
+  result starts the callee with a fresh local store holding the one value parameter, and afterwards restores the
+  caller's locals and assigns the callee's result variable. Globals are neither saved nor restored. There is no
+  modifies clause: a fact about a global survives a call only if the callee's specification carries it, through an
+  auxiliary variable (the "only" is the oracle's inference). The proof rule for this call is garbled in the
+  conversion and was answered from the prose.
+- America and de Boer 1990 (stated, p.138): an invariance rule adds a conjunct to both sides of a proved call
+  specification when the conjunct mentions none of the body's variables. No parameters and no locals.
+- Hoare 1971 (stated, pp.105 to 110): every non-local of the body is a parameter, split into those the body may
+  change and those it may not. The actual variables for the changed ones must be pairwise distinct and must not
+  occur in the actual expressions. A rule of adaptation gives the precondition under which a call with a proved
+  specification reaches another postcondition; that it is what carries the caller's facts across a recursive call is
+  partly stated (p.110) and partly the oracle's inference. Its formula is unreadable in the conversion.
+- Nipkow 2002: not covered; its procedures have no parameters and its state is abstract (stated).
+
+### What this changes for ticket 34's two labels (Claude's inference)
+
+- The soundness argument for calls. No one source proves sound a total-correctness rule for procedures with value
+  parameters and locals: Nipkow's rule is total but parameterless, von Oheimb's has a parameter and locals but is
+  partial. The label can narrow from "this project's own" to "Nipkow 2002, §5.2 for the termination order, von
+  Oheimb 1999 for parameters and locals; combining the two is this project's own".
+- The clause that a call changes nothing but its result. Von Oheimb's assigning call is the same shape for locals:
+  the caller's locals come back and one variable receives the result. This project's subset has no globals the
+  callee can write, so the clause would follow von Oheimb once the garbled rule is proofread.
+- America and de Boer is a warning with a source: a variant that the proof rules themselves can quantify away makes
+  a recursion rule unsound. Ticket 34's rule should be checked against that failure.
+
+### Legibility
+
+Nipkow: every rule relied on was readable. America and de Boer: the rules relied on were readable; many other
+displays are not. Von Oheimb and Hoare 1971: the rules this ticket leans on are garbled. The curator is proofreading
+those passages against the kept PDFs (Lars, 2026-11-28: "If the oracle finds garbled symbols where they matter, the
+curator should proofread them"); the two entries are asked again afterwards.
+
+### Huisman and Jacobs 2000
+
+Asked the same questions on 2026-11-28; the oracle read the entry in full. It has no rule for procedure or method
+calls, recursion or mutual recursion, and nothing on what a call leaves unchanged: its logic covers sequential code
+without objects (§1, stated), and it says recursion needs a dedicated logic without giving one (§3.1, stated). Of
+methods it says only that a body is wrapped so that a return becomes normal termination (§4.2, stated). Its variants
+are for loops (§3, §6.2). It adds nothing to this ticket; it stays a source for ticket 41, "Loop exits".
+
 ## Next
 
-An oracle round on the four new entries, and on the Huisman and Jacobs entry admitted for ticket 41, with this
-ticket's question, comes before any row on the subset itself. Where an oracle cannot read a rule this ticket depends
-on, the curator proofreads that passage against the kept PDF.
+After the proofreading and the second asking of von Oheimb and Hoare 1971: the brief, the rows on the subset itself,
+and one `oracle-reviewer` gate per entry.
