@@ -102,6 +102,11 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
    running it (Rosenblum asks for studies on real systems; De Millo, Lipton and Perlis argue that verification has
    not reached them) and predicts a low count of unmodified functions,
    which the report presents as the expected result for code written without contracts.
+   - Decided: one recorded run in M006, after step 5's ten-program verdict (ticket 37, "Useful beyond integer
+     algorithms", row 1); the share it proves becomes the baseline, and a later run that proves fewer functions fails
+     the check. The M006 run itself cannot fail on a threshold. Lars, 2026-11-28: "T35R3: OK", on option (c) as
+     Claude reworded it after ticket 37. With it: "We need a LGPL function fixture that runs both in CI and
+     `npm run check` while being license-compliant.", which opens row 5 and retires "measure only" for that function.
 4. **Gaps the set exposes.** Bitwise operators (`&`, `|`, `>>`, `<<`) and `**`, the conditional expression `?:`, and
    `number | bigint` parameters appear in most candidates, and no step plans them. (a) Record them as the run's
    findings only; (b) open a ticket now on whether step 4 takes any of them. Recommendation: (a); the M006 run gives

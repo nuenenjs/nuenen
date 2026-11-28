@@ -143,7 +143,8 @@ Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`referen
 - The repository and every package in it are MIT-licensed: the root `LICENSE`, and `"license": "MIT"` in each
   `package.json`. Lars, 2026-11-28: "Nuenen should use an MIT license."
 - The repository moves to a public GitHub repository, `nuenenjs/nuenen`. Lars, 2026-11-28: "When it fits into your
-  planned work, transfer the Nuenen repo to a public `nuenenjs/nuenen` GitHub organization/repo." Until the move,
+  planned work, transfer the Nuenen repo to a public `nuenenjs/nuenen` GitHub organization/repo." and "The `nuenenjs`
+  GitHub organisation is already set up." Until the move,
   `origin` is the private `dijkstra-js` repository.
 - Research notes, spikes and other local working files go in the git-ignored `.scratch/`. Lars, 2026-11-21, on keeping
   a research report out of git: "Gitignore and use `.scratch/`". The prior-art survey of 2026-11-21 is
