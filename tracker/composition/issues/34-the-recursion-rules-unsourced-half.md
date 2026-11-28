@@ -88,6 +88,8 @@ documentation outside the store and is not gated.
    recursion's variant at the start of the body's development, apart from the precondition and the postcondition,
    which this matches; using one call for loops and recursion is this project's own choice. Every tool in Prior art
    writes the measure among the contract clauses.
+   - Decided: a `variant` call among the opening contract calls, after `requires`, the same call a loop uses. Lars,
+     2026-11-28, on that recommendation: "T34R2: OK".
 3. Scope of the first version. Recommend direct recursion only: a call cycle through two or more functions is refused,
    and a recursive function without a variant is refused rather than given a partial-correctness result. Morgan
    Ch.13 §13.1 does not accept a recursion without a variant as a refinement; no entry gives a rule for mutual
