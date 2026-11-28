@@ -10,8 +10,6 @@ Written 2026-11-28 by Claude from this ticket's own body; last revised 2026-11-2
 nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
 correction here names the body claim it retires. Both directions are listed under `## Errata`.
 
-First draft, before the oracle round: every cell marked "gap" is a question not yet sent.
-
 ### What is already settled
 
 1. Stores go only into a local array the function makes and returns; parameters stay unassignable. Lars, 2026-11-28,
@@ -24,36 +22,135 @@ First draft, before the oracle round: every cell marked "gap" is a question not 
    JavaScript's own run is (measured, ticket 32's spike, part 3).
 5. `old` is not in the contract vocabulary, because unassignable parameters name the entry value
    ([ticket 20, "The shape of contract calls"](20-the-shape-of-contract-calls.md)).
+6. Changing an array argument in place has a sound rule in the sources, and it carries a condition: every changed
+   argument is distinct from the other changed arguments and occurs in none of the read-only ones. Hoare 1971 states
+   it for all its calls (p.106), and Gries takes disjointness as the hypothesis of its rules for reference parameters
+   (Ch.12 §12.3). Under the condition, changing in place and copying in and out behave alike (Hoare 1971, pp.112-115;
+   Gries Ch.12 §12.3; Morgan Ch.11 §11.8). All per the oracle, stated.
+7. No source treats the in-place form as required. Morgan defines only copying parameters and rejects passing by
+   reference (Ch.11 §11.8); _A Discipline of Programming_ has no procedures (Preface, Ch.27). Per the oracle, stated.
+8. In every source that proves programs, the entry value is a name outside the program, never an operator: Gries
+   (Ch.6), Morgan (Ch.5 §5.3.1, Ch.8), EWD372, Nipkow (§3), von Oheimb (§3.1), America and de Boer (§3). The two
+   sources whose assertions run have an operator, Meyer's `old` (pp.42-43) and Rosenblum's entry-state operator
+   (§II-A). Per the oracle, stated; the grouping into proving and running sources is Claude's.
+9. An entry value that a running check reads needs a copy of the contents. Rosenblum says so for data behind a
+   pointer (§III-A.5, per the oracle, stated); the spike measured the copy.
+10. TypeScript alone cannot keep a `BigInt64Array` parameter unchanged (measured), so whatever marks a typed array as
+    read-only, `lower` enforces it.
+11. The store answers the four questions; no further entry is proposed. Three things no entry analyses are an array
+    passed together with one of its elements, overlapping sections as separate arguments, and a frame over part of an
+    array (Hoare 1971, Gries Ch.16, Morgan, each per the oracle); Gries gives the rule for two elements (Ch.12 §12.3).
 
 ### The reframing
 
-The question reads as one yes or no. It is four choices that can be taken apart: whether to admit the form at all and
-when; how a program marks a parameter as changed; what names the entry value; and how distinct arrays are guaranteed,
-in the proof and at a call from outside the subset. A yes to the first with no answer to the other three is not a
-design (Claude's reading).
+The question reads as one yes or no. It is four choices that can be taken apart: whether to admit the form and when;
+how a program marks a parameter as changed; what names the entry value; and how distinct arrays are guaranteed, in
+the proof and at a call from outside the subset. A yes to the first with no answer to the other three is not a design
+(Claude's reading).
 
 ### What the decision turns on
 
-| Choice             | Forms on the table                                                                            | Gap                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Admit, and when    | Never; later, after the read-only steps ship; in the first version                            | Whether any source treats the in-place form as required, optional or a risk      |
-| Marking the change | The type annotation (`readonly bigint[]` against `bigint[]`); a type alias; a contract call   | What the sources' parameter kinds are; what TypeScript offers for a typed array  |
-| The entry value    | `old(a)`; a never-assigned name bound at entry; a second, read-only parameter                 | What each source uses, and what it costs at run time (a copy of the contents)    |
-| Distinct arrays    | A rule on the call's arguments in `lower`; a `requires`; a run-time check; refuse two mutable | What each source's rule is; what a sound run-time check on two typed views costs |
+Two things that were decided for other reasons now pull against the in-place form.
+
+- **The marker.** Step 5 already types a read-only typed array parameter as plain `BigInt64Array`
+  ([ticket 32](32-element-assignment.md), body). If the type annotation carried the choice, that type would have to
+  flip to mean "changed", and every step 5 program with it. For `bigint[]` nothing flips: read-only is already
+  written `readonly bigint[]`.
+- **The entry value.** In a proof it is a free name. As a run-time guard it is a copy, which costs more than the
+  operation it guards on a typed array (measured: 5 to 50 times an in-place reverse) and is the very copy the
+  in-place form exists to avoid.
 
 ### What each source gives
 
-Gap: no entry has been asked the four questions. Ticket 32's consults give a starting position for seven entries
-(its table, gated there for ticket 32's claims, not for these): Gries names entry values by never-used identifiers
-and states disjointness as a rule's hypothesis; _Hints on Programming Language Design_ prefers in place for large
-data and wants variables disjoint; Morgan's value parameters are local copies; Rosenblum notes that the entry value of
-a pointer needs a copy of the contents; Dahl and Hoare change fixed local arrays in place and return none.
+Every row is one oracle answer of 2026-11-28, detailed under `## Oracle round`. None is gated yet.
+
+| Source                                     | Changing an argument                                                             | Entry value                                | Distinct arguments                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Hoare, _Procedures and Parameters_ (1971)  | Two lists in the declaration: changed, and the rest; arrays by address           | No device                                  | Required of every call; easy to test; a breaking call is left undefined            |
+| Gries, _The Science of Programming_        | Four kinds; reference favoured for arrays                                        | A name never used in the program           | Hypothesis of the reference rules; two elements disjoint when their indices differ |
+| Morgan, _Programming from Specifications_  | Copying kinds only; reference rejected; sorts change a global named in the frame | A zero-subscripted logical constant        | Changed arguments differ; aliasing is why reference is rejected                    |
+| _A Discipline of Programming_              | No procedures; a block marks each inherited name changeable or constant          | Never-assigned constants; none for arrays  | Not a topic; an array is one variable, never a set of subscripted ones             |
+| _Hints on Programming Language Design_     | A call should show which parameters carry values in, out, or both                | Silent                                     | One variable for two parameters breaks disjointness; check strictly, at compile    |
+| _Notes on Data Structuring_                | No parameter mechanism discussed; selective update is the efficient operation    | No notation                                | Sharing must stay invisible; never update a shared part                            |
+| Dahl and Hoare                             | Arrays by reference; prefers the array to belong to the object that changes it   | No device                                  | Never discussed                                                                    |
+| _Notes on Structured Programming_          | A level's shared variable; a parameter picks among variables of a type           | No device                                  | Silent                                                                             |
+| EWD manuscripts (12 of 43)                 | No call rule with parameters; EWD340 doubts results through parameters           | Free variables; never-assigned constants   | Not found                                                                          |
+| Meyer (1992)                               | A postcondition may promise a change through an argument                         | `old`, cost not discussed                  | Silent                                                                             |
+| Rosenblum (1995)                           | Assertion classes for changed and for unchanged reference arguments              | An operator; contents need a copy          | One example requires two pointers to differ, without a reason                      |
+| von Oheimb (1999)                          | One value parameter; changes through globals                                     | An auxiliary value holding the entry state | Silent                                                                             |
+| Nipkow (2002)                              | No parameters                                                                    | An auxiliary state                         | Not treated                                                                        |
+| America and de Boer (1990)                 | No parameters                                                                    | A logical variable outside the program     | Not treated                                                                        |
+| Huisman and Jacobs (2000)                  | None changed                                                                     | Silent                                     | Silent                                                                             |
+| _The Emperor's Old Clothes_                | Silent; a feature can be added once understood and never taken out               | Silent                                     | Silent                                                                             |
+| _Predicate Calculus and Program Semantics_ | No procedures, parameters or arrays                                              | A quantified variable, no named device     | Absent; each variable is one coordinate of the state                               |
+| Spike (not gated)                          | Read-only markers in TypeScript 6.0.3                                            | Cost of the copy                           | A sound check for two typed views, and its cost                                    |
 
 ### What only Lars can decide
 
-Rows are not written yet: each waits for its gap above. Expected rows (Claude's guess at the shape, not a finding):
-whether and when to admit the form; the marker; the entry-value name; the distinctness rule; the fork between
-`BigInt64Array` and `bigint[]`.
+Each row gives the effect of the two array forms. `BigInt64Array` is the default form.
+
+1. **Whether to admit the in-place form, and when.**
+   - (a) Not in the first version. The rows below record the intended design, and the form is built after the
+     read-only array steps have shipped and [ticket 37, "Useful beyond integer
+     algorithms"](37-useful-beyond-integer-algorithms.md) has its verdict.
+   - (b) In the first version, as a step after element assignment.
+   - (c) Never; arrays are changed only as locals.
+   - Sources: no entry requires the form (settled item 7), several give it a sound rule (item 6), and _The Emperor's
+     Old Clothes_ holds that a feature can be added once understood and never taken out (per the oracle, stated).
+     Lars's own position is settled item 2.
+   - Array forms: no difference.
+   - Recommendation: (a). It costs nothing now, and (b) adds a marker, an entry-value name and a distinctness rule
+     to the first version's public surface before any consumer has asked for them (Claude's reading).
+2. **What marks a parameter as changed.**
+   - (a) The type annotation alone. `bigint[]` may be stored into and `readonly bigint[]` may not. For a typed
+     array the plain `BigInt64Array` would have to mean "changed", so step 5's read-only programs would need a new
+     read-only type of Nuenen's own, and their existing annotation would change meaning.
+   - (b) A contract call among the opening ones, `modifies(a)`. Types stay as step 5 has them, and a parameter not
+     named there is never stored into.
+   - (c) Both: `modifies(a)`, and for a plain array the type must also be `bigint[]`, which TypeScript demands
+     anyway for a store.
+   - Sources: Hoare 1971 separates changed parameters from the rest in the declaration; _A Discipline of
+     Programming_ marks each inherited name changeable or constant in the block's heading, for the reader's sake
+     (Ch.10); _Hints_ §10 wants a call to show which parameters carry values out, which JavaScript cannot do at the
+     call. All per the oracle, stated. `modifies` as a word is prior art's, not a source's.
+   - Array forms: this is the row where they differ. With `bigint[]` alone, (a) would need no new word.
+   - Recommendation: (c). It keeps every step 5 program unchanged in both forms and puts the mark in the function's
+     opening lines, where Hoare 1971 and Dijkstra put it.
+3. **What names the entry value of a changed array in `ensures`.**
+   - (a) A named constant bound at entry by a contract call, for example `const a0 = entry(a)`, which the body never
+     assigns and only contract calls may read.
+   - (b) An operator in `ensures`, `old(a)`.
+   - (c) No name: a function with `modifies(a)` may state only what holds of the final array.
+   - Sources: every proving source uses a name outside the program (settled item 8); the two with running assertions
+     use an operator (Meyer, Rosenblum). Ticket 20 dropped `old`.
+   - Cost: in the proof, none. As a running guard, one copy of the array per call until a production build removes
+     the contract calls (measured; rough ratios in the spike). Under (c) a sort could not say that its result is a
+     reordering of its input.
+   - Array forms: the copy costs about 5 to 50 times the guarded operation on `BigInt64Array` and about 1.3 to 2
+     times on `bigint[]` (measured, one run).
+   - Recommendation: (a). It is the sources' device, it keeps ticket 20's decision against `old`, and the copy is
+     written where a reader sees it, which is what _A Discipline of Programming_ Ch.11 asks of a copy (the last
+     clause is Claude's reading of the oracle).
+4. **How distinct arrays are guaranteed.**
+   - (a) A condition on every function with `modifies`: each changed array parameter shares no storage with any
+     other array parameter. `lower` proves it at each call inside the subset, and a guard checks it at entry for
+     calls from outside.
+   - (b) A function with `modifies` takes exactly one array parameter, so there is nothing to compare.
+   - (c) An explicit `requires` that the programmer writes, with a predicate of Nuenen's for it.
+   - Sources: (a) is Hoare 1971's condition (p.106), which that paper calls easy to test, and Gries's hypothesis
+     (Ch.12 §12.3). (b) is stricter than any source. Hoare 1971 would leave a breaking call undefined; a guard that
+     throws is this project's own choice, in line with _Hints_ §2 and §10 (all per the oracle; the comparison is
+     Claude's).
+   - Array forms: for `bigint[]` the guard is `a !== b`. For `BigInt64Array` it compares buffers and byte ranges,
+     because two views can share storage (measured: about 20 ns against 2 ns).
+   - Open inside (a): whether that guard stays in production builds, where the proof does not reach callers outside
+     the subset.
+   - Recommendation: (a), written by `lower` and not by the programmer, so that it cannot be forgotten.
+
+| Round | Rows    | Why                                                                         |
+| ----- | ------- | --------------------------------------------------------------------------- |
+| 1     | 1       | If Lars answers (c), the other rows fall away                               |
+| 2     | 2, 3, 4 | Independent of each other; each stands whether row 1 is answered (a) or (b) |
 
 ### What belongs to other tickets
 
@@ -61,6 +158,14 @@ whether and when to admit the form; the marker; the entry-value name; the distin
 entry-value name would extend. [Ticket 30, "Calls across modules and the callee's
 standing"](30-calls-across-modules-and-the-callees-standing.md) owns what a call from outside the subset may assume.
 Ticket 10's run-time layer owns checks where `lower` does not run.
+
+## Errata
+
+- "A round on every store entry is still owed" (body, What is known): replaced by the count of the round held, since
+  five entries were left unasked on purpose. Brief: no claim depended on it. 2026-11-28.
+- "Not checked against the installed version" and "to be measured in a spike" (body, Candidate answer): both
+  measured on TypeScript 6.0.3 and Node.js 26.13.1 and removed; the first proposal's type-annotation marker is
+  superseded by brief row 2, because plain `BigInt64Array` already means read-only in step 5. 2026-11-28.
 
 ## Question
 
@@ -88,8 +193,8 @@ give this question a ticket of its own.
   the same day: "\"the choice is kept open **in case** ...\" is what I meant". This ticket is one where the array form
   may change an option.
 - Ticket 32's brief lists the in-place form with its sources and prior art, and its spike refuted an aliased program
-  and proved it with a distinctness premise (measured). Its consults are the starting point; a round on every store
-  entry is still owed for the four questions above.
+  and proved it with a distinctness premise (measured). Its consults were the starting point; the round of
+  2026-11-28 below asked sixteen entries the four questions and names the five it did not ask.
 - Mutable array parameters are additive to ticket 32's decisions: no program that returns a local array would change
   (Claude's inference).
 
@@ -111,6 +216,14 @@ give this question a ticket of its own.
 - **A sound check for typed arrays** compares the buffers and then the byte ranges, and must treat an empty view as
   overlapping nothing; the first version of the check got that case wrong. It cost 20 ns a call against 1.7 ns for
   `a === b` (one run of 5 million calls each, so a rough figure, not a benchmark).
+
+- **An executed entry value needs a copy.** Contract calls run as guards until a production build removes them
+  (ticket 20, "The shape of contract calls"), so an `ensures` that reads the entry value of a changed array must
+  copy it at entry. One run, median of 9 rounds, while another session was using the machine, so the ratios are
+  rough: an in-place reverse of a `BigInt64Array` took 6 ns, 370 ns and 36 µs at 10, 1,000 and 100,000 elements, and
+  291 ns, 2.5 µs and 187 µs with a `slice` first (about 50, 7 and 5 times). For `bigint[]` the same pairs were 12
+  against 26 ns, 1.0 against 1.3 µs, and 85 against 138 µs (about 2.1, 1.3 and 1.6 times). In the proof the entry
+  value costs nothing: it is a second array symbol (ticket 32's spike, part 3).
 
 ## Oracle round (2026-11-28)
 
@@ -322,12 +435,117 @@ so the oracle cites journal pages).
 - That the monograph's model is "a changed array belongs to an object, and only that object's procedures change it"
   is the oracle's inference.
 
-## Candidate answer (Claude's proposal, no oracle round yet)
+**Dijkstra's EWD manuscripts** (12 of 43 read in full, chosen from the index: EWD372, EWD835, EWD413, EWD418,
+EWD472, EWD550, EWD563, EWD340, EWD303, EWD361, EWD636, EWD1300; the other 31 not read).
+
+- Procedures with parameters: none of the 12 gives a call rule for them (stated as absent). EWD372: A simple
+  axiomatic basis for programming language constructs, 1973, limits its recursion to a procedure with neither
+  parameters nor locals, acting on the shared state (stated). EWD550: A more formal treatment of a less simple
+  example, 1976, builds on procedures without parameters that communicate through global variables (stated).
+  EWD340: The humble programmer, 1972, doubts ALGOL 60's parameter mechanism as costly and hazardous, and gives
+  forbidding a procedure that hands back two or more results through its parameters as a rule a language can enforce
+  mechanically (stated).
+- Entry value: a free variable that keeps one value across a precondition and its postcondition, logical only
+  (EWD372, stated); quantities never assigned, with capital-letter names for given values (EWD413: The formal
+  treatment of some small examples, c. 1974, stated); a ghost variable the computation never reads (EWD550, stated).
+  No operator for an old value.
+- Aliasing: not found in the 12.
+- In place against a new value: not weighed. EWD413 rearranges a row with the exchange of two elements as its only
+  changing operation (stated).
+- That these texts model a state-changing procedure as a statement on global variables is the oracle's inference.
+
+**von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)** (whole paper read; the call rules,
+the rule for locals and the consequence rule were proofread against the PDF).
+
+- Parameters: one, by value, and one result; no arrays, heap, pointers or reference parameters (§2, stated). A
+  procedure changes what its caller sees only through global variables (the oracle's reading).
+- Entry value: assertions take an auxiliary value and the state, the auxiliary value may be the whole entry state,
+  and the paper calls that essential because the postcondition can then relate start and end states (§3.1, stated).
+- Aliasing: silent; under call by value it cannot arise (the oracle's reading).
+- Unchanged: the caller's locals are kept by the call rule itself; a global left unchanged is stated with an
+  auxiliary variable, each one by hand, with no frame rule (§3.1, §3.3, stated; the last clause is the oracle's
+  reading).
+
+**Huisman and Jacobs, _Java Program Verification via a Hoare Logic with Abrupt Termination_ (2000)** (whole paper
+read; the text layer is not proofread).
+
+- Changed array arguments: none. Its one verified method reads two array fields and writes only its locals (§7,
+  stated). The memory model is in a separate report that the store does not hold (§3.1, stated).
+- Entry value, aliasing, what stays unchanged: silent on all three (§3 to §8 searched).
+- Early exits: each kind of abrupt outcome carries the state at the moment of exit and has its own postcondition on
+  it (§4.1, §5, stated). That a function which changes an array in place and then leaves early owes a statement
+  about the partly changed array is the oracle's inference; the paper never applies the idea to arrays.
+
+**Dijkstra, _Notes on Structured Programming_** (all 17 sections read; the flowchart figures not opened).
+
+- Access to a changed array: the array is a variable of an outer level that the refinements of that level's actions
+  use directly, without parameters (§9, §17, stated). In the layered example an instruction's declaration names its
+  parameter types, and the actual parameter is written only when there is a real choice among variables of a type;
+  there a line operation receives one element of a page array and changes it (§13, stated). No rule on value against
+  reference passing (stated as absent; that parameters are a notation for picking among variables is the oracle's
+  inference).
+- Entry value: no device (stated as absent). §7 compares the state at an action's start and end without notation.
+- Aliasing: silent. Nearest: an operation must produce exactly its specified effect and nothing else, said in reply
+  to an objection that a print operation might secretly change the page (§13, stated).
+- Copying against in place: not weighed. The eight queens procedure changes global arrays and restores them before
+  it returns (§17; that this amounts to a contract is the oracle's inference).
+
+**Nipkow, _Hoare Logics for Recursive Procedures and Unbounded Nondeterminism_ (2002)** (whole paper read).
+
+- Parameters: none; a call runs the body on the caller's whole state, which is left abstract (§2, stated). No
+  reason is given for leaving parameters out (stated as absent).
+- Entry value: assertions take an auxiliary state and the program state, quantified once over precondition and
+  postcondition together, so a precondition records an entry value that the postcondition compares against (§3,
+  stated). Its worked example states that a counter is unchanged across a recursive call in exactly that way (§1.1,
+  §4.4, stated).
+- Aliasing, frames, arrays, heap: not treated (stated as absent).
+
+**America and de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)** (whole paper read; formulas
+garbled in the conversion and rebuilt by the oracle from the prose).
+
+- Parameters: none; a body changes what its caller sees by assigning to shared variables (§1, §2, stated).
+- Entry value: a logical variable absent from the program text, set equal to the program variable in the
+  precondition and used in the postcondition; no dedicated notation (§3, §5, stated).
+- Unchanged: an invariance rule carries across a call any formula whose free variables are disjoint from the
+  variables written in the body, so the frame is the set of variables the body names (§1, §2.2, §3, stated).
+- Aliasing, arrays, heap: not discussed; its distinctness conditions are about variable names in formulas (stated).
+
+**Hoare, _The Emperor's Old Clothes_ (1981)** (whole lecture read; it has no section numbers).
+
+- Parameter passing, procedures changing arguments, two names for one variable: silent on all three. Nearest: the
+  dominance of references is listed among the mistakes of one language design, without detail, and another design
+  is faulted for leaving the programmer to control unexpected interactions between features (stated).
+- Restriction against efficiency: subscript checks stayed on in production because customers refused an option to
+  turn them off; compulsory declarations were kept because their redundancy guards against costly errors; errors
+  should be impossible to commit or caught at compile time, even at the price of longer programs (stated).
+- Timing: a feature left out can be added once its design and consequences are understood, and one included before
+  that can never be taken out; his own compiler began with a small subset and relaxed restrictions only when that
+  broke no design principle (stated). That this is a model for refusing changed array parameters first and admitting
+  them once a sound rule is found is the oracle's inference.
+
+**Dijkstra and Scholten, _Predicate Calculus and Program Semantics_** (Ch.0, 1, 2, 6, 7, 9, 10, 11, 12 and the
+subject index read; Ch.3, 4, 5, 8 not read; formulas partly corrupted in the conversion).
+
+- Procedures, parameters, arrays, aliasing: absent; the subject index has no entry for any of them, and no reason is
+  given (stated as absent).
+- State: each variable is one coordinate of the state space, and an assignment leaves every variable other than its
+  target unchanged (Ch.1, Ch.7, stated). That the assignment rule is sound only while names are independent
+  coordinates is the oracle's reading; the book never says it.
+- Entry value: no named device. A quantified variable pins a starting value in the repetition theorem (Ch.9) and
+  stands for the old value in the strongest postcondition of an assignment (Ch.12, stated).
+
+**Not asked**, because none bears on arrays, parameters or shared storage by its subject (Claude's judgement from the
+titles and from earlier rounds, not a finding): De Millo, Lipton and Perlis (1979); Pollack (1997); Roberts (1995);
+Soloway, Bonar and Ehrlich (1983); Knuth (1974). The body's earlier line that every store entry is owed a round is
+retired by this one.
+
+## Candidate answer (Claude's proposal of 2026-11-28, written before the oracle round)
+
+Kept as first written, for the record; the brief's rows replace it.
 
 - No array type of Nuenen's own. The parameter's type annotation carries the choice: `readonly bigint[]` is never
   stored into and names its entry value; `bigint[]` may be stored into in place. Read-only stays the default.
-- TypeScript's standard library has no read-only typed-array type (not checked against the installed version), so a
-  `BigInt64Array` parameter needs another marker: a type alias of Nuenen's or a contract call. Open.
+- TypeScript's standard library has no read-only typed-array type, so a `BigInt64Array` parameter needs another
+  marker: a type alias of Nuenen's or a contract call. Open.
 - Two `BigInt64Array` views can share one buffer while being different objects, so distinctness is a comparison of
-  buffers and ranges, where for `bigint[]` it is `a !== b` (Claude's inference from the language; to be measured in a
-  spike).
+  buffers and ranges, where for `bigint[]` it is `a !== b`.
