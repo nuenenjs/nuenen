@@ -86,6 +86,10 @@ From the store (The oracle round, 2026-11-28). "Stated" and "inference" are the 
 3. **Gate or recorded result.** (a) A recorded result with one hard condition, that no rule throws on any file; (b) a
    gate with a threshold on false positives. Recommendation: (a). The store gives no threshold and its one measured
    study sets none (section 1, item 3); a rule that throws is a defect whatever the counts say.
+   - Decided: (a), a recorded result that fails only when a rule throws, with the run on the outside projects
+     repeated in CI as a report, not a gate. Lars, 2026-11-28: "T36R3: OK". An enforced baseline, as ticket 35 has for
+     the verifier, was put to him and not taken: the verdicts are made by hand, and a rising count can mean a better
+     rule (Claude's reasons).
 4. **Does this workspace adopt `@nuenen/lint`?** (a) Yes, in the milestone that builds it: the tooling and every
    package are linted with the package's config, each report fixed or covered by a named opt-out in the config; (b)
    measure only; (c) adopt later. Recommendation: (a). Three entries report authors under their own tool or language
