@@ -108,6 +108,7 @@ has passed; until then the column reads "No".
    unproved obligation or `unknown` is Claude's reading. Dijkstra takes proof length as a yardstick (Ch.27, stated; EWD450,
    1975, reports it as accepted in his circle for a program's elegance); measuring contract length in its place is Claude's inference. No tighter time limit is proposed: the spikes measured tens of milliseconds, and no source
    gives a basis for a number (Claude's inference).
+   - Decided: (a), all ten proved in each array form, with the cost report. Lars, 2026-11-28: "T37R3: OK".
 4. **If the verdict is no.** (a) Hold: the packages ship as a verifier for integer programs and say so; the array
    steps after step 5 (element assignment, ticket 38's mutable parameters) wait; the report names each failing
    program and its cause, and a ticket decides between a stronger encoding and a smaller class. (b) Ship the array
