@@ -302,7 +302,13 @@ a marker per page, and the PDF kept beside it:
   explained. Mostly clean prose; how the rules came through is not examined.
 - **von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)**: 40,074 bytes, from a PDF in the paper
   directory of the author's research group. The author's home page refused the fetch, so no landing page or licence
-  statement was seen; the basis is the file's location. 12 pages found against 13. The text layer is noisy:
+  statement was seen; the basis is the file's location. A second search on 2026-11-28 found no terms either: no
+  notice in the PDF, the group's publication pages refused the fetch, Crossref and OpenAlex list the chapter (DOI
+  10.1007/3-540-46691-6_13) as closed access with no licence, and a web search surfaced no other copy. Lars,
+  2026-11-28, on finding the terms first and otherwise accepting the copy as the author's group's own distribution
+  with terms not seen: "1: A first, then B if A finds nothing". The PDF and the conversion both have 12 pages; the
+  13 of the first record is the publisher's page range in a different layout (the curator's inference). The text
+  layer is noisy:
   mathematical glyphs became control codes and words split at font changes, so its rules need a proofread against the
   kept PDF before a ticket depends on one.
 - **America and de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)**: 65,524 bytes, the final version
