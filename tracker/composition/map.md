@@ -205,6 +205,14 @@ wayfinder tickets: OK"):
   is reproducible for CI and contributors. Bitwise operators, `**` and `number | bigint` parameters are findings of
   the run; `?:` goes to ticket 40. Confirmed by Lars.
 
+- Ticket 36, [Real code bases for the lint run](issues/36-real-code-bases-for-the-lint-run.md) (resolved
+  2026-11-28): the lint rules are run on four code bases, this workspace's tooling, the packages' own source, and
+  `eemeli/yaml` and `colinhacks/zod` fetched at pinned commits by a committed script and never committed. The run
+  records counts, a judged sample of up to 20 reports per rule and code base in four classes, and what each named
+  opt-out removes. It is a recorded result that fails only when a rule throws, repeated in CI as a report. The
+  workspace adopts `@nuenen/lint` in the milestone that builds it. The ban on a loop `break` stays, documented with
+  both Gries's and Morgan's treatment; reopening it is ticket 41's question. Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
@@ -216,6 +224,10 @@ Opened on 2026-11-28 from ticket 34 (Lars: "1-2: OK"):
 Opened on 2026-11-28 from ticket 35 (Lars: "T35R4: OK"):
 
 - Ticket 40, [The conditional expression](issues/40-the-conditional-expression.md).
+
+Opened on 2026-11-28 from ticket 36 (Lars: "T36R5: OK"):
+
+- Ticket 41, [Loop exits](issues/41-loop-exits.md).
 
 ## Out of scope
 

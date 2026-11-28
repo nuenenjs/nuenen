@@ -1,7 +1,7 @@
 # Real code bases for the lint run
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 
 ## Decision brief
@@ -106,6 +106,10 @@ From the store (The oracle round, 2026-11-28). "Stated" and "inference" are the 
    exit is Claude's inference. The lint spec bans a loop `break` (ticket 12, "The structured-programming lint subset",
    resolved). (a) Keep the ban and have the rule's doc page report both treatments; (b) reopen the rule.
    Recommendation: (a). The run's count of loop exits in outside code is the evidence a later reopening would need.
+   - Decided: keep the ban and document both treatments now, and open a research ticket,
+     [ticket 41, "Loop exits"](41-loop-exits.md), with a curator survey of sources outside the store, metadata only.
+     Lars, 2026-11-28, asked "T36R5: Should we reopen the rule and/or curate additional sources to the oracle store?"
+     and answered "T36R5: OK" to that recommendation.
 
 Round 1: rows 1, 3 and 4 (no prerequisite). Row 2 depends on row 1 only for the size of the sample. Row 5 stands
 alone.
@@ -277,16 +281,16 @@ All of this subsection is Claude's inference.
 - Two entries treat the loop exit differently, so the rule that bans a loop `break` should say so in its documentation
   (section 4, row 5).
 
-## Answer (proposed)
+## Answer
 
-Proposed by Claude on 2026-11-28; a proposal until Lars confirms it.
+Confirmed by Lars, 2026-11-28, one row at a time: "T36R1: OK", "T36R2: OK", "T36R3: OK", "T36R4: OK", "T36R5: OK".
 
 ### The code bases
 
 - This workspace's tooling: the tracked TypeScript of `tools/`, `.claude/hooks/` and `.claude/mods/`.
 - The `@nuenen/*` packages' own source, as it stands when the run is made.
-- Two outside projects, each cloned at a pinned commit into a folder outside the repository, linted there and never
-  copied: `eemeli/yaml` (ISC), a parser whose loops are the kind the control-flow rules report on, and
+- Two outside projects, each cloned by a committed script at a pinned commit into a git-ignored folder, with the
+  commit hash verified, linted there and never committed; `.worktreeinclude` lists the folder: `eemeli/yaml` (ISC), a parser whose loops are the kind the control-flow rules report on, and
   `colinhacks/zod` (MIT), a typed library for the rules that read types. Both licences were read from GitHub's
   repository metadata on 2026-11-28; what their code contains is not yet measured.
 
@@ -300,14 +304,20 @@ and code base, chosen by a fixed seed, a hand verdict from four classes, which a
 - a false positive: the reported code keeps the property the rule's documentation says the rule protects;
 - a defect of the rule: it throws, or reports the wrong position.
 
-Then the run is repeated with each named opt-out switched on, and the reports each one removes are recorded.
+Then the run is repeated with each named opt-out switched on, and the reports each one removes are recorded. The
+report publishes each sampled report with its verdict.
 
 ### Gate or result
 
 A recorded result, written into the milestone's records, with one hard condition: no rule throws on any file. No
-threshold on counts or on false positives.
+threshold on counts or on false positives. The run on the outside projects is repeated in CI as a report, not a gate.
 
 ### Adoption here
 
 The workspace lints its tooling and its packages with `@nuenen/lint` from the milestone that builds it. Every report is
 fixed or covered by a named opt-out in the workspace's config.
+
+### The loop-exit rule
+
+The ban on a loop `break` stays, and the rule's documentation page reports both Gries's and Morgan's treatment.
+Whether to reopen it is ticket 41's question.
