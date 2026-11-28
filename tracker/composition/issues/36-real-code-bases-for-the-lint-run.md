@@ -1,7 +1,7 @@
 # Real code bases for the lint run
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by:
 
 ## Question
