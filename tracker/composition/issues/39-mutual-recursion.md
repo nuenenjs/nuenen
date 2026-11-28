@@ -66,7 +66,9 @@ gated.
    must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
    the author as a constant component of the tuple, so no new call or keyword is added. Nipkow §5.2 admits any
    well-founded order over (name, state) pairs; lexicographic tuples of equal length, with the name written as a
-   number, are one such order, and limiting the rule to them is this project's own restriction. It also matches Dafny,
+   number, are one such order, and limiting the rule to them is this project's own restriction. The source explains
+   its rule by treating the name as the value of one more program variable, which is the same move (§5.2; The round
+   for row 3). Knuth 1974, Roberts 1995 and Soloway, Bonar and Ehrlich 1983 say nothing on the question. It also matches Dafny,
    Why3, SPARK and ACSL (ticket 34, Prior art). The alternative is a separate rank declaration per function, which
    adds public vocabulary for the same order. Both array forms: no effect while array parameters are read-only; if
    ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
@@ -272,6 +274,45 @@ no recursion rule is an absence the oracle observed. Of methods it says that a b
 becomes normal termination (§4.2, stated); that this return mechanism is all it says of methods is the oracle's
 observation. Its variants
 are for loops (§3, §6.2). It adds nothing to this ticket; it stays a source for ticket 41, "Loop exits".
+
+## The round for row 3 (2026-11-28)
+
+Lars, 2026-11-28, on row 3: "Should we run additional oracle asks to inform this decision?" Two gaps were open: three
+entries admitted for ticket 41, "Loop exits", had never been asked about mutual recursion, and Nipkow had not been
+asked how the order over a cycle is chosen and written. Four `oracle` calls, each on a full read.
+
+- **Nipkow 2002, follow-up on §5.2.**
+  - Stated: the source explains the rule by asking the reader to imagine all the bodies merged into one procedure,
+    with a new program variable recording which procedure is being called; the name half of each (name, state) pair
+    stands in for that variable. It offers this as a way to understand the rule. It does not derive the rule from
+    the single-procedure rule applied to the merged procedure, and does not claim the two are equivalent.
+  - Stated: the rules admit any well-founded relation. A lexicographic order appears only in the example, whose
+    order the source presents as one choice among several. No guidance is given on choosing an order, on when the
+    name half is needed, or on when comparing states alone is enough.
+  - Stated, §4.2, for one procedure: an earlier formulation maps states into another type that carries a
+    well-founded order, and the source calls that equivalent to its own relation over states.
+  - Not covered: tuples of natural numbers, measures into the natural numbers, or a measure per procedure compared
+    in one shared order.
+  - The oracle's inferences: the example needs the name half only for the one call that leaves the counters
+    unchanged, so a cycle in which every call lowers the state would need no name half; and a measure per procedure
+    into one well-founded order can be written as a relation over pairs, so the pair form covers that style.
+  - One correction on the way: the oracle first reported the example's order as names first, then reopened the
+    passage and withdrew that. The counters are compared first and the names decide only when they are equal, as the
+    gate of this ticket had found.
+- **Knuth 1974.** No rule and no termination argument for procedures that call each other, and no termination measure
+  of any kind. Stated, §2: a procedure whose last action is a call can jump to the callee instead, and any jump can
+  be replaced by procedures that each call another as their last step; that this second construction amounts to a
+  cycle of procedures is the oracle's inference, and the paper does not reason about it as recursion. On recursion
+  against iteration the paper does take a position (the recursive program as the clear starting point, the iterative
+  one reached by documented transformations, §2), which bears on no row here.
+- **Roberts 1995.** Not covered: no recursion in any form, no termination measure, no formal reasoning.
+- **Soloway, Bonar and Ehrlich 1983.** Not covered: every program in the study has one loop and no subprograms.
+
+What it changes for row 3 (Claude's inference): nothing in the options, and two things in their support. The source's
+own explanation treats a procedure's name as the value of one more variable, which is what writing the rank as a
+component of the `variant` tuple does. And the source gives no reason to prefer a separate ranking of procedures:
+it has none. Equal-length tuples of natural numbers remain this project's restriction of a rule that admits any
+well-founded order; the source says nothing on what that restriction costs.
 
 ## Next
 
