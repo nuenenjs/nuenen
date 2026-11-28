@@ -109,6 +109,7 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
    - Array forms: no difference.
    - Recommendation: (a). It costs nothing now, and (b) adds a marker, an entry-value name and a distinctness rule
      to the first version's public surface before any consumer has asked for them (Claude's reading).
+   - Ruling: (a). Lars, 2026-11-28, on the recommendation: "T38R1: OK".
 2. **What marks a parameter as changed.**
    - (a) The type annotation alone. `bigint[]` may be stored into and `readonly bigint[]` may not. For a typed
      array the plain `BigInt64Array` would have to mean "changed", so step 5's read-only programs would need a new
