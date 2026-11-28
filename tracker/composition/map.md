@@ -225,6 +225,12 @@ wayfinder tickets: OK"):
   the first version. The entry value is a constant bound by an `entry` contract call. `lower` writes a no-shared-storage
   condition, proves it inside the subset and guards it at entry, in production builds too; an adaptation of Hoare
   1971's condition on a call's arguments. Decided by Lars row by row.
+- Ticket 40, [The conditional expression](issues/40-the-conditional-expression.md) (resolved 2026-11-28): the subset
+  takes `c ? a : b` at step 4, only as a whole right side: the operand of a `return`, of an assignment or of an
+  initialiser. `lower` writes the two-guard alternative with one assignment per guard, so the calculus gets no new
+  form, only the condition and the chosen branch need be defined, and both branches have one type. No store entry
+  gives a conditional expression a rule or objects to one; the rule used is the two-guard alternative's. An expression
+  form of its own stays open. Decided by Lars row by row.
 
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 

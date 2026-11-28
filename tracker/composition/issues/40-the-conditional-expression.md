@@ -1,7 +1,7 @@
 # The conditional expression
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 35
 
 ## Decision brief
@@ -90,6 +90,7 @@ The store does not fall short for this decision: the absence is the finding, and
 2. **Where it may stand.** (a) Only as the whole operand of a `return`, of an assignment or of a `const` or `let`
    initialiser, lowered to the two-guard alternative; a branch may itself be a `?:`. (b) Anywhere an expression may
    stand, contract calls included, as an expression form of its own.
+   - Ruling: (a), Claude's recommendation. Lars, 2026-11-28: "T40R2: OK".
 
 Neither row involves an array, so the array form changes no option.
 
@@ -360,6 +361,33 @@ the entries above comes before any row goes to Lars.
 After the round (Claude's, not decided): take `?:` at step 4 only where it is the whole operand of a `return`, of an
 assignment or of an initialiser, and have `lower` write the two-guard alternative. The brief's items 6 to 8 give the
 rule, the definedness condition and the branch types for that form.
+
+## Answer
+
+Decided by Lars on 2026-11-28, one row at a time, and by Claude from the gated sources where they leave nothing to
+choose (the brief's items 5 to 8).
+
+1. **The subset takes `?:` at step 4, with the wider control.** "T40R1: OK".
+2. **It stands only as a whole right side.** It may be the whole operand of a `return`, of an assignment or of a
+   `const` or `let` initialiser, and a branch may itself be a `?:`. Anywhere else (inside a larger expression, a guard,
+   a call's argument, a contract call) `lower` refuses it with a position. "T40R2: OK".
+3. **`lower` writes the two-guard alternative.** `x = c ? a : b` becomes an alternative with the guards `c` and `¬c`
+   and one assignment under each; a branch that is a `?:` becomes a nested alternative. The calculus gets no new
+   form. Its rule is the alternative's: `D(c) cand ((c ∧ wp(x := a, R)) ∨ (¬c ∧ wp(x := b, R)))`, in this
+   repository's notation (the rule for two negating guards: _A Discipline of Programming_ Ch.5, and EWD372, 1973;
+   writing it out for the lowered form is Claude's step).
+4. **Only the condition and the chosen branch need be defined**, as JavaScript runs it and as the alternative's rule
+   gives it.
+5. **Both branches have one type**, `bigint` or `boolean`; a mismatch is refused.
+
+What changes: the spec's "Later" list names the form, for step 4. The agreement test covers it like any other
+lowering. In ticket 35's set, refusal code R5 no longer applies to the four functions that carry it; whether each then
+passes unmodified depends on its other codes.
+
+What is left open: a conditional expression as a form of its own, anywhere an expression may stand, as Dafny, Why3,
+SPARK and ACSL have it. No entry of the store states a definedness rule for one. It can be added later without breaking
+this answer, and a use that this answer refuses in ticket 35's run or in the lint run is the evidence that would
+reopen it.
 
 ## Errata
 
