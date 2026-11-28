@@ -1,7 +1,7 @@
 # Loop exits
 
 Type: research
-Status: open
+Status: claimed
 Blocked by: 36
 
 ## Question
