@@ -277,6 +277,8 @@ and deleted the intake folders:
 None of the three is proofread; line breaks follow the PDF and formulas are flattened. When an oracle reports
 symbols it cannot read in a passage a ticket depends on, the curator proofreads that passage against the delivered
 copy. Lars, 2026-11-28: "If the oracle finds garbled symbols where they matter, the curator should proofread them".
-The rule holds for every unproofread conversion in the store.
+The rule holds for every unproofread conversion in the store. From this round on the curator keeps a delivered or
+fetched PDF in its entry, beside the conversion, so that a proofread needs no second delivery (Lars, 2026-11-28, to
+that recommendation: "2: OK"). The three PDFs of this round were deleted before the rule.
 
 store-check: all 18 entries consistent; the collection has 44 indexed files.
