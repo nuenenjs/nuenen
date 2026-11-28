@@ -62,3 +62,14 @@ widens the store's scope; that is Lars's call per work.
    confirmed on the landing page that a lawful copy can be held; row 8 as well if a lawful copy is found, since it is
    the one work in the store's own line. Rows 4 to 7 and 9 only if the first three leave a gap.
    - Decided: rows 1, 2, 3 and 8, each only after a lawful copy is confirmed. Lars, 2026-11-28: "T39R1: OK".
+   - The curator's admission round, 2026-11-28 (`references/oracle-store.md` has the record). Admitted, each as an
+     entry of its own with its PDF kept: rows 1, 2 and 3. Row 2's basis is the file's place in the author's research
+     group's paper directory, with no licence statement seen, and its conversion is noisy where the rules are. Not
+     acquired: row 8; the publisher offers a paid preview only (DOI 10.1007/BFb0059696) and no author or
+     institutional copy was found.
+
+## Next
+
+An oracle round on the three new entries, and on the Huisman and Jacobs entry admitted for ticket 41, with this
+ticket's question, comes before any row on the subset itself. Where an oracle cannot read a rule this ticket depends
+on, the curator proofreads that passage against the kept PDF.
