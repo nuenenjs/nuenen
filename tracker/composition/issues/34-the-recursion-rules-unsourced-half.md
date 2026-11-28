@@ -1,7 +1,8 @@
 # The recursion rule's unsourced half
 
 Type: grilling
-Status: claimed
+Status: resolved
+Confirmed: Lars, 2026-11-28, rows 1 to 3 (see `## Answer`).
 Blocked by:
 
 ## Decision brief
@@ -73,7 +74,7 @@ documentation outside the store and is not gated.
 
 ### 6. What only Lars can decide
 
-1. Ship recursion, and how to credit it. (a) Ship the rule in Answer (proposed) with the labels in section 4: EWD372
+1. Ship recursion, and how to credit it. (a) Ship the rule in Answer with the labels in section 4: EWD372
    for the assumption, Morgan Ch.13 for the variant discipline, and a note in the docs that Dijkstra gave no
    termination rule for recursion and classed it with repetition (settled item 5). (b) Leave recursion out of the
    packages, on the doubt EWD450 records. Recommend (a): since 2026-11-28 the assumption, the variant discipline and the parameters each have a source
@@ -97,6 +98,10 @@ documentation outside the store and is not gated.
    so it can follow in that shape. For a missing measure, Dafny and Lean infer one, which this recommendation
    declines; Why3, SPARK functions and ACSL leave termination owed and unproved, and no tool gives partial correctness
    without an explicit marker, which agrees with refusing.
+   - Decided: direct recursion only; a call cycle through two or more functions is refused, and so is a recursive
+     function without a variant. Lars, 2026-11-28, on that recommendation: "1-2: OK" (item 1). Item 2 of the same
+     reply approved a new open ticket, "Mutual recursion", with a curator survey of candidate sources, metadata only,
+     each admission waiting for his yes.
 
 Round table: all three rows are round 1. Row 2 and row 3 matter only if row 1 is (a).
 
@@ -119,8 +124,8 @@ Round table: all three rows are round 1. Row 2 and row 3 matter only if row 1 is
   remaining entries). Why: Lars's rule of 2026-11-26 and the admission of Morgan's book.
 - Section 4, "Termination by a variant falling at each call ... Adapted from Ch.9, our own" and "Parameters ...
   Combination is our own": now credited to Morgan Ch.13 and Ch.11; only the soundness argument stays this project's
-  own. The body's Consults closing paragraph and Answer (proposed)'s last paragraph still carry the old labels and
-  are corrected by this line.
+  own. The body's Consults closing paragraph and Answer's last paragraph carried the old labels until 2026-11-28: the
+  first now has a superseding note, the second is rewritten.
 - Section 6, row 1, option (b) "Wait for a source": withdrawn and replaced by leaving recursion out.
 - The ticket's title names a half that is no longer unsourced; the title stays, as the file name carries it.
 
@@ -199,6 +204,9 @@ application to recursive calls is this project's own. The parameter extension co
 Ch.12's call rule with EWD372's assumption; the combination is this project's own, with Dahl and Hoare as informal
 precedent. No consulted entry gives a rule for recursive calls; that a consult of the four entries not asked would not
 change the answer is Claude's inference from their subjects.
+
+Superseded on 2026-11-28 by the round below: Morgan Ch.13 gives the variant rule for recursive calls and, with Ch.11,
+the parameters, so of the labels in this paragraph only the soundness argument stays this project's own.
 
 ## The oracle round on the remaining entries (2026-11-28)
 
@@ -285,7 +293,7 @@ Condensed in Claude's words; "stated" and "the oracle's inference" are the oracl
 - The termination half is no longer unsourced. Morgan Ch.13 §13.2 states, for recursive procedures with parameters,
   the two things this ticket labelled as this project's own: the procedure's specification may be assumed at an
   inner call only together with a variant that is below its entry value and not below zero, and parameters go
-  through the ordinary call laws. Obligations 1 to 3 of Answer (proposed) are that discipline in this project's
+  through the ordinary call laws. Obligations 1 to 3 of Answer are that discipline in this project's
   notation, with two adaptations of this project's own: the entry value needs no name, because parameters are never
   assigned, and the variant may be a lexicographic tuple, where §13.2 has an integer and the wider measures are in
   other sections. Obligation 4's "nothing else changes" still rests on this project's subset.
@@ -357,9 +365,12 @@ calls; Theorem's README does not say what it checks at a call.
 Not reached: Dafny's rendered reference (too long for the fetch tools; its source chapter was read instead). No tool
 was run: none is installed here, and installing one is outside this ticket's scope.
 
-## Answer (proposed)
+## Answer
 
-Proposed by Claude on 2026-11-23; waits on Lars (decision brief, section 6).
+Proposed by Claude on 2026-11-23. **Confirmed by Lars, 2026-11-28**, row by row: ship recursion with the credits of
+section 4 ("T34R1: OK"); the variant is a `variant` call among the opening contract calls, after `requires`
+("T34R2: OK"); direct recursion only, a missing variant refused ("1-2: OK", item 1 being row 3). Mutual recursion goes
+to [ticket 39, "Mutual recursion"](39-mutual-recursion.md).
 
 Ship recursion at step 6 with this rule, in this project's notation and words. Let `f` have parameters `xs`,
 precondition `P`, postcondition `Q` over `xs` and `result`, and variant `t` over `xs`: a natural number, or a tuple of
@@ -371,8 +382,8 @@ natural numbers ordered lexicographically. `check` proves these obligations for 
    `t`. Parameters are never assigned, so `t` at the call site is its value on entry and needs no fresh constant.
 4. Call effect: after the call, a fresh name `r` holds the result and `Q` with `es` for `xs` and `r` for `result` is
    assumed. Nothing else changes: the caller's parameters and locals belong to its own activation, and a function in
-   the subset writes no shared state (arrays are read-only; Claude's reading of the spec, to be confirmed by `lower`'s
-   refusals).
+   the subset writes no shared state (array parameters are read-only, and a store goes only into a local array the
+   function made, per ticket 32, "Element assignment"; Claude's reading, to be confirmed by `lower`'s refusals).
 5. Body: from `P` and those assumptions, the body establishes `Q`.
 
 Soundness, Claude's inference: by well-founded induction on `t`, as _Predicate Calculus and Program Semantics_ Ch.9
@@ -383,8 +394,10 @@ recursive function without a variant. A recursive function in another module wai
 and the callee's standing".
 
 The docs credit, in the package's `ATTRIBUTION.md`: EWD372 for assuming the procedure's own pair at inner calls;
-Dijkstra and Scholten, _Predicate Calculus and Program Semantics_ Ch.9, for termination by well-founded induction over
-a variant, which this project adapts from loops to calls; Gries, _The Science of Programming_ Ch.12, for the call rule
-with substituted arguments. They label as this project's own the variant at each recursive call, the extension to
-parameters and locals, and the combination of the three. Before the docs are published, an `oracle-reviewer` gate per
+Morgan, _Programming from Specifications_ Ch.13, for the variant that falls at each recursive call, and Ch.11 with
+Gries, _The Science of Programming_ Ch.12, for the call rule with substituted arguments; Dijkstra and Scholten,
+_Predicate Calculus and Program Semantics_ Ch.9, for termination by well-founded induction over a variant, proved
+there for loops. They label as this project's own the soundness argument for calls, after Ch.9, and the clause that a
+call changes nothing but its result. They note that Dijkstra gave no termination rule for recursion and classed it
+with repetition. Before the docs are published, an `oracle-reviewer` gate per
 credited entry checks the wording.
