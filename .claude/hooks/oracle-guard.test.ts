@@ -510,8 +510,7 @@ test('the guard lets the permitted routes through', () => {
 });
 
 test('a browser url naming the store is denied', () => {
-  const url =
-    'file:///D:/projects/github/LayZeeDK-Premium/dijkstra-js/.oracle/x/index.md';
+  const url = 'file:///D:/projects/github/example/repo/.oracle/x/index.md';
 
   assert.match(
     call('mcp__claude-in-chrome__navigate', { url }) ?? '',
