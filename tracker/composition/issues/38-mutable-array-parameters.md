@@ -67,7 +67,8 @@ Two things that were decided for other reasons now pull against the in-place for
 
 ### What each source gives
 
-Every row is one oracle answer of 2026-11-28, detailed under `## Oracle round`. None is gated yet.
+Every row is one oracle answer of 2026-11-28, detailed under `## Oracle round`, and each is gated before a row goes
+to Lars. Eight verification tools are compared under `## Prior art`; they are not sources and are not gated.
 
 | Source                                     | Changing an argument                                                                                  | Entry value                                                          | Distinct arguments                                                                                   |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -76,7 +77,7 @@ Every row is one oracle answer of 2026-11-28, detailed under `## Oracle round`. 
 | Morgan, _Programming from Specifications_  | Copying kinds; reference called dangerous, sound without aliasing; sorts change a global in the frame | A zero-subscripted logical constant                                  | Changed arguments differ; aliasing is the danger of reference                                        |
 | _A Discipline of Programming_              | No procedures; a block marks each inherited name changeable or constant                               | Never-assigned constants; none found for arrays in the chapters read | No aliasing between names found in the chapters read; an array is one variable, not subscripted ones |
 | _Hints on Programming Language Design_     | A call should show which parameters carry values in, out, or both                                     | Silent                                                               | One variable for two parameters breaks disjointness; who enforces that, left open                    |
-| _Notes on Data Structuring_                | No parameter mechanism discussed; selective update is the efficient operation                         | No notation                                                          | Sharing must stay invisible; never update a shared part                                              |
+| _Notes on Data Structuring_                | No parameter mechanism discussed; selective update is efficient for large values                      | No notation                                                          | Sharing must stay invisible; never update a shared part                                              |
 | Dahl and Hoare                             | Arrays by reference; prefers the array to belong to the object that changes it                        | No device                                                            | Never discussed                                                                                      |
 | _Notes on Structured Programming_          | A level's shared variable; a parameter picks among variables of a type                                | No device                                                            | Silent                                                                                               |
 | EWD manuscripts (12 of 43)                 | No call rule with parameters; EWD340 doubts results through parameters                                | Free variables; never-assigned constants                             | Not found                                                                                            |
@@ -119,6 +120,8 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
      (Ch.10); _Hints_ §10 wants a call to show which parameters carry values out. All per the oracle, stated. That
      JavaScript cannot mark this at the call is Claude's observation. `modifies` as a word is prior art's, not a
      source's.
+   - Prior art: a contract clause naming the changed arrays in Dafny, ACSL, Why3 and Theorem; the parameter's type
+     or mode in SPARK and Verus.
    - Array forms: this is the row where they differ. With `bigint[]` alone, (a) would need no new word.
    - Recommendation: (c). It keeps every step 5 program unchanged in both forms and puts the mark in the function's
      opening lines. Hoare 1971 puts it in the declaration's parameter lists and Dijkstra in the block's heading; a
@@ -130,6 +133,8 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
    - (c) No name: a function with `modifies(a)` may state only what holds of the final array.
    - Sources: every proving source uses a name outside the program (settled item 8); the two with running assertions
      use an operator (Meyer, Rosenblum). Ticket 20 dropped `old`.
+   - Prior art: the proving tools read all use `old` and erase it, against the sources; SPARK's entry value is a
+     constant declared at entry, which is (a)'s shape.
    - Cost: in the proof, none. As a running guard, one copy of the array per call until a production build removes
      the contract calls (measured; rough ratios in the spike). Under (c) a sort could not say that its result is a
      reordering of its input.
@@ -152,6 +157,8 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
      is this project's, and the storage check is not the easy one (the spike's first version was wrong). (b) is
      stricter than any source. Hoare 1971 would leave a breaking call undefined; a guard that throws is this
      project's own choice, in line with _Hints_ §2 and §10 (all per the oracle; the comparison is Claude's).
+   - Prior art: SPARK, Verus and Why3 check it statically at every call, as (a) does inside the subset; Dafny,
+     ACSL and Theorem leave it to a precondition, as (c) does; none takes (b), and none guards at run time.
    - Array forms: for `bigint[]` the guard is `a !== b`. For `BigInt64Array` it compares buffers and byte ranges,
      because two views can share storage (measured: about 20 ns against 2 ns).
    - Open inside (a): whether that guard stays in production builds, where the proof does not reach callers outside
@@ -200,6 +207,17 @@ Ticket 10's run-time layer owns checks where `lower` does not run.
 - _Hints_ gate, round 1 (row 2, source table; body, its block): the remark about JavaScript is marked as Claude's;
   the table no longer reads as if the paper prescribed a compile-time check for distinct arguments; "proposes no
   scheme of its own" is an observed absence. 2026-11-28.
+
+- Dahl and Hoare gate, round 1 (body, its block): "the only in-place update of an array parameter" is limited to
+  the one given a body, and the rejected sketch in §3.1 is named; the preference for the attribute route is credited
+  to §3.1 alone, not to §4.2. Brief: unchanged, its table row does not carry either claim. 2026-11-28.
+- _Notes on Data Structuring_ gate, round 1 (source table; body, its block): who carries the sharing restriction, and
+  why no language rule is proposed, are marked as the oracle's inferences; the table cell keeps the "large values"
+  condition. 2026-11-28.
+- _Notes on Structured Programming_ gate, round 1 (body, its block): the eight queens procedure restores its flag
+  arrays and counter, not the array of column positions. Brief: unchanged. 2026-11-28.
+- All blocks (body): "stated as absent" became "an absence the oracle observed", since the source does not state its
+  own silence. 2026-11-28.
 
 ## Question
 
@@ -282,7 +300,7 @@ Stated and inferred are the oracle's marks unless a clause says otherwise.
   passed separately: not addressed.
 - In place: updating is cheaper for large operands because the result reuses an operand's storage, and such updates
   deserve their own notation (§6, stated). Checks stay in production (§3.2, stated). It never sets in-place updating
-  against safety or ranks them (stated as absent; that it sees no conflict while updates are explicit and variables
+  against safety or ranks them (an absence the oracle observed; that it sees no conflict while updates are explicit and variables
   disjoint is the oracle's inference).
 - Also: a procedure's effect on its parameters should be easy to see and hard to get wrong (§10, stated); a feature
   should leave no trap that a compiler cannot catch (§12, stated).
@@ -295,7 +313,7 @@ checked against the PDF, the rest of the scan conversion was not).
   the other everything else the body uses; at a call the first takes variable names and the second any expressions
   (p.105, stated). The call rules are an invocation rule, a substitution rule and an adaptation rule (p.106, p.110,
   stated). The rules say nothing specific about arrays.
-- Entry value: no device (stated as absent; no example needs one). That the adaptation rule's extra variables could
+- Entry value: no device (an absence the oracle observed; no example needs one). That the adaptation rule's extra variables could
   serve as logical constants for it is the oracle's inference.
 - Aliasing: the substitution rule is unsound when a variable occurs more than once among the arguments. Every changed
   argument must be distinct from the others and occur in none of the read-only argument expressions (p.106, with a
@@ -394,7 +412,7 @@ types and Ch.16 on modules among the 19 parts not read; the conversion is unchec
   assertion class for distinct arguments, and is silent on overlapping storage (§II-A, §III-A.8, stated as found).
 - Field data: all 19 faults found after release in one system were interface faults; assertions caught 8 and
   unwritten ones could have caught 6 more (§IV, stated). None is described as a function wrongly changing an array
-  it was handed (stated as absent).
+  it was handed (an absence the oracle observed).
 
 **Meyer, _Applying "Design by Contract"_ (1992)** (whole article read, sidebars included; it has no section numbers,
 so the oracle cites journal pages).
@@ -446,16 +464,17 @@ so the oracle cites journal pages).
 **Hoare, _Notes on Data Structuring_** (whole monograph read).
 
 - Parameters: no section discusses parameter mechanisms for structured values or compares updating an argument in
-  place with returning a new value (stated as absent, §2.2, §6.1, §8.1, §9, §11, §12 searched). Nearest: a recursive
+  place with returning a new value (an absence the oracle observed, §2.2, §6.1, §8.1, §9, §11, §12 searched). Nearest: a recursive
   procedure changes two non-local set variables and must leave them as it found them, saving and restoring what it
   removes (§11.1, stated).
-- Entry value: no notation. Every update is written as a new whole value computed from the old one (§6.1, §12.4,
+- Entry value: no notation (an absence the oracle observed). Every update is written as a new whole value computed from the old one (§6.1, §12.4,
   §12.6, stated).
 - Sharing: a choice of representation only, never visible in the program. A jointly held copy must not be
   selectively updated; in principle all values are disjoint, and sharing must be avoided wherever the shared part
-  might be updated through one of its holders (§2.3, §6.2, §9.1, stated). The restriction falls on whoever chooses
-  the representation; the monograph proposes no language rule against aliasing because its abstract language has no
-  references (stated).
+  might be updated through one of its holders (§2.3, §6.2, §9.1, stated). The monograph words the
+  restriction impersonally; that it falls on whoever chooses the representation is the oracle's inference. It proposes
+  no language rule against aliasing (an absence the oracle observed); that the reason is an abstract language without
+  references is the oracle's inference.
 - Efficiency: assignment copies the whole value in concept; for large values, selective updating is the standard
   efficient operation, and whole-value operations are to be replaced by it as a design step (§2.2, §8, §8.1, §6.1,
   stated). However small the part updated, the whole variable gets a new value in concept (§2.2, §6.1, stated).
@@ -463,17 +482,18 @@ so the oracle cites journal pages).
 **Dahl and Hoare, _Hierarchical Program Structures_** (whole monograph read).
 
 - Access to a changed array: three routes. As a parameter: arrays pass by reference by default, and the opening
-  matrix product writes into an array it received, the only in-place update of an array parameter in the text and
-  one with no conditions attached (§2.2, stated; §3.1 calls the same mode "by name", unreconciled). As an attribute
-  of the object whose own procedures change it: the route the text prefers, and it calls a free-standing procedure
-  that receives the data an artificial split (§3.1, §4.2, stated). Through a reference or a non-local variable (§3,
-  §4.1, stated). No read-only marking and no rule on what a procedure may do to an array parameter (stated as
-  absent).
+  matrix product writes into an array it received, the only in-place update of an array parameter that the text gives a body, and
+  one with no conditions attached (§2.2, stated; §3.1 calls the same mode "by name", unreconciled). §3.1 also sketches,
+  as a heading without a body, a free-standing procedure that would record into a count array passed to it, and rejects
+  it. As an attribute of the object whose own procedures change it: the route the text prefers, and it calls a
+  free-standing procedure that receives the data an artificial split (§3.1, stated). §4.2 makes its recursive
+  procedure an attribute too, for a different reason, so that the detach acts on the right object (the reviewer's
+  reading). Through a reference or a non-local variable (§3,
+  §4.1, stated). No read-only marking and no rule on what a procedure may do to an array parameter (an absence the oracle observed).
 - Entry value: no device. A recursive rearranging procedure promises to hand the array back as it received it
   (§4.2, stated).
 - Sharing: two objects are built over one array that the class only reads, without comment (§3.1, stated). What a
-  procedure may assume when two parameters denote one array is never discussed, the matrix product included (stated
-  as absent).
+  procedure may assume when two parameters denote one array is never discussed, the matrix product included (an absence the oracle observed).
 - Copying against in place: never weighed.
 - That the monograph's model is "a changed array belongs to an object, and only that object's procedures change it"
   is the oracle's inference.
@@ -481,7 +501,7 @@ so the oracle cites journal pages).
 **Dijkstra's EWD manuscripts** (12 of 43 read in full, chosen from the index: EWD372, EWD835, EWD413, EWD418,
 EWD472, EWD550, EWD563, EWD340, EWD303, EWD361, EWD636, EWD1300; the other 31 not read).
 
-- Procedures with parameters: none of the 12 gives a call rule for them (stated as absent). EWD372: A simple
+- Procedures with parameters: none of the 12 gives a call rule for them (an absence the oracle observed). EWD372: A simple
   axiomatic basis for programming language constructs, 1973, limits its recursion to a procedure with neither
   parameters nor locals, acting on the shared state (stated). EWD550: A more formal treatment of a less simple
   example, 1976, builds on procedures without parameters that communicate through global variables (stated).
@@ -525,23 +545,24 @@ read; the text layer is not proofread).
   use directly, without parameters (§9, §17, stated). In the layered example an instruction's declaration names its
   parameter types, and the actual parameter is written only when there is a real choice among variables of a type;
   there a line operation receives one element of a page array and changes it (§13, stated). No rule on value against
-  reference passing (stated as absent; that parameters are a notation for picking among variables is the oracle's
+  reference passing (an absence the oracle observed; that parameters are a notation for picking among variables is the oracle's
   inference).
-- Entry value: no device (stated as absent). §7 compares the state at an action's start and end without notation.
+- Entry value: no device (an absence the oracle observed). §7 compares the state at an action's start and end without notation.
 - Aliasing: silent. Nearest: an operation must produce exactly its specified effect and nothing else, said in reply
   to an objection that a print operation might secretly change the page (§13, stated).
-- Copying against in place: not weighed. The eight queens procedure changes global arrays and restores them before
-  it returns (§17; that this amounts to a contract is the oracle's inference).
+- Copying against in place: not weighed. The eight queens procedure changes global arrays; it restores the column and
+  diagonal flag arrays and the queen counter before it returns, and overwrites the array of column positions without
+  resetting it (§17; that this amounts to a contract is the oracle's inference).
 
 **Nipkow, _Hoare Logics for Recursive Procedures and Unbounded Nondeterminism_ (2002)** (whole paper read).
 
 - Parameters: none; a call runs the body on the caller's whole state, which is left abstract (§2, stated). No
-  reason is given for leaving parameters out (stated as absent).
+  reason is given for leaving parameters out (an absence the oracle observed).
 - Entry value: assertions take an auxiliary state and the program state, quantified once over precondition and
   postcondition together, so a precondition records an entry value that the postcondition compares against (§3,
   stated). Its worked example states that a counter is unchanged across a recursive call in exactly that way (§1.1,
   §4.4, stated).
-- Aliasing, frames, arrays, heap: not treated (stated as absent).
+- Aliasing, frames, arrays, heap: not treated (an absence the oracle observed).
 
 **America and de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)** (whole paper read; formulas
 garbled in the conversion and rebuilt by the oracle from the prose).
@@ -570,7 +591,7 @@ garbled in the conversion and rebuilt by the oracle from the prose).
 subject index read; Ch.3, 4, 5, 8 not read; formulas partly corrupted in the conversion).
 
 - Procedures, parameters, arrays, aliasing: absent; the subject index has no entry for any of them, and no reason is
-  given (stated as absent).
+  given (an absence the oracle observed).
 - State: each variable is one coordinate of the state space, and an assignment leaves every variable other than its
   target unchanged (Ch.1, Ch.7, stated). That the assignment rule is sound only while names are independent
   coordinates is the oracle's reading; the book never says it.
@@ -581,6 +602,40 @@ subject index read; Ch.3, 4, 5, 8 not read; formulas partly corrupted in the con
 titles and from earlier rounds, not a finding): De Millo, Lipton and Perlis (1979); Pollack (1997); Roberts (1995);
 Soloway, Bonar and Ehrlich (1983); Knuth (1974). The body's earlier line that every store entry is owed a round is
 retired by this one.
+
+## Prior art (2026-11-28)
+
+A researcher agent read each tool's own documentation or source on 2026-11-28; the full notes, with versions, links
+and what was not read, are in `.scratch/research/38-mutable-array-prior-art.md`. Nothing here comes from the store, so
+no gate applies. "Inferred" marks the researcher's reading where the documentation does not say it outright. Prior art
+is inspiration where the sources are silent and yields to them where they speak (Lars, earlier ruling).
+
+| Tool                   | Marks a changed array                                                  | Entry value                                                                                | Two arguments sharing storage                                                                               | Unchanged elements                                         |
+| ---------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Dafny                  | `modifies a`; without the clause nothing may be written                | `old(a[..])`, specification only (no run-time copy, inferred)                              | No rule found in the chapters searched; the caller proves `a != b`; a slice is a value, never a view        | In `ensures`, a range compared with its `old`              |
+| SPARK                  | Parameter modes: `in` is immutable, `in out` and `out` are not         | `A'Old`, a constant declared at entry when the postcondition is enabled (a copy, inferred) | A static rule at every call (reference manual 6.4.2), which counts overlapping slices                       | In the postcondition, with `'Old`; no clause per element   |
+| ACSL (Frama-C)         | `assigns t[0..n-1]`                                                    | `\old(e)`; what the run-time checker stores for it was not found                           | The caller proves a `\separated` precondition; ranges make partial overlap expressible (inferred)           | By definition: everything outside `assigns` keeps `\old`   |
+| Why3                   | `writes {a}`                                                           | `old a`, logical only (inferred from the ghost contents field)                             | A typing restriction: mutable arguments are implicitly not aliased; a one-array variant is its own function | In `ensures`, a quantified comparison with `old`           |
+| Verus                  | Rust's `&mut [T]` against `&[T]`                                       | `old(x)` and `final(x)`, specification only                                                | Rust's borrow rules, at every call; partial overlap covered because a slice borrows the array (inferred)    | In `ensures`, relating `old` and `final`                   |
+| Theorem for TypeScript | `modifies(...)` in the body, opt-in; shown for objects, not for arrays | `old(expr)`; contracts exist for static proof only                                         | The solver explores aliasing; the caller adds `requires(from !== to)`; two arrays not addressed             | `modifies` per object; a whole-array comparison with `old` |
+| Whiley                 | Arrays are values; a change the caller sees goes through a reference   | None in the 2014 specification; a later proposal adds an operator                          | Values cannot alias                                                                                         | A property the programmer writes over old and new          |
+| LemmaScript            | Arrays are values; an element store reassigns the local                | `old` only in a hand-edited companion file                                                 | Not addressed (value semantics)                                                                             | By hand in the companion file                              |
+
+What it adds to the four rows (Claude's reading):
+
+- Row 2. A contract clause that names the changed arrays is the common form (Dafny, ACSL, Why3, Theorem); SPARK and
+  Verus use the parameter's type or mode. Both of option (c)'s halves have precedent. `modifies` is Dafny's and
+  Theorem's word.
+- Row 3. Every tool that proves uses an operator, `old`, and erases it. That is the opposite of the sources' device, a
+  name outside the program, and the sources win. The one tool whose entry value can run, SPARK, declares a constant at
+  entry, which is option (a)'s shape, and pays a copy when the check is enabled (inferred).
+- Row 4. Three answers exist. A static rule at every call, which also covers overlapping slices (SPARK, Verus, Why3):
+  option (a) inside the subset. A precondition the caller proves (Dafny, ACSL, Theorem): option (c). Value arrays
+  with no sharing at all (Whiley, LemmaScript): what Nuenen has today. No tool read takes option (b), and none of
+  them guards a call from unverified code at run time, which is the part of (a) that is Nuenen's own.
+- Only JavaScript's typed arrays, among the languages read, have views that share storage without the type saying
+  so; Dafny, Why3, Whiley and TypeScript's `slice` all copy. The buffer and byte-range guard has no precedent in
+  these tools.
 
 ## Candidate answer (Claude's proposal of 2026-11-28, written before the oracle round)
 
