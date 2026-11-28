@@ -58,12 +58,12 @@ has passed; until then the column reads "No".
 | Dijkstra and Scholten (1990)                       | No arrays in the parts read; proofs judged short and easy to check (Ch.0); quantification over a range treated in depth (Ch.5)                                                                                     | No    |
 | Gries, _The Science of Programming_ (1981)         | Reports the objection that the method is used only on short programs and answers it (preface, Ch.13); many worked array programs and exercises                                                                     | No    |
 | Morgan, _Programming from Specifications_ (1994)   | Case studies from well known to harder (preface, Ch.19); a development that sticks reaches no code rather than wrong code, and is reworked with a stronger invariant (Ch.12, Ch.21)                                | No    |
-| Hoare, _Notes on Data Structuring_ (1972)          | Three conditions of success (§1.2); the axioms are not meant for proving non-trivial programs directly (§12); when short, go back a stage                                                                          | No    |
-| Dahl and Hoare (1972)                              | Not about proof; no array program proved; a platform is useful as far as misuse is rejected or fails at once (§6.2, §7)                                                                                            | No    |
-| Hoare, _Hints_ (1973)                              | Not about proof; success is what users really need at a fraction of the cost (§13)                                                                                                                                 | No    |
-| Hoare, _The Emperor's Old Clothes_ (1981)          | Not about proof; recovery by small understood steps (p.7); a feature omitted can be added later (pp.9-10)                                                                                                          | No    |
-| Meyer (1992)                                       | Not about proof; no array program; quantified properties written as loop functions, the language not extended (p.45)                                                                                               | No    |
-| Rosenblum (1995)                                   | Not about proof; measures a tool by counted faults caught and missed, with reasons (§IV); asks for larger studies (§V)                                                                                             | No    |
+| Hoare, _Notes on Data Structuring_ (1972)          | Three conditions for a program's success, and a step back when early design guesses prove wrong (§1.2); the axioms are not meant for proving non-trivial programs directly (§12)                                   | No    |
+| Dahl and Hoare (1972)                              | Proof is not its subject; informal invariant arguments, none over arrays (§6.2, §7.3); a platform's usefulness tied to its ruggedness (§7)                                                                         | No    |
+| Hoare, _Hints_ (1973)                              | Proof is not its subject; success is what users really need at a fraction of the cost (§13)                                                                                                                        | No    |
+| Hoare, _The Emperor's Old Clothes_ (1981)          | Proof is not its subject; recovery by small understood steps (p.7); a feature omitted can be added later (pp.9-10)                                                                                                 | No    |
+| Meyer (1992)                                       | Proof is not its subject; no array program; quantified properties written as loop functions, the language not extended (p.45)                                                                                      | No    |
+| Rosenblum (1995)                                   | Proof is not its subject; measures a tool by counted faults caught and missed, with reasons (§IV); asks for larger studies (§V)                                                                                    | No    |
 | De Millo, Lipton and Perlis (1979)                 | Small algorithms can be verified, production software cannot (pp.277-278); reliability over perfection (p.279)                                                                                                     | No    |
 | Pollack (1997)                                     | Not about programs; a formal system must be understandable and its checking practical in time and space (§4.1)                                                                                                     | No    |
 | Spikes of tickets 18 and 32                        | Obligation counts and solver times for array programs                                                                                                                                                              | No    |
@@ -109,7 +109,8 @@ has passed; until then the column reads "No".
    entries that speak to a method falling short restrict the class, rework the program or extend the method (in
    several the grouping is the oracle's reading), and only De Millo, Lipton and Perlis give a class of programs up
    (the oracle's inference for their paper; EWD636 gives up an approach, not a class); Hoare goes back a stage
-   (_Notes on Data Structuring_ §1.2, stated) and widens by small understood steps (_The Emperor's Old Clothes_ p.7,
+   (_Notes on Data Structuring_ §1.2, stated of designing a program whose early guesses prove wrong, not of a proof
+   method; applying it here is Claude's reading) and widens by small understood steps (_The Emperor's Old Clothes_ p.7,
    stated of a software project, not of a proof method).
 
 Round table: rows 1 to 4 are round 1. Rows 2 and 3 matter only if row 1 is (a); row 4 stands under any answer to
@@ -188,16 +189,17 @@ entry names.
 - _Notes on Data Structuring_ (whole text read). A test of usefulness: not covered. Stated, §12: the axioms are not
   meant for proving non-trivial programs directly, since the proofs would be far too long; they derive each type's
   laws, which a proof then cites. That reach is shown by the spread of examples is the oracle's inference.
-- _Hierarchical Program Structures_ (whole text read). Not about proving programs. A test of reach and a share of
+- _Hierarchical Program Structures_ (whole text read). Proof is not its subject; it gives informal invariant
+  arguments (§6.2, §7.3), none over arrays. A test of reach and a share of
   practice: not covered. Stated, §2.3: what a language can express is widened by letting an instance outlive its
   call.
-- _Hints on Programming Language Design_ (whole paper read). Not about proof. A test of reach, a class of programs
+- _Hints on Programming Language Design_ (whole paper read). Proof is not its subject. A test of reach, a class of programs
   and a share of practice: not covered. Stated, §12: a simple proof rule is the highest mark a language feature can
   earn. Stated, §13: the test of success for language design, applied also to methodology, is to find what users
   really need and deliver it at a small part of the cost of what they ask for.
 - _The Emperor's Old Clothes_ (whole lecture read). No proofs. A test of reach: not covered. Stated, pp.2-3 and
   pp.10-12: it argues for subsets and small languages on grounds of reliability and simplicity.
-- Meyer (whole article read). Not about proof. A test of usefulness and a share of practice: not covered. Stated,
+- Meyer (whole article read). Proof is not its subject. A test of usefulness and a share of practice: not covered. Stated,
   p.44: experience with Eiffel's libraries shows that consistent strong preconditions work well; no numbers. Stated,
   p.45: assertions have no quantifiers, and a full specification language was judged not crucial for an industrial
   language.
@@ -251,8 +253,8 @@ entry names.
   code; the remedy there is a more general invariant. Stated, Ch.12 §12.3, a footnote: without a stronger invariant
   for the outer loop the development gets stuck.
 - _Notes on Data Structuring_. Nothing formally proved; informal invariant arguments (§11.1). Stated, §6: an array is
-  a finite mapping from a subscript type to a range type. Stated, §1.3: a subscript out of range is caught by a
-  run-time check, and careful design lets most be checked at no run-time cost.
+  a finite mapping from a subscript type to a range type. Stated, §1.3: a subscript out of range is something a
+  check at run time can detect, and careful language design lets most such errors be checked at no run-time cost.
 - _Hierarchical Program Structures_. No array program formally proved or derived; quantified invariants, subscript
   bounds and a rule for element assignment: not covered.
 - _Hints on Programming Language Design_, _The Emperor's Old Clothes_, Meyer, De Millo, Lipton and Perlis, Pollack:
@@ -299,12 +301,16 @@ entry names.
   development that sticks is reworked with a stronger invariant. Grouping these as
   extending the method and reworking, in answer to a method falling short, is the oracle's. Giving a class up: not
   covered in the parts read.
-- _Notes on Data Structuring_. Stated, §1.2: three conditions of success (the axioms match the world, the program
-  behaves as the axioms say, it is affordable to run), and going back a stage when one fails. A measure for a proof
+- _Notes on Data Structuring_. Stated, §1.2: three conditions for a program's success (the axioms match the
+  world, the program behaves as the axioms say, it is affordable to run); and, separately, the designer goes back a
+  stage when early guesses that a solution or an efficient representation exists prove wrong. Linking either to a
+  method falling short is Claude's inference. A measure for a proof
   effort: not covered.
-- _Hierarchical Program Structures_. A measure of success: not covered. Stated, §6.2 and §7: a platform is useful to
-  the extent that misuse is rejected in the text or fails at once. Stated, §5.2: its parser restricts the class of
-  grammars.
+- _Hierarchical Program Structures_. A measure of success: not covered. Stated, §7: a platform's usefulness is
+  closely tied to its ruggedness, how well it tolerates or heads off misuse. Stated, §6.2, of the two-way list class
+  alone: misuse is either illegal in the text or fails at run time at once. Joining the two into one measure is
+  Claude's inference. Stated, §5.2: the parser has as a precondition that the grammar has no left recursion; reading
+  that as an answer to a method falling short is the oracle's.
 - _Hints on Programming Language Design_. Proof measures: not covered. Stated, §3.4: a loss of a few tens of percent
   in object-code efficiency is acceptable, factors of two to ten are not.
 - _The Emperor's Old Clothes_. A measure for a proof effort: not covered. Stated, of a software project, pp.5-7: it
@@ -332,8 +338,9 @@ entry names.
 ### What the round changes
 
 All of this paragraph is Claude's inference. No entry supplies the number the question asks for, so the bar is this
-project's own and the docs must say so. The entries agree on a form: named programs, each carried through, with the
-cost of the proof reported (proof length in Dijkstra, counts with reasons in Rosenblum). Two entries warn against
+project's own and the docs must say so. Several entries share a form: named programs, each carried through
+(Gries, Morgan, _A Discipline of Programming_), and two report a cost (proof length in Dijkstra, counts with reasons
+in Rosenblum); the others report none. Two entries warn against
 reading a pass as a claim about practice (_Notes on Structured Programming_ §2; De Millo, Lipton and Perlis
 pp.277-278), so the verdict is worded as "the subset proves these programs", never "the subset is useful for array
 code in general". The list in row 2 is taken from programs the entries work or set, which is the nearest the store
