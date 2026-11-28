@@ -182,9 +182,20 @@ wayfinder tickets: OK"):
   proved by Lean" and as covering `print` and LemmaScript's translation only. Whether the exporter handles a
   `BigInt64Array` is owed at step 6's build. Confirmed by Lars.
 
+- Ticket 34, [The recursion rule's unsourced half](issues/34-the-recursion-rules-unsourced-half.md) (resolved
+  2026-11-28): recursion ships at step 6, crediting EWD372 for assuming the function's own contract at a call and
+  Morgan Ch.13 for the falling variant, with the soundness argument and the locals clause labelled this project's own
+  and a note that Dijkstra gave no termination rule for recursion; the variant is a `variant` call among the opening
+  contract calls, after `requires`; direct recursion only, and a recursive function without a variant is refused.
+  Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
+
+Opened on 2026-11-28 from ticket 34 (Lars: "1-2: OK"):
+
+- Ticket 39, [Mutual recursion](issues/39-mutual-recursion.md).
 
 ## Out of scope
 
