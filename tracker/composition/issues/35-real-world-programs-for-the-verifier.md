@@ -14,7 +14,8 @@ correction here names the body claim it retires. Both directions are listed unde
 
 1. The store holds no npm code and no licence terms, so the set and the licences come from the npm registry and the
    packages' published files. The store does bear on method. All 14 entries were asked on 2026-11-28 (The oracle
-   round): one entry asks for case studies on real systems (Rosenblum) and another holds that verification has not
+   round): one entry asks for controlled studies, on larger systems with several developers, of run-time assertion use, not of
+   proof (Rosenblum §V) and another holds that verification has not
    reached them (De Millo, Lipton and Perlis; that real systems are their standard of evidence is the oracle's
    inference); EWD361 and Gries report that proving a
    program written beforehand went badly or is too hard, and _A Discipline of Programming_ prescribes building proof
@@ -57,22 +58,22 @@ None of the rows of this first table is gated by `oracle-reviewer`; all come fro
 
 Second round, 2026-11-28, from the store (The oracle round). "Stated" and "inference" are the oracle's marks.
 
-| Entry                                                | What it gives for this ticket                                                                                     | Gated               |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------- |
-| De Millo, Lipton and Perlis (1979)                   | A specification written from the code proves little; stated. Real systems as the evidence; the oracle's inference | Yes: pass (round 2) |
-| Rosenblum (1995)                                     | Calls for case studies on real systems and reports one with counts; stated                                        | Yes: pass (round 2) |
-| Dijkstra, _Notes on Structured Programming_ (1972)   | No step from a small case to a much larger one; equivalence by overall result; stated                             | Yes: pass (round 2) |
-| Dijkstra, _A Discipline of Programming_ (1976)       | Why it derives small, familiar programs formally; proof built with the program; conditional conjunction; stated   | Yes: pass (round 2) |
-| Dijkstra, EWD manuscripts (20 of 43 read)            | Proving existing programs disappointed (EWD361); equivalence judged by specifications (EWD1012); stated           | Yes: pass (round 3) |
-| Gries, _The Science of Programming_ (1981)           | A program written beforehand is too hard to verify; one type per parameter; stated                                | Yes: pass (round 2) |
-| Morgan, _Programming from Specifications_ (1994)     | Equality as refinement both ways; fitting a target language is a refinement; stated                               | Yes: pass (round 2) |
-| Hoare, _Hints on Programming Language Design_ (1973) | Names the conditional expression; against implicit conversion; stated                                             | Yes: pass (round 2) |
-| Hoare, _The Emperor's Old Clothes_ (1981)            | Names the conditional expression; users kept run-time checks on; stated                                           | Yes: pass (round 1) |
-| Pollack (1997)                                       | A translation into a formal language needs a reader's judgement; stated                                           | Yes: pass (round 2) |
-| Meyer (1992)                                         | Experience with libraries, no counts; subclass arguments; stated                                                  | Yes: pass (round 2) |
-| Dijkstra and Scholten (1990)                         | Equal statements have equal predicate transformers; total expressions; stated                                     | Yes: pass (round 1) |
-| Dahl and Hoare (1972)                                | References to a class or its subclasses; a subclass test is available; stated                                     | Yes: pass (round 2) |
-| Hoare, _Notes on Data Structuring_ (1972)            | A value-yielding case discrimination; tagged unions; no operators on bits; stated                                 | Yes: pass (round 2) |
+| Entry                                                | What it gives for this ticket                                                                                                                | Gated               |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| De Millo, Lipton and Perlis (1979)                   | A specification written from the code proves little; stated. Real systems as the evidence; the oracle's inference                            | Yes: pass (round 2) |
+| Rosenblum (1995)                                     | Asks for larger controlled studies, with several developers, of run-time assertion use (§V), and reports one study with counts (§IV); stated | Yes: pass (round 2) |
+| Dijkstra, _Notes on Structured Programming_ (1972)   | No step from a small case to a much larger one; equivalence by overall result; stated                                                        | Yes: pass (round 2) |
+| Dijkstra, _A Discipline of Programming_ (1976)       | Why it derives small, familiar programs formally; proof built with the program; conditional conjunction; stated                              | Yes: pass (round 2) |
+| Dijkstra, EWD manuscripts (20 of 43 read)            | Proving existing programs disappointed (EWD361); equivalence judged by specifications (EWD1012); stated                                      | Yes: pass (round 3) |
+| Gries, _The Science of Programming_ (1981)           | A program written beforehand is too hard to verify; one type per parameter; stated                                                           | Yes: pass (round 2) |
+| Morgan, _Programming from Specifications_ (1994)     | Equality as refinement both ways; fitting a target language is a refinement; stated                                                          | Yes: pass (round 2) |
+| Hoare, _Hints on Programming Language Design_ (1973) | Names the conditional expression; against implicit conversion; stated                                                                        | Yes: pass (round 2) |
+| Hoare, _The Emperor's Old Clothes_ (1981)            | Names the conditional expression; users kept run-time checks on; stated                                                                      | Yes: pass (round 1) |
+| Pollack (1997)                                       | A translation into a formal language needs a reader's judgement; stated                                                                      | Yes: pass (round 2) |
+| Meyer (1992)                                         | Experience with libraries, no counts; subclass arguments; stated                                                                             | Yes: pass (round 2) |
+| Dijkstra and Scholten (1990)                         | Equal statements have equal predicate transformers; total expressions; stated                                                                | Yes: pass (round 1) |
+| Dahl and Hoare (1972)                                | References to a class or its subclasses; a subclass test is available; stated                                                                | Yes: pass (round 2) |
+| Hoare, _Notes on Data Structuring_ (1972)            | A value-yielding case discrimination; tagged unions; no operators on bits; stated                                                            | Yes: pass (round 2) |
 
 ### 4. What only Lars can decide
 
@@ -99,7 +100,8 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
    (audit C7); (b) a baseline run after M003 plus the M006 run; (c) a gated milestone deliverable with a reach
    threshold. Recommendation: (a). A baseline after M003 would mostly count refusals this ticket already predicts, and
    a threshold would turn a measurement into a pass/fail number nobody has a basis for. The oracle round supports
-   running it (Rosenblum asks for studies on real systems; De Millo, Lipton and Perlis argue that verification has
+   running it (Rosenblum asks for larger controlled studies of run-time assertion use, which Claude reads as support for measuring
+   any such tool on real code; De Millo, Lipton and Perlis argue that verification has
    not reached them) and predicts a low count of unmodified functions,
    which the report presents as the expected result for code written without contracts.
    - Decided: one recorded run in M006, after step 5's ten-program verdict (ticket 37, "Useful beyond integer
@@ -114,6 +116,19 @@ Second round, 2026-11-28, from the store (The oracle round). "Stated" and "infer
    or a parameter two basic types without a tag (class references in Dahl and Hoare and in Meyer may denote
    subclass objects), so the store argues for neither; `?:` has a source (Hoare's value-yielding
    case discrimination) and is the first candidate if a ticket follows.
+5. **The LGPL-3.0 function as a fixture.** Opened by Lars's requirement under row 3. The function is the integer
+   square root of `bigint-isqrt` 0.3.2, which ships JavaScript, so only a port can be proved, and a port is a modified
+   copy that the LGPL covers [Claude's reading of the licence; not legal advice]. (a) The package becomes a pinned
+   development dependency, and a test runs the verifier on the installed, unmodified file and asserts its refusals;
+   the port is committed in a folder of its own in the private fixtures project under LGPL-3.0, with the LGPL and
+   GPL texts, the original copyright line and a header naming the origin and the changes; the root `LICENSE` and
+   `README` say that this one folder is LGPL-3.0. (b) The dependency and the test on the unmodified file only, no
+   port. (c) The dependency, and a port built at test time by a committed script into a git-ignored folder.
+   Recommendation: (a). `npm ci` installs the pinned package from the lockfile with its integrity hash, so CI,
+   `npm run check` and a fresh clone get the same file; the package has no install scripts and no dependencies
+   [measured: registry metadata, 2026-11-28]. The port replaces a call to `Math.sqrt`, which the subset never admits,
+   so its header lists that edit. This retires "measure only" for row 20 of the set.
+   - Decided: (a). Lars, 2026-11-28: "T35R5: OK".
 
 Round 1: rows 1 and 2 (no prerequisite). Row 3 depends on row 2 only for where the fixtures live. Row 4 stands alone.
 
@@ -424,7 +439,7 @@ notation. What they give is a test for "the same program", and a few positions n
 
 All of this subsection is Claude's inference from the findings above.
 
-- **The measure is worth running, and its design is ours.** Rosenblum asks for studies on real systems, De Millo,
+- **The measure is worth running, and its design is ours.** Rosenblum asks for controlled studies on larger systems with several developers (§V), De Millo,
   Lipton and Perlis argue that verification has not reached such systems, and _Notes on Structured Programming_ warns
   against carrying a result from a small case to a much larger one. None of the parts read gives a procedure for
   trying a method on existing programs, so the three levels of this ticket credit no source.
@@ -456,6 +471,13 @@ All of this subsection is Claude's inference from the findings above.
   `?:` is the first candidate.
 
 ## Errata
+
+- 2026-11-28, after the Rosenblum gate had passed: the brief said three times, and the body
+  once under What the round changes, that Rosenblum asks for case studies on real systems. Repaired to what §V asks
+  for: controlled studies, on larger systems with several developers, of how to use run-time assertions, not of
+  proof. "Real systems" belongs to the §I diagnosis, not to the §V request. Carrying that to a proof tool is Claude's reading. Found by the gate on ticket
+  37, "Useful beyond integer algorithms"; the body's Rosenblum bullet under Trying a method on real programs already had
+  it.
 
 - 2026-11-28: the body (Licences) says the repository's own licence is not yet chosen. Retired: Lars chose MIT on
   2026-11-28, and the root `LICENSE` records it. The reason for keeping the LGPL-3.0 function measure-only stands: a
