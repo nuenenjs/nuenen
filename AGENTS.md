@@ -140,6 +140,11 @@ Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`referen
   names Dijkstra in its first line and lists `dijkstra`, `weakest-precondition` and `predicate-transformer` among its
   npm keywords. This replaces `@layzee/dijkstra-*` (Lars, 2026-11-21), chosen when `dijkstrajs`, a shortest-path
   library, already crowded the name.
+- The repository and every package in it are MIT-licensed: the root `LICENSE`, and `"license": "MIT"` in each
+  `package.json`. Lars, 2026-11-28: "Nuenen should use an MIT license."
+- The repository moves to a public GitHub repository, `nuenenjs/nuenen`. Lars, 2026-11-28: "When it fits into your
+  planned work, transfer the Nuenen repo to a public `nuenenjs/nuenen` GitHub organization/repo." Until the move,
+  `origin` is the private `dijkstra-js` repository.
 - Research notes, spikes and other local working files go in the git-ignored `.scratch/`. Lars, 2026-11-21, on keeping
   a research report out of git: "Gitignore and use `.scratch/`". The prior-art survey of 2026-11-21 is
   `.scratch/research/prior-art.md`.

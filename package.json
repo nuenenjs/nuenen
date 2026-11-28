@@ -1,6 +1,7 @@
 {
   "name": "dijkstra-js",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Structured programming, weakest preconditions, predicate transformers and formal program derivation for JavaScript and TypeScript.",
   "scripts": {
