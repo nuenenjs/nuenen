@@ -22,6 +22,9 @@
 | `soloway-bonar-ehrlich-cognitive-strategies-and-looping-constructs/`                  | Soloway, Bonar and Ehrlich's CACM article (1983), one Markdown file                              | `.oracle/soloway-bonar-ehrlich-cognitive-strategies-and-looping-constructs/index.md`                  |
 | `knuth-structured-programming-with-go-to-statements/`                                 | Knuth's Computing Surveys article (1974), one Markdown file                                      | `.oracle/knuth-structured-programming-with-go-to-statements/index.md`                                 |
 | `huisman-jacobs-java-program-verification-via-a-hoare-logic-with-abrupt-termination/` | Huisman and Jacobs's FASE chapter (2000), one Markdown file                                      | `.oracle/huisman-jacobs-java-program-verification-via-a-hoare-logic-with-abrupt-termination/index.md` |
+| `nipkow-hoare-logics-for-recursive-procedures/`                                       | Nipkow's CSL paper (2002), one Markdown file and the PDF                                         | `.oracle/nipkow-hoare-logics-for-recursive-procedures/index.md`                                       |
+| `von-oheimb-hoare-logic-for-mutual-recursion/`                                        | von Oheimb's FSTTCS paper (1999), one Markdown file and the PDF                                  | `.oracle/von-oheimb-hoare-logic-for-mutual-recursion/index.md`                                        |
+| `america-de-boer-proving-total-correctness-of-recursive-procedures/`                  | America and de Boer's Information and Computation article (1990), one Markdown file and the PDF  | `.oracle/america-de-boer-proving-total-correctness-of-recursive-procedures/index.md`                  |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -279,6 +282,34 @@ symbols it cannot read in a passage a ticket depends on, the curator proofreads 
 copy. Lars, 2026-11-28: "If the oracle finds garbled symbols where they matter, the curator should proofread them".
 The rule holds for every unproofread conversion in the store. From this round on the curator keeps a delivered or
 fetched PDF in its entry, beside the conversion, so that a proofread needs no second delivery (Lars, 2026-11-28, to
-that recommendation: "2: OK"). The three PDFs of this round were deleted before the rule.
+that recommendation: "2: OK"). The three PDFs of this round were deleted before the rule; Lars delivered them again the same day ("I re-added
+Soloway, Knuth, and Huisman PDFs" to the intake folder), and the curator copied each into its entry, verified it byte
+for byte, and deleted the intake folders: 609,233, 3,024,029 and 290,809 bytes.
 
 store-check: all 18 entries consistent; the collection has 44 indexed files.
+
+### 2026-11-28: sources on mutual recursion, for ticket 39
+
+The curator surveyed nine candidate works, metadata only (ticket 39, "Mutual recursion", The curator's survey). Lars,
+2026-11-28, on admitting four of them, each only after a lawful copy was confirmed: "T39R1: OK".
+
+Admitted by the curator on 2026-11-28, each as a new entry with one Markdown file converted from the PDF's text layer,
+a marker per page, and the PDF kept beside it:
+
+- **Nipkow, _Hoare Logics for Recursive Procedures and Unbounded Nondeterminism_ (2002)**: 42,767 bytes, from the PDF
+  the author's own university publication page links. 16 pages found against 17 in the printed range; the gap is not
+  explained. Mostly clean prose; how the rules came through is not examined.
+- **von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)**: 40,074 bytes, from a PDF in the paper
+  directory of the author's research group. The author's home page refused the fetch, so no landing page or licence
+  statement was seen; the basis is the file's location. 12 pages found against 13. The text layer is noisy:
+  mathematical glyphs became control codes and words split at font changes, so its rules need a proofread against the
+  kept PDF before a ticket depends on one.
+- **America and de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)**: 65,524 bytes, the final version
+  from its institute's repository. 34 pages of 34. Fairly clean; how the rules came through is not examined.
+
+None is proofread. `marker-pdf` is installed and fails on import, so the curator used the text layer.
+
+Not acquired: Hoare's _Procedures and Parameters: An Axiomatic Approach_ (1971). The publisher offers a paid preview
+only, and no author or institutional copy was found.
+
+store-check: all 21 entries consistent.

@@ -51,6 +51,9 @@ gets a row here in the same change that admits it.
 | Elliot Soloway, Jeffrey Bonar and Kate Ehrlich, _Cognitive Strategies and Looping Constructs: An Empirical Study_ (1983) | `.oracle/soloway-bonar-ehrlich-cognitive-strategies-and-looping-constructs/`                  | Sealed |
 | Donald E. Knuth, _Structured Programming with go to Statements_ (1974)                                                   | `.oracle/knuth-structured-programming-with-go-to-statements/`                                 | Sealed |
 | Marieke Huisman and Bart Jacobs, _Java Program Verification via a Hoare Logic with Abrupt Termination_ (2000)            | `.oracle/huisman-jacobs-java-program-verification-via-a-hoare-logic-with-abrupt-termination/` | Sealed |
+| Tobias Nipkow, _Hoare Logics for Recursive Procedures and Unbounded Nondeterminism_ (2002)                               | `.oracle/nipkow-hoare-logics-for-recursive-procedures/`                                       | Sealed |
+| David von Oheimb, _Hoare Logic for Mutual Recursion and Local Variables_ (1999)                                          | `.oracle/von-oheimb-hoare-logic-for-mutual-recursion/`                                        | Sealed |
+| Pierre America and Frank de Boer, _Proving Total Correctness of Recursive Procedures_ (1990)                             | `.oracle/america-de-boer-proving-total-correctness-of-recursive-procedures/`                  | Sealed |
 
 ### What you need, and the permitted route
 
