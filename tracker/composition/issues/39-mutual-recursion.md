@@ -67,8 +67,8 @@ gated.
    the author as a constant component of the tuple, so no new call or keyword is added. Nipkow §5.2 admits any
    well-founded order over (name, state) pairs; lexicographic tuples of equal length, with the name written as a
    number, are one such order, and limiting the rule to them is this project's own restriction. The source explains
-   its rule by treating the name as the value of one more program variable, which is the same move (§5.2; The round
-   for row 3). Knuth 1974, Roberts 1995 and Soloway, Bonar and Ehrlich 1983 say nothing on the question. It also matches Dafny,
+   its rule by treating the name as the value of one more program variable (§5.2; The round for row 3); that
+   writing the rank as a tuple component is the same move is Claude's inference. Knuth 1974, Roberts 1995 and Soloway, Bonar and Ehrlich 1983 say nothing on the question. It also matches Dafny,
    Why3, SPARK and ACSL (ticket 34, Prior art). The alternative is a separate rank declaration per function, which
    adds public vocabulary for the same order. Both array forms: no effect while array parameters are read-only; if
    ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
@@ -105,6 +105,13 @@ Repairs after the gates of 2026-11-28, each made in the brief and the body alike
   first rests on p.102, and the second is an observed absence.
 - "without giving one (§3.1, stated)" and "Of methods it says only ... (§4.2, stated)" (body, Huisman and Jacobs):
   the absence and the "only" are the oracle's observations, not the source's statements.
+- The round for row 3, Nipkow (gate of 2026-11-28, round 3): "does not derive ... does not claim" and "No guidance
+  is given" stood under a "Stated" mark and are observed absences; "Not covered: tuples of natural numbers, measures
+  into the natural numbers" is narrowed to the form of the rule, since the examples use such orders; and "which is
+  the same move" (brief, row 3) is marked as Claude's inference.
+- The round for row 3, Soloway, Bonar and Ehrlich (gate of 2026-11-28): "every program in the study has one loop
+  and no subprograms" is narrowed to the one task the study set and the programs the paper prints, and marked as the
+  oracle's observation.
 
 ## Question
 
@@ -284,15 +291,19 @@ asked how the order over a cycle is chosen and written. Four `oracle` calls, eac
 - **Nipkow 2002, follow-up on §5.2.**
   - Stated: the source explains the rule by asking the reader to imagine all the bodies merged into one procedure,
     with a new program variable recording which procedure is being called; the name half of each (name, state) pair
-    stands in for that variable. It offers this as a way to understand the rule. It does not derive the rule from
-    the single-procedure rule applied to the merged procedure, and does not claim the two are equivalent.
+    stands in for that variable. It offers this as a way to understand the rule.
+  - Absences the oracle observed: the source does not derive the rule from the single-procedure rule applied to the
+    merged procedure, and does not claim the two are equivalent.
   - Stated: the rules admit any well-founded relation. A lexicographic order appears only in the example, whose
-    order the source presents as one choice among several. No guidance is given on choosing an order, on when the
-    name half is needed, or on when comparing states alone is enough.
+    order the source presents as one choice among several. §6 names two most general orders that are enough for
+    completeness, for one procedure.
+  - Absence the oracle observed: no practical guidance on choosing an order, on when the name half is needed, or on
+    when comparing states alone is enough.
   - Stated, §4.2, for one procedure: an earlier formulation maps states into another type that carries a
     well-founded order, and the source calls that equivalent to its own relation over states.
-  - Not covered: tuples of natural numbers, measures into the natural numbers, or a measure per procedure compared
-    in one shared order.
+  - Not covered as a form of the rule: tuples of natural numbers or measures into the natural numbers, although
+    the examples of §4.4 and §5.2 use orders of that kind. Not covered at all: a measure per procedure compared in
+    one shared order.
   - The oracle's inferences: the example needs the name half only for the one call that leaves the counters
     unchanged, so a cycle in which every call lowers the state would need no name half; and a measure per procedure
     into one well-founded order can be written as a relation over pairs, so the pair form covers that style.
@@ -306,7 +317,8 @@ asked how the order over a cycle is chosen and written. Four `oracle` calls, eac
   against iteration the paper does take a position (the recursive program as the clear starting point, the iterative
   one reached by documented transformations, §2), which bears on no row here.
 - **Roberts 1995.** Not covered: no recursion in any form, no termination measure, no formal reasoning.
-- **Soloway, Bonar and Ehrlich 1983.** Not covered: every program in the study has one loop and no subprograms.
+- **Soloway, Bonar and Ehrlich 1983.** Not covered. The oracle's observation: the one task the study set, and
+  every program the paper prints, has a single loop and no subprograms.
 
 What it changes for row 3 (Claude's inference): nothing in the options, and two things in their support. The source's
 own explanation treats a procedure's name as the value of one more variable, which is what writing the rank as a
