@@ -59,6 +59,8 @@ gated.
    in ticket 35, "Real-world programs for the verifier", or ticket 36, "Real code bases for the lint run", is recorded
    as needing a call cycle, and the rule adds to what the first version admits without changing anything it already
    accepts (Claude's inference), so it can follow without a breaking change. Both array forms: no effect.
+   - Decided: (a). Call cycles stay refused in the first version. Lars, 2026-11-28, on that recommendation:
+     "T39R2: OK".
 3. The shape it takes when it enters. Recommend: every function in a call cycle carries a `variant` of the same
    length, compared lexicographically; at a call to any function in the cycle, the callee's variant at the arguments
    must be below the caller's variant on entry. A function's rank in the cycle, where one is needed, is written by
