@@ -184,8 +184,8 @@ wayfinder tickets: OK"):
 
 - Ticket 34, [The recursion rule's unsourced half](issues/34-the-recursion-rules-unsourced-half.md) (resolved
   2026-11-28): recursion ships at step 6, crediting EWD372 for assuming the function's own contract at a call and
-  Morgan Ch.13 for the falling variant, with the soundness argument and the locals clause labelled this project's own
-  and a note that Dijkstra gave no termination rule for recursion; the variant is a `variant` call among the opening
+  Morgan Ch.13 for the falling variant, with the soundness argument and the locals clause credited as ticket 39
+  narrowed them, and a note that Dijkstra gave no termination rule for recursion; the variant is a `variant` call among the opening
   contract calls, after `requires`; direct recursion only, and a recursive function without a variant is refused.
   Confirmed by Lars.
 
@@ -213,13 +213,15 @@ wayfinder tickets: OK"):
   workspace adopts `@nuenen/lint` in the milestone that builds it. The ban on a loop `break` stays, documented with
   both Gries's and Morgan's treatment; reopening it is ticket 41's question. Confirmed by Lars.
 
+- Ticket 39, [Mutual recursion](issues/39-mutual-recursion.md) (resolved 2026-11-28): call cycles stay refused in
+  the first version. When they are admitted, every function in a cycle carries a `variant` of the same length,
+  compared lexicographically, with a rank as a constant component; a narrowing chosen by this project of Nipkow
+  2002, §5.2. The docs credit the termination order to Nipkow 2002, §5.2, and parameters, locals and the call-effect
+  clause to von Oheimb 1999, §3.3; only joining the two is this project's own. Confirmed by Lars.
+
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 
 - Ticket 38, [Mutable array parameters](issues/38-mutable-array-parameters.md).
-
-Opened on 2026-11-28 from ticket 34 (Lars: "1-2: OK"):
-
-- Ticket 39, [Mutual recursion](issues/39-mutual-recursion.md).
 
 Opened on 2026-11-28 from ticket 35 (Lars: "T35R4: OK"):
 

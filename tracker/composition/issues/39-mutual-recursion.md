@@ -1,7 +1,7 @@
 # Mutual recursion
 
 Type: research
-Status: claimed
+Status: resolved
 Blocked by: 34
 
 ## Decision brief
@@ -102,7 +102,8 @@ gated.
    ticket 38, "Mutable array parameters", admits in-place stores, the clause about what a call changes needs
    restating for both.
 
-4. The two labels of ticket 34. Recommend narrowing them in the docs. The soundness argument: "termination order
+4. The two labels of ticket 34. Decided: narrow both. Lars, 2026-11-28, on that recommendation: "T39R4: OK".
+   Recommend narrowing them in the docs. The soundness argument: "termination order
    after Nipkow 2002, §5.2, which proves it sound for parameterless procedures; parameters and locals after von
    Oheimb 1999, §3.3, proved sound there for partial correctness; joining the two is this project's own". The clause
    that a call changes nothing but its result: credited to von Oheimb 1999, §3.3, with the note that this project
@@ -393,6 +394,25 @@ From this Claude infers: the one wider order this source uses needs recursive da
 subset does not have, and the source's own worked difficulty ends with a natural number. Natural-number components
 therefore cost nothing this source shows for the first version. The question returns with recursive data types.
 
-## Next
+## Answer
 
-The brief, the rows on the subset itself, and one `oracle-reviewer` gate per entry.
+Confirmed by Lars, 2026-11-28, row by row: "T39R1: OK", "T39R2: OK", "T39R3: OK", "T39R4: OK".
+
+- Call cycles stay refused in the first version. Ticket 34, "The recursion rule's unsourced half", ships direct
+  recursion only, and a function that calls itself through another is refused with a reason.
+- When call cycles are admitted, every function in a cycle carries a `variant` of the same length, compared
+  lexicographically; at a call to a function in the cycle, the callee's variant at the arguments must be below the
+  caller's variant on entry. A rank among the functions, where one is needed, is a constant component. Components are
+  natural numbers. This is a narrowing chosen by this project of Nipkow 2002, §5.2, which admits any well-founded
+  order over name and state pairs (brief, row 3). Lengths that may differ, and a separate rank declaration, were
+  the alternatives. The question of components that are not numbers returns with recursive data types.
+- The docs narrow ticket 34's two labels. The soundness argument reads: termination order after Nipkow 2002, §5.2,
+  which proves it sound for parameterless procedures; parameters and locals after von Oheimb 1999, §3.3, proved
+  sound there for partial correctness; joining the two is this project's own. The clause that a call changes nothing
+  but its result is credited to von Oheimb 1999, §3.3, with the note that this project has no globals a callee can
+  write. Both works get a line in the package's `ATTRIBUTION.md` in the change that first ships the rule, after an
+  `oracle-reviewer` gate on the wording.
+- If ticket 38, "Mutable array parameters", admits in-place stores, the call-effect clause is restated for both
+  array forms, and the credit to von Oheimb then covers only the part without arrays.
+
+Not gated: the Verus and Dafny prior art in row 3, read once by a subagent from the tools' manuals.
