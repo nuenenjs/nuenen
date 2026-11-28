@@ -2,22 +2,26 @@
 
 `.oracle/` is git-ignored. Its layout:
 
-| Entry                                                          | Holds                                                                                            | Index                                                                          |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `dijkstra-notes-on-structured-programming/`                    | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`      | `.oracle/dijkstra-notes-on-structured-programming/index.md`                    |
-| `hoare-notes-on-data-structuring/`                             | Hoare's monograph from the same volume, one Markdown file plus `images/`                         | `.oracle/hoare-notes-on-data-structuring/index.md`                             |
-| `dahl-hoare-hierarchical-program-structures/`                  | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`                | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                  |
-| `dijkstra-ewd-manuscripts/`                                    | A collection: 43 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                    |
-| `dijkstra-a-discipline-of-programming/`                        | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`           | `.oracle/dijkstra-a-discipline-of-programming/index.md`                        |
-| `dijkstra-scholten-predicate-calculus-and-program-semantics/`  | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`            | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`  |
-| `gries-the-science-of-programming/`                            | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/`  | `.oracle/gries-the-science-of-programming/index.md`                            |
-| `hoare-hints-on-programming-language-design/`                  | Hoare's keynote (1973), one Markdown file                                                        | `.oracle/hoare-hints-on-programming-language-design/index.md`                  |
-| `hoare-the-emperors-old-clothes/`                              | Hoare's Turing Award lecture (1980, printed 1981), one Markdown file                             | `.oracle/hoare-the-emperors-old-clothes/index.md`                              |
-| `meyer-applying-design-by-contract/`                           | Meyer's IEEE Computer article (1992), one Markdown file                                          | `.oracle/meyer-applying-design-by-contract/index.md`                           |
-| `rosenblum-practical-approach-to-programming-with-assertions/` | Rosenblum's IEEE TSE article (1995), one Markdown file                                           | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md` |
-| `morgan-programming-from-specifications/`                      | Morgan's book (second edition, 1994), front matter, 23 chapters, 3 appendices, references, index | `.oracle/morgan-programming-from-specifications/index.md`                      |
-| `demillo-lipton-perlis-social-processes-and-proofs/`           | De Millo, Lipton and Perlis's CACM article (1979), one Markdown file                             | `.oracle/demillo-lipton-perlis-social-processes-and-proofs/index.md`           |
-| `pollack-how-to-believe-a-machine-checked-proof/`              | Pollack's BRICS report (1997), one Markdown file                                                 | `.oracle/pollack-how-to-believe-a-machine-checked-proof/index.md`              |
+| Entry                                                                                 | Holds                                                                                            | Index                                                                                                 |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `dijkstra-notes-on-structured-programming/`                                           | Dijkstra's monograph from _Structured Programming_ (1972), one Markdown file plus `images/`      | `.oracle/dijkstra-notes-on-structured-programming/index.md`                                           |
+| `hoare-notes-on-data-structuring/`                                                    | Hoare's monograph from the same volume, one Markdown file plus `images/`                         | `.oracle/hoare-notes-on-data-structuring/index.md`                                                    |
+| `dahl-hoare-hierarchical-program-structures/`                                         | Dahl and Hoare's monograph from the same volume, one Markdown file plus `images/`                | `.oracle/dahl-hoare-hierarchical-program-structures/index.md`                                         |
+| `dijkstra-ewd-manuscripts/`                                                           | A collection: 44 of Dijkstra's manuscripts, one Markdown file per EWD number                     | `.oracle/dijkstra-ewd-manuscripts/index.md`                                                           |
+| `dijkstra-a-discipline-of-programming/`                                               | Dijkstra's book (1976), one Markdown file per chapter plus `contents.md` and `images/`           | `.oracle/dijkstra-a-discipline-of-programming/index.md`                                               |
+| `dijkstra-scholten-predicate-calculus-and-program-semantics/`                         | Dijkstra and Scholten's book (1990), one Markdown file per chapter plus `contents.md`            | `.oracle/dijkstra-scholten-predicate-calculus-and-program-semantics/index.md`                         |
+| `gries-the-science-of-programming/`                                                   | Gries's book (1981), one Markdown file per chapter or appendix plus `contents.md` and `images/`  | `.oracle/gries-the-science-of-programming/index.md`                                                   |
+| `hoare-hints-on-programming-language-design/`                                         | Hoare's keynote (1973), one Markdown file                                                        | `.oracle/hoare-hints-on-programming-language-design/index.md`                                         |
+| `hoare-the-emperors-old-clothes/`                                                     | Hoare's Turing Award lecture (1980, printed 1981), one Markdown file                             | `.oracle/hoare-the-emperors-old-clothes/index.md`                                                     |
+| `meyer-applying-design-by-contract/`                                                  | Meyer's IEEE Computer article (1992), one Markdown file                                          | `.oracle/meyer-applying-design-by-contract/index.md`                                                  |
+| `rosenblum-practical-approach-to-programming-with-assertions/`                        | Rosenblum's IEEE TSE article (1995), one Markdown file                                           | `.oracle/rosenblum-practical-approach-to-programming-with-assertions/index.md`                        |
+| `morgan-programming-from-specifications/`                                             | Morgan's book (second edition, 1994), front matter, 23 chapters, 3 appendices, references, index | `.oracle/morgan-programming-from-specifications/index.md`                                             |
+| `demillo-lipton-perlis-social-processes-and-proofs/`                                  | De Millo, Lipton and Perlis's CACM article (1979), one Markdown file                             | `.oracle/demillo-lipton-perlis-social-processes-and-proofs/index.md`                                  |
+| `pollack-how-to-believe-a-machine-checked-proof/`                                     | Pollack's BRICS report (1997), one Markdown file                                                 | `.oracle/pollack-how-to-believe-a-machine-checked-proof/index.md`                                     |
+| `roberts-loop-exits-and-structured-programming/`                                      | Roberts's SIGCSE paper (1995), one Markdown file                                                 | `.oracle/roberts-loop-exits-and-structured-programming/index.md`                                      |
+| `soloway-bonar-ehrlich-cognitive-strategies-and-looping-constructs/`                  | Soloway, Bonar and Ehrlich's CACM article (1983), one Markdown file                              | `.oracle/soloway-bonar-ehrlich-cognitive-strategies-and-looping-constructs/index.md`                  |
+| `knuth-structured-programming-with-go-to-statements/`                                 | Knuth's Computing Surveys article (1974), one Markdown file                                      | `.oracle/knuth-structured-programming-with-go-to-statements/index.md`                                 |
+| `huisman-jacobs-java-program-verification-via-a-hoare-logic-with-abrupt-termination/` | Huisman and Jacobs's FASE chapter (2000), one Markdown file                                      | `.oracle/huisman-jacobs-java-program-verification-via-a-hoare-logic-with-abrupt-termination/index.md` |
 
 `.oracle/README.md` lists one line per entry: the title and its index path. It holds nothing else (no descriptions, no
 chapter lists), because every agent may read it.
@@ -239,3 +243,40 @@ Waiting on a conversion (scan only, not stored): EWD899, EWD946, EWD999, EWD1065
 Fetched and left out as off the topics: EWD854, EWD926 and EWD932c.
 
 store-check: the collection has 43 indexed files, none missing, empty or unindexed; the other entries are consistent.
+
+### 2026-11-28: sources on loop exits, for ticket 41
+
+Lars asked, on ticket 36, "Real code bases for the lint run", "Should we reopen the rule and/or curate additional
+sources to the oracle store?". The curator surveyed ten candidate works, metadata only (ticket 41, "Loop exits", The
+curator's survey). Lars, 2026-11-28, on admitting five of them, each only after a lawful copy was confirmed: "T41R1:
+OK".
+
+Admitted by the curator on 2026-11-28:
+
+- **Roberts, _Loop Exits and Structured Programming: Reopening the Debate_ (1995)**: a new entry, one file, 30,161
+  bytes, from the embedded text of the five-page PDF on the author's own university site. Not proofread; the page
+  layout is lost.
+- **EWD215 (1968)**, into the manuscript collection, which now holds 44: 9,725 bytes, from the archive's HTML
+  transcription. The archive's title differs from the title the journal printed, and the entry's header records
+  both. The transcription notes that the printed version has passages the typescript lacks.
+
+The curator could not fetch the other three: the publisher's pages refused automated fetching for two and the only
+reachable copies were on third-party hosts, and the third is paid. Lars downloaded each himself and delivered the PDF
+to the intake folder. Lars, 2026-11-28: "1. Soloway: In intake", "2. Knuth: In intake", "3. Husman and Jacobs:
+Chapter PDF in intake", and on the spelling the same day: "\"Huisman\" is correct, I made a typo". The curator filed
+each as a new entry with one Markdown file, converted from the PDF's text layer with a marker per page, kept no PDF,
+and deleted the intake folders:
+
+- **Soloway, Bonar and Ehrlich, _Cognitive Strategies and Looping Constructs: An Empirical Study_ (1983)**: 41,928
+  bytes, 8 pages of 8.
+- **Knuth, _Structured Programming with go to Statements_ (1974)**: 167,343 bytes, 41 pages of 41.
+- **Huisman and Jacobs, _Java Program Verification via a Hoare Logic with Abrupt Termination_ (2000)**: 52,871 bytes,
+  20 pages of 20. The curator identified it as the survey's unnamed chapter. Its conversion is the noisiest of the
+  three: the symbols in its rules are probably garbled.
+
+None of the three is proofread; line breaks follow the PDF and formulas are flattened. When an oracle reports
+symbols it cannot read in a passage a ticket depends on, the curator proofreads that passage against the delivered
+copy. Lars, 2026-11-28: "If the oracle finds garbled symbols where they matter, the curator should proofread them".
+The rule holds for every unproofread conversion in the store.
+
+store-check: all 18 entries consistent; the collection has 44 indexed files.
