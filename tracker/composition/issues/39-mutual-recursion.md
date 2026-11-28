@@ -68,8 +68,12 @@ widens the store's scope; that is Lars's call per work.
      acquired: row 8; the publisher offers a paid preview only (DOI 10.1007/BFb0059696) and no author or
      institutional copy was found.
 
+   - Row 8 followed the same day: Lars downloaded it and delivered it to the intake folder ("Procedures and
+     Parameters PDF placed in intake"), and the curator filed it with its PDF. It is a scan; its rules are garbled in
+     the text layer. All four approved works are now in the store.
+
 ## Next
 
-An oracle round on the three new entries, and on the Huisman and Jacobs entry admitted for ticket 41, with this
+An oracle round on the four new entries, and on the Huisman and Jacobs entry admitted for ticket 41, with this
 ticket's question, comes before any row on the subset itself. Where an oracle cannot read a rule this ticket depends
 on, the curator proofreads that passage against the kept PDF.
