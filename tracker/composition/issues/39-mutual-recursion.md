@@ -1,7 +1,7 @@
 # Mutual recursion
 
 Type: research
-Status: open
+Status: claimed
 Blocked by: 34
 
 ## Question
