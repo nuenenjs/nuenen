@@ -118,6 +118,15 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
      named there is never stored into.
    - (c) Both: `modifies(a)`, and for a plain array the type must also be `bigint[]`, which TypeScript demands
      anyway for a store.
+   - (d) Added 2026-11-28 on Lars's question "Could/should we add a `ReadonlyBigInt64Array` type?": the type
+     annotation alone, as in (a), with a read-only typed array type of Nuenen's own. `ReadonlyBigInt64Array` and
+     `readonly bigint[]` are read-only; plain `BigInt64Array` and `bigint[]` may be stored into. Step 5 would
+     annotate its read-only typed array parameters with the new type from the first version, and the first version
+     would refuse a plain `BigInt64Array` parameter, so that the plain type stays free to mean "changed" later.
+     Measured (spike, probe 3, TypeScript 6.0.3): a type derived from the standard one refuses the element store
+     and the five mutating methods, hides the buffer, returns read-only views, is not assignable back to
+     `BigInt64Array`, and accepts an ordinary typed array from a caller with no conversion. It is a compile-time
+     check only; `lower` still enforces it.
    - Sources: Hoare 1971 separates changed parameters from the rest in the declaration; _A Discipline of
      Programming_ marks each inherited name changeable or constant in the block's heading, for the reader's sake
      (Ch.10); _Hints_ §10 wants a call to show which parameters carry values out. All per the oracle, stated. That
@@ -129,6 +138,9 @@ Each row gives the effect of the two array forms. `BigInt64Array` is the default
    - Recommendation: (c). It keeps every step 5 program unchanged in both forms and puts the mark in the function's
      opening lines. Hoare 1971 puts it in the declaration's parameter lists and Dijkstra in the block's heading; a
      contract call is this project's analogue of both, not either source's form.
+   - Ruling: (d), with no run-time-enforced variant for now. Lars, 2026-11-28, on that recommendation: "T38R2: OK.
+     `readonly bigint[]` is also not enforced at runtime so `ReadonlyBigInt64Array` matches its precedence." The
+     recommendation above, (c), predates option (d) and is superseded by it.
 3. **What names the entry value of a changed array in `ensures`.**
    - (a) A named constant bound at entry by a contract call, for example `const a0 = entry(a)`, which the body never
      assigns and only contract calls may read.
@@ -644,6 +656,44 @@ subject index read; Ch.3, 4, 5, 8 not read; formulas partly corrupted in the con
 titles and from earlier rounds, not a finding): De Millo, Lipton and Perlis (1979); Pollack (1997); Roberts (1995);
 Soloway, Bonar and Ehrlich (1983); Knuth (1974). The body's earlier line that every store entry is owed a round is
 retired by this one.
+
+## Run-time enforcement of a read-only array (2026-11-28)
+
+Asked by Lars on row 2: "Should we make a runtime-enforced variant of `ReadonlyBigInt64Array` and if so, what should
+it be named? What do oracles say about runtime immutable enforcement?" Four entries were asked again; none of these
+answers is gated yet.
+
+Measured (spike, probe 4, Node.js 26.13.1, one run, rough):
+
+- `Object.freeze` throws on a typed array that has elements.
+- A `Proxy` that refuses writes makes reading 1,000 elements about 65 times slower, and a method bound to the target
+  still writes through it unless each mutating method is blocked by name.
+- A defensive copy makes the same read about 5 times slower, and protects the caller's array, not the promise.
+- The language proposal for immutable array buffers is at stage 2.7 (its own README, read 2026-11-28). This Node.js
+  has it behind `--js-immutable-arraybuffer`; with the flag, a store into a view of such a buffer and `fill` both
+  throw a `TypeError`. Without the flag the methods do not exist, so a published package cannot rely on it.
+
+Per the oracle:
+
+- None of the four speaks of constants or read-only data as such (an absence each oracle observed over a full
+  read). What follows is each source's position on checks in general; applying it to read-only arrays is inference.
+- _Hints on Programming Language Design_: notation should leave little room for a mistake or let the compiler catch
+  it; what the compiler cannot catch must be cheap to detect at run time; no error may have an effect that the
+  language cannot explain (§2, stated). Checking should be as strict in production as in debugging (§3.2, stated).
+  That the order is "impossible to write, then the compiler, then a cheap run-time check" is the oracle's inference.
+- _The Emperor's Old Clothes_: the compiler rejects what it can, and whatever it accepts must behave predictably;
+  subscript checks ran on every access and stayed on in production at the customers' wish; a failed check should stop
+  the program with a message in terms of the source program (stated). No cost is measured (an absence).
+- Meyer: run-time monitoring is a compile option per class, with preconditions as the default level, and its main
+  purpose is debugging (p.46, stated); a function used in an assertion must change nothing, as a demand on the
+  programmer (p.45, stated). No recommendation for production (an absence).
+- Rosenblum: for run-time checking, a frame condition must be written out, and its example compares an entry copy
+  with the data at exit (§III-A.5, stated); assertions can stay in shipped software, with the level chosen at run
+  time (§I, §II-B, §II-C, stated). It never mentions a compiler-enforced read-only rule (an absence).
+
+Claude's reading: inside the subset `lower` already refuses every store into a read-only parameter, which is the
+sources' first two levels, so a run-time variant would guard nothing that a verified function can do. What it could
+guard is code outside the subset, which the type cannot bind and the proof does not reach.
 
 ## Prior art (2026-11-28)
 
