@@ -4,6 +4,44 @@ Type: research
 Status: claimed
 Blocked by: 36
 
+## Decision brief
+
+Written 2026-11-29 by Claude from this ticket's own body; last revised 2026-11-29. It adds no finding and settles
+nothing that the body does not. The brief is a cache of the ticket: where the two differ the body wins, except where a
+correction here names the body claim it retires. Both directions are listed under `## Errata`.
+
+### What is already settled
+
+1. The five works Lars approved are in the store: Roberts (1995), Soloway, Bonar and Ehrlich (1983), Knuth (1974),
+   Huisman and Jacobs (2000) and EWD215 (1968). Lars, 2026-11-28: "T41R1: OK", and the three intake deliveries quoted
+   under What only Lars can decide.
+2. Until this ticket rules, the lint ban on a loop `break` stays (Lars, 2026-11-28: "T36R5: OK"), and the verifier's
+   subset refuses a loop `break` and a `return` before the end (the spec, `lower`'s subset).
+3. The two restrictions are not the same rule today. The lint subset bans a `break` out of a loop and a `return`
+   inside a loop, with one `return` at the end as an opt-in rule (the structure-lint spec); the verifier refuses every
+   `return` before the end, inside an `if` too (the composition spec).
+
+### What the decision turns on
+
+Gap: the sources' positions, from the oracle round. The contrast the ticket expects is between a rule the
+calculus already has (fold the exit into the guard, as Gries and Morgan do per ticket 36) and a proof rule for an
+abrupt exit (Huisman and Jacobs, by the curator's reading of the abstract), weighed against what Roberts and
+Soloway report about programmers.
+
+### What each source gives
+
+Gap: one row per entry after the oracle round, with its gate.
+
+### What only Lars can decide
+
+Gap: the rows follow the oracle round. Expected, by Claude's reading of the question: whether each restriction stays,
+and if one is relaxed, in what form; and whether to rule before the lint run's counts exist, since ticket 36 chose
+the code bases but the run waits for the lint package.
+
+### What belongs to other tickets
+
+Gap: to fill after the round.
+
 ## Question
 
 The lint spec bans `break` in a loop ([ticket 12, "The structured-programming lint subset"](12-the-structured-programming-lint-subset.md),
@@ -93,3 +131,64 @@ An oracle round on the five new works (Roberts, Soloway and others, Knuth, Huism
 in a rule this ticket depends on, the curator proofreads the passage (Lars, 2026-11-28: "If the oracle finds garbled
 symbols where they matter, the curator should proofread them"). The curator kept no PDF of the three delivered works,
 so a proofread of one of them needs the file delivered to the intake folder again. The lint run's counts (ticket 36) are the other input.
+
+## Oracle round (2026-11-29)
+
+One `oracle` call per entry, each asked the ticket's question with the two restrictions as context. S marks what the
+oracle reports the source states, I the oracle's inference; Claude's inferences are marked as Claude's.
+
+### Roberts, _Loop Exits and Structured Programming: Reopening the Debate_ (1995)
+
+Read in full, references included; the conversion has minor letter-spacing noise that hides no meaning.
+
+- Position (S, §1, §3, §4). Teach two early exits in a first course, and only in restricted cases: a `break` out of a
+  loop that must do some work before it can test whether to stop (the loop-and-a-half, whose name he credits to
+  Dijkstra, in the general form he credits to Knuth, §3), and a `return` placed where the function's result becomes
+  known, even inside a loop, with sequential search as the model case (§4).
+- Not argued for (S, by absence, whole paper read): `goto`, `continue`, labelled or multi-level exits, several exits
+  from one loop. The oracle's reading (I): his case covers one mid-body exit, and a `return` from inside a loop that
+  delivers the result; an early `return` for other reasons, such as a guard clause, is not taken up.
+- Evidence (S, §3, §4). The Soloway study, cited without figures; he found no study with objective evidence against
+  loop exits. Five best-selling Pascal textbooks all read once before the loop and again at the end of the body, and
+  four of them first show the read-then-process version. Over three years and more than 2,500 first-course students
+  at Stanford, the teaching assistants reported no overuse of `break`. Shapiro (1980) on sequential search: every
+  student who used an exit was correct, against 7 of the 42 who did without one; he calls this more conclusive than
+  Soloway. He cites Sheppard and others (1979) as finding that exits do not make programs harder to read.
+- Alternatives (S, §3, §4). Repeating the first part of the body before the loop invites edits to one copy only (he
+  calls this cost objective) and runs the body in the reverse of the natural order (subjective, he grants). One
+  textbook's search with a flag is correct but takes 11 lines against 3. Folding the match test into the guard can
+  index past the array where `and` evaluates both operands, and testing the element after the loop fails on an empty
+  list; he grants the texts' versions are defensible under their stated assumptions.
+- Proof (S, by absence, whole paper read): no proof rule, invariant or correctness argument for exits; §2 grants the
+  basic structures suffice in theory and argues that sufficiency is not the test for what to teach.
+- Setting and limits (S, §1, §5): introductory courses and Stanford's move from Pascal to C; Modula-2, Ada and C all
+  offer a loop exit and a `return`; intuitiveness may be individual bias, and students could abuse exits.
+
+### Soloway, Bonar and Ehrlich, _Cognitive Strategies and Looping Constructs: An Empirical Study_ (1983)
+
+Read in full. The conversion is noisy in Tables IV and V; the oracle rebuilt their cells from the N column.
+
+- Design (S, §2, §4). Students wrote one program, reading integers up to a stop value and averaging those before it,
+  either in Pascal or in a Pascal whose three loops are replaced by one loop with a guarded exit that may stand
+  anywhere in the body. Each first wrote a plan in no programming language. Three groups: first-course, second-course
+  and upper-year students. The paper names two orders: read a value then process it on the same pass, or read one
+  value before the loop and process then read on each pass, the order Pascal's `while` pushes towards.
+- Results (S, §5). Most plans (80%) and most programs (73%) used read-then-process. Pascal users switched strategy
+  between plan and program more often than users of the exit loop (23 of 73 against 12 of 85). Correct programs, exit
+  loop against Pascal: 24% against 14% for the first-course group (not significant), 61% against 36% for the second
+  (p = 0.01), 96% against 69% for the upper-year group (p < 0.02), 52% against 33% overall (p < 0.001). Within each
+  language the strategy that suits it did better.
+- The common bug (S, §5): read-then-process written in Pascal, counting the stop value in the sum and the count. The
+  student work-arounds the paper shows (S, §2) are a Boolean flag with a nested `if`, a repeated test, and a
+  `repeat` loop that subtracts the stop value afterwards; the paper treats them as extra code that makes up for the
+  wrong strategy.
+- Stated limits (S, §5, §6): one small program; students, not professionals; writing only, not reading, so the claim
+  that a mid-loop exit hurts readability was not tested; the novice cells too small for significance; many plans
+  unclassifiable; minutes of exposure to the exit loop against a term of Pascal.
+- Recommendations (S, §6): teach both strategies and which problems need the less natural one; designers should weigh
+  the mental load of a construct. The paper reports, from other researchers' studies with professionals, no reliable
+  difference in understanding, changing or debugging between loops with and without a mid-loop exit.
+- Absences (S, by absence, parts read as above): no early `return`, no proof, invariant or weakest precondition;
+  "correct" means the graded program does the task (I).
+- The oracle's reading (I): the evidence favours one guarded exit placed mid-body, for writing programs correctly; it
+  says nothing about several exits or about leaving a function.
