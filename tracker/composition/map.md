@@ -231,6 +231,12 @@ wayfinder tickets: OK"):
   form, only the condition and the chosen branch need be defined, and both branches have one type. No store entry
   gives a conditional expression a rule or objects to one; the rule used is the two-guard alternative's. An expression
   form of its own stays open. Decided by Lars row by row.
+- Ticket 41, [Loop exits](issues/41-loop-exits.md) (resolved 2026-11-29): the verifier admits a `return` outside
+  loops, with a second postcondition for the return, and one exit per loop by `break` or `return`, with the invariant
+  needed at the loop head only; a second exit, a labelled `break` and `continue` stay refused. The lint follows: one
+  exit per loop is allowed and a second is reported. Grounded in Roberts, Soloway, Bonar and Ehrlich, Knuth, Morgan and
+  Huisman and Jacobs; it departs from Gries, and the docs say so. The rules are this project's own. Ticket 36's run
+  counts admitted and refused exits apart, and the roadmap sets the step. Decided by Lars row by row.
 
 Opened on 2026-11-28 from ticket 32 (Lars: "T32R2 follow-up: OK"):
 

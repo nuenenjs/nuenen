@@ -172,7 +172,9 @@ Reads TypeScript and turns it into program values, and later prints program valu
   - the boundary check at the top of an exported function (below).
 - Later: truncating `/` and `%` with definedness, guard clauses, `throw` as abort, the counted `for`, the conditional
   expression `c ? a : b` as a whole right side (the operand of a `return`, an assignment or an initialiser, lowered to
-  an `if`/`else` with one assignment in each branch; refused anywhere else, per ticket 40), calls to
+  an `if`/`else` with one assignment in each branch; refused anywhere else, per ticket 40), a `return` outside loops, with the second postcondition of ticket 41's form 1, and one exit per loop by `break` or
+  `return`, with its form 2 (a second exit from one loop, a labelled `break` and `continue` stay refused; the step is
+  the roadmap's to set), calls to
   contracted functions through their contracts, read-only `bigint` arrays (`readonly bigint[]`, and a typed array
   annotated `ReadonlyBigInt64Array`, with a constant-time guard and its element range as a premise) with bounded quantifiers, and recursion with a
   variant.
@@ -181,7 +183,8 @@ Reads TypeScript and turns it into program values, and later prints program valu
 - The spike's lowering was not yet an allowlist. The interrogation of 2026-11-23 measured programs that the spike
   proved while the JavaScript broke the contract, threw, or ran forever. Merged by root cause, they set these
   requirements, and each becomes a test of `lower`:
-  - Refuse a `return` before the end, including one inside an `if`.
+  - Refuse a `return` before the end, including one inside an `if`, until the step that admits ticket 41's forms;
+    from then on, refuse what those forms leave out.
   - Refuse a block-scoped name that shadows another, assignment to a `const`, and assignment to a member.
   - Check every parameter and result annotation. A `number` or `string` parameter is refused.
   - Generate fresh names for the variant's constant and the result, so no user name is captured. A local named
@@ -310,10 +313,11 @@ Turns contracts and program values into Vitest tests.
 ESLint rules for structured control in any code, on by default with named opt-outs. Lars, 2026-11-23, approving that
 recommendation of ticket 15, "Compare with the Command Code branch": "2: OK".
 
-- Banned: labels, `continue`, a `break` out of a loop, a `return` inside a loop, switch fall-through, a switch that
+- Banned: labels, `continue`, a second exit (`break` or `return`) from one loop, switch fall-through, a switch that
   is not exhaustive, loose equality, side effects in guards, assignment to a `for` counter in its body, `for...in`,
   `var`, and mutable state shared across calls (ticket 12, "The structured-programming lint subset").
-- A loop exit belongs in the loop condition, and the rule message says so.
+- One exit per loop, by `break` or `return`, is allowed, as the verifier admits it (Lars, 2026-11-29, ticket 41,
+  "Loop exits": "T41R4: OK"). Any further exit belongs in the loop condition, and the rule message says so.
 - Conditions are booleans.
 - Allowed: `do...while`, recursion, and guard clauses at the top of a function. "One return at the end" is an
   opt-in rule. Per the oracle, nothing in the sources asks for one return per function, and a guard clause at the top

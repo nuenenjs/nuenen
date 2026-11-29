@@ -206,7 +206,7 @@ third-party code is in this repository; the ticket names functions and signature
 
 | Code | Refusal                                                                                          | Lifted at                                     |
 | ---- | ------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| R1   | `return` before the end                                                                          | never (port)                                  |
+| R1   | `return` before the end                                                                          | ticket 41 (step set by the roadmap)           |
 | R2   | parameter or result not annotated `bigint`/`boolean` (incl. JS)                                  | never (port)                                  |
 | R3   | `number \| bigint` union parameter or a `null`/union result                                      | no step                                       |
 | R4   | compound assignment, `++`, `--`                                                                  | never (port)                                  |
@@ -222,6 +222,10 @@ third-party code is in this repository; the ticket names functions and signature
 | R14  | object result or array mutation                                                                  | never / ticket 32                             |
 
 "Port" means the construct has an equivalent in the subset, so a port removes the refusal without changing behaviour.
+
+R1 was "never (port)" until 2026-11-29, when ticket 41, "Loop exits", admitted a `return` outside loops and one exit
+per loop. All ten R1 rows fall inside those forms, so from the step that admits them the run proves those functions
+unported where no other refusal applies; the baseline counts them from that run on.
 
 ### The proposed set
 
