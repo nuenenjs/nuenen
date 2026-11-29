@@ -5,6 +5,9 @@
 /.nx/workspace-data
 package-lock.json
 
+# Markdown keeps its own hand-wrapped lines (EditorConfig sets 120 for editors).
+**/*.md
+
 # The sealed store is never formatted, read or listed by a formatter.
 /.oracle
 /.scratch

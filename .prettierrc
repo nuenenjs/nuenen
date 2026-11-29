@@ -1,3 +1,10 @@
 {
-  "singleQuote": true
+  "singleQuote": true,
+  "printWidth": 80,
+  "overrides": [
+    {
+      "files": [".prettierrc", "*.html", "*.htm", "*.json", "*.jsonc", "*.json5", "*.yml", "*.yaml"],
+      "options": { "printWidth": 120 }
+    }
+  ]
 }

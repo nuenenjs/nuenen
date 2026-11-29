@@ -18,13 +18,7 @@
       "inputs": [
         "default",
         {
-          "externalDependencies": [
-            "@typescript/native",
-            "typescript",
-            "@types/node",
-            "typescript-eslint",
-            "eslint"
-          ]
+          "externalDependencies": ["@typescript/native", "typescript", "@types/node", "typescript-eslint", "eslint"]
         },
         { "runtime": "claude --version" },
         { "runtime": "node tools/mod-types-hash.ts" }
@@ -47,10 +41,7 @@
     "test-mods": {
       "command": "claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard",
       "cache": true,
-      "inputs": [
-        "{projectRoot}/.claude/mods/**/*",
-        { "runtime": "claude --version" }
-      ],
+      "inputs": ["{projectRoot}/.claude/mods/**/*", { "runtime": "claude --version" }],
       "outputs": []
     },
     "overlap": {
