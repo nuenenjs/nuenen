@@ -65,6 +65,7 @@ each absence holds for the parts each oracle read):
    and Jacobs give a `return` without a value a rule; the prior art admits it (Why3 by an exception), and Lars: "When
    the oracle doesn't hold an opinion, consider prior art as inspiration"; and it lifts R1 from eight of ticket 35's
    ten.
+   - Ruling: (b). Lars, 2026-11-29: "T41R2: OK".
 3. **An exit from a loop in the verifier.** (a) Keep refusing it. (b) One exit per loop, form 2, as `break` or
    `return`. (c) Any exits, form 3. Recommendation: (b): the student evidence (Soloway's test, the studies Roberts
    reports) supports exits and none of it concerns several exits from one loop, Knuth gives its mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
