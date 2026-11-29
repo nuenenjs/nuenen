@@ -32,11 +32,11 @@ correction here names the body claim it retires. Both directions are listed unde
 The store's sources split on loop exits, and none speaks to a guard `return` (Claude's tally of the body's blocks;
 each absence holds for the parts each oracle read):
 
-| Form                      | For it                                                                                                                       | Against it                      | Reaches in ticket 35   |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------- |
-| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it | no source argues against it     | R1 lifted from 8 of 10 |
-| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)           | Gries (§15.2, grants no exit)   | rows 17 and 19         |
-| 3. any exits              | Huisman and Jacobs, Knuth's label assertions, ACSL and JML                                                                   | no source argues for it as such | nothing more           |
+| Form                      | For it                                                                                                                                                       | Against it                               | Reaches in ticket 35   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------------------- |
+| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it                                 | no source argues against it              | R1 lifted from 8 of 10 |
+| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)                                           | Gries (§15.2, grants no exit)            | rows 17 and 19         |
+| 3. any exits              | Knuth (several named events per construct; jumps across levels for errors), Hoare's label assertions as Knuth reports them, Huisman and Jacobs, ACSL and JML | the empirical sources test one exit only | nothing more           |
 
 ### What each source gives
 
@@ -44,7 +44,7 @@ each absence holds for the parts each oracle read):
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | Roberts (1995)                                        | teach one mid-body `break` and a `return` where the result is known, even in a loop, on student evidence (stated, §3, §4); no proof rule (by absence, whole paper read)                                                                                   | pending   |
 | Soloway, Bonar and Ehrlich (1983)                     | one guarded mid-body exit gave more correct programs, 52% against 33% overall (stated, §5); writing only (stated, §6); no proof and no `return` (by absence, whole paper read)                                                                            | pending   |
-| Knuth (1974)                                          | wants the mid-test loop (Dahl's) and Zahn's events, and gives Dahl's loop a rule (stated, part 1); early `return` not discussed (by absence, whole paper read)                                                                                            | pending   |
+| Knuth (1974)                                          | wants the mid-test loop (Dahl's) and Zahn's events, and gives Dahl's loop a rule (stated, part 1); argues for several named events per construct (stated, part 1); early `return` not discussed as such (by absence, whole paper read)                    | pending   |
 | Huisman and Jacobs (2000)                             | rules for a `return` without a value and for a loop left by `break`, one judgement per outcome; full loop rules for `break` only (stated, §5, §6); no wp form and no rule for a value `return` or a `return` out of a loop (by absence, whole paper read) | pending   |
 | Morgan (1994)                                         | one exit defined by an equality with a recursion block (stated, Ch.13 §13.4); no stance and no early `return` (by absence, the parts read: Ch.13, Ch.23 and the index)                                                                                    | pending   |
 | Gries (1981)                                          | answers the standard case with guarded commands (stated, §15.2); grants no exit and gives no rule (by absence, the parts read)                                                                                                                            | pending   |
@@ -66,7 +66,8 @@ each absence holds for the parts each oracle read):
 3. **An exit from a loop in the verifier.** (a) Keep refusing it. (b) One exit per loop, form 2, as `break` or
    `return`. (c) Any exits, form 3. Recommendation: (b): it is the one form the empirical sources test, Knuth gives its
    mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
-   (ticket 36). (c) goes past every source's argument.
+   (ticket 36). (c) has Knuth's case for several named events, but no empirical source tests it and ticket 35's
+   functions do not need it.
 4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
    keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
    the lint never flags a program the verifier proves; (a) if row 3 is (a).
@@ -103,6 +104,17 @@ Round table: rows 1, 2 and 3 have no open prerequisite (round 1); row 4 hangs on
   row 3. Repaired in the body and the brief.
 - 2026-11-29, re-gate (Huisman and Jacobs): the rules the paper does not print sat under the oracle's readings (I)
   while the brief marked them by absence; the body now marks them by absence, whole paper read. Repaired in the body.
+- 2026-11-29, gate (Gries): "no slower" was a gloss on the compiler remark; the no-exit absence now exempts Ch.22's
+  translation convention; the end target and the portability reason belong to the FORTRAN form; four absences now say
+  the parts read; the mid-body mapping is the oracle's; the example's one-letter name is replaced. Repaired in the
+  body.
+- 2026-11-29, gate (Knuth): "No source argues for several exits" was wrong: Knuth argues for several named events per
+  construct and for a jump across levels on an error, now in the body, the turns-on table, the source row, row 3's
+  option (c) and the weigh paragraph; the label assertions are Hoare's as Knuth reports them; the structure loss
+  belongs to a trivial emulation scheme, not Jacopini's construction; the quicksort saving is of the whole sort's
+  time; the flag point is two points from two examples; Landin's jump is judged equal, not endorsed; form 2's match
+  with Knuth adds a variant and is marked as Claude's; two absences now say what was read. Repaired in the body and
+  the brief.
 
 ## Question
 
@@ -276,23 +288,26 @@ Ch.21 and the appendices; the store does not hold the answers to exercises.
 
 - §15.2 (S): searching a two-dimensional array that may be empty, which the book names as the usual case made for
   jumps or loop exits. Its answer is one loop with two guarded commands, one stepping the column while the cell is not
-  x (with conditional-and), one moving to the next row at a row's end; the result follows from the invariant and all
+  the value sought (with conditional-and), one moving to the next row at a row's end; the result follows from the invariant and all
   guards false, with a bound over untested cells and rows (termination again in Ch.17). It prints the conventional
   version, nested loops with a jump out of the inner one, and prefers the guarded loop as simpler for a reader who
-  knows the method, derived rather than improvised from test cases, and no slower, since a compiler that analyses the
+  knows the method, derived rather than improvised from test cases; and it notes that a compiler that analyses the
   guards could produce the jump version's control paths. Its one concession: the loop's shape is unfamiliar to most.
-- No exit granted (S, by absence, parts read): no case where an exit, a jump or a mid-body test is accepted.
+- No exit granted (S, by absence, parts read): no case where a program is designed with an exit, a jump or a
+  mid-body test; jumps appear only in Ch.22's translation convention, below.
 - Elsewhere (S): abort has weakest precondition false and signals a wrong program or proof (Ch.8); an alternative
   command with no true guard aborts (Ch.10); prefer strong guards in an alternative command and weak guards in a loop
-  (Ch.14, principle 14.10; Ch.15 §15.1, principle 15.1.2). Jumps get no rule; Ch.23 mentions their axiomatic
-  treatment in passing; Ch.22 §22.3 uses jumps only to translate guarded loops into FORTRAN and PL/I, one restart
-  label and one end target per loop, so that a command moves into another program unchanged. A procedure call means
-  copy in, run the body, copy out (Ch.12), with no `return` statement or early exit (S, by absence).
-- A test that falls mid-body (S, Ch.15 §15.1, strategy 15.1.4; §15.2): form the guard by negating what, with the
+  (Ch.14, principle 14.10; Ch.15 §15.1, principle 15.1.2). Jumps get no rule (by absence, parts read); Ch.23
+  mentions their axiomatic treatment in passing; Ch.22 §22.3 uses jumps to translate guarded loops into FORTRAN and
+  PL/I, with a restart label per loop in the PL/I form, and in the FORTRAN form an end target per loop as well, so
+  that a command moves into another program unchanged. A procedure call means copy in, run the body, copy out
+  (Ch.12), with no `return` statement or early exit (by absence, parts read).
+- For a loop whose natural test falls mid-body, the technique the oracle maps to it (I; the steps S, Ch.15 §15.1,
+  strategy 15.1.4; §15.2): form the guard by negating what, with the
   invariant, gives the result; keep an element access behind the index test with conditional-and; add guarded
   commands until the invariant with all guards false gives the result. Linear search in Ch.16 §16.2 and §16.4, and,
-  where x may be missing, in Ch.11 (exercise 9) and Ch.12. Reading up to a stop value was not found in the parts read.
-- Costs (S): the flag is named as the conventional way to avoid an exit but its cost is not weighed; an extra
+  where the value may be missing, in Ch.11 (exercise 9) and Ch.12. Reading up to a stop value was not found in the parts read.
+- Costs (S): the flag is named as the conventional way to avoid an exit but its cost is not weighed (by absence, parts read); an extra
   variable needs a reason (Ch.16 §16.3, principle 16.3.2); many weakly guarded commands make correctness easier
   (Ch.16 §16.4, principle 16.4.6). That starting the loop with part of an iteration fails on empty input is the
   oracle's inference from warnings in Ch.15 §15.1 and Ch.16 §16.3.
@@ -398,11 +413,15 @@ with a topic of its own. The conversion garbles symbols (inequality, negation ba
   middle, the "n and a half" loop, a name he credits to Dijkstra. He finds the usual work-arounds unsatisfactory.
 - What he endorses (S, part 1): Zahn's event construct, in a looping and a non-looping form, where each named event
   leaves the construct and a tail clause gives the code for each event; Landin's restricted jump as Clint and Hoare
-  recast it, which means the same; and Dahl's loop, which puts its `while` test between two halves of the body, the
+  recast it, which he judges equal in meaning though he prefers Zahn's layout for reading; and Dahl's loop, which puts its `while` test between two halves of the body, the
   first proposal he credits with solving the mid-test case. He judges `exit`, `break` and `leave` statements nearly
   equivalent to events but prefers events, because an event names the state reached rather than the next action. He
   cites Kosaraju: exits express every program without jumps or extra work only if one exit may cross any number of
   levels. The language he would design has Dahl's loop, Zahn's construct, a `for` loop and `if ... fi`.
+- Several exits (S, part 1, from the 2026-11-29 gate's reading of the paper, which the oracle's answer had not
+  drawn out): he argues for several named events leaving one construct, preferring a form with two events to one
+  with a single event because each event carries its own assertion, and he judges a direct jump best for an error
+  exit across several levels.
 - Proof rules (S, part 1, simple iterations; part 2, the axioms of jumps). For Dahl's loop, a Hoare-style rule: if P
   before the first half yields Q, and Q with C before the second half yields P again, then P before the loop yields Q
   with C false at its end. C is the condition for staying, which Knuth writes as the negation of his exit test; P is
@@ -419,14 +438,16 @@ with a topic of its own. The conversion garbles symbols (inequality, negation ba
   several levels is best a direct jump (part 1, error exits); a procedure ending in a call may jump to the callee
   (part 2, recursion removal).
 - What removing exits costs (S, part 1, part 2): merging two tests with a short-circuit `and` repeats a comparison,
-  reads and runs slightly worse, and fails once a statement sits between the tests; a flag tested in an inner loop
-  spreads the special case through the routine; copying shared code makes upkeep harder. Böhm and Jacopini's
-  construction removes every jump but keeps no structure; some programs provably need extra computation without
-  jumps. In the other direction, removing a flag by repeating code saved over a quarter of quicksort's partition time.
+  reads and runs slightly worse, and fails once a statement sits between the tests; in tree search he does not want a flag
+  tested in the inner loop; in the text scanner a flag spreads the special case through the routine, and copying the
+  shared code makes upkeep harder. A trivial scheme that emulates the flowchart removes every jump but keeps no
+  structure, whereas Jacopini's construction keeps much of a well-behaved flowchart's structure; some programs
+  provably need extra computation without jumps. In the other direction, removing a flag by repeating code saved over
+  a quarter of the whole sort's running time in quicksort.
 - Examples (S, described in the oracle's words): table lookup with insertion, open-addressing hashing, a character
   scanner, tree search with insertion, table overflow, read-then-process and convergence loops, binary search,
   traversal with a stack, quicksort partitioning.
-- Empirical evidence (S): anecdotes and timings only, no controlled study (managers' reports relayed by Dijkstra, a
+- Empirical evidence (S): anecdotes and timings only; no controlled study (by absence, whole paper read) (managers' reports relayed by Dijkstra, a
   group of PL/I programmers whose favoured flag solution had a bug, profiles of where run time goes).
 
 ### Soloway, Bonar and Ehrlich, _Cognitive Strategies and Looping Constructs: An Empirical Study_ (1983)
@@ -476,11 +497,12 @@ function's postcondition with `result` replaced by the returned value.
    and B hold no exit, with invariant P and variant t at the loop head as now. The obligations: `P ∧ C ⇒ 0 ≤ t`;
    `P ∧ C ∧ t = t₀ ⇒ wp(A, D(G) cand ((G ⇒ wp(X, Rx)) ∧ (¬G ⇒ wp(B, P ∧ t < t₀))))`; and `P ∧ ¬C ⇒ R`, where
    `Rx` is R after a `break` and `Rr[result := e]` after a `return`. The invariant is needed only at the head, not at
-   the exit, as in Dafny, SPARK, ACSL and JML. With C true this is Knuth's rule for Dahl's loop (P at the head, the
-   midpoint assertion `wp(A, …)`), and with C true, X empty and a `break`, Morgan's loop with an exit (Ch.13 §13.4);
-   neither covers the `return` (Claude's inference from both answers). With A empty the exit folds into the guard, `while (C ∧ ¬G)`, which the subset already takes.
+   the exit, as in Dafny, SPARK, ACSL and JML. Claude's inference from the Knuth and Morgan answers: with C true this
+   is Knuth's partial-correctness rule for Dahl's loop with a variant and the definedness term added (P at the head;
+   his midpoint assertion is the postcondition handed to `wp(A, …)`), and with C true, X empty and a `break`, it is
+   Morgan's loop with an exit (Ch.13 §13.4); neither covers the `return`. With A empty the exit folds into the guard, `while (C ∧ ¬G)`, which the subset already takes.
 3. **Any exits.** Several exits per loop, nested inside `if`s, or labelled across loops: one postcondition per exit
-   target, as Knuth reports for Hoare's label assertions, as Huisman and Jacobs give one judgement per outcome, and as
+   target, as Knuth reports for Hoare's label assertions and argues for with several named events per construct, as Huisman and Jacobs give one judgement per outcome, and as
    ACSL and JML state with a clause per exit. Morgan gives an equality for one exit only (by absence, the parts
    read); Ex.13.3 treats a two-exit loop as an obvious rewriting of a recursion block.
 
@@ -491,5 +513,7 @@ search does; no function of the ten needs form 3.
 What the sources weigh, by Claude's reading of the answers above: Soloway and Roberts report better results for
 students with one mid-body exit and, for search, with a `return` inside the loop; Knuth wants the mid-test loop and
 gives its rule; Morgan gives one exit a meaning; Gries answers the standard case with guarded commands and grants no
-exit; EWD215 gives a test that the oracle reads as closer to accepting a fixed-landing exit than refusing it, without
-a verdict. No source argues for several exits or for labelled exits, and none takes up a guard `return` as such.
+exit (by absence, the parts read); EWD215 gives a test that the oracle reads as closer to accepting a fixed-landing
+exit than refusing it, without a verdict. Knuth alone argues for several exits from one construct (named events, each
+with its own assertion) and for a direct jump out of several levels on an error; the empirical sources test one exit
+only. No source takes up a guard `return` as such.
