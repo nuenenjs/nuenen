@@ -258,7 +258,10 @@ runs must not fall below.
 - A good test drives a package through its public entry point and asserts what a user observes: results per
   obligation, counterexamples, refusals and their positions, premises, the manifest and exit codes. It never asserts
   the SMT text, an internal data structure or the order of internal calls.
-- The seams are the two the first slice already uses, and no others. Lars, 2026-11-30: "1-2: OK".
+- The seams are the two the first slice already uses (Lars, 2026-11-30: "1-2: OK"), plus a third for `contracts`:
+  its public calls at run time. A failing `forall` or `exists`, and the array guard given a Proxy, a fake typed array,
+  a resizable or a growable buffer, each throw their error when the function runs. Lars, 2026-11-30, approving
+  Claude's recommendation of this seam over reaching the checks only through seam 1's fixtures: "1: OK".
   1. **`npx nuenen check` on a source file**, with the result read per obligation. Fixtures, each in both array forms:
      - ticket 18's linear search for the first occurrence, proved, with every index-in-range obligation proved;
      - the same search with the guard `i <= BigInt(a.length)`, refuted with the empty array as counterexample and the
@@ -323,14 +326,12 @@ runs must not fall below.
   form the docs show first.
 - Ticket 35's text says step 5 adds `BigInt64Array`; ticket 38 changed the read-only annotation to
   `ReadonlyBigInt64Array` after it. Its fixtures follow ticket 38.
-- Not covered by any ticket, raised for Lars (Claude's inference, not measured): a `BigInt64Array` over a fixed-length
-  `SharedArrayBuffer` passes both guard checks, yet another thread could change it during the call, which would break
-  the premise that nothing changes the array.
-- The two seams do not reach `contracts`' run-time evaluation of `forall` and `exists`, nor the run-time behaviour of
-  the boundary check on a Proxy or a fake typed array. Ticket 18 measured the guard's behaviour; seam 2 carries that
-  measurement over by accepting only the measured form (Claude's reading). `notation`'s array reads reach seam 1 only
-  where a fixture is checked against a program written with the tag, as the step 4 spec notes for `notation`. This
-  spec adds no third seam.
+- A `BigInt64Array` over a fixed-length `SharedArrayBuffer` passes both guard checks, yet another thread could change
+  it during the call, which would break the premise that nothing changes the array (Claude's inference, not
+  measured). Lars, 2026-11-30, on opening a ticket for it: "2: OK". It is ticket 42, "Shared memory under a read-only
+  array", and this step is not built before it resolves.
+- `notation`'s array reads reach seam 1 only where a fixture is checked against a program written with the tag, and
+  `notation`'s own seam (the step 4 spec) covers the tag.
 - Risks carried from the design spec: the lowering is unverified and grows with every construct; element assignment
   and its solver cost are not measured from TypeScript source; `bigint` costs 6.7 to 20 times `number` on two of three
   measured algorithms. Ticket 18 measured that per call with the guard neither array form wins everywhere: the typed
