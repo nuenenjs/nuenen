@@ -59,6 +59,7 @@ each absence holds for the parts each oracle read):
    functions, and have ticket 36's run count the admitted and the refused forms apart, so the ruling can be reopened
    on its numbers. (b) Wait for the counts. Recommendation: (a); the counts say how often code meets a refusal, not
    whether a rule is sound, and ticket 35 already measures the verifier's case.
+   - Ruling: (a). Lars, 2026-11-29: "T41R1: OK".
 2. **A `return` outside loops in the verifier.** (a) Keep refusing it; ports stay. (b) Admit it with form 1.
    Recommendation: (b): no source argues against it; Roberts's `return` rule, stated generally, reaches it; Huisman
    and Jacobs give a `return` without a value a rule; the prior art admits it (Why3 by an exception), and Lars: "When
