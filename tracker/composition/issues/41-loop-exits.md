@@ -21,26 +21,63 @@ correction here names the body claim it retires. Both directions are listed unde
    inside a loop, with one `return` at the end as an opt-in rule (the structure-lint spec); the verifier refuses every
    `return` before the end, inside an `if` too (the composition spec).
 
+4. Each form has a rule in this repository's notation that needs no source's wording (The forms and their rules): a
+   `return` outside loops takes a second postcondition; one exit from a loop adds one exit pass to the invariant
+   rule, with the invariant needed only at the head; any number of exits needs one postcondition per exit target.
+5. The array form does not bear on the decision: no option changes for `BigInt64Array` or `bigint[]` (Claude's
+   inference, stated in What is known).
+
 ### What the decision turns on
 
-Gap: the sources' positions, from the oracle round. The contrast the ticket expects is between a rule the
-calculus already has (fold the exit into the guard, as Gries and Morgan do per ticket 36) and a proof rule for an
-abrupt exit (Huisman and Jacobs, by the curator's reading of the abstract), weighed against what Roberts and
-Soloway report about programmers.
+The store's sources split on loop exits, and none speaks to a guard `return`:
+
+| Form                      | For it                                                                                          | Against it                      | Reaches in ticket 35   |
+| ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------- |
+| 1. `return` outside loops | Huisman and Jacobs give `return` a rule; every tool surveyed admits it                          | no source argues against it     | R1 lifted from 8 of 10 |
+| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (one exit's meaning) | Gries (§15.2, grants no exit)   | rows 17 and 19         |
+| 3. any exits              | Huisman and Jacobs, Knuth's label assertions, ACSL and JML                                      | no source argues for it as such | nothing more           |
 
 ### What each source gives
 
-Gap: one row per entry after the oracle round, with its gate.
+| Source                                                | Position                                                                                                                     | Gate      |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Roberts (1995)                                        | teach one mid-body `break` and a `return` where the result is known, even in a loop; student evidence, no proof rule; stated | pending   |
+| Soloway, Bonar and Ehrlich (1983)                     | one guarded mid-body exit gave more correct programs (52% against 33%); writing only, no proof, no `return`; stated          | pending   |
+| Knuth (1974)                                          | wants the mid-test loop (Dahl's) and Zahn's events; gives Dahl's loop a rule; early `return` not discussed; stated           | pending   |
+| Huisman and Jacobs (2000)                             | rules for `return` and for a loop left by `break`, one judgement per outcome; no wp form; stated                             | pending   |
+| Morgan (1994)                                         | one exit defined by an equality with a recursion block (Ch.13 §13.4); no stance; no early `return`; stated                   | pending   |
+| Gries (1981)                                          | answers the standard case with guarded commands, grants no exit, gives no rule (§15.2); stated, parts read                   | pending   |
+| EWD215 (1968)                                         | silent on both; gives a test the oracle reads as closer to accepting a fixed-landing exit (inference)                        | pending   |
+| Prior art: Dafny, Why3, SPARK, ACSL, JML, LemmaScript | all admit both constructs; none needs the invariant at an exit                                                               | not gated |
 
 ### What only Lars can decide
 
-Gap: the rows follow the oracle round. Expected, by Claude's reading of the question: whether each restriction stays,
-and if one is relaxed, in what form; and whether to rule before the lint run's counts exist, since ticket 36 chose
-the code bases but the run waits for the lint package.
+1. **Rule now, or wait for the lint run's counts.** The ticket asks for a ruling with the counts in hand; ticket 36
+   chose the code bases, but the run waits for the lint package. (a) Rule now on the sources and ticket 35's
+   functions, and have ticket 36's run count the admitted and the refused forms apart, so the ruling can be reopened
+   on its numbers. (b) Wait for the counts. Recommendation: (a); the counts say how often code meets a refusal, not
+   whether a rule is sound, and ticket 35 already measures the verifier's case.
+2. **A `return` outside loops in the verifier.** (a) Keep refusing it; ports stay. (b) Admit it with form 1.
+   Recommendation: (b): no source argues against it, one gives it a rule, the prior art all admits it (Lars: "When
+   the oracle doesn't hold an opinion, consider prior art as inspiration"), and it lifts R1 from eight of ticket 35's
+   ten.
+3. **An exit from a loop in the verifier.** (a) Keep refusing it. (b) One exit per loop, form 2, as `break` or
+   `return`. (c) Any exits, form 3. Recommendation: (b): it is the one form the empirical sources test and Knuth and
+   Morgan give a rule or a meaning; it departs from Gries, which the lint's documentation already reports
+   (ticket 36). (c) goes past every source's argument.
+4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
+   keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
+   the lint never flags a program the verifier proves; (a) if row 3 is (a).
+
+Round table: rows 1, 2 and 3 have no open prerequisite (round 1); row 4 hangs on row 3 (round 2).
 
 ### What belongs to other tickets
 
-Gap: to fill after the round.
+- `continue` and labels stay banned; nothing here reopens [ticket 12, "The structured-programming lint
+  subset"](12-the-structured-programming-lint-subset.md).
+- The lint run itself and its counts: [ticket 36, "Real code bases for the lint run"](36-real-code-bases-for-the-lint-run.md).
+- Ticket 35's baseline moves if row 2 or row 3 relaxes a refusal: [ticket 35, "Real-world programs for the
+  verifier"](35-real-world-programs-for-the-verifier.md).
 
 ## Errata
 
@@ -143,6 +180,25 @@ in a rule this ticket depends on, the curator proofreads the passage (Lars, 2026
 symbols where they matter, the curator should proofread them"). Lars delivered the three PDFs a second time the same day, and
 the curator keeps each in its entry beside the conversion, so a proofread needs no further delivery
 (`references/oracle-store.md`, the 2026-11-28 record). The lint run's counts (ticket 36) are the other input.
+
+## Prior art (2026-11-29)
+
+From a researcher agent's reading of each tool's public documentation, fetched 2026-11-29, and Claude's reading of
+the local LemmaScript clone at `0716641`. Not gated: none of it is in the store. "Stated" means the documentation says
+it; the rest is marked.
+
+| Tool                             | `break`       | `continue`       | `return` in a loop | Early `return`          | What the user states for an exit                                                                                                                                             |
+| -------------------------------- | ------------- | ---------------- | ------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dafny (reference manual, latest) | yes, labelled | yes              | yes                | yes (methods)           | nothing extra; the invariant is not checked at a `break`, every path to a `return` meets the postconditions                                                                  |
+| Why3 (WhyML reference)           | yes, labelled | yes              | no `return`        | by exception (inferred) | an exceptional postcondition (`raises`)                                                                                                                                      |
+| SPARK (reference manual, 2026)   | yes (`exit`)  | not in the pages | yes                | yes                     | nothing extra; `Loop_Invariant` may sit anywhere at the top level of the loop body                                                                                           |
+| ACSL 1.24                        | yes           | yes              | yes                | yes                     | `breaks`, `continues` and `returns` clauses on a statement contract                                                                                                          |
+| JML (reference manual, 2026-04)  | yes, labelled | yes              | yes                | yes                     | `breaks`, `continues` and `returns` clauses; an exit with no clause defaults to false                                                                                        |
+| LemmaScript (`SPEC.md` §4.3)     | yes           | not read         | yes                | yes                     | Dafny backend: nothing extra; Lean backend: a `done_with` note on each loop with a `break`; an early `return` in an outer loop is lowered to a result variable and a `break` |
+
+Common finding (stated by Dafny, SPARK, ACSL and JML): none requires the loop invariant to hold at a `break` or at a
+`return` that leaves the loop. Two add a clause per exit (ACSL, JML); the others take the exit's facts from the code
+on the exit path. Every tool surveyed admits both restrictions' constructs.
 
 ## Early returns in ticket 35's functions (2026-11-29)
 
@@ -382,3 +438,38 @@ Read in full. The conversion is noisy in Tables IV and V; the oracle rebuilt the
   "correct" means the graded program does the task (I).
 - The oracle's reading (I): the evidence favours one guarded exit placed mid-body, for writing programs correctly; it
   says nothing about several exits or about leaving a function.
+
+## The forms and their rules (2026-11-29)
+
+Claude's, in this repository's notation; each rule is a formal statement, which the firewall allows (Lars,
+2026-11-21: "Formal statements: OK"). `wp` takes a second postcondition `Rr` where a statement may return: it is the
+function's postcondition with `result` replaced by the returned value.
+
+1. **A `return` outside any loop.** `wp(return e, R, Rr) = D(e) cand Rr[result := e]`; a statement with no `return`
+   in it ignores `Rr`; `wp(S; T, R, Rr) = wp(S, wp(T, R, Rr), Rr)`; each branch of an `if` takes both postconditions.
+   The body must satisfy `Pre ⇒ wp(body, false, Post)`: falling off the end of a function with a result type is
+   already a TypeScript error. Where the `if` holding the `return` is followed by statements in its block, `lower`
+   could instead move them into an `else`; both give the same precondition (Claude's inference). Precedent:
+   Huisman and Jacobs's `return` rule and its catcher at the method body (§5), read in weakest-precondition terms by
+   Claude; Dafny, SPARK, ACSL and JML admit it.
+2. **One exit from a loop.** `while (C) { A; if (G) { X; break; } B }`, or `return e` in place of `break`, where A, X
+   and B hold no exit, with invariant P and variant t at the loop head as now. The obligations: `P ∧ C ⇒ 0 ≤ t`;
+   `P ∧ C ∧ t = t₀ ⇒ wp(A, D(G) cand ((G ⇒ wp(X, Rx)) ∧ (¬G ⇒ wp(B, P ∧ t < t₀))))`; and `P ∧ ¬C ⇒ R`, where
+   `Rx` is R after a `break` and `Rr[result := e]` after a `return`. The invariant is needed only at the head, not at
+   the exit, as in Dafny, SPARK, ACSL and JML. With C true this is Knuth's rule for Dahl's loop (P at the head, the
+   midpoint assertion `wp(A, …)`) and Morgan's loop with an exit (Ch.13 §13.4) (Claude's inference from both
+   answers). With A empty the exit folds into the guard, `while (C ∧ ¬G)`, which the subset already takes.
+3. **Any exits.** Several exits per loop, nested inside `if`s, or labelled across loops: one postcondition per exit
+   target, as Knuth reports for Hoare's label assertions, as Huisman and Jacobs give one judgement per outcome, and as
+   ACSL and JML state with a clause per exit. Morgan defines only one exit by an equality and asks for a recursion
+   block for two (Ex.13.3).
+
+What each form reaches, by Claude's count from the table above: form 1 lifts R1 from the eight functions whose early
+`return`s sit outside loops, each of which keeps its other refusals; form 2 adds rows 17 and 19, whose loops return once, as Roberts's
+search does; no function of the ten needs form 3.
+
+What the sources weigh, by Claude's reading of the answers above: Soloway and Roberts report better results for
+students with one mid-body exit and, for search, with a `return` inside the loop; Knuth wants the mid-test loop and
+gives its rule; Morgan gives one exit a meaning; Gries answers the standard case with guarded commands and grants no
+exit; EWD215 gives a test that the oracle reads as closer to accepting a fixed-landing exit than refusing it, without
+a verdict. No source argues for several exits or for labelled exits, and none takes up a guard `return` as such.
