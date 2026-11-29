@@ -13,8 +13,7 @@ A JavaScript or TypeScript developer can write loops that exit from the middle, 
 through `switch` cases, test truthiness instead of booleans, and hide state between calls. Each of these makes code
 harder to reason about: what a piece of text does no longer maps plainly onto how far the computation has got. ESLint
 has some rules against these habits, scattered across ESLint core and typescript-eslint, off by default, and grounded
-in style rather than in a method. Several habits have no rule at all: a `break` out of a loop, a `return` inside a
-loop, assigning a `for` counter in its body, side effects in a guard. A developer who wants structured control in the
+in style rather than in a method. Several habits have no rule at all: several exits from one loop, assigning a `for` counter in its body, side effects in a guard. A developer who wants structured control in the
 sense Dijkstra meant has no single config that enforces it and explains each rule.
 
 ## Solution
@@ -34,11 +33,12 @@ as a slogan. The rules allow more than the verifiable subset of the first slice 
    in my config.
 3. As a TypeScript developer, I want labels banned, so that no statement jumps to another.
 4. As a TypeScript developer, I want `continue` banned, so that every iteration runs the whole body.
-5. As a TypeScript developer, I want a `break` out of a loop banned, while `break` still ends a `switch` case, so that
-   a loop exits only when its guard is false.
-6. As a TypeScript developer, I want the message for a loop `break` to tell me to fold the exit condition into the
-   loop's guard, so that I know the fix.
-7. As a TypeScript developer, I want a `return` inside a loop banned, so that a loop keeps its single exit.
+5. As a TypeScript developer, I want a second exit from one loop banned, by `break` or `return`, while `break` still
+   ends a `switch` case, so that a loop has at most one exit besides its guard.
+6. As a TypeScript developer, I want the message for a second loop exit to tell me to fold the exit condition into
+   the loop's guard, so that I know the fix.
+7. As a TypeScript developer, I want one `break` or `return` per loop allowed, so that the lint never reports a loop
+   the verifier proves (Lars, 2026-11-29, ticket 41, "Loop exits": "T41R4: OK").
 8. As a TypeScript developer, I want guard clauses at the top of a function allowed by default, so that early input
    checks stay readable.
 9. As a TypeScript developer, I want an opt-in rule for one `return` at the end, so that I can choose the stricter
@@ -85,7 +85,7 @@ as a slogan. The rules allow more than the verifiable subset of the first slice 
   `no-labels`, `no-continue`, `no-fallthrough`, `switch-exhaustiveness-check`, `strict-boolean-expressions`,
   `eqeqeq`, `no-implicit-coercion`, `no-cond-assign`, `no-sequences`, `no-var`, and a ban or `guard-for-in` for
   `for...in`. Versions are re-checked when the package is built.
-- Written by the package: no `break` out of a loop; no `return` inside a loop; one `return` at the end (opt-in); no
+- Written by the package: at most one exit (`break` or `return`) per loop; one `return` at the end (opt-in); no
   assignment to a `for` counter in its body; the rest of side-effect-free guards that upstream rules miss (`++`, `--`,
   `await` in a condition); no mutable state shared across calls, after checking which upstream rules cover part of it.
 - Rule messages and docs ground each rule in the method's reasons, as ticket 12's revision after the oracle review

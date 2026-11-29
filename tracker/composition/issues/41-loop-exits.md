@@ -1,7 +1,7 @@
 # Loop exits
 
 Type: research
-Status: claimed
+Status: resolved
 Blocked by: 36
 
 ## Decision brief
@@ -75,6 +75,7 @@ each absence holds for the parts each oracle read):
 4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
    keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
    the lint never flags a program the verifier proves; (a) if row 3 is (a).
+   - Ruling: (b). Lars, 2026-11-29: "T41R4: OK".
 
 Round table: rows 1, 2 and 3 have no open prerequisite (round 1); row 4 hangs on row 3 (round 2).
 
@@ -229,6 +230,9 @@ in a rule this ticket depends on, the curator proofreads the passage (Lars, 2026
 symbols where they matter, the curator should proofread them"). Lars delivered the three PDFs a second time the same day, and
 the curator keeps each in its entry beside the conversion, so a proofread needs no further delivery
 (`references/oracle-store.md`, the 2026-11-28 record). The lint run's counts (ticket 36) are the other input.
+
+Done on 2026-11-29: the oracle round, the curator's proofread, seven passed gates and Lars's four rulings. The answer
+is below.
 
 ## Prior art (2026-11-29)
 
@@ -554,3 +558,27 @@ manuscript as neither forbidding nor licensing either relaxation. Knuth alone ar
 with its own assertion) and for a direct jump out of several levels on an error; none of the student evidence,
 Soloway's test and the studies Roberts reports, concerns several exits from one loop. Only Roberts's general `return` rule reaches a guard
 `return`; no source names one.
+
+## Answer
+
+Decided by Lars row by row on 2026-11-29 ("T41R1: OK" to "T41R4: OK"):
+
+- The ruling is made now, on the sources and ticket 35's functions. Ticket 36's lint run counts the admitted and the
+  refused exits apart, so the ruling can be reopened on its numbers.
+- The verifier admits a `return` outside loops, with form 1: `wp` takes a second postcondition for the return, and
+  the body must establish the function's postcondition on every path. `lower` can check the rule against the
+  equivalent body that moves the statements after each guard into an `else` branch.
+- The verifier admits one exit per loop, as `break` or `return`, with form 2: the invariant is needed at the loop head
+  only, the exit path establishes the loop's postcondition after a `break` and the function's after a `return`, and
+  the variant falls on the path that goes round. A second exit from one loop, a labelled `break` and `continue` stay
+  refused.
+- The lint follows the verifier: one exit per loop is allowed, and a second exit from the same loop is reported with
+  the message that folds the exit into the loop's guard. Guard clauses stay allowed and one `return` at the end stays
+  opt-in.
+
+Grounds: no store source argues against either form; Roberts states his `return` rule generally and argues for one
+mid-body exit on reported student evidence; Soloway, Bonar and Ehrlich measured more correct programs with one guarded
+exit; Knuth gives the mid-test loop a rule; Morgan gives the `break` case a meaning; Huisman and Jacobs give a
+`return` without a value a rule. The verifier departs from Gries, who grants no exit, and the lint's docs say so. The
+forms' rules are this repository's own (above), not a source's. Form 3, several exits per loop, is not taken: only
+Knuth argues for it and none of ticket 35's functions needs it. The step that admits each form is the roadmap's to set.
