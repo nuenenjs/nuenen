@@ -75,6 +75,10 @@ A result on source reads "proved, of the lowered model" and adds:
    bundler and the engine are trusted.
 6. For a function over arrays, the three array premises of ticket 18, "Arrays in the calculus and the verifiable
    subset".
+7. For a function with calls, each callee meets its contract. The premise lists each callee by module and name with
+   its standing: verified, or not verified with the reason (an obligation refuted, unknown or refused; checked only,
+   outside the subset; no manifest; a stale manifest). Ticket 30, "Calls across modules and the callee's standing", confirmed by Lars on
+   2026-11-23: "1-5: OK".
 
 The interrogation of 2026-11-23 measured the evidence for premise 4 and the boundary check. Its report and probes
 are in `.scratch/interrogate/verification-reach/` (git-ignored): `REPORT.md`, `adversary-3/f5-guard-boundary.mts` and
@@ -158,6 +162,12 @@ Reads TypeScript and turns it into program values, and later prints program valu
   value, its specification, and a map from the value to source positions. For code outside the subset, it returns
   refusals that name the node and the reason. The module tree carries the type annotations and the import
   declarations that `lower` checks.
+- From the step that admits calls (ticket 30, "Calls across modules and the callee's standing"): a contract reader takes a module tree and a
+  function node and returns the exported function's contract, its `requires` and `ensures` calls and its boundary
+  check. `lower` takes the contracts of the imported callees as an argument, so `lang-typescript` and `check` still
+  read no files. A callee's contract may name only its parameters and its result, and its predicates must lower;
+  otherwise the call is refused. The caller proves the precondition with the arguments substituted and assumes the
+  postcondition for a fresh result name.
 - Today the parser is typescript-estree, which runs on the installed TypeScript 6. The TypeScript 7.1 API becomes an
   adapter when it leaves beta. Measured in the spike of ticket 16, "How far proof reaches ordinary TypeScript": the 7.1 beta API
   returned a walkable tree of 42 nodes from Node.js 26. Running the parser and `lower` in a browser is not measured.
@@ -221,6 +231,14 @@ package installs one command, `nuenen`, and the check is its `check` subcommand:
 - The manifest sits beside the file as `<file>.proof.json`. It records the source digest, each function's
   obligations and results, the premises, and the package versions. A manifest whose digest no longer matches makes
   the command fail and report the stale functions.
+- From the step that admits calls (ticket 30, "Calls across modules and the callee's standing"): the command resolves each named import of a
+  call with TypeScript's module resolution and the project's tsconfig, and reads the callee's contract from its file.
+  A bare package import, an import that resolves to a `.d.ts`, a default or namespace import, and a cycle are refused
+  with their reasons. Each function's manifest records its callees once each: the callee's relative module path,
+  exported name, contract digest and standing. The caller's manifest is stale when its own source digest or a callee's
+  contract digest changes. A function is verified when every obligation is proved and every callee is verified in a
+  fresh manifest; a missing or stale callee manifest makes the caller not verified without failing the command, while
+  a stale manifest of a file in the command's input still fails it.
 - QuickJS in Wasm is the optional sandbox for running a module whose code is not trusted, during replay (tickets
   ticket 04, "Runtime AI and execution platforms" and ticket 10, "Compile time and run time").
 
