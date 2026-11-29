@@ -7,13 +7,7 @@
     "eslintConfig": [
       "{workspaceRoot}/eslint.config.ts",
       {
-        "externalDependencies": [
-          "eslint",
-          "typescript-eslint",
-          "typescript",
-          "@typescript/native",
-          "jiti"
-        ]
+        "externalDependencies": ["eslint", "typescript-eslint", "typescript", "@typescript/native", "jiti"]
       }
     ]
   },
@@ -28,11 +22,7 @@
       "inputs": [
         "default",
         {
-          "externalDependencies": [
-            "@typescript/native",
-            "typescript",
-            "@types/node"
-          ]
+          "externalDependencies": ["@typescript/native", "typescript", "@types/node"]
         }
       ],
       "outputs": []
