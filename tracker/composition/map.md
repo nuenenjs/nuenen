@@ -250,6 +250,10 @@ Opened on 2026-11-28 from ticket 36 (Lars: "T36R5: OK"):
 
 - Ticket 41, [Loop exits](issues/41-loop-exits.md).
 
+Opened on 2026-11-30 from the step 5 spec (Lars: "2: OK"):
+
+- Ticket 42, [Shared memory under a read-only array](issues/42-shared-memory-under-a-read-only-array.md).
+
 ## Out of scope
 
 - Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
