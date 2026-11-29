@@ -291,7 +291,7 @@ same program values with holes that carry values, never text.
 - A good test drives a package through its public entry point and asserts what a user observes: per-obligation
   results, refusals with positions and reasons, premises, callee standings, manifest contents and exit codes. It never
   asserts an internal data structure, a private function or the order of internal calls.
-- The seams are the two the first slice already uses, and no others (Lars, 2026-11-30: "1-2: OK"):
+- The seams are the two the first slice already uses (Lars, 2026-11-30: "1-2: OK"), plus `notation`'s own, below:
   1. **`npx nuenen check` on a source file**, with the result read per obligation. Acceptance fixtures here:
      - division: a function proved with `/` and `%` under a sign precondition, and the same function without its
        divisor precondition refuted at a zero divisor;
@@ -317,9 +317,10 @@ same program values with holes that carry values, never text.
   acceptance function.
 - The agreement test of `testing` runs the real function and the interpreter on the lowered value for each new form,
   as for the first slice's forms; it is driven through seam 1's fixtures.
-- `notation` has no source-file or acceptance-function entry of its own, so neither seam reaches its parser, its hole
-  checks or its parse cache directly. Its behaviour reaches seam 1 only where a fixture's function is checked against
-  a program written with the tag. This gap is raised in Further Notes for Lars; this spec adds no third seam.
+- `notation` is tested through a third seam, its own public behaviour: the `gcl` tag returns a program value, or
+  throws a parse error that names its position. Its parser, hole checks and parse cache are reached only through the
+  tag. Lars, 2026-11-30, approving Claude's recommendation of this seam over testing the tag through the other two:
+  "1: OK".
 - Every package tests with Vitest 5 in a Node.js project and a Browser Mode project on Playwright's headless Chromium;
   `cli` runs only in Node.js. StrykerJS with its Vitest runner mutation-tests each changed package once per checkpoint.
 - Prior art: ticket 31's spike of the grammar's parser, 18 of 18 tests passing on Node.js 26.13.0, which builds a plain
@@ -352,10 +353,6 @@ same program values with holes that carry values, never text.
 
 ## Further Notes
 
-- Open for Lars: the two approved seams do not reach `notation`'s parser, hole checks or parse cache. Claude's
-  recommendation: let seam 1 take fixture files whose functions are checked against `gcl` programs, and test the parse
-  errors through the `lint-calculus` rule's reports, which needs Lars's word that the rule counts as part of seam 2's
-  acceptance path or that a third seam is allowed.
 - Ticket 41 leaves the step for its two forms to the roadmap; this spec places both in step 4 (see Implementation
   Decisions). The roadmapper may move form 2.
 - Risks carried from the design spec: the lowering is unverified and grows with every construct this step adds; the
