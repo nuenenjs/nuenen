@@ -331,8 +331,8 @@ same program values with holes that carry values, never text.
 
 - Step 5: read-only arrays (`readonly bigint[]` and `ReadonlyBigInt64Array`), bounded quantifiers in code, and the
   verdict on whether the subset is useful beyond integer algorithms (ticket 18, "Arrays in the calculus and the
-  verifiable subset"; ticket 37, "Useful beyond integer algorithms"; ticket 38, "Mutable array parameters"); element
-  assignment into local arrays (ticket 32, "Element assignment").
+  verifiable subset"; ticket 37, "Useful beyond integer algorithms"; ticket 38, "Mutable array parameters").
+- After step 5's verdict, with no step yet: element assignment into local arrays (ticket 32, "Element assignment").
 - Step 6: `print` and the use of the symbol table in printed output, the LemmaScript exporter with Dafny and Lean
   beside it (ticket 33, "The LemmaScript exporter and a second prover"), and direct recursion with a `variant` among the
   opening contract calls (ticket 19, "Recursion and unbounded choice"; ticket 34, "The recursion rule's unsourced
