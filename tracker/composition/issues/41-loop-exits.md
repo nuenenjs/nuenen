@@ -29,27 +29,28 @@ correction here names the body claim it retires. Both directions are listed unde
 
 ### What the decision turns on
 
-The store's sources split on loop exits, and none speaks to a guard `return` (Claude's tally of the body's blocks;
+The store's sources split on loop exits; only Roberts's general `return` rule reaches a guard `return`, and none
+names one (Claude's tally of the body's blocks;
 each absence holds for the parts each oracle read):
 
-| Form                      | For it                                                                                                                                                       | Against it                               | Reaches in ticket 35   |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------------------- |
-| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it                                 | no source argues against it              | R1 lifted from 8 of 10 |
-| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)                                           | Gries (§15.2, grants no exit)            | rows 17 and 19         |
-| 3. any exits              | Knuth (several named events per construct; jumps across levels for errors), Hoare's label assertions as Knuth reports them, Huisman and Jacobs, ACSL and JML | the empirical sources test one exit only | nothing more           |
+| Form                      | For it                                                                                                                                                       | Against it                                                                                                               | Reaches in ticket 35   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it                                 | no source argues against it                                                                                              | R1 lifted from 8 of 10 |
+| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)                                           | Gries (§15.2, grants no exit)                                                                                            | rows 17 and 19         |
+| 3. any exits              | Knuth (several named events per construct; jumps across levels for errors), Hoare's label assertions as Knuth reports them, Huisman and Jacobs, ACSL and JML | the student evidence (Soloway's test, the studies Roberts reports) bears on one exit only (by absence, both papers read) | nothing more           |
 
 ### What each source gives
 
-| Source                                                | Position                                                                                                                                                                                                                                                  | Gate      |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Roberts (1995)                                        | teach one mid-body `break` and a `return` where the result is known, even in a loop, on student evidence (stated, §3, §4); no proof rule (by absence, whole paper read)                                                                                   | pending   |
-| Soloway, Bonar and Ehrlich (1983)                     | one guarded mid-body exit gave more correct programs, 52% against 33% overall (stated, §5); writing only (stated, §6); no proof and no `return` (by absence, whole paper read)                                                                            | pending   |
-| Knuth (1974)                                          | wants the mid-test loop (Dahl's) and Zahn's events, and gives Dahl's loop a rule (stated, part 1); argues for several named events per construct (stated, part 1); early `return` not discussed as such (by absence, whole paper read)                    | pending   |
-| Huisman and Jacobs (2000)                             | rules for a `return` without a value and for a loop left by `break`, one judgement per outcome; full loop rules for `break` only (stated, §5, §6); no wp form and no rule for a value `return` or a `return` out of a loop (by absence, whole paper read) | pending   |
-| Morgan (1994)                                         | one exit defined by an equality with a recursion block (stated, Ch.13 §13.4); no stance and no early `return` (by absence, the parts read: Ch.13, Ch.23 and the index)                                                                                    | pending   |
-| Gries (1981)                                          | answers the standard case with guarded commands (stated, §15.2); grants no exit and gives no rule (by absence, the parts read)                                                                                                                            | pending   |
-| EWD215 (1968)                                         | silent on both (by absence, read in full); gives a test the oracle reads as closer to accepting a fixed-landing exit (the oracle's inference)                                                                                                             | pending   |
-| Prior art: Dafny, Why3, SPARK, ACSL, JML, LemmaScript | all admit a loop `break`, and all but Why3 a `return` (Why3 by an exception, inferred); none of Dafny, SPARK, ACSL and JML needs the invariant at an exit (stated)                                                                                        | not gated |
+| Source                                                | Position                                                                                                                                                                                                                                                               | Gate      |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Roberts (1995)                                        | teach a mid-body `break` and a `return` wherever the result becomes known, search in a loop being the model case, on reported student evidence (stated, §3, §4); one exit per loop is the oracle's reading; no proof rule (by absence, whole paper read)               | pending   |
+| Soloway, Bonar and Ehrlich (1983)                     | one guarded mid-body exit gave more correct programs, 52% against 33% overall, p < 0.001, not significant for first-course students (stated, §5); one small program, students only, writing only (stated, §6); no proof and no `return` (by absence, whole paper read) | pending   |
+| Knuth (1974)                                          | wants the mid-test loop (Dahl's) and Zahn's events, and gives Dahl's loop a rule (stated, part 1); argues for several named events per construct (stated, part 1); early `return` not discussed as such (by absence, whole paper read)                                 | pending   |
+| Huisman and Jacobs (2000)                             | rules for a `return` without a value and for a loop left by `break`, one judgement per outcome; full loop rules for `break` only (stated, §5, §6); no wp form and no rule for a value `return` or a `return` out of a loop (by absence, whole paper read)              | pending   |
+| Morgan (1994)                                         | one exit defined by an equality with a recursion block (stated, Ch.13 §13.4); no stance and no early `return` (by absence, the parts read: Ch.13, Ch.23 and the index)                                                                                                 | pending   |
+| Gries (1981)                                          | answers the standard case with guarded commands (stated, §15.2); grants no exit and gives no rule (by absence, the parts read)                                                                                                                                         | pending   |
+| EWD215 (1968)                                         | silent on both (by absence, read in full); gives a test the oracle reads as closer to accepting a fixed-landing exit (the oracle's inference)                                                                                                                          | pending   |
+| Prior art: Dafny, Why3, SPARK, ACSL, JML, LemmaScript | all admit a loop `break`, and all but Why3 a `return` (Why3 by an exception, inferred); none of Dafny, SPARK, ACSL and JML needs the invariant at an exit (stated)                                                                                                     | not gated |
 
 ### What only Lars can decide
 
@@ -59,14 +60,14 @@ each absence holds for the parts each oracle read):
    on its numbers. (b) Wait for the counts. Recommendation: (a); the counts say how often code meets a refusal, not
    whether a rule is sound, and ticket 35 already measures the verifier's case.
 2. **A `return` outside loops in the verifier.** (a) Keep refusing it; ports stay. (b) Admit it with form 1.
-   Recommendation: (b): no source argues against it, one gives a `return` without a value a rule, the prior art
-   admits it (Why3 by an exception) (Lars: "When
-   the oracle doesn't hold an opinion, consider prior art as inspiration"), and it lifts R1 from eight of ticket 35's
+   Recommendation: (b): no source argues against it; Roberts's `return` rule, stated generally, reaches it; Huisman
+   and Jacobs give a `return` without a value a rule; the prior art admits it (Why3 by an exception), and Lars: "When
+   the oracle doesn't hold an opinion, consider prior art as inspiration"; and it lifts R1 from eight of ticket 35's
    ten.
 3. **An exit from a loop in the verifier.** (a) Keep refusing it. (b) One exit per loop, form 2, as `break` or
-   `return`. (c) Any exits, form 3. Recommendation: (b): it is the one form the empirical sources test, Knuth gives its
-   mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
-   (ticket 36). (c) has Knuth's case for several named events, but no empirical source tests it and ticket 35's
+   `return`. (c) Any exits, form 3. Recommendation: (b): it is the one form the student evidence bears on (Soloway's
+   test, the studies Roberts reports), Knuth gives its mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
+   (ticket 36). (c) has Knuth's case for several named events, but no student evidence bears on it and ticket 35's
    functions do not need it.
 4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
    keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
@@ -115,6 +116,16 @@ Round table: rows 1, 2 and 3 have no open prerequisite (round 1); row 4 hangs on
   time; the flag point is two points from two examples; Landin's jump is judged equal, not endorsed; form 2's match
   with Knuth adds a variant and is marked as Claude's; two absences now say what was read. Repaired in the body and
   the brief.
+- 2026-11-29, gate (Roberts): his `return` rule is stated generally, with search in a loop as the model case only, so
+  "none speaks to a guard `return`" and the oracle's guard-clause reading were too narrow; he reports evidence rather
+  than testing, so "the empirical sources test one exit only" became "the student evidence bears on one exit only";
+  "one" in the source row is the oracle's reading; rows 17 and 19 as his search case is Claude's reading; the limits'
+  locators and the absence of abuse at Stanford; the sufficiency point is about language design. Repaired in the
+  body, both brief tables and rows 2 and 3.
+- 2026-11-29, gate (Soloway, Bonar and Ehrlich): half the second-course group drew a flowchart; the suited-strategy
+  result is limited to the cells Table V supports; "in Pascal" for the common bug is the oracle's reading; the
+  first-course result's reason is the paper's; three reported points are no longer filed as stated limits; the
+  source row carries the study's limits. Repaired in the body and the brief.
 
 ## Question
 
@@ -246,7 +257,8 @@ each at the version ticket 35 names (unpkg, fetched 2026-11-29) [measured, by re
 | 20  | `sqrt` (`bigint-isqrt`) | two guards, before the `do ... while`                                   |
 
 Eight of the ten return early only outside any loop, as guards or at the end of a branch; two (rows 17 and 19, both
-JavaScript and port-only for other reasons) return from inside a loop, which is Roberts's search case. None of the
+JavaScript and port-only for other reasons) return from inside a loop, which Claude reads as Roberts's search case (`checksort` returns on a
+failed test rather than a found element, so the match is looser there). None of the
 ten has a loop `break` [measured, by reading]; the other ten were not reread for this.
 
 ## Oracle round (2026-11-29)
@@ -263,9 +275,12 @@ Read in full, references included; the conversion has minor letter-spacing noise
   Dijkstra, in the general form he credits to Knuth, §3), and a `return` placed where the function's result becomes
   known, even inside a loop, with sequential search as the model case (§4).
 - Not argued for (S, by absence, whole paper read): `goto`, `continue`, labelled or multi-level exits, several exits
-  from one loop. The oracle's reading (I): his case covers one mid-body exit, and a `return` from inside a loop that
-  delivers the result; an early `return` for other reasons, such as a guard clause, is not taken up.
-- Evidence (S, §3, §4). The Soloway study, cited without figures; he found no study with objective evidence against
+  from one loop. The oracle's reading (I): his case covers one mid-body exit. His `return` rule is stated generally,
+  a `return` wherever in a function the result becomes known, with search in a loop as the model case only (from the
+  2026-11-29 gate's reading of §4); a guard that returns a result already settled falls under it (the gate's reading),
+  though the paper names no guard clause as such.
+- Evidence (S, §3, §4). He runs no test of his own; he reports others' studies, a textbook survey and classroom
+  observation. The Soloway study, cited without figures; he found no study with objective evidence against
   loop exits. Five best-selling Pascal textbooks all read once before the loop and again at the end of the body, and
   four of them first show the read-then-process version. Over three years and more than 2,500 first-course students
   at Stanford, the teaching assistants reported no overuse of `break`. Shapiro (1980) on sequential search: every
@@ -277,9 +292,10 @@ Read in full, references included; the conversion has minor letter-spacing noise
   index past the array where `and` evaluates both operands, and testing the element after the loop fails on an empty
   list; he grants the texts' versions are defensible under their stated assumptions.
 - Proof (S, by absence, whole paper read): no proof rule, invariant or correctness argument for exits; §2 grants the
-  basic structures suffice in theory and argues that sufficiency is not the test for what to teach.
-- Setting and limits (S, §1, §5): introductory courses and Stanford's move from Pascal to C; Modula-2, Ada and C all
-  offer a loop exit and a `return`; intuitiveness may be individual bias, and students could abuse exits.
+  basic structures suffice in theory and argues that sufficiency alone is not the main yardstick for a language's control structures.
+- Setting and limits (S, §1, §3, §5): introductory courses and Stanford's move from Pascal to C; Modula-2, Ada and C
+  all offer a loop exit and a `return` (§1, §5); intuitiveness may be individual bias, and students could abuse exits,
+  which he reports did not happen at Stanford (§3).
 
 ### Gries, _The Science of Programming_ (1981)
 
@@ -456,21 +472,26 @@ Read in full. The conversion is noisy in Tables IV and V; the oracle rebuilt the
 
 - Design (S, §2, §4). Students wrote one program, reading integers up to a stop value and averaging those before it,
   either in Pascal or in a Pascal whose three loops are replaced by one loop with a guarded exit that may stand
-  anywhere in the body. Each first wrote a plan in no programming language. Three groups: first-course, second-course
+  anywhere in the body. Before the program, each wrote a plan in no programming language, except half the second-course
+  group, who drew a flowchart; the results pool the two halves. Three groups: first-course, second-course
   and upper-year students. The paper names two orders: read a value then process it on the same pass, or read one
   value before the loop and process then read on each pass, the order Pascal's `while` pushes towards.
 - Results (S, §5). Most plans (80%) and most programs (73%) used read-then-process. Pascal users switched strategy
   between plan and program more often than users of the exit loop (23 of 73 against 12 of 85). Correct programs, exit
   loop against Pascal: 24% against 14% for the first-course group (not significant), 61% against 36% for the second
-  (p = 0.01), 96% against 69% for the upper-year group (p < 0.02), 52% against 33% overall (p < 0.001). Within each
-  language the strategy that suits it did better.
-- The common bug (S, §5): read-then-process written in Pascal, counting the stop value in the sum and the count. The
+  (p = 0.01), 96% against 69% for the upper-year group (p < 0.02), 52% against 33% overall (p < 0.001). The strategy that
+  suits the language did better for the second-course group, and in Table V significantly only for that group and
+  for upper-year Pascal users; some cells are too small to test.
+- The common bug (S, §5): read-then-process counting the stop value in the sum and the count; that it is written in
+  Pascal is the oracle's reading of Table V (I). The
   student work-arounds the paper shows (S, §2) are a Boolean flag with a nested `if`, a repeated test, and a
   `repeat` loop that subtracts the stop value afterwards; the paper treats them as extra code that makes up for the
   wrong strategy.
 - Stated limits (S, §5, §6): one small program; students, not professionals; writing only, not reading, so the claim
-  that a mid-loop exit hurts readability was not tested; the novice cells too small for significance; many plans
-  unclassifiable; minutes of exposure to the exit loop against a term of Pascal.
+  that a mid-loop exit hurts readability was not tested; the first-course result not significant, which the paper puts
+  down to the many incorrect programs. Reported but not framed as limits (S, §5): Table V's small cells; many plans
+  set aside as unclassifiable; minutes of exposure to the exit loop against a term of Pascal, which the paper cites
+  as making the result more striking.
 - Recommendations (S, §6): teach both strategies and which problems need the less natural one; designers should weigh
   the mental load of a construct. The paper reports, from other researchers' studies with professionals, no reliable
   difference in understanding, changing or debugging between loops with and without a mid-loop exit.
@@ -515,5 +536,6 @@ students with one mid-body exit and, for search, with a `return` inside the loop
 gives its rule; Morgan gives one exit a meaning; Gries answers the standard case with guarded commands and grants no
 exit (by absence, the parts read); EWD215 gives a test that the oracle reads as closer to accepting a fixed-landing
 exit than refusing it, without a verdict. Knuth alone argues for several exits from one construct (named events, each
-with its own assertion) and for a direct jump out of several levels on an error; the empirical sources test one exit
-only. No source takes up a guard `return` as such.
+with its own assertion) and for a direct jump out of several levels on an error; the student evidence, Soloway's
+test and the studies Roberts reports, bears on one exit only. Only Roberts's general `return` rule reaches a guard
+`return`; no source names one.
