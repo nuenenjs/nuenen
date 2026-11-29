@@ -217,7 +217,10 @@ Reads TypeScript and turns it into program values, and later prints program valu
   calls. It refuses a value the subset cannot express, such as Euclidean `div`, a subrange type or a quantifier in
   code, with the reason.
 - Later (step 6): an exporter writes a generated copy with LemmaScript's comments, for a second, independent proof
-  in Dafny or Lean. Users never write those comments.
+  in Dafny. Users never write those comments. Lean runs beside Dafny as an opt-in target and its own CI job outside
+  `npm run check`; Lean is never the reason a program counts as proved, Dafny and `check`'s own tests stay when Lean
+  passes, and the report says the result covers `print` and LemmaScript's translation, not the lowering (ticket 33,
+  "The LemmaScript exporter and a second prover", confirmed by Lars on 2026-11-28: "T33R1 Step 6 Lean backend: OK").
 
 ### `cli` (new)
 
@@ -409,8 +412,10 @@ The first slice is steps 1 to 3.
    at compile time only, that accepts an ordinary `BigInt64Array` from a caller. A parameter annotated with the plain
    `BigInt64Array` is refused, so that the plain type stays free to mean "changed in place" later (ticket 38,
    "Mutable array parameters").
-6. `print`, the LemmaScript exporter, and recursion. Recursion needs a source for its rule first, or the docs label
-   the rule as this project's own (ticket 19, "Recursion and unbounded choice").
+6. `print`, the LemmaScript exporter, and recursion. Recursion is direct only, with a `variant` call among the
+   opening contract calls after `requires`, and a recursive function without one is refused; the rule and its credits
+   are ticket 34's, "The recursion rule's unsourced half", confirmed by Lars on 2026-11-28. Mutual recursion stays
+   refused (ticket 39, "Mutual recursion").
 
 ## Not in the first slice
 
