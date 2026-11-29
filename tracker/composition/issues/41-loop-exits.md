@@ -13,7 +13,7 @@ correction here names the body claim it retires. Both directions are listed unde
 ### What is already settled
 
 1. The five works Lars approved are in the store: Roberts (1995), Soloway, Bonar and Ehrlich (1983), Knuth (1974),
-   Huisman and Jacobs (2000) and EWD215 (1968). Lars, 2026-11-28: "T41R1: OK", and the three intake deliveries quoted
+   Huisman and Jacobs (2000) and EWD215: A case against the GO TO statement, 1968. Lars, 2026-11-28: "T41R1: OK", and the three intake deliveries quoted
    under What only Lars can decide.
 2. Until this ticket rules, the lint ban on a loop `break` stays (Lars, 2026-11-28: "T36R5: OK"), and the verifier's
    subset refuses a loop `break` and a `return` before the end (the spec, `lower`'s subset).
@@ -33,11 +33,11 @@ The store's sources split on loop exits; only Roberts's general `return` rule re
 names one (Claude's tally of the body's blocks;
 each absence holds for the parts each oracle read):
 
-| Form                      | For it                                                                                                                                                       | Against it                                                                                                               | Reaches in ticket 35   |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it                                 | no source argues against it                                                                                              | R1 lifted from 8 of 10 |
-| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)                                           | Gries (§15.2, grants no exit)                                                                                            | rows 17 and 19         |
-| 3. any exits              | Knuth (several named events per construct; jumps across levels for errors), Hoare's label assertions as Knuth reports them, Huisman and Jacobs, ACSL and JML | the student evidence (Soloway's test, the studies Roberts reports) bears on one exit only (by absence, both papers read) | nothing more           |
+| Form                      | For it                                                                                                                                                       | Against it                                                                                                                                     | Reaches in ticket 35   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1. `return` outside loops | Huisman and Jacobs give a `return` without a value a rule (none printed for a value); every tool surveyed but Why3 admits it                                 | no source argues against it                                                                                                                    | R1 lifted from 8 of 10 |
+| 2. one exit from a loop   | Soloway and Roberts (students), Knuth (mid-test loop and its rule), Morgan (the `break` case's meaning, no stance)                                           | Gries (§15.2, grants no exit)                                                                                                                  | rows 17 and 19         |
+| 3. any exits              | Knuth (several named events per construct; jumps across levels for errors), Hoare's label assertions as Knuth reports them, Huisman and Jacobs, ACSL and JML | none of the student evidence (Soloway's test, the studies Roberts reports) concerns several exits from one loop (by absence, both papers read) | nothing more           |
 
 ### What each source gives
 
@@ -65,9 +65,9 @@ each absence holds for the parts each oracle read):
    the oracle doesn't hold an opinion, consider prior art as inspiration"; and it lifts R1 from eight of ticket 35's
    ten.
 3. **An exit from a loop in the verifier.** (a) Keep refusing it. (b) One exit per loop, form 2, as `break` or
-   `return`. (c) Any exits, form 3. Recommendation: (b): it is the one form the student evidence bears on (Soloway's
-   test, the studies Roberts reports), Knuth gives its mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
-   (ticket 36). (c) has Knuth's case for several named events, but no student evidence bears on it and ticket 35's
+   `return`. (c) Any exits, form 3. Recommendation: (b): the student evidence (Soloway's test, the studies Roberts
+   reports) supports exits and none of it concerns several exits from one loop, Knuth gives its mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
+   (ticket 36). (c) has Knuth's case for several named events, but none of the student evidence concerns it and ticket 35's
    functions do not need it.
 4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
    keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
@@ -126,6 +126,15 @@ Round table: rows 1, 2 and 3 have no open prerequisite (round 1); row 4 hangs on
   result is limited to the cells Table V supports; "in Pascal" for the common bug is the oracle's reading; the
   first-course result's reason is the paper's; three reported points are no longer filed as stated limits; the
   source row carries the study's limits. Repaired in the body and the brief.
+- 2026-11-29, re-gate (Roberts): "bears on one exit only" overreached for the Sheppard citation, which concerns exits
+  without counting them; it now reads "none of the student evidence concerns several exits from one loop", in the
+  turns-on table, row 3 and the weigh paragraph.
+- 2026-11-29, gate (EWD215): induction is one of two reasons for keeping repetition clauses, not the reason for the
+  count; the coordinates come from the text's layout or the process's unfolding; the condition on further clauses is
+  a requirement, not a licence; only the alarm-exit and flow-diagram paragraphs are absent from the typescript; the
+  weigh paragraph and the source row now carry the oracle's comparison with free jumps, its counterweight and its
+  neither-forbids-nor-licenses reading; the brief cites the manuscript by number, title and year. Repaired in the
+  body and the brief.
 
 ## Question
 
@@ -338,14 +347,16 @@ early exits or jumps, so no other was opened.
   than processes in time, so the text should map simply onto the process. Progress is pinned by what one would record
   to rerun a stopped process to the same point: one place in the text for a sequence and for conditional, alternative
   and case clauses; a stack of such places for procedure calls; and a count of the current pass for each active
-  repetition, which is kept because induction lets us reason about it. These coordinates come from the program's
-  shape, not from the writer's choice, and a variable's value can only be read correctly once one knows where
+  repetition. Repetition clauses are kept although recursion would do, because they are cheap to implement and
+  induction lets us reason about them. These coordinates come from the text's layout or from how the process
+  unfolds, not from the writer's choice, and a variable's value can only be read correctly once one knows where
   execution stands. Free use of jumps leaves no useful coordinates.
-- Substitutes (S): the accepted clauses need not be the complete list; any further clause is acceptable if it keeps
-  the writer-independent coordinates workable, and "abortion clauses" is his one example, undefined. He recalls a
+- Substitutes (S): the accepted clauses need not be the complete list; any further clause must keep the
+  writer-independent coordinates workable, a condition it has to meet rather than a licence, and "abortion clauses" is his one example, undefined. He recalls a
   suggestion, perhaps Hoare's, to keep jumps for alarm exits, reported without a verdict. He warns that mechanically
-  removing jumps from an arbitrary flow diagram gives nothing clearer. These two paragraphs are in the printed version
-  and not in the typescript, by the transcriber's note.
+  removing jumps from an arbitrary flow diagram gives nothing clearer. The paragraphs on alarm exits and on flow
+  diagrams are in the printed version and not in the typescript, by the transcriber's note; the condition on further
+  clauses is in both.
 - Absence (S, by absence, the manuscript read in full): nothing on leaving a loop from the middle or a procedure
   before its end.
 - The oracle's readings (I): a mid-loop exit and an early `return` each land at a fixed place, so on his test they sit
@@ -483,7 +494,7 @@ Read in full. The conversion is noisy in Tables IV and V; the oracle rebuilt the
   suits the language did better for the second-course group, and in Table V significantly only for that group and
   for upper-year Pascal users; some cells are too small to test.
 - The common bug (S, §5): read-then-process counting the stop value in the sum and the count; that it is written in
-  Pascal is the oracle's reading of Table V (I). The
+  Pascal is the 2026-11-29 gate's reading of Table V, an inference. The
   student work-arounds the paper shows (S, §2) are a Boolean flag with a nested `if`, a repeated test, and a
   `repeat` loop that subtracts the stop value afterwards; the paper treats them as extra code that makes up for the
   wrong strategy.
@@ -534,8 +545,9 @@ search does; no function of the ten needs form 3.
 What the sources weigh, by Claude's reading of the answers above: Soloway and Roberts report better results for
 students with one mid-body exit and, for search, with a `return` inside the loop; Knuth wants the mid-test loop and
 gives its rule; Morgan gives one exit a meaning; Gries answers the standard case with guarded commands and grants no
-exit (by absence, the parts read); EWD215 gives a test that the oracle reads as closer to accepting a fixed-landing
-exit than refusing it, without a verdict. Knuth alone argues for several exits from one construct (named events, each
-with its own assertion) and for a direct jump out of several levels on an error; the student evidence, Soloway's
-test and the studies Roberts reports, bears on one exit only. Only Roberts's general `return` rule reaches a guard
+exit (by absence, the parts read); EWD215 gives a test; the oracle reads a fixed-landing exit as closer to the
+clauses it accepts than to a free jump, against which each exit adds a second way out of a construct, and reads the
+manuscript as neither forbidding nor licensing either relaxation. Knuth alone argues for several exits from one construct (named events, each
+with its own assertion) and for a direct jump out of several levels on an error; none of the student evidence,
+Soloway's test and the studies Roberts reports, concerns several exits from one loop. Only Roberts's general `return` rule reaches a guard
 `return`; no source names one.
