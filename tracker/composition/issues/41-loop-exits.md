@@ -71,6 +71,7 @@ each absence holds for the parts each oracle read):
    reports) supports exits and none of it concerns several exits from one loop, Knuth gives its mid-test loop a rule and Morgan gives its `break` case a meaning (neither covers the `return`); it departs from Gries, which the lint's documentation already reports
    (ticket 36). (c) has Knuth's case for several named events, but none of the student evidence concerns it and ticket 35's
    functions do not need it.
+   - Ruling: (b). Lars, 2026-11-29: "T41R3: OK".
 4. **The lint.** (a) Keep its bans on a loop `break` and a `return` inside a loop. (b) Admit what row 3 admits, and
    keep the message that folds every other exit into the guard. Recommendation: (b) if row 3 is (b) or (c), so that
    the lint never flags a program the verifier proves; (a) if row 3 is (a).
