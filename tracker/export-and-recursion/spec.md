@@ -333,9 +333,9 @@ variant, are refused with their reasons.
   at run time under `nuenenRuntimeChecks`, since ticket 34 places it but no ticket says whether `contracts` checks it
   (Claude's recommendation: the bound at entry at the level `'all'`, the decrease proved only); and how far replay of a
   recursive function runs.
-- Open for Lars: whether the Dafny target joins `npm run check`. Ticket 33 keeps Lean outside it and makes Dafny the
-  default second prover, but no ruling places the Dafny run inside or outside the check; Claude's recommendation is
-  inside, with Dafny fetched at its pinned version by a committed script.
+- The Dafny run joins `npm run check`, with Dafny 4.11.0 fetched at that pinned version by a committed script, so the
+  second proof gates every check; Lean stays outside it (ticket 33). Lars, 2026-11-30, approving Claude's
+  recommendation over an opt-in Dafny target: "1: OK". The download's size is not measured.
 - Step 5's details are in [the read-only arrays spec](../read-only-arrays/spec.md), written the same day.
 - Risks carried from the design spec: the lowering is unverified and grows with recursion; the exporter's second
   proof limits the risk only for the forms it carries over, and shares Z3 with `check` on the Dafny route.
