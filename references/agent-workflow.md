@@ -69,6 +69,11 @@ conflict. When the oracle doesn't hold an opinion, consider prior art as inspira
 A ticket's answer that draws on an oracle answer keeps the oracle's citation and its stated-versus-inferred marks, and
 the `overlap` target checks `tracker/` like any other tracked prose.
 
+From map to roadmap: each `map.md` produces one or more specs with `mattpocock-skills:to-spec`, and GSD Path's roadmap
+phase turns those specs into milestone entries; the roadmapper reads the specs, not the maps. Lars, 2026-11-30: "Each
+map.md should produce one or more specs using /mattpocock-skills:to-spec which is then ingested/convert to roadmap
+entries by GSD Path".
+
 ## Models
 
 The oracle agents pin their models in frontmatter: `oracle` and `oracle-reviewer` on Opus, because keeping source
