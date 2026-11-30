@@ -220,7 +220,33 @@ where a decision leans on either.
 - Whether the `claude` CLI may be on a runner → Lars, 2026-11-30: "You may install the `claude` CLI globally in CI and
   later we can add the `anthropics/claude-code-action` GitHub Action with an OAuth token for my personal Pro plan if
   needed (avoid spend if possible)".
-- No decision in this file is marked NEEDS-USER: the two rulings and the evidence settle the open choice.
+- Which program runs the DeepSeek review panel while Command Code has no credits → Lars, 2026-11-30: "I don't have
+  any Command Code credits remaining on my plan.", "You could use `opencode` instead if it has a supported review
+  panel model" and "It will be another ~2 weeks before I have Command Code credits. This must not block us from making
+  progress." A `cmdc -p` probe that day failed with "insufficient credits" (exit 10, no model call). OpenCode 2.0.29
+  serves `opencode/deepseek-v4.1-flash-free`, which `review_panel.py resolve` places in the `deepseek` family
+  (status `ready`), so the panel family stays `deepseek` and the program decision "Review panel dispatch" changes only
+  in its child command: `node tools/opencode-panel-child.ts` with OpenCode's permissions set to deny every action but
+  read, glob and grep, and to deny directories outside the sidecar (measured: no shell, write or edit tool offered; an
+  outside read refused). OpenCode does not load the Command Code oracle mod; the sidecar holds no store, the outside
+  directory rule keeps the primary checkout out of reach, and the orchestrator runs `node tools/source-overlap.ts` on
+  each family file before merging it. The `cmdc` wrapper stays for when credits return.
+- What the review panel does when a harness is unavailable → Lars, 2026-11-30: "Add project-scope rules/references
+  about a fallback chain for the review panel in this order: - Command Code - OpenCode - Turned `off`". The chain is in
+  `references/review-panel.md`, with AGENTS.md pointing to it. It replaces the program decision's "never `off`": PLAN.md
+  now reads `- review_panel: detected`, so the orchestrator advertises only the DeepSeek slug of the first harness that
+  works, or none, and an unavailable harness gives a skip receipt instead of a blocked wave (measured with
+  `review_panel.py resolve`: `detected` with no slug or a non-DeepSeek slug returns `skipped`, and with either DeepSeek
+  slug returns `ready`). The retry counts and waits in the reference are Claude's defaults.
+- Where heavy runs happen → Lars, 2026-11-30: "Delegate heavy runs to CI" and "CI jobs that run for more than 15
+  minutes should be sharded/binned/chunked". Recorded as a rule in AGENTS.md, Nx workspace. It replaces INTENT.md's
+  Scope: in line "Recorded runs on this machine: ... under the heavy-run lock" and every task that runs `test-browser`,
+  `mutate`, a Docker rehearsal or a full `npm run check` under the heavy-run lock.
+- How CI runs cancel → Lars, 2026-11-30: "CI jobs should cancel in-progress CI jobs on the same branch. Add an
+  on-demand trigger CI job for mutation testing a specific ref that intentionally doesn't cancel in-progress on-demand
+  CI job runs." The first half matches the decided workflow shape (Settled, "a later push to the same branch cancels
+  the earlier run"). The second is `.github/workflows/mutate.yml`, added before the plan's CI task.
+- No decision in this file is marked NEEDS-USER: the rulings and the evidence settle the open choices.
 
 ## Still unknown
 

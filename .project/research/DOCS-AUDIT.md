@@ -418,21 +418,21 @@ Every inventoried doc has at least one testable claim, so none is listed here.
 | Queue # | Ruling | User's words | Planned |
 |---------|--------|--------------|---------|
 | 1 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
-| 2 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
+| 2 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T006 |
 | 3 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
-| 4 | fix-code | "Rulings on the 17 docs-audit rows: OK" | no |
+| 4 | fix-code | "Rulings on the 17 docs-audit rows: OK" | T002 |
 | 5 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
-| 6 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 7 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
+| 6 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 7 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
 | 8 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
 | 9 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
 | 10 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
-| 11 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 12 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 13 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 14 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 15 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
-| 16 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | no |
+| 11 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 12 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 13 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 14 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 15 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
+| 16 | fix-doc | "Rulings on the 17 docs-audit rows: OK" | T003 |
 | 17 | accept-drift | "Rulings on the 17 docs-audit rows: OK" | n/a (accept-drift) |
 
 ## Remediation queue

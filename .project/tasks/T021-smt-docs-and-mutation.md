@@ -1,0 +1,66 @@
+---
+id: T021
+title: Document smt and record its last-checkpoint mutation run
+wave: 7
+deps: [T011, T004]
+status: pending
+agent: null
+base: null
+worktree: null
+task_branch: null
+files:
+  - packages/smt/README.md
+  - packages/smt/ATTRIBUTION.md
+  - packages/smt/docs
+  - packages/smt/src
+  - packages/smt/package.json
+  - packages/smt/project.json
+  - packages/smt/stryker.config.json
+  - docs/records/mutation/smt.md
+---
+
+# T021 — Document smt and record its last-checkpoint mutation run
+
+## Context
+
+`@nuenen/smt` is complete once T011 lands. Its docs say what the emitter produces, that z3 is an optional peer so users who need no solver never download its Wasm, that unsat, sat and unknown are read without rounding up, that each process or Worker holds one z3 instance with a 2 GB address-space reservation, and that `dispose` must run before a process that used the solver exits. Its solver tests run in Node.js only, so its mutation run is on the Node.js config and starts z3, which makes it a long heavy run.
+
+## Approach
+
+- Docs rules (AGENTS.md, What you write): README first line names Edsger W. Dijkstra; the docs lead with derivation (specification, invariant, variant, then the body) and are written for developers new to the domain and for AI coding agents. Names of concepts, laws and methods are free; never write a source's headings, a definition's wording, an example program or a derivation as a source writes them. Every claim attributed to a source comes from an oracle answer already cited in `tracker/composition/spec.md` or `tracker/first-slice/spec.md`, cited in the oracles' form; list each such claim in this file's Log as `NEEDS-ORCHESTRATOR: oracle-reviewer gate` so the orchestrator runs the `oracle-reviewer` gate before landing. Credit each work drawn on once in ATTRIBUTION.md. Run `node tools/source-overlap.ts` on every doc you wrote, in the primary checkout (the store is there), and record the result in Log.
+- Keep the README's examples true: each example appears in a test under `packages/smt/src` that runs it.
+- Never run StrykerJS locally. Write `packages/smt/stryker.config.json` per the mutation setup and create `docs/records/mutation/smt.md` with one block for the Node.js config reading `pending`. After landing, the orchestrator dispatches `mutate.yml` for `smt`'s files and fills it (PLAN.md, CI evidence); each survivor gets a disposition: a fix task that kills it through the lz-tdd cycle, equivalent with its reason, or a runner defect with its upstream issue number.
+- Add an uncached `mutate` target to `packages/smt/project.json` per the mutation setup; give StrykerJS a timeout that covers z3's start-up per test file. Each shard is one file in a job of at most 15 minutes; a shard that reaches that limit comes back as a fix task that splits it.
+- Build it test-first through the lz-tdd skills (`lz-tdd:lz-red`, `lz-tdd:lz-tpp`, `lz-tdd:lz-refactor`), one test per cycle, and append a cycle log (the test, the transformation, the refactoring) to this file's Log.
+- Run Nx as `npm exec -- nx`; never pass `--skip-nx-cache` or set `NX_DAEMON=false`. Red-green cycles and the Verify run the package's `test`, `typecheck` and `lint` locally; `test-browser` and `mutate` are heavy runs that go to CI (AGENTS.md, Nx workspace), so never run them locally. The check run pushed after this task lands runs `test-browser`, and a red run comes back as a fix task (PLAN.md, CI evidence).
+- Everything committed is public (AGENTS.md): no private names, local user paths or email addresses in files or commit messages. Oracle firewall: never read, list, glob or search the git-ignored store; scope every search to the folder you mean.
+
+## Interface contract
+
+- Mutation setup (T004 sets the pattern): each package has a stryker.config.json beside its Vitest configs that runs StrykerJS 10.1.1's Vitest runner on the package's Node.js Vitest config with the default mutators and no TypeScript checker, and whose `mutate` globs select the package's source files and no test file; an uncached `mutate` target in its project.json runs it, and `nx run <project>:mutate --mutate=<file>` mutates only `<file>`, a repository path as the shard listing of `.github/workflows/mutate.yml` selects it from those globs. StrykerJS writes its reports and its temporary sandbox under the git-ignored `reports/mutation/<project>` folder at the workspace root, never under the packages folder, which the `overlap` command scans. `calculus` adds a `browser` configuration of `mutate` that runs `packages/calculus/stryker.browser.config.json` on the Browser Mode Vitest config with the same globs. StrykerJS runs only in `mutate.yml`, never locally.
+- CI record (PLAN.md, CI evidence): a Markdown file under `docs/records/` that the producing task creates with the facts it knows locally and the lines `- run: pending` and `- result: pending`. After the task lands, the orchestrator pushes the working branch (for `.github/workflows/check.yml`) or dispatches `.github/workflows/mutate.yml` at the landed commit, and replaces those lines with `- run: <the run's address>`, `- commit: <the full SHA>`, `- result: success` or `- result: failure`, and `- longest job: <minutes>`, then fills each other line the task's acceptance criteria name, quoted from the run's log or report artifact. A rerun after a fix replaces a failed run's lines; a later checkpoint run appends a block of its own with the same lines.
+- Mutation record: `docs/records/mutation/<project>.md` is a CI record for `mutate.yml` runs. For each run it gives the date, the dispatch command, the config file and Nx configuration, the StrykerJS and runner versions, the shard count, the mutation score with killed, survived, timed-out and no-coverage counts summed over the shards, each survivor with its disposition (killed by a new test in a named fix task, equivalent with the reason, or a runner defect with the upstream issue number), and for a Browser Mode config the line `- browser launch: "<the default-level log line that shows the Chromium launch>"`, which reads `- browser launch: pending` until the run is read.
+
+## Intent coverage
+
+- SC10
+- SC11
+
+## Acceptance criteria
+
+1. (SC11) The README's first line names Edsger W. Dijkstra, ATTRIBUTION.md credits each work the docs draw on once, the docs state the optional peer, the 2 GB reservation and the need to call `dispose`, and `node tools/source-overlap.ts` reports no overlap on the README, ATTRIBUTION.md and the docs folder, run in the primary checkout and recorded in Log.
+2. (SC10) `docs/records/mutation/smt.md` records the last-checkpoint run on the Node.js config, dispatched after this task lands, per the mutation record contract, with every survivor dispositioned.
+3. Every claim attributed to a source is listed in Log for the `oracle-reviewer` gate, and package.json carries the three keywords.
+
+## Verify
+
+```bash
+ls packages/smt/README.md packages/smt/ATTRIBUTION.md docs/records/mutation/smt.md packages/smt/stryker.config.json && head -1 packages/smt/README.md | rg -q 'Edsger W. Dijkstra' && npm ci && npm exec -- nx run-many -t typecheck lint test -p smt
+```
+
+Heavy: no
+
+## Log
+
+- 2026-11-30 — created by planner
+- 2026-11-30 — revised by planner: the last-checkpoint run goes through the mutation workflow after landing
