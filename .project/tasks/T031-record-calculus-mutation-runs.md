@@ -3,9 +3,9 @@ id: T031
 title: Record the first calculus mutation runs and the rewritten lineage in the CI records
 wave: 1
 deps: [T004, T026]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T031
+base: 0484cc4bb63a1bd7ebf204ac99685346b04efee2
 worktree: null
 task_branch: null
 files:
@@ -76,3 +76,10 @@ Heavy: no
 
 - 2026-11-30 — created by the orchestrator after the records moved to `docs/records/` and the first calculus
   mutation runs finished.
+- 2026-11-30 — build_T031: filled every `pending` field of both sections of `docs/records/mutation/calculus.md`
+  (figures confirmed against the two mutate logs: 14.29, 2 killed, 12 survived, 0/0/0; initial run overhead 182 ms and
+  3323 ms; Chrome Headless Shell 159.0.8154.6), keeping field names and order; commit recorded as 889a767 with its
+  product-identical counterpart 731e23d. Added one `lineage` line to `docs/records/ci/first-run.md` naming b382d50 and
+  731e23d. Verify: pass (exit 0). Prettier `--check` on both files: pass after `npm ci`. `node tools/source-overlap.ts`:
+  not run to completion, the worktree has no store (ENOENT on its scan); the orchestrator runs it from the primary.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T031): pass, exit 0
