@@ -15,14 +15,13 @@
   },
   "targets": {
     "typecheck": {
-      "command": "node tools/mod-types-hash.ts && node node_modules/@typescript/native/bin/tsc -p tsconfig.json &&node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
+      "command": "node tools/mod-types-hash.ts && node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
       "inputs": [
         "default",
         {
           "externalDependencies": ["@typescript/native", "typescript", "@types/node", "typescript-eslint", "eslint"]
         },
-        { "runtime": "claude --version" },
-        { "runtime": "node tools/mod-types-hash.ts" }
+        { "runtime": "claude --version" }
       ]
     },
     "lint": {
@@ -31,8 +30,7 @@
         "default",
         "eslintConfig",
         { "externalDependencies": ["@types/node"] },
-        { "runtime": "claude --version" },
-        { "runtime": "node tools/mod-types-hash.ts" }
+        { "runtime": "claude --version" }
       ]
     },
     "test": {

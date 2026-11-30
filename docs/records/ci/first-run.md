@@ -9,10 +9,11 @@ workspace.
 - Workflow: `.github/workflows/check.yml`, one job per Nx project (`calculus`, `tooling` at the time of writing) from
   `nx show projects --json`, plus `Check formatting`.
 - Each project job runs `npm run check:targets -- -c ci --projects=<project>`.
-- Pinned CLI: `CLAUDE_VERSION: 2.1.327`, installed with `curl -fsSL https://claude.ai/install.sh | bash -s
-  "$CLAUDE_VERSION"` in the `tooling` job; the next step fails the job unless `claude --version` prints
+- Pinned CLI: 2.1.327, read by `node tools/mod-types-hash.ts --version` from the first line of
+  `.claude/mods/types-snapshot/claude-code/index.d.ts` and installed with `curl -fsSL https://claude.ai/install.sh |
+  bash -s "$CLI_VERSION"` in the `tooling` job; the next step fails the job unless `claude --version` prints
   `2.1.327 (Claude Code)`.
-- Chromium install command in the package jobs: `npm exec -- playwright install --with-deps chromium`.
+- Chromium install command in the package jobs: `npm exec -- playwright install --with-deps --only-shell chromium`.
 - Local run on Windows 11 on ARM64 of `npm run check:targets -- -c ci --projects=tooling`: exit 0; the four
   `claude plugin` commands of `tooling:test-mods` ran under 2.1.327.
 
@@ -23,6 +24,6 @@ workspace.
 - claude --version: pending
 - test-mods: pending
 - chromium install: pending
-- cli install seconds: pending
+- cli install seconds: pending (read from the `Install the claude CLI` step's duration in the run's job data)
 - left out: pending
 - browser launch: pending

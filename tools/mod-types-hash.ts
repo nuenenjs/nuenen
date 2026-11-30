@@ -1,12 +1,12 @@
-// Prints one hash of the committed mod-types snapshot, `.claude/mods/types-snapshot/`, which `typecheck` reads,
-// for the typecheck and lint targets' runtime input. Fails when a mod's engine-written `.claude-plugin/types/`
-// (git-ignored, written by Claude Code's mod engine when a session loads the mod) holds a snapshot file with other
-// content: the local CLI moved on, so the snapshot and the CI pin of the CLI move together in one commit.
-// Engine files the snapshot leaves out (the session's MCP tools) do not count.
+// Checks the committed mod-types snapshot, `.claude/mods/types-snapshot/`, which `typecheck` reads. The first line of
+// its `claude-code/index.d.ts`, `// Written by Claude Code <version>.`, is the one place the CLI version is written;
+// the check workflow installs that version. Each mod's engine-written `.claude-plugin/types/` (git-ignored, written
+// by Claude Code's mod engine when a session loads the mod) is compared with the snapshot only when it names the same
+// version; a folder from another version (an older session still running) is skipped with a printed line. Engine files
+// the snapshot leaves out (the session's MCP tools) do not count.
 //
-// Usage: node tools/mod-types-hash.ts
+// Usage: node tools/mod-types-hash.ts [--version]
 
-import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
@@ -24,44 +24,85 @@ function filesBelow(dir: string): readonly string[] {
   });
 }
 
-export function modTypesHash(dir: string = modsDir): string {
+function repoPath(dir: string, path: string): string {
+  return `.claude/mods/${relative(dir, path).split(sep).join('/')}`;
+}
+
+function versionIn(file: string): string | undefined {
+  if (!existsSync(file)) {
+    return undefined;
+  }
+
+  const firstLine = readFileSync(file, 'utf8').split(/\r?\n/, 1)[0];
+
+  return /^\/\/ Written by Claude Code (\d+\.\d+\.\d+)\.$/.exec(
+    firstLine ?? '',
+  )?.[1];
+}
+
+export function snapshotVersion(dir: string = modsDir): string {
+  const version = versionIn(
+    join(dir, 'types-snapshot', 'claude-code', 'index.d.ts'),
+  );
+
+  if (version === undefined) {
+    throw new Error(
+      '.claude/mods/types-snapshot/claude-code/index.d.ts has no version line: "// Written by Claude Code <version>."',
+    );
+  }
+
+  return version;
+}
+
+export function checkModTypes(dir: string = modsDir): readonly string[] {
+  const version = snapshotVersion(dir);
   const snapshot = join(dir, 'types-snapshot');
-  const files = [...filesBelow(snapshot)].sort();
+  const files = filesBelow(snapshot);
   const engineFolders = readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => join(dir, entry.name, '.claude-plugin', 'types'))
     .filter((folder) => existsSync(folder));
+  const notes: string[] = [];
 
-  engineFolders.forEach((folder) => {
-    files.forEach((file) => {
+  for (const folder of engineFolders) {
+    const engineVersion = versionIn(join(folder, 'claude-code', 'index.d.ts'));
+
+    if (engineVersion !== undefined && engineVersion !== version) {
+      notes.push(
+        `skipped ${repoPath(dir, folder)}: written by Claude Code ${engineVersion}, the snapshot by ${version}`,
+      );
+      continue;
+    }
+
+    for (const file of files) {
       const engineFile = join(folder, relative(snapshot, file));
 
-      if (
-        !existsSync(engineFile) ||
-        !readFileSync(engineFile).equals(readFileSync(file))
-      ) {
+      if (!existsSync(engineFile)) {
         throw new Error(
-          `${relative(dir, engineFile).split(sep).join('/')} differs from the snapshot in ${relative(dir, snapshot)}`,
+          `${repoPath(dir, engineFile)} is missing: ${repoPath(dir, file)} has it`,
         );
       }
-    });
-  });
 
-  const hash = createHash('sha256');
-
-  for (const file of files) {
-    hash.update(relative(dir, file).split(sep).join('/'));
-    hash.update('\u0000');
-    hash.update(readFileSync(file));
-    hash.update('\u0000');
+      if (!readFileSync(engineFile).equals(readFileSync(file))) {
+        throw new Error(
+          `${repoPath(dir, engineFile)} differs from ${repoPath(dir, file)}`,
+        );
+      }
+    }
   }
 
-  return hash.digest('hex');
+  return notes;
 }
 
 if (
   process.argv[1] !== undefined &&
   basename(process.argv[1]) === 'mod-types-hash.ts'
 ) {
-  console.log(modTypesHash());
+  if (process.argv[2] === '--version') {
+    console.log(snapshotVersion());
+  } else {
+    for (const note of checkModTypes()) {
+      console.log(note);
+    }
+  }
 }

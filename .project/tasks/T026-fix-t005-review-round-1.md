@@ -3,9 +3,9 @@ id: T026
 title: Fix the round 1 review findings on T005's mod-types check and check workflow
 wave: 1
 deps: [T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T026
+base: aa2849a9c3995496ab797861a7befe8068d413a1
 worktree: null
 task_branch: null
 files:
@@ -147,3 +147,56 @@ Criterion: (SC12) `.github/workflows/check.yml` runs on every push on x64 Linux 
   typecheck lint test -c ci --projects=calculus` exits 0, the missing configuration falls back to the default
   command; `test-browser` stays for the first pushed run). Deferred: renaming the tool to `tools/mod-types-check.ts`
   (outside this task's files; costs one `git mv` and the references in project.json, AGENTS.md and the test).
+- 2026-11-30 — coder (build_T026). Removal before the cycles, decided by the Approach: the hash loop, the hash test
+  and the command test that read the real `.claude/mods` deleted; `modTypesHash` became `checkModTypes`, returning the
+  notes to print (spec 3/3 green). Cycles (lz-red, lz-tpp, lz-refactor, one test each):
+  1 | a snapshot without a well-formed version line fails the check | red: `ℹ fail 1` / AssertionError: Missing
+  expected exception. | green: (unconditional -> if), `snapshotVersion` throws on no match | refactor: none.
+  2 | a differing same-version file fails naming `.claude/mods/...` with "differs" | red: `ℹ fail 1` / The input did
+  not match the regular expression (message lacked the `.claude/mods/` prefix) | green: (constant -> scalar) on the
+  message | refactor: Extract Function `repoPath` (the path expression was written twice).
+  3 | a missing engine file fails with "is missing" | red: `ℹ fail 1` / The input did not match the regular
+  expression (said "differs") | green: (unconditional -> if), its own branch | refactor: none.
+  4 | an other-version folder is skipped with a note naming the folder and both versions | red: `ℹ fail 1` / Error:
+  .claude/mods/guard/.claude-plugin/types/claude-code/index.d.ts differs from ... | green: Extract Function
+  `versionIn` first (spec green with the test skipped), then (unconditional -> if) and the returned notes list |
+  refactor: none (loop audit: the folder loop throws and pushes, keep the loop).
+  5 | `--version` prints the committed snapshot's version | red: `ℹ fail 1` / Expected values to be strictly equal:
+  '' !== '2.1.327\n' | green: (unconditional -> if) on the argument | refactor: none.
+  test-after | engine files the snapshot leaves out do not count | kept from T005, fixtures given version lines.
+  Other files: `project.json` drops both `node tools/mod-types-hash.ts` runtime inputs and the `&&node`; `check.yml`
+  as the Approach lists (no `env.CLAUDE_VERSION`: a `Read the claude CLI version from the mod-types snapshot` step
+  runs `node tools/mod-types-hash.ts --version` and the install and require steps take it as `CLI_VERSION`, renamed
+  so the token `CLAUDE_VERSION` is gone from the file under either reading of criterion 4); `first-run.md`'s
+  `cli install seconds` line, plus its Known-locally pin and Chromium lines, which named the removed env value and the
+  old install command; AGENTS.md's check.yml, mod-types and workflow-review bullets.
+  AC1 reproduced in the worktree: copied the primary's `oracle-guard/.claude-plugin/types/` (first line
+  `2.1.322`) and, as a same-version control, `oracle-scrub`'s (`2.1.327`); `node tools/mod-types-hash.ts` exit 0,
+  printed `skipped .claude/mods/oracle-guard/.claude-plugin/types: written by Claude Code 2.1.322, the snapshot by
+  2.1.327`; `npm exec -- nx run tooling:typecheck` exit 0 with that line in its output. Verify: exit 0 (spec 6/6,
+  `check:targets -c ci --projects=tooling` 5 tasks succeeded). `nx format:check --all` exit 0; `source-overlap.ts
+  AGENTS.md` clean. Not run locally: the workflow itself (the `jq -e 'select(length > 0)'` exit codes were checked
+  locally: 4 on `[]`, 0 on a list).
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T026): pass, exit 0; output tail:
+  ```
+  ℹ tests 6
+  ℹ suites 0
+  ℹ pass 6
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 507.3912
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m5 tasks: 5 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      277ms
+    Cache:             3/5 hit (60%)
+    Critical path:     51ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap -c ci --projects=tooling
+  ```
