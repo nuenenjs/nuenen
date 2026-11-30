@@ -172,8 +172,19 @@ When to move down the chain, how each step reaches GSD Path, and the firewall at
 
 ## Nx workspace
 
-The repository is an Nx workspace. Its one project so far is `tooling` (the hooks, the mods and the tools, from the
-root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
+The repository is an Nx workspace with npm workspaces. Its projects are `tooling` (the hooks, the mods and the tools,
+from the root `project.json`) and one project per package under `packages/`, the first being `calculus`. Run Nx as
+`npm exec -- nx`.
+
+- Each package is `packages/<name>/`: a `package.json` named `@nuenen/<name>` whose `exports` points at `src/index.ts`,
+  a `project.json` with the one tag `pkg:<name>`, a `tsconfig.json` over the root compiler options, a `README.md`,
+  and its sources and `*.test.ts` files under `src/`. Node.js runs the TypeScript sources by type stripping; there is
+  no build target.
+- Each package has two test targets over one Vitest suite: `test` runs the Node.js project
+  (`vitest.node.config.ts`) and `test-browser` the Browser Mode project on Playwright's headless Chromium
+  (`vitest.browser.config.ts`); `vitest.config.ts` holds both. Both are cached with explicit inputs. Red-green cycles
+  run `test`; `test-browser` is a heavy run and runs in CI. Playwright runs the x64 headless Chromium on Windows on
+  ARM64; a fresh machine installs it with `node node_modules/playwright/cli.js install chromium-headless-shell`.
 
 - Node.js 26 is the minimum supported version (Lars, 2026-11-22: "I'm happy to set Node.js 26 as the minimum
   officially supported version to reduce complexity, maintenance, and CI usage."). The workspace itself needs 26.12 or
@@ -185,12 +196,13 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 - Nx and its plugins stay on the `latest` dist-tag and move with `nx migrate` (Lars, 2026-11-23: "Update/migrate all
   Nx packages to latest"). `@nx/eslint`'s plugin infers each package's `lint` target; the root `tooling` project keeps
   its own `lint` command, because the plugin infers none for a root project without `src/`. `@nx/eslint-plugin`'s
-  `enforce-module-boundaries` enforces the packages' dependency table through project tags once `packages/` exists.
-- `npm run check` runs `nx run-many -t typecheck lint test test-mods overlap`, then `nx format:check --all`. Fix a
-  failing format check with `npm exec -- nx format:write --all`.
-- `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
-  docs and each plugin folder to its command when it lands.
-- `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
+  `enforce-module-boundaries` enforces the packages' dependency table (`tracker/composition/spec.md`, Dependencies)
+  through the `pkg:` tags, one row per package in `eslint.config.ts`.
+- `npm run check` runs `nx run-many -t typecheck lint test test-browser test-mods overlap`, then
+  `nx format:check --all`. Fix a failing format check with `npm exec -- nx format:write --all`.
+- `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
+  Add each plugin folder to its command when it lands.
+- `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
   `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.

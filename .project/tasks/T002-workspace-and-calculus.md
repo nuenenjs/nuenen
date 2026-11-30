@@ -3,9 +3,9 @@ id: T002
 title: Set up the package workspace with the first calculus package
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 73080319e634b7b65f06d370d251b435a1af8ca5
 worktree: null
 task_branch: null
 files:
@@ -71,3 +71,36 @@ Heavy: no
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: the Browser Mode run and its record moved to T005's first pushed run (heavy runs go to CI); Verify checks the `check` target list and the exact versions (plan panel F6)
 - 2026-11-30 — revised by orchestrator for plan panel F3 (second run): all eleven depConstraints rows of the design spec's table, `lint-calculus` naming `notation`, with a Verify that counts them
+- 2026-11-30 — coder (build_T002): ready. Verify exit 0 in the serial checkout (measured; `npm ci` first failed with EPERM while the Nx daemon held its native module, passed after `nx daemon --stop`).
+  - Generator dry run: `@nx/js:library` (owned by `@nx/js` 24.0.6, already in the lockfile as a transitive dependency). `nx g @nx/js:library packages/calculus --bundler=none --unitTestRunner=none --linter=eslint --dry-run` listed: UPDATE package.json, CREATE packages/calculus/{tsconfig.lib.json, tsconfig.json, src/index.ts, src/lib/calculus.ts, README.md, project.json, eslint.config.mjs}, CREATE eslint.config.mjs (root), UPDATE tsconfig.json. With `--unitTestRunner=vitest` it refuses `--dry-run` ("This generator does not support --dry-run") and needs `@nx/vitest`. The file contents came from running the generator against an in-memory Nx tree (nothing written).
+  - Why the hand-written fallback: the output does not trim to the workspace's ways. It adds a second root ESLint config (`eslint.config.mjs` importing itself) beside `eslint.config.ts`, a per-package ESLint config, a package tsconfig with `module: commonjs` plus a `tsconfig.lib.json` that emits declarations to `dist/out-tsc`, a `paths` entry in the root tsconfig, `@eslint/js ^9.8.0` and `@swc/helpers ~0.5.18` as ranges (ESLint here is 10), and a sample `src/lib/calculus.ts`; per the generator source at 24.0.6 it also deletes the package's `package.json` when the workspace has no `tsconfig.base.json`. Trimmed, only the project.json skeleton remained (`name`, `$schema`, `sourceRoot`, `projectType`), which the hand-written project.json keeps. No `@nx/` plugin was added, so `@nx/js` and `@nx/vitest` are not in package.json.
+  - Set up: npm `workspaces: ["packages/*"]`; `vitest` 5.1.1, `@vitest/browser-playwright` 5.1.1, `playwright` 1.65.1 exact (Vite resolved to 8.4.0 as Vitest's peer, not the 8.3.8 SYNTHESIS measured); `packages/calculus` per the layout contract (tsconfig over the root options with `types: []` and `lib` `es2025` + `dom`, so sources get no Node.js globals); `typecheck` on the 7.1 beta `tsc`; `test` and `test-browser` written out as run-commands (`vitest run --config vitest.node.config.ts` / `vitest.browser.config.ts`), cached with `default` plus `externalDependencies` vitest, vite, `@vitest/browser-playwright`, playwright; `lint` inferred by `@nx/eslint` from a new `packages/*/**/*.ts` block in eslint.config.ts with `strictTypeChecked`, `consistent-type-assertions: never`, `nx.configs['flat/base']` (passing the plugin object directly fails `tooling:typecheck`: its `configs` typing does not fit ESLint's `Plugin`) and `@nx/enforce-module-boundaries` with the eleven rows; `@nx/eslint-plugin` added to nx.json's `eslintConfig` external dependencies; `test-browser` in `npm run check`; `packages` in the `overlap` command; AGENTS.md's Nx section. `tooling`'s lint still ignores `packages/`; `tooling` typecheck, lint and test pass (measured).
+  - For the reviewer: `nx show project calculus` lists five tags, `pkg:calculus` plus `npm:public`, `npm:dijkstra`, `npm:weakest-precondition` and `npm:predicate-transformer`, which Nx 24.0.6 derives from package.json (`getTagsFromPackageJson`, no opt-out) because the contract requires the keywords and a non-private package. project.json carries the one tag `pkg:calculus`. Also inferred: `nx-release-publish`.
+  - Seen once: after the eslint.config.ts change, the running Nx daemon kept an ESLint plugin result without `lint` for `calculus` (the plugin's hash for a package does not include the root ESLint config); `nx daemon --stop` fixed it. A fresh checkout is not affected (inferred).
+  - Not run: `test-browser` (heavy, CI), `mutate`, full `npm run check`, and the throwaway forbidden-import check (SC3 shows it once `check` exists). `node tools/source-overlap.ts packages AGENTS.md` and `nx format:check --all` exit 0 (measured).
+  - Cycle log (lz-red, lz-tpp and lz-refactor loaded before cycle 1; a copy is in the session scratchpad):
+    - 1 | skip > has the postcondition as its weakest precondition | red: `Tests  1 failed (1)` / `Error: not implemented: variable(x)` | green: (constant -> scalar): the builders return frozen values from their arguments, `wp` returns its predicate argument | refactor: none
+    - 2 | skip > has the postcondition as its weakest liberal precondition | red: `Tests  1 failed | 1 passed (2)` / `Error: not implemented: wlp(skip, equal)` | green: (constant -> scalar): `wlp` returns its predicate argument | refactor: none; the two tests' shared two-line arrangement stays inline for reading, and the matching `wp`/`wlp` bodies part ways in T007
+- 2026-11-30 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      37ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
