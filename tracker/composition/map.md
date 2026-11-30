@@ -268,6 +268,10 @@ Opened on 2026-11-30 from the step 5 spec (Lars: "2: OK"):
 
 - Ticket 42, [Shared memory under a read-only array](issues/42-shared-memory-under-a-read-only-array.md).
 
+Opened on 2026-11-30 from M001's intent (Lars: "2: OK. Open, prepare, and claim that ticket now."):
+
+- Ticket 43, [Logical constants](issues/43-logical-constants.md).
+
 ## Out of scope
 
 - Ticket 11, [Dijkstra and language models](issues/11-dijkstra-and-language-models.md): deferred by Lars on 2026-11-22 until the
