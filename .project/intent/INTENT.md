@@ -216,14 +216,8 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
 
 ## Corrections
 
-- 2026-11-30: "1: Wait for "Logical constants" to be resovled" and "2: OK. Open, prepare, and claim that ticket now."
-- 2026-11-30: "Approve the roadmap re-slice and resume the active milestone, M001: OK" (INTENT redrafted from the
-  re-sliced M001 entry: SC4, SC6, Scope in and out, E18 to E23).
-- 2026-11-30: "1: OK" (M001 intent approved as drafted, every edge and prohibition ruling as proposed, E19 and E20
-  included, after the Morgan and Gries oracle answers).
-- 2026-11-30: "Delegate heavy runs to CI", "CI jobs that run for more than 15 minutes should be sharded/binned/chunked",
-  "GitHub Actions workflows must be code reviewed and security reviewed", and "1-2: OK" on Claude's recommendation to
-  amend Scope: in, Constraints and Risks to CI runs and revise the plan (heavy runs as CI jobs, the plan panel's
-  findings F1 to F8).
-- 2026-11-28, applied 2026-11-30: "1: OK. You don't have to block on me before pushing. User-scope permissions, rules,
-  and references allow pushing." (SC12, Constraints and Risks no longer wait for Lars on an ordinary push.)
+- C1 2026-11-30: "1: Wait for "Logical constants" to be resovled" and "2: OK. Open, prepare, and claim that ticket now."
+- C2 2026-11-30: "Approve the roadmap re-slice and resume the active milestone, M001: OK" (INTENT redrafted from the re-sliced M001 entry: SC4, SC6, Scope in and out, E18 to E23).
+- C3 2026-11-30: "1: OK" (M001 intent approved as drafted, every edge and prohibition ruling as proposed, E19 and E20 included, after the Morgan and Gries oracle answers).
+- C4 2026-11-30: "Delegate heavy runs to CI", "CI jobs that run for more than 15 minutes should be sharded/binned/chunked", "GitHub Actions workflows must be code reviewed and security reviewed", and "1-2: OK" on Claude's recommendation to amend Scope: in, Constraints and Risks to CI runs and revise the plan (heavy runs as CI jobs, the plan panel's findings F1 to F8).
+- C5 2026-11-28: "1: OK. You don't have to block on me before pushing. User-scope permissions, rules, and references allow pushing." (applied 2026-11-30: SC12, Constraints and Risks no longer wait for Lars on an ordinary push.)
