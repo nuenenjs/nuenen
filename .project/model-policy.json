@@ -1,0 +1,50 @@
+{
+  "hosts": {
+    "claude": {
+      "coder": {
+        "effort": "medium",
+        "model": "opus"
+      },
+      "decide": {
+        "effort": "high",
+        "model": "fable"
+      },
+      "docs_audit": {
+        "effort": "medium",
+        "model": "sonnet"
+      },
+      "inspect_codebase": {
+        "effort": "medium",
+        "model": "opus"
+      },
+      "inspect_docs": {
+        "effort": "medium",
+        "model": "sonnet"
+      },
+      "plan": {
+        "effort": "high",
+        "model": "opus"
+      },
+      "plan_patch": {
+        "effort": "medium",
+        "model": "opus"
+      },
+      "research": {
+        "effort": "medium",
+        "model": "opus"
+      },
+      "reviewer": {
+        "effort": "medium",
+        "model": "opus"
+      },
+      "roadmap": {
+        "effort": "high",
+        "model": "opus"
+      },
+      "skeptic": {
+        "effort": "low",
+        "model": "opus"
+      }
+    }
+  }
+}
