@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: roadmap
+phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: done
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -36,3 +36,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-23 — decide — decide done: .project/SYNTHESIS.md (13 decisions; check_handoffs decide exit 0; overlap clean; Lars's rulings recorded: Firewall port OK, Panel write access OK, GLM ledger entry No)
 - 2026-11-23 — roadmap — roadmap started
 - 2026-11-30 — roadmap — program roadmap approved
+- 2026-11-30 — define — definition started
+- 2026-11-30 — define — program roadmap re-slice approved
