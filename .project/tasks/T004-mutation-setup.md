@@ -3,9 +3,9 @@ id: T004
 title: Set up StrykerJS on both calculus Vitest configs for the mutation workflow
 wave: 1
 deps: [T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: aa2849a9c3995496ab797861a7befe8068d413a1
 worktree: null
 task_branch: null
 files:
@@ -65,3 +65,27 @@ Heavy: no
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: runs move to the mutation workflow; the browser launch line is required and a missing launch fails the criterion (plan panel F1)
+- 2026-11-30 — build_T004: root `package.json` pins `@stryker-mutator/vitest-runner` 10.1.1 (lock updated by `npm install`). `packages/calculus/stryker.config.json` (Vitest runner on `vitest.node.config.ts`) and `stryker.browser.config.json` (on `vitest.browser.config.ts`) share `mutate` `src/**/*.ts`, `!src/**/*.test.ts` (project-root relative, as `tools/mutate-shards.ts` matches them; its listing gives `packages/calculus/src/index.ts` and refuses `skip.test.ts`), default mutators, no checker, `isolate` untouched, and put `tempDirName` and the HTML report under `../../reports/mutation/calculus/` (already git-ignored by `reports/`, so `.gitignore` is unchanged). `calculus:mutate` is uncached, runs with cwd `packages/calculus` (StrykerJS 10.1.1 resolves globs and crawls from the cwd and has no base-path option), and maps the shard's repository path with `--mutate ../../{args.mutate}`; the `browser` configuration swaps in the browser config. Probe of the installed Nx `interpolateArgsIntoCommand` gives `--mutate ../../packages/calculus/src/index.ts`. Known limit: without `--mutate` the target passes `../../`, which selects no file, so StrykerJS warns and dry-runs with exit 0; `mutate.yml` always passes `--mutate`. The sandbox sits under the workspace root, so imports resolve through the root `node_modules`; StrykerJS rewrites the package tsconfig's `extends` for the sandbox. `mutate.yml`: a `configuration` choice input (`node` default, `browser`) reaching the shell only through `env`, `:browser` appended to the target when set, and `npm exec -- playwright install --with-deps chromium` (check.yml's command) when browser; no concurrency group, `contents: read`, existing SHA pins unchanged, no new action. With `browser` and empty `files`, the `tooling` shards would fail on the missing configuration; the input description says to name only files of projects that define it. `docs/records/workflow-reviews.md` has the T004 entry with both lines pending; `docs/records/mutation/calculus.md` has one pending block per config with `- browser launch: pending`. StrykerJS not run locally. Verify: exit 0. `nx format:check --all`: exit 0. Overlap on the mutation record: clean.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T004): pass, exit 0; output tail:
+  ```
+  
+  added 572 packages, and audited 574 packages in 24s
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  13 moderate severity vulnerabilities
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```

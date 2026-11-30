@@ -16,6 +16,16 @@ on:
         required: false
         default: ''
         type: string
+      configuration:
+        description: >-
+          node runs each project's mutate target as it is; browser runs its browser configuration on Vitest Browser Mode
+          in Chromium, which only some projects define, so name only their files.
+        required: false
+        default: node
+        type: choice
+        options:
+          - node
+          - browser
 
 permissions:
   contents: read
@@ -71,11 +81,20 @@ jobs:
           node-version-file: .node-version
       - name: Install
         run: npm ci
+      - name: Install Chromium
+        if: ${{ inputs.configuration == 'browser' }}
+        run: npm exec -- playwright install --with-deps chromium
       - name: Mutate the file
         env:
           PROJECT: ${{ matrix.shard.project }}
           FILE: ${{ matrix.shard.file }}
-        run: npm exec -- nx run "$PROJECT:mutate" "--mutate=$FILE"
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: |
+          target="$PROJECT:mutate"
+          if [ "$CONFIGURATION" = browser ]; then
+            target="$target:browser"
+          fi
+          npm exec -- nx run "$target" "--mutate=$FILE"
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
