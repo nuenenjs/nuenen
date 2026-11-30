@@ -1,0 +1,49 @@
+{
+  "name": "calculus",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/calculus/src",
+  "projectType": "library",
+  "tags": ["pkg:calculus"],
+  "targets": {
+    "typecheck": {
+      "command": "node node_modules/@typescript/native/bin/tsc -p packages/calculus/tsconfig.json",
+      "inputs": [
+        "default",
+        {
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "command": "vitest run --config vitest.node.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+        }
+      ]
+    },
+    "test-browser": {
+      "command": "vitest run --config vitest.browser.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+        }
+      ]
+    }
+  }
+}
