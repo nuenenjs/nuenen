@@ -117,6 +117,12 @@ follows them in the same sitting.
   is an observed absence and its inner values' dependence on the outer ones is stated; EWD418/472's convention is the
   oracle's observation; the negative on relational procedure specifications is withdrawn, because EWD372's shared
   free names give one (EWD gate, this commit).
+- Oracle round, EWDs: EWD413's formula had its implication reversed; it now reads that the weakest precondition for
+  `x = v` implies `x = v` (EWD re-gate).
+- Oracle round, Morgan: Ch.6 cites three earlier exercises in all, one read under `con`, not one plus three more
+  (Morgan re-gate).
+- Oracle round, _A Discipline of Programming_: Ch.8's card permutation is out of the prose-specification claim,
+  because its goal was lost in conversion (re-gate on that book).
 - Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
   values in the in-place chapters are observations, not statements; the book's readable block constants are set
   apart from row 1(a)'s ban (gate on that book, this commit).
@@ -201,8 +207,8 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   §6.2.3, stated). Initial variables first appear because a loop body cannot otherwise state that its variant falls
   (Ch.5 §5.3.1, stated). A logical constant is declared with `con` in a local block, or as a shorthand for one on a
   refinement step; the declaration does not run, so it must be removed before code, which is possible only once
-  nothing names it (Ch.6 §6.2.3 and §6.3, stated). Capitals are custom, not rule. Ch.6 reads one earlier exercise's
-  undeclared capital as sitting under a `con` and refers back to three more (stated); that the book means this of
+  nothing names it (Ch.6 §6.2.3 and §6.3, stated). Capitals are custom, not rule. Ch.6 cites three earlier exercises
+  and reads one of them as having its undeclared capital under a `con` (stated); that the book means this of
   every undeclared capital, and never treats them as free, is the oracle's reading.
 - The initial variable is defined through the logical constant: a statement whose postcondition names `x0` equals a
   block declaring a fresh `X`, adding `x = X` to the precondition and writing `X` for `x0` (Ch.8 §8.2, stated). Which
@@ -241,7 +247,7 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   invariance theorem the inner call's values of those names exist and depend on the outer call's (stated); that the
   outer ones are universal is the oracle's inference.
 - EWD413: The formal treatment of some small examples, c. 1974: a requirement that variables `x` stay fixed means,
-  in this repository's notation, `(∀v · x = v ⇒ wp(S, x = v))` for every choice of `v` (stated, universal). The
+  in this repository's notation, `(∀v · wp(S, x = v) ⇒ x = v)` for every choice of `v` (stated, universal). The
   program discharges it by never assigning those variables (stated); its label names the held variable, not the
   value. A loop-decrease theorem is proved for every earlier bound value at once (stated).
 - EWD418 (1973) and EWD472: Guarded commands, nondeterminacy and formal derivation of programs, 1975: capitals name
@@ -285,8 +291,9 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   uses that to judge candidate steps (Ch.6, Ch.7, stated).
 - Avoiding the device: the examples mostly keep inputs unassigned and write results to other variables, or copy
   capital inputs into working variables (Ch.7, Ch.8, Ch.10, Ch.16; a pattern the oracle observed across examples).
-  Where an input is changed in place (Ch.8's card permutation, Ch.13, Ch.14, Ch.15) the specification is in prose
-  (stated) and names no initial value (observed; one formula is missing from the conversion).
+  Where an input is changed in place (Ch.13, Ch.14, Ch.15) the specification is in prose (stated) and names no
+  initial value (observed). Ch.8's card permutation also changes its input in place, but the store's conversion lost
+  its goal, so how that goal was written is unknown.
 - The book's declared block constants may be read in guards and initialisations; its zero-subscripted and
   earlier-bound names are never declared (stated for the first, observed for the second). So row 1(a)'s ban on
   constants in code is Morgan's rule and this project's choice, not this book's position (Claude's note).
