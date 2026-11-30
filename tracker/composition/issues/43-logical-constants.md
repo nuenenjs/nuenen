@@ -77,6 +77,7 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
      (Ch.23 §23.3.2).
    - (b) No shorthand: the developer declares a constant and writes the equation in the precondition.
    - Recommended: (a); its name is row 3.
+   - Ruling: (a). Lars, 2026-11-30, on the recommendation: "T43R2: OK".
 3. **Vocabulary.** The glossary gains "logical constant" (the sources' term, Morgan) with _Avoid_: ghost variable,
    old value. The builder names: `constant(name)` for row 1 and `entry(x)` for row 2's initial variable, reusing
    ticket 38's `entry` so one word names a starting value on both surfaces. Alternative: Morgan's own "initial
