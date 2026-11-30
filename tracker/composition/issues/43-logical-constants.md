@@ -499,10 +499,9 @@ text; several are unproofread transcriptions; confidence 80).
   specification statements, or Back, Morris, Morgan or Nelson (an absence).
 - Names for fixed values: universal for fixed quantities (EWD413); the existence of values for an inner call's free
   names, possibly depending on the outer ones, is a proof obligation at the call, not part of a statement's wp
-  (EWD372, stated; the second half is the oracle's reading); a name introduced in an assertion by an equation over
-  ghost strings is introduced in post-assertions (EWD550: A more formal treatment of a less simple example, 1976,
-  stated), and that it appears nowhere outside assertions is observed;
-  fresh names for substitution are bound universally (EWD821, EWD835). No program text introduces a local
+  (EWD372, stated; the second half is the oracle's reading); a name defined by an equation over ghost strings is
+  introduced in post-assertions (EWD550: A more formal treatment of a less simple example, 1976, stated), and that it
+  appears nowhere outside assertions is observed; fresh names for substitution are bound universally (EWD821, EWD835). No program text introduces a local
   fixed-but-unknown name (an absence).
 - On notation and tools (stated): a new construct means a new way of building transformers, and only those that keep
   the required properties are allowed (EWD372); the deliverable is program, specification and proof, and Hoare's
