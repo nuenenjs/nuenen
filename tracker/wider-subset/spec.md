@@ -147,6 +147,16 @@ same program values with holes that carry values, never text.
 47. As a library developer, I want a name used both as an integer and as a boolean reported at its second use, so that
     a kind error never reaches the checker.
 
+### Summed variants and whole-trace tests
+
+48. As a library developer, I want a summed variant for a repetition of several guarded commands, built from one
+    measure per command with positive weights, so that a loop whose commands each make their own progress can be
+    proved to end.
+49. As a library developer, I want a summed variant to give each command the obligations that its own measure falls by
+    at least one and that no other command raises it, so that a refutation names the command at fault.
+50. As a library developer, I want sampled tests to offer whole traces as a second mode beside each guarded command's
+    own obligations, so that a test can run a program value from a generated entry state to its end.
+
 ## Implementation Decisions
 
 - Packages changed in this step: `lang-typescript` (the wider subset, the contract reader, the callees' contracts as
@@ -252,6 +262,19 @@ same program values with holes that carry values, never text.
   the first whose value changed, which rose, or, if none changed, that nothing fell. A refuted bound reports the
   component that went negative.
 - `contracts` runs a multi-arrow `variant` at the check level `'all'` as it runs a single one.
+
+### Summed variants and whole-trace tests
+
+- A summed variant is a program value: a function that combines one measure per guarded command, with positive
+  weights. It emits the cross-command obligations rather than adding the measures: each command's measure falls by at
+  least one under that command and does not rise under any other (ticket 08, "How programs and predicates are
+  written", EWD592 as that ticket cites it; the combining function is the ticket's design). It reaches TypeScript
+  source only through `notation`'s variant hole and the builder; `lower` writes no summed variant.
+- `testing` gains whole traces as a second property-test mode beside each guarded command's own obligations (the
+  design spec, `testing`). This spec adds only the mode's existence; its generators and how far a trace runs are left
+  to `pstack:architect`.
+- Both items come from the charter's statement of step 4's decided part; Claude added them to this spec on
+  2026-11-30 after the roadmap gate found them missing.
 
 ### The `notation` package
 
