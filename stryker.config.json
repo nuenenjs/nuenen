@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "lz-node-test",
+  "appendPlugins": ["@layzee/stryker-node-test-runner"],
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    ".claude/hooks/*.ts",
+    "!.claude/hooks/*.test.ts",
+    ".claude/mods/oracle-scrub/hooks/scrub.ts",
+    ".claude/mods/oracle-guard/hooks/decide.ts",
+    ".claude/mods/oracle-guard/hooks/paths.ts",
+    ".commandcode/mods/oracle/decide.ts",
+    ".commandcode/mods/oracle/scrub.ts",
+    "tools/*.ts",
+    "!tools/*.test.ts"
+  ],
+  "lzNodeTest": {
+    "testFiles": [
+      "*.test.ts",
+      ".claude/hooks/*.test.ts",
+      "tools/*.test.ts",
+      ".claude/mods/oracle-scrub/.node-test/*.test.ts",
+      ".claude/mods/oracle-guard/.node-test/*.test.ts",
+      ".commandcode/mods/oracle/*.test.ts"
+    ]
+  },
+  "ignorePatterns": ["/.oracle", "/.scratch", "/.nx", "/.claude/worktrees", "/plans", "/reports", "/dist", "/coverage"],
+  "reporters": ["clear-text", "progress", "html"]
+}
