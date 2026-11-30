@@ -1,7 +1,7 @@
 # Logical constants
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: none
 
 ## Decision brief
@@ -82,6 +82,12 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    old value. The builder names: `constant(name)` for row 1 and `entry(x)` for row 2's initial variable, reusing
    ticket 38's `entry` so one word names a starting value on both surfaces. Alternative: Morgan's own "initial
    variable" as the builder name. Recommended: `constant` and `entry`.
+   - As put to Lars after row 5's ruling: the glossary's "logical constant" also lists _Avoid_ free variable (an
+     unbound name in logic) and plain "constant" where a TypeScript `const` local could be meant, since (e) names
+     values partway with locals; "entry value" (ticket 38's term) is defined with _Avoid_ old value and initial
+     variable except when citing Morgan; in `gcl` text both enter as holes, `${constant('X')}` and `${entry('x')}`,
+     with no new keyword and no `x0` convention (Claude's inference from ticket 31's holes).
+   - Ruling: as recommended, all three parts. Lars, 2026-11-30: "T43R3: OK".
 4. **The milestone.**
    - (a) M001, with rows 1 and 2: the builder kind, the specification statement's initial variable, `check` treating
      constants as universal in every decider (rule, z3 as unconstrained symbols, domain and sampling generating their
@@ -561,12 +567,12 @@ Claude's reading of the round, 2026-11-30.
 - Row 5 round, Claude's reading. The sources split along one line. Dijkstra (EWD372 onward, _A Discipline of
   Programming_ Ch.4, _Predicate Calculus and Program Semantics_ Ch.7) and Gries (Ch.7) admit no statement whose wp
   fails conjunctivity, and EWD372 rejects, by its formula, a construct that takes the disjunction of two transformers;
-  that an existential over a name amounts to that construct is the EWD oracle's inference. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
-  by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2); a name for the final answer, fixed from
-  the start, stays out of guards (Gries Ch.16 §16.4). Morgan uses the
-  existential `con` block freely during development, always removes it before code, and notes its conjunctivity cost
-  once without discussing it. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
-  developments.
+  that an existential over a name amounts to that construct is the EWD oracle's inference. Where they need a name for
+  a value established partway, they keep it in assertions or proof obligations, pinned by an equation or read for
+  every value (EWD372, EWD550, Gries Ch.9 §9.2); a name for the final answer, fixed from the start, stays out of
+  guards (Gries Ch.16 §16.4). Morgan uses the existential `con` block freely during development, always removes it
+  before code, and notes its conjunctivity cost once without discussing it. M001 already takes one of Morgan's
+  departures, miracles in specification statements, confined to developments.
 - The conjunctivity cost is concrete for a checker. If the simplifier or a decider splits a postcondition into
   conjuncts, which conjunctivity licenses, that split is unsound inside an unpinned `con` block (EWD1060's question
   and the oracle's answer); whether M001's published laws include the split is not yet decided.
@@ -581,3 +587,36 @@ Claude's reading of the round, 2026-11-30.
   value on the TypeScript surface, so the same word in the builder keeps one name per concept.
 
 ## Comments
+
+## Answer
+
+Decided by Lars on 2026-11-30, one row at a time; each ruling is quoted in the brief's row.
+
+1. **A logical constant is a kind of its own in the `calculus` builder**, apart from program variables: refused as
+   an assignment target and anywhere in code (statements and guards), allowed in predicates, invariants and
+   specifications. An obligation that names one holds for every value of it, and substitution for a program variable
+   leaves it untouched. "T43R1: OK".
+2. **A specification statement names a changed variable's starting value with `entry(x)`**, allowed only in its
+   postcondition, meaning a fresh logical constant equated with `x` in the precondition (Morgan Ch.8 §8.2), with
+   Morgan's wp for the statement (Ch.23 §23.3.2). "T43R2: OK".
+3. **Vocabulary.** The glossary gains "logical constant" and "entry value", each with its _Avoid_ list; the builder
+   names are `constant('X')` and `entry(x)`; in `gcl` text both enter as holes, with no new keyword and no `x0`
+   convention. "T43R3: OK".
+4. **Logical constants ship in M001**: the builder kind, `entry` in specification statements, `check` treating
+   constants as holding for every value in every decider (the rule decider keeps a free symbol, z3 an unconstrained
+   symbol, domain checks and sampling generate its values), and the interpreter taking their values from the
+   precondition's equations or from the caller. "T43R4: OK".
+5. **No `con` block.** Morgan's unpinned, existential `con` block is out entirely, recorded as a departure from
+   Morgan: Dijkstra and Gries admit no statement whose wp fails conjunctivity. No pinned block is planned either: a
+   value established partway through is named by a local variable assigned once, as Dijkstra copies inputs into
+   working variables. "T43R5: OK", after Lars asked "What would Dijkstra and other oracle sources recommend?", "Is
+   the question whether leave it out entirely or defer it to a later milestone?", "What would Dijkstra do?" and "Is
+   E compatible with other ticket decisions across the composition map?".
+
+What this changes:
+
+- M001's scope and success criteria gain rows 1, 2 and 4, and M001's open question on logical constants closes.
+  Under gsd-path that is a change to an approved roadmap, so the roadmap goes back to Lars for approval.
+- The spec places logical constants in step 1, and `GLOSSARY.md` gains the two terms.
+- The `calculus` docs credit Morgan for the logical constant and the initial variable, and record leaving out the
+  `con` block as a departure from Morgan with Dijkstra's and Gries's reason (Claude's note, for the milestone's docs).

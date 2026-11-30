@@ -157,6 +157,13 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   and also checked at run time. Parameters stay unassignable. Both array forms stay, the typed one by default, and
   each later question says where `bigint[]` would change an option. Confirmed by Lars.
 
+- Ticket 43, [Logical constants](issues/43-logical-constants.md) (resolved 2026-11-30): a logical constant is a kind
+  of its own in the builder, `constant('X')`, refused in code and read in every obligation as holding for every
+  value; a specification statement's postcondition names a starting value with `entry(x)`, after Morgan's initial
+  variable; both ship in M001, with every decider and the interpreter. There is no `con` block: Dijkstra and Gries
+  admit no statement that fails conjunctivity, so a value established partway is a local assigned once, a recorded
+  departure from Morgan. The glossary gains "logical constant" and "entry value". Decided by Lars row by row.
+
 ## Not yet specified
 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on

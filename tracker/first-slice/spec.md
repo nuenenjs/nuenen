@@ -154,6 +154,12 @@ Vitest tests. The function that was proved is the function that ships.
     cases follow the calculus.
 46. As a library developer, I want quantifiers with a dummy, range and term, and the conditional operators `cand` and
     `cor`, so that predicates with partial terms stay defined.
+46a. As a library developer, I want logical constants built with `constant('X')` as a kind of their own, refused as an
+    assignment target and anywhere in statements and guards, and allowed in predicates, invariants and
+    specifications, so that a name fixed for a run cannot slip into code (ticket 43, rows 1 and 3).
+46b. As a library developer, I want `entry(x)` in a specification statement's postcondition to name `x`'s value when
+    the statement starts, so that a swap, an increment or a loop body's variant clause can be specified (ticket 43,
+    rows 2 and 3).
 47. As a library developer, I want Euclidean `div` and `mod`, truncating `quot` and `rem`, and exact division under
     distinct names, each emitting its definedness condition, so that no proof rests on an undefined division.
 48. As a library developer, I want subrange types over the unbounded integer that widen freely and narrow with an
@@ -173,6 +179,10 @@ Vitest tests. The function that was proved is the function that ships.
     as the command, so that I can check programs I build directly.
 56. As a library developer, I want "proved over a domain" for a declared finite domain, so that small state spaces are
     proved by enumeration without a solver.
+56a. As a library developer, I want every decider to read an obligation that names a logical constant as holding for
+    every value of it (the rule decider keeping a free symbol, the solver an unconstrained one, domain checks and
+    sampling generating its values), and the interpreter to take its value from the precondition's equations or from
+    the caller, so that a counterexample includes the constants' values (ticket 43, row 4).
 57. As a library developer, I want a partly refined program checked against its specification statements, so that I
     can verify a derivation one step at a time.
 58. As a library developer, I want `check` to load the solver package only when an obligation needs it, so that rule
@@ -269,6 +279,19 @@ Vitest tests. The function that was proved is the function that ships.
   "Element assignment", measured the trap: with the whole precondition assumed, an aliased program was proved while
   JavaScript broke its contract. In the subset parameters are never assigned, so every precondition fact about a
   parameter may be assumed everywhere; `check` on a program value applies the rule itself.
+- Logical constants are a kind of their own in the builder, `constant('X')` (ticket 43, "Logical constants"). The
+  builder refuses one as an assignment target and anywhere in statements and guards. An obligation that names one
+  holds for every value of it, substitution for a program variable leaves it untouched, and nothing assigns it, so a
+  loop obligation may assume every precondition fact about it. `lower`'s fresh names for the variant's constant and
+  for parameters' entry values are built as logical constants.
+- A specification statement's postcondition may name a changed variable's starting value as `entry(x)`, meaning a
+  fresh logical constant `X` with `x = X` added to the precondition and `X` written for `entry(x)`. Its weakest
+  precondition is `wp(w:[P, Q], A) = P ∧ (∀w · Q ⇒ A)` with `entry(x)` then replaced by `x` (Morgan Ch.8 §8.2 and
+  Ch.23 §23.3.2). `entry` is refused anywhere else in the builder. In `gcl` text both enter as holes.
+- There is no `con` block, a statement declaring a constant partway through a program: its existential weakest
+  precondition fails conjunctivity, which Dijkstra and Gries require of every statement, and leaving it out departs
+  from Morgan. A value established partway through is named by a local declared with its value and never assigned
+  again (ticket 43, row 5).
 - The boundary check of an exported function is ordinary code: one `if` per argument that throws a `TypeError` when
   `typeof` is not `'bigint'`, then one `if` that throws a `RangeError` when the precondition fails. It sits after
   `ensures` and `requires`, and `lower` reads it as the precondition. The design spec shows only the `bigint` test; a
