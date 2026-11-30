@@ -103,8 +103,13 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    - (c) Neither now: both parked on the charter's "Waits on a decision" list until a partly refined program needs one.
    - (d) Morgan's full existential `con` block in a named milestone, with the checker barred from splitting a
      postcondition into conjuncts inside it.
-   - Recommended: (b). The sources' line falls between pinned and unpinned, M001's specification statements are
-     covered by rows 1 and 2, and the pinned block is a small, separate addition with a stated price.
+   - (e) Unpinned `con` out entirely, as in (a), and no pinned block in any milestone: a value established partway
+     through is named by a local variable assigned once, as _A Discipline of Programming_ copies inputs into working
+     variables (Ch.7, 8, 10, 16, observed) and fixes a name partway only by a block constant set once (Ch.10), or is
+     kept in assertions (EWD550). Lars, 2026-11-30: "T43R5: What would Dijkstra do?"; this is that answer.
+   - Recommended: (e), revised from (b). Dijkstra's practice covers the need without a new construct, and his
+     mini-language keeps only the commitments he judged necessary (preface); (b) differs only in carrying the pinned
+     block in M005.
 
 Round table: rows 1, 2, 4 and 5 have no open prerequisite (round 1); row 3 names what rows 1 and 2 choose, so it
 follows them in the same sitting.
