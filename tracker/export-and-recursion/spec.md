@@ -32,8 +32,8 @@ with the reason.
 
 `lang-typescript` also gains an exporter: from the same printed function it writes a generated copy carrying
 LemmaScript's annotation comments, which LemmaScript translates for Dafny or Lean. The developer never writes those
-comments. This project's own tests run LemmaScript and Dafny on the exported copy of every fixture, so a function that
-`check` proves and Dafny refutes, or the reverse, points at a defect in one of them. A Lean run beside Dafny is an
+comments. This project's own tests run LemmaScript and Dafny on the exported copy of every fixture the exporter
+accepts, so a function that `check` proves and Dafny refutes, or the reverse, points at a defect in one of them. A Lean run beside Dafny is an
 opt-in Nx target and CI job outside `npm run check`; it is never the reason a program counts as proved, and its
 result covers `print` and LemmaScript's translation only.
 
@@ -85,8 +85,9 @@ variant, are refused with their reasons.
     missing second proof is never silent.
 17. As a maintainer, I want the exporter pinned to one exact LemmaScript version, so that a release of a tool still
     in preview cannot change what the second proof checks.
-18. As a maintainer, I want this project's tests to run LemmaScript and Dafny on the exported copy of every fixture,
-    so that a disagreement between `check` and Dafny shows a defect in the lowering, in `check` or in the exporter.
+18. As a maintainer, I want this project's tests to run LemmaScript and Dafny on the exported copy of every fixture
+    the exporter accepts, with each refused fixture's refusal tested, so that a disagreement between `check` and Dafny
+    shows a defect in the lowering, in `check` or in the exporter.
 19. As a maintainer, I want a fixture that `check` refutes to fail in Dafny too, at the same clause, so that the
     second check can be seen to fail.
 20. As a maintainer, I want an opt-in Nx target and its own CI job that run the Lean backend on the exported copies,

@@ -101,6 +101,8 @@ same program values with holes that carry values, never text.
     that a proof never outlives its own code.
 28. As a reviewer, I want each function's manifest to record each callee once, with its relative module path, exported
     name, contract digest and standing, so that a change to a callee's contract makes the caller's manifest stale.
+28a. As a library developer, I want a call through a contract as a statement of the calculus, so that a program value I
+    build directly can call a contracted function and `check` proves it by the same rule.
 
 ### Lexicographic variants
 
@@ -160,8 +162,8 @@ same program values with holes that carry values, never text.
 ## Implementation Decisions
 
 - Packages changed in this step: `lang-typescript` (the wider subset, the contract reader, the callees' contracts as
-  an argument to `lower`), `calculus` (lexicographic variants and their obligations), `check` (the lexicographic report
-  and premise 7), `cli` (resolving imports, the manifest's callee records, "verified"), `contracts` (the arity of
+  an argument to `lower`), `calculus` (the call statement, lexicographic variants and their obligations), `check` (the
+  lexicographic report and premise 7), `cli` (resolving imports, the manifest's callee records, "verified"), `contracts` (the arity of
   `variant`), `testing` (the agreement test over the new forms), and `lint-calculus` (the `gcl` text rule). Built in
   this step: `notation`. Dependencies follow the design spec's table; `notation` depends on `calculus` and a Standard
   Schema validator chosen by the user.
@@ -220,6 +222,10 @@ same program values with holes that carry values, never text.
   proves the callee's precondition with the arguments substituted, and assumes the callee's postcondition for a fresh
   result name with the parameters replaced by the arguments. Its two conditions hold in the subset because parameters
   are never assigned and only the fresh result name is written back (Claude's inference, ticket 30).
+- `calculus` gains the call statement the design spec lists among its statements: a call through a contract, holding
+  the callee's precondition and postcondition over its parameters and result, the arguments and the fresh result name.
+  Its weakest precondition is the rule above. `lower` writes each admitted call as this statement, and a library
+  developer can build one directly; `check` proves it as it proves any statement.
 - A callee's contract is its `requires` and `ensures` calls and its boundary check. It may name only the callee's
   parameters and its result, and its predicates must lower; otherwise the call is refused. This is narrower than Ch.12
   and is this project's choice (ticket 30).
@@ -325,7 +331,7 @@ same program values with holes that carry values, never text.
        refuted at the call; a caller across two modules, verified with fresh manifests and not verified, with the
        command still passing, when the callee's manifest is missing or stale; a stale manifest of an input file failing
        the command; a callee's contract change making the caller's manifest stale; premise 7 listing each callee once
-       with its standing;
+       with its standing; a program value built with the call statement, proved and, with a bad argument, refuted;
      - lexicographic variants: a two-component loop proved; a step where the first changed component rises, refuted
        with both states, each component's values and that component named; a step where nothing changes, refuted
        with "nothing fell"; a component that goes negative, refuted as a bound.
@@ -352,7 +358,7 @@ same program values with holes that carry values, never text.
 
 ## Out of Scope
 
-- Step 5: read-only arrays (`readonly bigint[]` and `ReadonlyBigInt64Array`), bounded quantifiers in code, and the
+- Step 5: read-only arrays (`readonly bigint[]` and `ReadonlyBigInt64Array`), bounded `forall` and `exists` contract calls, and the
   verdict on whether the subset is useful beyond integer algorithms (ticket 18, "Arrays in the calculus and the
   verifiable subset"; ticket 37, "Useful beyond integer algorithms"; ticket 38, "Mutable array parameters").
 - After step 5's verdict, with no step yet: element assignment into local arrays (ticket 32, "Element assignment").
