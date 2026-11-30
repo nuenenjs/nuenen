@@ -303,7 +303,9 @@ decide on 2026-11-23; his words are under User rulings. "Ticket" means a file un
   command there with the plan-panel brief on stdin, validation and copy of the family file, then `review_panel.py
   merge --kind plan`. That departs from dispatch.md's wording that every child is the Agent tool; Lars's correction
   settles it: "GSD Path means the model, not the harness: OK, use DeepSeek V4.1 Flash in Command Code for
-  `review_panel`". PLAN.md's `review_panel` line is left out or reads `deepseek`, never `off`. No `--safe-mode`,
+  `review_panel`". PLAN.md's `review_panel` line is left out or reads `deepseek`, never `off` (superseded on
+  2026-11-30 by Lars's fallback chain: the line reads `detected`, see `references/review-panel.md` and M001's
+  SYNTHESIS, User rulings). No `--safe-mode`,
   because it drops `--mod` and with it the firewall. No argument holds a cmd.exe metacharacter.
 - **Runner-up**: The legacy command form with a fixed `-m` and no capabilities file. The driver accepts it, but the
   slot form is the one model-policy.md documents and the one the conflict checks were measured on.

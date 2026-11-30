@@ -65,7 +65,7 @@ and the maintainer, who runs `npm run check` locally and in CI.
     run's log shows the Chromium launch.
 11. The docs-audit fix-doc rows are amended with Errata lines, and `node tools/source-overlap.ts` reports no overlap on
     the amended files and the new package docs.
-12. At the GitHub Actions `npm run check` workflow, a run on an x64 Linux runner for a commit Lars pushed completes
+12. At the GitHub Actions `npm run check` workflow, a run on an x64 Linux runner for a pushed commit completes
     green with the four packages' `typecheck`, `lint`, `test` and `test-browser` included, and its log names each
     store-dependent target and how it was handled.
 13. The milestone's code and security reviews close with only cosmetic findings open.
@@ -135,8 +135,8 @@ Every Scope: in bullet of `.project/ROADMAP.md` M001, as approved on 2026-11-30:
 - Workspace setup with `packages/calculus` (npm workspaces, first-party Nx generator after a dry run, tags and
   `depConstraints` from the design spec's table, `typecheck`, the three Vitest config files, cached `test` and
   `test-browser`, `test-browser` in `npm run check`, package docs in `overlap`, AGENTS.md's Nx section).
-- Recorded runs on this machine: Vitest Browser Mode under the heavy-run lock, and StrykerJS per Vitest config on
-  `calculus`.
+- Recorded runs in CI: Vitest Browser Mode on the GitHub Actions runner, and StrykerJS per Vitest config on
+  `calculus` through the on-demand mutation workflow, each CI job split to finish within 15 minutes.
 - `@nuenen/calculus`, `@nuenen/check`, `@nuenen/smt` and `@nuenen/interpreter` as the roadmap entry lists them,
   including logical constants (`constant('X')`) and `entry(x)` in `calculus`, every decider reading a logical
   constant for every value in `check`, and the interpreter taking a constant's value from the precondition's
@@ -174,8 +174,10 @@ Every Scope: in bullet of `.project/ROADMAP.md` M001, as approved on 2026-11-30:
 Inherited from `.project/CHARTER.md` Constraints, unchanged: the oracle firewall; Node.js 26 floor (workspace 26.12 or
 later, packages `>=26.0.0`), browsers for every package but `cli`; Nx on `latest` with explicit inputs, `test` and
 `overlap` uncached; TypeScript 6, ESLint 10, typescript-eslint 8; `@nuenen/<name>` naming, README first line, keywords,
-`ATTRIBUTION.md`; test-first through lz-tdd; StrykerJS rules and the heavy-run lock; the review tools; `<model>-<effort>`
-subagents; pushes, merges, tags and publishes wait for Lars; the DeepSeek review panel through `cmdc`; the z3 fallback;
+`ATTRIBUTION.md`; test-first through lz-tdd; StrykerJS rules, with heavy runs in CI split to 15-minute jobs; code and
+security review of every workflow change; the review tools; `<model>-<effort>`
+subagents; ordinary pushes of the working branch go ahead, while force-pushes, merges, tags and publishes wait for
+Lars; the DeepSeek review panel through `cmdc`; the z3 fallback;
 the docs-audit rulings. Everything committed is public (AGENTS.md).
 
 ## Current state (brownfield only)
@@ -194,8 +196,8 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
   ahead of the packages; if one fails, later scope waits on its fallback.
 - SMT-LIB text loaded into z3's high-level solver was not measured; the fallback is the low-level call alone, which
   changes the adapter's shape.
-- Vitest 5 Browser Mode in this workspace and StrykerJS on the browser config are unmeasured; Chromium runs emulated
-  x64 and the heavy-run lock can block runs for an hour or more.
+- Vitest 5 Browser Mode in this workspace and StrykerJS on the browser config are unmeasured; they run on CI's x64
+  Linux runner, so a failure there is seen only after a push or a dispatched run.
 - The Nx generator's output may not trim to type stripping and `noEmit`, and `@nx/vitest` may not infer targets over
   three config files; the hand-written fallback is decided.
 - The panel wrapper is a design, not built; a full panel run with it is first checked at the milestone's first panel.
@@ -203,7 +205,7 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
   mutants.
 - Two readings at medium confidence set success criteria for every milestone: Node.js-only test files under the
   charter's criterion 6, and cached package tests under "`test` and `overlap` stay uncached".
-- A remote run needs a push, which waits for Lars's word, so SC12 is checked only after he pushes.
+- SC12 is checked only from a pushed commit's run, so a runner-only failure shows after a task lands, not before.
 
 ## Open questions
 
@@ -219,3 +221,9 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
   re-sliced M001 entry: SC4, SC6, Scope in and out, E18 to E23).
 - 2026-11-30: "1: OK" (M001 intent approved as drafted, every edge and prohibition ruling as proposed, E19 and E20
   included, after the Morgan and Gries oracle answers).
+- 2026-11-30: "Delegate heavy runs to CI", "CI jobs that run for more than 15 minutes should be sharded/binned/chunked",
+  "GitHub Actions workflows must be code reviewed and security reviewed", and "1-2: OK" on Claude's recommendation to
+  amend Scope: in, Constraints and Risks to CI runs and revise the plan (heavy runs as CI jobs, the plan panel's
+  findings F1 to F8).
+- 2026-11-28, applied 2026-11-30: "1: OK. You don't have to block on me before pushing. User-scope permissions, rules,
+  and references allow pushing." (SC12, Constraints and Risks no longer wait for Lars on an ordinary push.)

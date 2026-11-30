@@ -1,0 +1,265 @@
+# Plan — Nuenen, M001 core-calculus-and-check
+
+<!-- Written by the planner role. Executed wave-by-wave by /gsd-path-build. -->
+
+Project verify: `npm ci && npm exec -- nx run-many -t typecheck lint test -c ci && npm exec -- nx format:check --all`
+<!-- The light form. A verify sidecar is a fresh checkout without the git-ignored store, like a CI runner, so the
+     `ci` configuration T005 adds prints `tooling:test` and `tooling:overlap` instead of running them. `test-browser`
+     and `mutate` are heavy runs and go to CI (AGENTS.md, Nx workspace: "Delegate heavy runs to CI"); their evidence is
+     the CI records under "CI evidence", which T025's Verify checks. -->
+
+## Config
+
+- max_review_cycles: 3
+- wave_budget: none
+- review_panel: detected
+- finding_skeptics: off
+
+## How waves run
+
+Within a wave, a task whose `deps` name a task of the same wave starts only after that task lands: the build runs
+same-wave chains in layers. A wave number names a review batch, not a set of tasks that start together. Waves 1, 6, 7
+and 8 hold such chains: T001 → T002 → {T003, T005 → T004}; T016 → T018; {T019, T020, T021, T022} → T006; T023 → T024
+→ T025.
+
+## CI evidence
+
+Heavy runs go to CI (AGENTS.md, Nx workspace; Lars, 2026-11-30: "Delegate heavy runs to CI"): Vitest Browser Mode
+(`test-browser`), StrykerJS (`mutate`), many test suites at once, and Docker. Every task's Verify runs locally and stays
+light: a package's `typecheck`, `lint` and `test`, `node --test` on a tool, `rg` over a file. Evidence that only a CI
+run can give has one shape everywhere:
+
+1. The task writes the workflow, target or config the run uses, and creates the CI record that acceptance item names,
+   holding the facts the task knows locally and the lines `- run: pending` and `- result: pending`.
+2. After the task lands, the orchestrator pushes the working branch, which runs `.github/workflows/check.yml` once T005
+   has landed, or dispatches `.github/workflows/mutate.yml` at the landed commit (`gh workflow run mutate.yml --repo
+   nuenenjs/nuenen --ref gsd-path/M001 -f ref=<sha>`), waits for the run, and fills the record per the CI record
+   contract the producing tasks carry. Lars, 2026-11-28, on pushing: "You don't have to block on me before pushing."
+3. A red check run, a failed record, or a mutation survivor without a disposition becomes a fix task the orchestrator
+   plans, as a review finding does. A criterion counts only from a record that reads `- result: success`.
+4. A landing that changes a file under `.github/workflows/` is pushed only after the orchestrator has run a code review
+   and a security review of that change and filled its entry in `docs/records/workflow-reviews.md` (Lars,
+   2026-11-30: "GitHub Actions workflows must be code reviewed and security reviewed").
+5. Every CI job sets `timeout-minutes` of at most 15, and a run that would take longer is split into shards (Lars,
+   2026-11-30: "CI jobs that run for more than 15 minutes should be sharded/binned/chunked"): the check workflow runs
+   one job per Nx project, and the mutation workflow runs one job per project and file.
+6. T025's Verify fails while any record below reads `pending` or lacks `- result: success`.
+
+| Record | Producing task | Run |
+| ------ | -------------- | --- |
+| `docs/records/ci/first-run.md` | T005 | first push after T005 lands |
+| `docs/records/workflow-reviews.md` | T004, T005, T023 | reviews before the push (T004's `mutate.yml` change, T005's `check.yml`, T023's `check.yml` change) |
+| `docs/records/mutation/calculus.md` | T004, T019 | `mutate.yml`, both configs, then the Node.js config |
+| `docs/records/ci/walking-skeleton.md` | T007 | push after T007 lands |
+| `docs/records/mutation/check.md` | T020 | `mutate.yml` |
+| `docs/records/mutation/smt.md` | T021 | `mutate.yml` |
+| `docs/records/mutation/interpreter.md` | T022 | `mutate.yml` |
+| `docs/records/check-replay.md` | T023 | push after T023 lands, plus a local run of the store targets |
+| `docs/records/mutation/tooling.md` | T024 | `mutate.yml`, `tooling` files |
+
+## Wave 1 — risk burn-down
+
+Goal: Measure every assumption that could change the plan before package work starts: z3's high-level SMT-LIB text route from the repository's own install (T001), the Nx generator route for `calculus` (T002), the `ci` configuration, the Linux install path for the `claude` CLI and Vitest Browser Mode on the x64 Linux runner through the first pushed check run (T005), and StrykerJS on both Vitest configs of `calculus` through the on-demand mutation workflow (T004); the docs-audit queue is cleared alongside (T003), except row 2, which T006 lands in wave 7 with the first ADR. If the z3 text route fails, T009's adapter takes the low-level call alone and only "proved by the solver" waits; if the generator output cannot be trimmed, packages are hand-written; if `test-mods` fails on the runner for a reason the workflow cannot fix, it gets a printing `ci` configuration like `test` and `overlap`; if the browser-config mutation run shows no Chromium launch, that is a milestone finding that reopens SC10 and the browser-config decision.
+Review depth: full
+
+## Wave 2 — walking skeleton
+
+Goal: One single assignment with its specification, built through the `@nuenen/calculus` builder, comes back from `@nuenen/check` as proved by rule with its premises, in one test file that passes in the Node.js project locally and in the Browser Mode project on the runner, with `calculus` and `check` tagged and the boundary rule shown refusing a forbidden import.
+Review depth: full
+
+## Wave 3 — expressions and the solver adapter
+
+Goal: `calculus` gains quantifiers, `cand` and `cor`, the five division operators with definedness, logical constants, `entry`, subrange types and the evaluator (T008), while `smt` stands up with its core emitter and the z3 adapter's lifecycle (T009) in parallel.
+Review depth: full
+
+## Wave 4 — statements, emitter and finite deciders
+
+Goal: `calculus` covers every statement form with both transformers and the five loop obligations (T010); `smt` emits every expression form with its definedness conditions (T011); `check` decides over declared domains and by sampling, with required tests 1 to 5, 7 and 9 (T012).
+Review depth: full
+
+## Wave 5 — derivation aids, loops in check, interpreter
+
+Goal: `calculus` gains the residue and the tagged simplifier (T013); `check` reports the five loop obligations, partly refined programs and logical constants (T014); `interpreter` runs program values under the seeded, many-seed and adversarial strategies (T015).
+Review depth: full
+
+## Wave 6 — solver decider, exhaustive runs, Workers
+
+Goal: `check` decides through z3 with `smt` loaded only when needed and every one of the seven results reachable (T016), then over Workers with exactly the sequential results (T018); `interpreter` explores small state spaces exhaustively (T017).
+Review depth: full
+
+## Wave 7 — docs, glossaries and last-checkpoint mutation
+
+Goal: Each package gets its README, docs, attribution, `mutate` target and a last-checkpoint StrykerJS run through the mutation workflow (T019 to T022); then the package glossaries, `GLOSSARY-MAP.md` and the first ADR land in one change (T006).
+Review depth: full
+
+## Wave 8 — close-out
+
+Goal: The check workflow proves the replay rule on every push and the run with all four packages is recorded (T023); `tooling` gets its last-checkpoint StrykerJS run and the panel wrappers' evidence (T024); the milestone's code and security reviews close and every CI record reads success (T025).
+Review depth: full
+
+## Surface contract
+
+### `@nuenen/calculus` builder API — T019
+
+Criteria: SC4, SC5
+Entry: `import { program, assign, wp, wlp, obligations } from '@nuenen/calculus'` in a Vitest test, as the package README's examples do
+States: empty: a program whose body is `skip()` gives back its postcondition as the weakest precondition; loading: none, every builder call and transformer is synchronous; error: the builder throws an error naming the place for a logical constant used as an assignment target or in a guard, `entry(x)` outside a specification statement's postcondition, and a constant and a variable sharing a name; success: `wlp`, `wp`, `obligations`, the residue, the simplifier and `evaluate` return immutable values
+Walkthrough:
+1. Run `npm exec -- nx run calculus:test` and see every test file pass, including `statements.test.ts`, `entry.test.ts`, `division.test.ts`, `subrange.test.ts`, `simplify.test.ts` and `evaluate.test.ts`.
+2. Follow the README: build each statement form, read back its weakest liberal precondition and weakest precondition, and see an empty alternative abort and an empty repetition skip.
+3. Build a specification statement whose postcondition uses `entry(x)` and read back its weakest precondition; then try a logical constant as an assignment target and in a guard and see both refused.
+4. Narrow a variable into a subrange and read its obligation, ask for the residue of a candidate step against an invariant, list the simplifier's tagged laws, and evaluate a predicate in a state.
+
+### `@nuenen/check` API — T020
+
+Criteria: SC6, SC7
+Entry: `await check(program, options)` from `@nuenen/check`, as the package README's examples do
+States: empty: a program with no obligation gives an empty result list, never reported as all proved; loading: the returned promise is pending while a decider runs, and the solver is loaded only for an obligation that needs it; error: an obligation no decider supports comes back `refused` with a declared reason, and one the solver gives up on comes back `unknown` with its budget; success: one result per obligation, each proved result listing premises 1 and 2
+Walkthrough:
+1. Run `npm exec -- nx run check:test` and see it pass; find the tests titled "required test 1" to "required test 12" and "required test 16"; read the `check` job of the latest pushed check run and see `check:test-browser` pass on the runner.
+2. Check the walking skeleton's single assignment and see `proved by rule` with its premises.
+3. Check a loop with an off-by-one variant and read the refuted step with both states and both variant values; check one whose variant goes negative and read the value.
+4. Check a swap and an increment specified with `entry` and see them proved; check a postcondition naming an unpinned logical constant and see the constant's value in the counterexample.
+
+### `@nuenen/interpreter` API — T022
+
+Criteria: SC8
+Entry: `run(program, options)` from `@nuenen/interpreter`, as the package README's examples do
+States: empty: a program whose body is `skip()` terminates in its start state after zero steps; loading: none, `run` is synchronous and stops at `maxSteps`; error: an abort or a failed assertion, invariant or variant comes back as a failed run with its position, loop depth and call depth, and a logical constant with no value refuses the run by name; success: every report reads `bounded: true` with the seeds it used
+Walkthrough:
+1. Run `npm exec -- nx run interpreter:test` and see it pass.
+2. Run a program with two true guards under each strategy and see the seed in every seeded result.
+3. Run the exhaustive mode on a small program with a cycle and an abort and read the cycle, the abort and the longest path.
+
+### npm run check — T023
+
+Criteria: SC9
+Entry: `npm run check`, shown in parts rather than as one local run (Lars, 2026-11-30: "Delegate heavy runs to CI"): its target list on the runner as `npm run check:targets -- -c ci --projects=<project>`, one job per project; its `nx format:check --all` as the workflow's format job; and the two store targets locally in the primary checkout
+States: empty: not applicable, the target list is fixed in package.json; loading: Nx prints each task as it runs or replays it; error: a failing target makes the command exit non-zero with that target named; success: exit 0 with the four packages' `typecheck`, `lint`, `test` and `test-browser` in the task list
+Walkthrough:
+1. Read `docs/records/check-replay.md`: in the pushed run of the commit that landed T023, each project's job ran the target list twice, both passes exited 0, and the second replayed every cached target and ran `tooling:test` and `tooling:overlap` again; the same run's format job exited 0; and the record quotes package.json's `check` script as that target list followed by `nx format:check --all`.
+2. In the primary checkout run `node tools/check-replay.ts store` and see `tooling:test` and `tooling:overlap` run with the store in both passes, never replayed.
+3. Open each package's Vitest config and see every Node.js-only test file named with its reason.
+
+### the GitHub Actions `npm run check` workflow — T005
+
+Criteria: SC12
+Entry: the `.github/workflows/check.yml` run for a pushed commit of the working branch, on the repository's Actions page
+States: empty: not applicable, every push starts a run; loading: the run shows its jobs in progress, and a later push to the same branch cancels it; error: a failing step, the CLI version check included, fails its job and the run; success: every job completes green, the package jobs list `typecheck`, `lint`, `test` and `test-browser`, and the `tooling` job names `tooling:test` and `tooling:overlap` as left out with their reason
+Walkthrough:
+1. Open the run of the commit that landed T023 and see each job on an x64 Linux runner within its 15-minute limit.
+2. Read the logs: the pinned `claude --version` line in the `tooling` job, Chromium installed in each package job, the Nx task lists with the four packages' targets, and the two left-out targets named with their reason.
+3. See the run complete green.
+
+## Intent coverage
+
+| Criterion | Task | Acceptance |
+|-----------|------|------------|
+| SC1 | T001 | AC2 |
+| SC1 | T009 | AC4 |
+| SC2 | T024 | AC1 |
+| SC3 | T002 | AC1 |
+| SC3 | T007 | AC1 |
+| SC3 | T007 | AC4 |
+| SC3 | T009 | AC1 |
+| SC3 | T015 | AC1 |
+| SC4 | T008 | AC2 |
+| SC4 | T010 | AC1 |
+| SC4 | T019 | AC1 |
+| SC5 | T008 | AC3 |
+| SC5 | T013 | AC2 |
+| SC5 | T019 | AC2 |
+| SC6 | T007 | AC3 |
+| SC6 | T014 | AC1 |
+| SC6 | T016 | AC3 |
+| SC6 | T018 | AC1 |
+| SC6 | T020 | AC1 |
+| SC6 | T025 | AC4 |
+| SC7 | T012 | AC1 |
+| SC7 | T014 | AC2 |
+| SC7 | T016 | AC4 |
+| SC7 | T018 | AC2 |
+| SC7 | T020 | AC2 |
+| SC8 | T015 | AC2 |
+| SC8 | T017 | AC1 |
+| SC8 | T022 | AC1 |
+| SC9 | T023 | AC1 |
+| SC9 | T025 | AC3 |
+| SC10 | T004 | AC3 |
+| SC10 | T019 | AC5 |
+| SC10 | T020 | AC5 |
+| SC10 | T021 | AC2 |
+| SC10 | T022 | AC4 |
+| SC10 | T024 | AC3 |
+| SC10 | T025 | AC3 |
+| SC11 | T003 | AC4 |
+| SC11 | T019 | AC4 |
+| SC11 | T020 | AC4 |
+| SC11 | T021 | AC1 |
+| SC11 | T022 | AC3 |
+| SC11 | T006 | AC4 |
+| SC12 | T005 | AC2 |
+| SC12 | T023 | AC4 |
+| SC12 | T025 | AC3 |
+| SC13 | T025 | AC1 |
+
+## Held-out checks
+
+| Edge | Task | Test |
+|------|------|------|
+| E1 | T009 | packages/smt/src/z3-adapter.test.ts |
+| E2 | T024 | tools/cmdc-panel-child.test.ts |
+| E4 | T008 | packages/calculus/src/division.test.ts |
+| E5 | T008 | packages/calculus/src/quantifiers.test.ts |
+| E7 | T008 | packages/calculus/src/subrange.test.ts |
+| E8 | T013 | packages/calculus/src/simplify.test.ts |
+| E9 | T014 | packages/check/src/loops.test.ts |
+| E10 | T018 | packages/check/src/workers.test.ts |
+| E12 | T015 | packages/interpreter/src/strategies.test.ts |
+| E13 | T023 | tools/check-replay.test.ts |
+| E18 | T010 | packages/calculus/src/entry.test.ts |
+| E19 | T010 | packages/calculus/src/entry.test.ts |
+| E20 | T010 | packages/calculus/src/entry.test.ts |
+| E21 | T014 | packages/check/src/loops.test.ts |
+| E22 | T015 | packages/interpreter/src/constants.test.ts |
+| E23 | T015 | packages/interpreter/src/constants.test.ts |
+
+## Docs-audit queue
+
+Rows of `.project/research/DOCS-AUDIT.md` (Remediation queue) accepted into this plan, for the coordinator's Planned column. Rows 1, 3, 5, 8, 9, 10 and 17 are accept-drift and get no task. Row 2 moved from T003 to T006, which creates `docs/adr/` with the first ADR, so AGENTS.md's line can describe the folder as it then is.
+
+| Queue # | Ruling | Task |
+|---------|--------|------|
+| 2 | fix-doc | T006 |
+| 4 | fix-code | T002 |
+| 6 | fix-doc | T003 |
+| 7 | fix-doc | T003 |
+| 11 | fix-doc | T003 |
+| 12 | fix-doc | T003 |
+| 13 | fix-doc | T003 |
+| 14 | fix-doc | T003 |
+| 15 | fix-doc | T003 |
+| 16 | fix-doc | T003 |
+
+## Dependency notes
+
+Landed before this plan runs (the roadmap's precondition of planning, not tasks here): `.commandcode/mods/oracle/` restored and joined to `tooling` (commit 50dad3b); the read-only `cmdc -p` panel wrapper `tools/cmdc-panel-child.ts` with its test (b44d7d8); the read-only OpenCode wrapper `tools/opencode-panel-child.ts` and the shared `tools/panel-file.ts` (4b6d388), through which the plan panel's family file `.project/review/PLAN-PANEL-deepseek.md` was produced and then parsed under `review_panel.py merge`; the vendored `@layzee/stryker-node-test-runner` tarball, `stryker.config.json` and the uncached `tooling:mutate` target (5e17c3a); the panel fallback chain (f224a22); and `.github/workflows/mutate.yml` (a2c4622).
+
+Landed before Wave 1 dispatch, by Claude and outside the tasks: the reviewed change to `mutate.yml` that lists one shard per (project, file) from `nx show projects --with-target mutate` and each project's own `stryker.config.json`, through the tested `tools/mutate-shards.ts`, and runs `nx run "$PROJECT:mutate" "--mutate=$FILE"` (ca5ffac and 479f259; the workflow file also on `main` at e564abb, since GitHub dispatches only a workflow the default branch holds). The packages' `mutate` targets and configs (T004, T020, T021, T022) are planned to fit it. The landed workflow neither reaches the `browser` configuration of `calculus:mutate` nor installs Playwright's Chromium, so T004 adds both under the workflow review rule.
+
+- T001 → T002: both edit the root package.json and package-lock.json (z3-solver, then the workspace, Vitest and Playwright pins).
+- T002 → T003: docs-audit row 6's claim check runs `rg` over the `packages` folder T002 creates; before T002 lands, that command exits 2.
+- T002 → T005: T005 reshapes the `check` script T002 extended with `test-browser`, edits project.json, eslint.config.ts, .gitignore, .prettierignore and AGENTS.md after T002, and its first pushed run reads `calculus:test-browser` and `packages/calculus/src/skip.test.ts`.
+- T005 → T004: both edit package.json, package-lock.json, .gitignore and `docs/records/workflow-reviews.md`; ordering T005 first makes the check workflow's plain Vitest run the first Browser Mode run on the runner, ahead of StrykerJS's browser-config run.
+- T002, T005 → T007: T007 adds `check` by T002's package recipe and extends T002's calculus core (shared files under `packages/calculus/src`); its CI record comes from a run of T005's `check.yml`, a landed effect a reviewer sees as the workflow file at T007's base.
+- T007 → T008, T009: T008 extends the core in the same files; T009's `toSmtLib` consumes `Obligation` and the core expressions, and both T007 and T009 edit package-lock.json. T009 also reads T001's z3 record (through T007 → T002 → T001).
+- T008 → T010, T011, T012: T010 builds statements over T008's expression forms in the same files; T011 emits those forms; T012 enumerates and samples with `evaluate` and decides quantified obligations.
+- T009 → T011: same `smt` package files and the adapter T011's solver-backed cases call.
+- T010 → T013, T014, T015: T013's simplifier laws are per statement kind (same files); T014 decides the loop obligations T010 generates and edits `check` files after T012; T015 runs T010's statement forms.
+- T011, T014 → T016: T016 calls the complete emitter and edits `check` files after T014. T016 → T018: same `check` files. T015 → T017: same `interpreter` files.
+- T004 → T019, T020, T021, T022: T019 edits T004's `packages/calculus/stryker.config.json` and appends to T004's `docs/records/mutation/calculus.md`; T020, T021 and T022 follow T004's mutation setup and record contract (the contract text is in each task) and their dispatched runs use the `@stryker-mutator/vitest-runner` pin T004 adds.
+- T013 → T019, T018 → T020, T011 → T021, T017 → T022: each package's last code task precedes its last checkpoint (same package files).
+- T019, T020, T021, T022 → T006: a landed-effect edge: the glossaries define the words the package docs introduce, so the docs must be in the tree; a reviewer sees each glossary term used in its package's README or docs.
+- T005, T019, T020, T021, T022 → T023: T023 changes the job step of T005's `check.yml` and the workflow review record; its pushed run must cover each package's final targets, and T023 may edit the packages' Vitest configs to name Node.js-only files.
+- T023 → T024: a landed-effect edge: `tooling`'s last-checkpoint mutation run must cover `tools/check-replay.ts`; a reviewer sees the file in the run's shard list in `docs/records/mutation/tooling.md`.
+- T024, T006 → T025: a landed-effect edge: the milestone reviews read the complete milestone diff, and T025's Verify reads every CI record, the last of which is filled after T024 lands; a reviewer sees it in T025's record naming the reviewed range.
