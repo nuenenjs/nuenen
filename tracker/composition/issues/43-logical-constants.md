@@ -94,7 +94,7 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    §23.3.5). Lars, 2026-11-30: "T43R5: What would Dijkstra and other oracle sources recommend?"; the answers are under
    `### Row 5 round`. Dijkstra and Gries admit no statement whose wp fails conjunctivity, and EWD372 rejects the very
    construct an existential amounts to; Morgan uses the block in about 7 of 23 chapters, carries it three or four
-   steps, removes it before code, and leaves the cost undiscussed. When an equation pins the constant on entry the
+   steps, removes it before code, and notes the conjunctivity cost once without discussing it. When an equation pins the constant on entry the
    block is plain substitution, conjunctive and feasible, and every source's practice agrees with it (Analysis).
    - (a) Unpinned `con` out entirely, recorded as a departure from Morgan; a pinned constant block (a logical constant
      set from an expression on entry, for the statements inside it) in M001.
@@ -137,6 +137,12 @@ follows them in the same sitting.
   (Morgan re-gate).
 - Oracle round, _A Discipline of Programming_: Ch.8's card permutation is out of the prose-specification claim,
   because its goal was lost in conversion (re-gate on that book).
+- Row 5 round, Dijkstra and Scholten: disjunctivity and or-continuity are "not required" rather than "given up
+  freely"; Ch.6 treats dropping or-continuity as a design choice that deserves care, and Ch.9's lower weight on it is
+  tentative (gate on that book).
+- Row 5 round, Morgan: the two constant-introducing laws of Ch.8 are cited to §8.3 and Ex 8.3 (§8.5) separately; the
+  type-checking sentence is restated in new words; the brief and the Analysis say the book notes the conjunctivity
+  cost once, not that it leaves it undiscussed (Morgan gate).
 - Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
   values in the in-place chapters are observations, not statements; the book's readable block constants are set
   apart from row 1(a)'s ban (gate on that book, this commit).
@@ -326,9 +332,9 @@ the front matter and the index not read; the store's copy is an unproofread scan
   conjunctivity of wp follows as a theorem. Every statement form in the book meets both requirements.
 - The excluded miracle is a scope choice: the book grants that programs with no computation from some states are a
   sound concept and limits itself to those without (Ch.7, stated).
-- Disjunctivity and or-continuity are only observed, and given up freely: lost by overlapping guards, by an arbitrary
-  assignment and by unbounded nondeterminacy, and judged less important for repetition than once thought (Ch.6, 7, 9,
-  stated).
+- Disjunctivity and or-continuity are observed, not required: lost by overlapping guards, by an arbitrary assignment
+  and by unbounded nondeterminacy (Ch.7, stated). Dropping or-continuity is treated as a design choice that deserves
+  care (Ch.6, stated), and Ch.9 suggests, tentatively, that its importance for repetition was overestimated.
 - No statement in the chapters read fails conjunctivity (stated as an absence in what was read); that the book's
   requirements would exclude one is the oracle's inference. An existential over a state variable appears only among
   Ch.6's examples that show the strengths of junctivity really differ: it keeps monotonicity and loses finite
@@ -382,7 +388,8 @@ Appendix A and the bibliography not read; conversion from PostScript, not proofr
 - The device: a constant declaration does not run, so it must be gone before code, which is possible once nothing
   names it (Ch.6 §6.2.3, stated). Three laws introduce a constant, pin it with an equation in the precondition, and
   remove its block once unused; the pinning law is the one used most (Ch.6 §6.3, stated). The initial variable is
-  itself defined as a constant block (Ch.8 §8.2), and two Ch.8 laws introduce a fresh constant (Ch.8 §8.3, stated).
+  itself defined as a constant block (Ch.8 §8.2), and two Ch.8 laws introduce a fresh constant: the composition law
+  (Ch.8 §8.3) and a frame-expansion law set as an exercise (Ex 8.3, §8.5), both stated.
 - What it does that a whole-specification constant and the initial variable cannot (rules stated, comparison the
   oracle's): it turns a precondition equation into a choice of value rather than a test, since an undeclared name
   there would strictly mean abort on mismatch (Ch.6 §6.2.3, stated); it carries an original value into a loop
@@ -420,8 +427,9 @@ Appendix A and the bibliography not read; conversion from PostScript, not proofr
   tools in data refinement (Ch.1 §1.7 and §1.9, Ch.17 §17.3, Ch.23 §23.3.6, stated). No code refines a miracle, so
   they may appear in developments and never in code; the book reads Dijkstra's excluded-miracle law as the requirement
   that code be feasible, and skips feasibility checks at intermediate steps because an infeasible program yields no
-  code rather than wrong code (Ch.2 §2.1, Ch.23 §23.3.6, stated). Ill-typed commands become miracles, so type checking
-  is feasibility checking, done best at the end (Ch.6 §6.6, Ch.23 §23.3.11, stated).
+  code rather than wrong code (Ch.2 §2.1, Ch.23 §23.3.6, stated). A command that breaks a type declaration becomes a
+  miracle under it, so a type error surfaces as an infeasible command, and the book places that check at the end of a
+  development (Ch.6 §6.6, Ch.23 §23.3.11, stated).
 - The book names two departures from Dijkstra's requirements: the excluded miracle demanded of code only, and
   constants failing conjunctivity (Ch.23 §23.3.5 and §23.3.6, stated); it gives no overall list of which properties
   survive (an absence). A constant block and a specification statement are each said to be not code (Ch.6 §6.2.3,
@@ -520,8 +528,8 @@ Claude's reading of the round, 2026-11-30.
   fails conjunctivity, and EWD372 rejects by name the disjunctive construct that an existential over a name amounts
   to. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
   by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2 and Ch.16 §16.4). Morgan uses the
-  existential `con` block freely during development, always removes it before code, and leaves its conjunctivity cost
-  undiscussed. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
+  existential `con` block freely during development, always removes it before code, and notes its conjunctivity cost
+  once without discussing it. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
   developments.
 - The conjunctivity cost is concrete for a checker. If the simplifier or a decider splits a postcondition into
   conjuncts, which conjunctivity licenses, that split is unsound inside an unpinned `con` block (EWD1060's question
