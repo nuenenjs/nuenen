@@ -150,6 +150,11 @@ follows them in the same sitting.
   quantifier reading is an absence, with Ch.10's link to Ch.8's fixed quantities noted; existentials in definitions
   range over a guard's index and the iteration count, not only the latter; the Ch.4 rule names the four Ch.3
   properties (gate on that book).
+- Row 5 round, Gries: the executable-text rule is limited to quantification over infinite ranges; universal binding
+  appears in the main text, and only the comparison of bindings is an exercise; no command's wp is an existential
+  over a state name, the repetition's iteration count aside; the absence covers a refinement calculus, not refinement;
+  §16.4's answer name is fixed from the start, its universal reading the oracle's inference, and the Analysis no
+  longer cites it for values established partway; "should keep out" is softened to the book's hedge (Gries gate).
 - Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
   values in the in-place chapters are observations, not statements; the book's readable block constants are set
   apart from row 1(a)'s ban (gate on that book, this commit).
@@ -452,9 +457,9 @@ Appendices 1, 3, 4 not read; the store holds no answer pages; confidence 85).
 
 - Required of every command (Ch.7, stated): the excluded miracle and conjunctivity over two goals are axioms, each
   first motivated from the informal meaning of wp; monotonicity and the one-way disjunction law follow. A notation
-  defined by wp should admit commands that can be run and keep out those that cannot, and each new command carries
-  the obligation to obey both axioms (Ch.7 to 11, stated).
-- Names fixed for part of a development, all read universally (the grouping is the oracle's):
+  defined by wp should admit commands that can be run, and it would be desirable for it to reject those that cannot;
+  the firm duty is that each new command be shown to obey both axioms (Ch.7 to 11, stated).
+- Names fixed for part of a development (the grouping is the oracle's):
   - a whole specification or procedure body, through universal closure (Ch.4 §4.5, Ch.6 §6.2, Ch.12, stated); at a
     call the body's closed triple lets each such name be replaced by a fresh name or an expression (Ch.12, stated);
   - one segment in mid-derivation: a name for a value before the segment, the segment specified to keep it, and the
@@ -462,17 +467,23 @@ Appendices 1, 3, 4 not read; the store holds no answer pages; confidence 85).
     universal reading applies there is the oracle's observation);
   - the bound's value across one iteration, by a copy that exists only in the obligation, or in the proof by a free
     name for every value (Ch.11, stated);
-  - a name for an answer the program must compute, whose existence the problem gives, used in the result, the
-    invariant and the bound but barred from guards because code may not name it (Ch.16 §16.4, stated).
-- No command has a wp that is an existential over a name or fails conjunctivity, and the Ch.7 rule would bar one as a
-  command; whether a non-conjunctive transformer could serve as a reasoning device is never discussed (the oracle's
-  framing). The one primitive choice is read universally (Appendix 2, stated). Existential and universal binding of a
-  name appear only as exercises (Ch.7, Ch.12); the oracle notes that when the name is absent from the command and the
-  goal, the universal reading of a precondition equals an existential antecedent, which is where the two coincide
-  (the oracle's inference, from the predicate calculus).
+  - a name for the answer the program must compute, defined by the problem and fixed from the start, whose existence
+    the problem gives, used in the result, the invariant and the bound but barred from guards because code may not
+    name it (Ch.16 §16.4, stated); the book says nothing about quantifying over it, and a universal reading is the
+    oracle's inference.
+- No command has a wp that is an existential over a state name or fails conjunctivity; the repetition's wp quantifies
+  existentially over an iteration count (Ch.11). The Ch.7 rule would bar a non-conjunctive one as a command; whether
+  such a transformer could serve as a reasoning device is never discussed (the oracle's framing). The one primitive
+  choice is read universally (Appendix 2, stated). Universal binding appears in the main text (the closure in Ch.6
+  §6.2, the result values in the procedure-call theorem of Ch.12, the choice command in Appendix 2); comparing the two
+  bindings for a precondition's name is set as an exercise (Ch.7, Ch.9, Ch.12). The oracle notes that when the name
+  is absent from the command and the goal, the universal reading of a precondition equals an existential antecedent,
+  which is where the two coincide (the oracle's inference, from the predicate calculus).
 - On what a notation should offer: commands must be implementable and obey both axioms (Ch.7); capitals for values
-  before and after are a convention (Ch.6); quantified formulas never appear in executable text (Ch.4 §4.5). All
-  stated. The book never addresses local constant declarations, specification statements or refinement (an absence).
+  before and after are a convention (Ch.6); quantified predicates over infinite ranges stay out of executable text,
+  because they cannot always be computed (Ch.4 §4.5). All stated. The book discusses refinement of conditions and of
+  commands (Ch.14, 18, 20) but never addresses local constant declarations, specification statements or a refinement
+  calculus (an absence).
 - The book proves goals one conjunct at a time throughout (Ch.12, 14, 16, 19, 20) but never names conjunctivity as
   the reason (an absence).
 
@@ -537,7 +548,8 @@ Claude's reading of the round, 2026-11-30.
   Programming_ Ch.4, _Predicate Calculus and Program Semantics_ Ch.7) and Gries (Ch.7) admit no statement whose wp
   fails conjunctivity, and EWD372 rejects, by its formula, a construct that takes the disjunction of two transformers;
   that an existential over a name amounts to that construct is the EWD oracle's inference. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
-  by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2 and Ch.16 §16.4). Morgan uses the
+  by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2); a name for the final answer, fixed from
+  the start, stays out of guards (Gries Ch.16 §16.4). Morgan uses the
   existential `con` block freely during development, always removes it before code, and notes its conjunctivity cost
   once without discussing it. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
   developments.
