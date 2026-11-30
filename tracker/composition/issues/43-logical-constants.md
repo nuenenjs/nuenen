@@ -107,6 +107,12 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
      through is named by a local variable assigned once, as _A Discipline of Programming_ copies inputs into working
      variables (Ch.7, 8, 10, 16, observed) and fixes a name partway only by a block constant set once (Ch.10), or is
      kept in assertions (EWD550). Lars, 2026-11-30: "T43R5: What would Dijkstra do?"; this is that answer.
+     Checked against the map, on Lars's "T43R5: Is E compatible with other ticket decisions across the composition
+     map?": no conflict. Ticket 38 binds `entry` at entry only, so the TypeScript surface has no constant introduced
+     partway either, and (e) keeps both surfaces alike where (b) would need `entry` partway; ticket 31 already
+     declares a local with its initial value; tickets 20 and 32 keep parameters unassignable and admit locals. Cost
+     (Claude's inference): a TypeScript local read only by contract calls stays as an unread assignment once
+     `nuenenRuntimeChecks` removes the calls in production (tickets 10, 20, 27).
    - Recommended: (e), revised from (b). Dijkstra's practice covers the need without a new construct, and his
      mini-language keeps only the commitments he judged necessary (preface); (b) differs only in carrying the pinned
      block in M005.
