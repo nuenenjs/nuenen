@@ -113,6 +113,7 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
      declares a local with its initial value; tickets 20 and 32 keep parameters unassignable and admit locals. Cost
      (Claude's inference): a TypeScript local read only by contract calls stays as an unread assignment once
      `nuenenRuntimeChecks` removes the calls in production (tickets 10, 20, 27).
+   - Ruling: (e). Lars, 2026-11-30, on the recommendation: "T43R5: OK".
    - Recommended: (e), revised from (b). Dijkstra's practice covers the need without a new construct, and his
      mini-language keeps only the commitments he judged necessary (preface); (b) differs only in carrying the pinned
      block in M005.
