@@ -1,9 +1,10 @@
 // Checks the committed mod-types snapshot, `.claude/mods/types-snapshot/`, which `typecheck` reads. The first line of
 // its `claude-code/index.d.ts`, `// Written by Claude Code <version>.`, is the one place the CLI version is written;
 // the check workflow installs that version. Each mod's engine-written `.claude-plugin/types/` (git-ignored, written
-// by Claude Code's mod engine when a session loads the mod) is compared with the snapshot only when it names the same
-// version; a folder from another version (an older session still running) is skipped with a printed line. Engine files
-// the snapshot leaves out (the session's MCP tools) do not count.
+// by Claude Code's mod engine when a session loads the mod) is compared with the snapshot unless its own
+// `claude-code/index.d.ts` names another version: such a folder (an older session still running) is skipped with a
+// printed line. A folder whose `claude-code/index.d.ts` is missing or has no well-formed version line is compared, so
+// it fails as missing or different. Engine files the snapshot leaves out (the session's MCP tools) do not count.
 //
 // Usage: node tools/mod-types-hash.ts [--version]
 
@@ -11,16 +12,21 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
 const modsDir = resolve(import.meta.dirname, '..', '.claude', 'mods');
+const versionFile = join('claude-code', 'index.d.ts');
 
 function filesBelow(dir: string): readonly string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
 
-    return entry.isDirectory()
-      ? filesBelow(path)
-      : entry.isFile()
-        ? [path]
-        : [];
+    if (entry.isDirectory()) {
+      return filesBelow(path);
+    }
+
+    if (entry.isFile()) {
+      return [path];
+    }
+
+    return [];
   });
 }
 
@@ -41,13 +47,12 @@ function versionIn(file: string): string | undefined {
 }
 
 export function snapshotVersion(dir: string = modsDir): string {
-  const version = versionIn(
-    join(dir, 'types-snapshot', 'claude-code', 'index.d.ts'),
-  );
+  const file = join(dir, 'types-snapshot', versionFile);
+  const version = versionIn(file);
 
   if (version === undefined) {
     throw new Error(
-      '.claude/mods/types-snapshot/claude-code/index.d.ts has no version line: "// Written by Claude Code <version>."',
+      `${repoPath(dir, file)} has no version line: "// Written by Claude Code <version>."`,
     );
   }
 
@@ -65,7 +70,7 @@ export function checkModTypes(dir: string = modsDir): readonly string[] {
   const notes: string[] = [];
 
   for (const folder of engineFolders) {
-    const engineVersion = versionIn(join(folder, 'claude-code', 'index.d.ts'));
+    const engineVersion = versionIn(join(folder, versionFile));
 
     if (engineVersion !== undefined && engineVersion !== version) {
       notes.push(
@@ -98,8 +103,15 @@ if (
   process.argv[1] !== undefined &&
   basename(process.argv[1]) === 'mod-types-hash.ts'
 ) {
-  if (process.argv[2] === '--version') {
+  const argument = process.argv[2];
+
+  if (argument === '--version') {
     console.log(snapshotVersion());
+  } else if (argument !== undefined) {
+    console.error(
+      `unknown argument: ${argument}; usage: node tools/mod-types-hash.ts [--version]`,
+    );
+    process.exitCode = 1;
   } else {
     for (const note of checkModTypes()) {
       console.log(note);

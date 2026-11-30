@@ -238,11 +238,8 @@ from the root `project.json`) and one project per package under `packages/`, the
 - `typecheck` reads the committed mod-types snapshot, `.claude/mods/types-snapshot/` (the engine's `claude-code` and
   `claude-code-tools` declarations, never the session's `claude-code-mcp`), so it passes from a checkout with no
   engine-written types. Claude Code's mod engine writes each mod's git-ignored `.claude-plugin/types/` when an
-  interactive session loads the mod. The first line of the snapshot's `claude-code/index.d.ts`,
+  interactive session loads the mod; `node tools/mod-types-hash.ts`, the first command of `typecheck`, compares them
+  with the snapshot, and its header says when. The first line of the snapshot's `claude-code/index.d.ts`,
   `// Written by Claude Code <version>.`, is the one place the CLI version is written: the check workflow installs that
-  version. `node tools/mod-types-hash.ts`, the first command of `typecheck`, fails when that line is missing or
-  malformed, and compares each engine-written folder whose own first line names the same version with the snapshot,
-  failing on a snapshot file that is missing there or differs. A folder written by another version (an older session
-  still running, or a CLI that updated itself) is skipped, with a printed line naming the folder and both versions. To
-  move to a new CLI version, copy the files from a mod's `.claude-plugin/types/` written by that version into the
+  version. To move to a new CLI version, copy the files from a mod's `.claude-plugin/types/` written by that version into the
   snapshot, in one commit of their own, and read them for private tool names before committing.

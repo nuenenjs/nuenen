@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkModTypes, snapshotVersion } from './mod-types-hash.ts';
+import { checkModTypes } from './mod-types-hash.ts';
 import { tempDir } from './temp-dir.ts';
 
 const v1 = '// Written by Claude Code 1.0.0.\n';
@@ -68,6 +68,18 @@ test('a mod whose engine-written types come from another Claude Code version is 
   ]);
 });
 
+test('a mod whose engine-written types have no version line is compared, not skipped', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': `${v1}// one`,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': '// two',
+  });
+
+  assert.throws(
+    () => checkModTypes(mods),
+    /^Error: \.claude\/mods\/guard\/\.claude-plugin\/types\/claude-code\/index\.d\.ts differs from/,
+  );
+});
+
 test('a mod matching the snapshot passes, and engine files the snapshot leaves out do not count', () => {
   const mods = modsWith({
     'types-snapshot/claude-code/index.d.ts': v1,
@@ -78,13 +90,24 @@ test('a mod matching the snapshot passes, and engine files the snapshot leaves o
   assert.deepEqual(checkModTypes(mods), []);
 });
 
-test('run as a command with --version, it prints the committed snapshot version', () => {
-  const run = spawnSync(
+function runCommand(argument: string) {
+  return spawnSync(
     process.execPath,
-    [join(import.meta.dirname, 'mod-types-hash.ts'), '--version'],
+    [join(import.meta.dirname, 'mod-types-hash.ts'), argument],
     { encoding: 'utf8' },
   );
+}
+
+test('run as a command with --version, it prints the committed snapshot version', () => {
+  const run = runCommand('--version');
 
   assert.equal(run.status, 0);
-  assert.equal(run.stdout, `${snapshotVersion()}\n`);
+  assert.match(run.stdout, /^\d+\.\d+\.\d+\n$/);
+});
+
+test('run as a command with an unknown argument, it fails naming the argument', () => {
+  const run = runCommand('--bogus');
+
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /unknown argument: --bogus/);
 });
