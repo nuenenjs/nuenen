@@ -403,6 +403,21 @@ Appendix A and the bibliography not read; conversion from PostScript, not proofr
   this project's universal reading of whole-specification constants is not Morgan's; when a precondition equation
   pins the constant, the two readings give the same obligations, and they part only when it is left open (the
   oracle's inference).
+- Follow-up on miracles (re-read: Ch.1, 6, 17, 19, 23 in full, Ch.2's opening; confidence 80). The book admits
+  specifications whose wp of false is not false: it defines feasibility, notes that infeasible programs are
+  traditionally called miracles, names the best of its extreme programs, and uses deliberately infeasible commands as
+  tools in data refinement (Ch.1 §1.7 and §1.9, Ch.17 §17.3, Ch.23 §23.3.6, stated). No code refines a miracle, so
+  they may appear in developments and never in code; the book reads Dijkstra's excluded-miracle law as the requirement
+  that code be feasible, and skips feasibility checks at intermediate steps because an infeasible program yields no
+  code rather than wrong code (Ch.2 §2.1, Ch.23 §23.3.6, stated). Ill-typed commands become miracles, so type checking
+  is feasibility checking, done best at the end (Ch.6 §6.6, Ch.23 §23.3.11, stated).
+- The book names two departures from Dijkstra's requirements: the excluded miracle demanded of code only, and
+  constants failing conjunctivity (Ch.23 §23.3.5 and §23.3.6, stated); it gives no overall list of which properties
+  survive (an absence). A constant block and a specification statement are each said to be not code (Ch.6 §6.2.3,
+  Ch.1 §1.5.2, stated), but the book never classes them as one kind of departure (an absence). The oracle's reading:
+  a specification is refined away, a constant block is dropped once unused; a constant block around feasible bodies
+  stays feasible, so its departure is conjunctivity, not miracles; it is closer in kind to a local invariant, another
+  declaration that serves the development and must go before code.
 
 ## Analysis
 
