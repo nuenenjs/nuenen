@@ -301,6 +301,36 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   earlier-bound names are never declared (stated for the first, observed for the second). So row 1(a)'s ban on
   constants in code is Morgan's rule and this project's choice, not this book's position (Claude's note).
 
+### Row 5 round
+
+Lars, 2026-11-30, on row 5: "T43R5: What would Dijkstra and other oracle sources recommend?" One `oracle` call per
+entry, each asked what a local constant declaration with an existential wp is for, which properties of wp the source
+requires of every statement, and how it judges a construct that fails conjunctivity.
+
+**Dijkstra and Scholten, _Predicate Calculus and Program Semantics_** (read: Ch.0, 6, 7, 9, 10, 11, 12; Ch.1 to 5, 8,
+the front matter and the index not read; the store's copy is an unproofread scan conversion; confidence 85).
+
+- Required of every statement (Ch.7, stated): its liberal transformer distributes over every conjunction, the empty
+  one included, justified by what a computation's final state can satisfy; and its wp of false is false. Positive
+  conjunctivity of wp follows as a theorem. Every statement form in the book meets both requirements.
+- The excluded miracle is a scope choice: the book grants that programs with no computation from some states are a
+  sound concept and limits itself to those without (Ch.7, stated).
+- Disjunctivity and or-continuity are only observed, and given up freely: lost by overlapping guards, by an arbitrary
+  assignment and by unbounded nondeterminacy, and judged less important for repetition than once thought (Ch.6, 7, 9,
+  stated).
+- No statement in the chapters read fails conjunctivity (stated as an absence in what was read); that the book's
+  requirements would exclude one is the oracle's inference. An existential over a state variable appears only among
+  Ch.6's examples that show the strengths of junctivity really differ: it keeps monotonicity and loses finite
+  conjunctivity (stated). The oracle reads such a transformer as the conjugate of a liberal one, the book's tool for
+  "some computation can reach the goal", used for analysis and never as a statement's meaning (inferred).
+- Fixed names that are not program variables are bound universally in proofs, the variant's value included (Ch.6,
+  Ch.9, Ch.11, stated). Existential quantification over a name for an old value appears only in the strongest
+  postcondition, going forward (Ch.12, stated). No statement in the chapters read declares a local name (an absence).
+- The nondeterminism the book offers is demonic throughout: wp asks every computation to reach the goal (Ch.7,
+  stated). The words angelic and demonic do not occur in the chapters read.
+- The book does not tie conjunctivity to proving a postcondition one conjunct at a time (an absence in what was
+  read); that link is the oracle's inference.
+
 ## Analysis
 
 Claude's reading of the round, 2026-11-30.
