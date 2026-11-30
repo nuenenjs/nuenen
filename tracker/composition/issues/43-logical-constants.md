@@ -91,9 +91,20 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    - Recommended: (a). M001 already builds specification statements, and (b) would ship them unable to state a swap.
    - Ruling: (a). Lars, 2026-11-30, on the recommendation: "T43R4: OK".
 5. **Morgan's `con` block, a statement that declares a constant mid-program** (Ch.6 §6.3, wp existential, Ch.23
-   §23.3.5). Recommended: not now. Top-level constants in a specification, plus row 2, cover what M001's checks need;
-   a `con` block serves stepwise derivation, which Nuenen checks but does not perform. Recorded as a departure from
-   Morgan, to revisit if a partly refined program needs one.
+   §23.3.5). Lars, 2026-11-30: "T43R5: What would Dijkstra and other oracle sources recommend?"; the answers are under
+   `### Row 5 round`. Dijkstra and Gries admit no statement whose wp fails conjunctivity, and EWD372 rejects the very
+   construct an existential amounts to; Morgan uses the block in about 7 of 23 chapters, carries it three or four
+   steps, removes it before code, and leaves the cost undiscussed. When an equation pins the constant on entry the
+   block is plain substitution, conjunctive and feasible, and every source's practice agrees with it (Analysis).
+   - (a) Unpinned `con` out entirely, recorded as a departure from Morgan; a pinned constant block (a logical constant
+     set from an expression on entry, for the statements inside it) in M001.
+   - (b) Unpinned `con` out entirely, as in (a); the pinned block deferred to M005, the wider subset. Until then a
+     partly refined program cannot name a value established partway through except by a local program variable.
+   - (c) Neither now: both parked on the charter's "Waits on a decision" list until a partly refined program needs one.
+   - (d) Morgan's full existential `con` block in a named milestone, with the checker barred from splitting a
+     postcondition into conjuncts inside it.
+   - Recommended: (b). The sources' line falls between pinned and unpinned, M001's specification statements are
+     covered by rows 1 and 2, and the pinned block is a small, separate addition with a stated price.
 
 Round table: rows 1, 2, 4 and 5 have no open prerequisite (round 1); row 3 names what rows 1 and 2 choose, so it
 follows them in the same sitting.
@@ -448,6 +459,42 @@ Appendices 1, 3, 4 not read; the store holds no answer pages; confidence 85).
 - The book proves goals one conjunct at a time throughout (Ch.12, 14, 16, 19, 20) but never names conjunctivity as
   the reason (an absence).
 
+**Dijkstra's EWD manuscripts** (read in full: EWD361, 372, 413, 418, 472, 550, 563, 574, 581, 592, 597, 636, 813,
+816, 821, 835, 1060, 1300; the other 26 manuscripts with a body not opened, essays by their titles; EWD360 has no
+text; several are unproofread transcriptions; confidence 80).
+
+- Required of every construct, with the position moving over the years (stated): in 1973 every way of building a
+  transformer must keep the excluded miracle and exact distribution over a binary conjunction and a binary
+  disjunction, grounded in a deterministic machine (EWD372: A simple axiomatic basis for programming language
+  constructs, 1973); from 1973 to 1975 conjunctivity and the excluded miracle stay, monotonicity is listed, and
+  disjunction is weakened to one direction because of nondeterminism (EWD418, 1973; EWD472: Guarded commands,
+  non-determinacy and formal derivation of programs, 1975); in 1982 conjunctivity is graded and proved construct by
+  construct, wp over non-empty collections and wlp over all (EWD813: About predicate transformers in general, 1982;
+  EWD816: Weakest preconditions, liberal and not, 1982; EWD835: Lecture notes "Predicate transformers" (Draft), 1982).
+  The excluded miracle is never dropped; no continuity requirement was found (an absence).
+- EWD372 turns down three candidate constructs: one that negates a transformer, for breaking the excluded miracle;
+  one that takes the conjunction of two transformers, for breaking disjunction; and one that takes the disjunction of
+  two transformers, for breaking conjunction (stated). A transformer that may break the excluded miracle is used once
+  as a reasoning aid inside a proof about recursion, never as a statement (stated). The oracle reads the rejected
+  disjunction as today's angelic choice, and a wp that is an existential over a name as that same disjunction taken
+  over the name's values (inferred); nothing read readmits it.
+- No manuscript read treats useful miracles, infeasible specifications, angelic choice, the refinement calculus,
+  specification statements, or Back, Morris, Morgan or Nelson (an absence).
+- Names for fixed values: universal for fixed quantities (EWD413); the existence of values for an inner call's free
+  names, possibly depending on the outer ones, is a proof obligation at the call, not part of a statement's wp
+  (EWD372, stated; the second half is the oracle's reading); a name introduced in an assertion by an equation over
+  ghost strings lives only in assertions (EWD550: A more formal treatment of a less simple example, 1976, stated);
+  fresh names for substitution are bound universally (EWD821, EWD835). No program text introduces a local
+  fixed-but-unknown name (an absence).
+- On notation and tools (stated): a new construct means a new way of building transformers, and only those that keep
+  the required properties are allowed (EWD372); the deliverable is program, specification and proof, and laws once
+  postulated should become theorems (EWD1060: Predicate Calculus and Program Semantics (course introduction), 1989).
+  None addresses a checker offering a local existential name (an absence).
+- EWD1060's introduction asks whether a triple whose postcondition is a conjunction is equivalent to the pair of
+  triples for its conjuncts, and whether that extends to universal quantification, without answering there (stated).
+  The oracle notes that the equivalence holds exactly when wp is conjunctive, so a non-conjunctive statement would
+  make proving a postcondition conjunct by conjunct unsound (inferred).
+
 ## Analysis
 
 Claude's reading of the round, 2026-11-30.
@@ -468,6 +515,24 @@ Claude's reading of the round, 2026-11-30.
 - Morgan's `con` block declares a constant mid-program with an existential wp and costs wp its distribution over
   conjunction (Ch.23 §23.3.5). Nothing M001 checks needs one; leaving it out departs from Morgan and is recorded as
   such.
+- Row 5 round, Claude's reading. The sources split along one line. Dijkstra (EWD372 onward, _A Discipline of
+  Programming_ Ch.4, _Predicate Calculus and Program Semantics_ Ch.7) and Gries (Ch.7) admit no statement whose wp
+  fails conjunctivity, and EWD372 rejects by name the disjunctive construct that an existential over a name amounts
+  to. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
+  by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2 and Ch.16 §16.4). Morgan uses the
+  existential `con` block freely during development, always removes it before code, and leaves its conjunctivity cost
+  undiscussed. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
+  developments.
+- The conjunctivity cost is concrete for a checker. If the simplifier or a decider splits a postcondition into
+  conjuncts, which conjunctivity licenses, that split is unsound inside an unpinned `con` block (EWD1060's question
+  and the oracle's answer); whether M001's published laws include the split is not yet decided.
+- The two readings coincide when an equation in the block's precondition pins the constant: the existential then
+  collapses by the one-point rule to substituting the pinned expression, which distributes over conjunction and keeps
+  the excluded miracle (the Morgan and Gries oracles' inference, checked by Claude). A block whose constant is set
+  from an expression on entry is therefore conjunctive and feasible. It is Morgan's block with his most-used law
+  applied at once, it matches the book's block constant set by one initialising statement (_A Discipline of
+  Programming_ Ch.10) except that code may not read it (row 1), and it does Gries's pinned segment name as a
+  construct. The unpinned, freely chosen constant is the only part Dijkstra's rule excludes.
 - Naming: Morgan's "logical constant" is a source term and free to use. Ticket 38 already chose `entry` for a starting
   value on the TypeScript surface, so the same word in the builder keeps one name per concept.
 
