@@ -1,65 +1,35 @@
 ---
 id: T027
-title: Fix the round 2 review findings on T004's mutation setup and T026's mod-types check
+title: Fix the round 2 review findings on T026's mod-types check
 wave: 1
-deps: [T004, T026]
+deps: [T026]
 status: pending
 agent: null
 base: null
 worktree: null
 task_branch: null
 files:
-  - packages/calculus/stryker.config.json
-  - packages/calculus/stryker.browser.config.json
-  - packages/calculus/project.json
-  - .github/workflows/mutate.yml
   - .github/workflows/check.yml
   - tools/mod-types-hash.ts
   - tools/mod-types-hash.test.ts
   - AGENTS.md
 ---
 
-# T027 — Fix the round 2 review findings on T004's mutation setup and T026's mod-types check
+# T027 — Fix the round 2 review findings on T026's mod-types check
 
 ## Context
 
 Round 2 of the `/lars-review` of wave 1's workflow changes reviewed T026 (the round 1 fix of T005's check workflow and
-mod-types check) and T004 (StrykerJS on calculus and the `browser` configuration of `.github/workflows/mutate.yml`)
-with thermos (bug and quality reviewers, Opus at medium) and open-code-review's delegate-review. The triaged survivors
-are below under Review findings. The one blocker is in T004: both calculus Stryker configs put StrykerJS's temp folder
-at `../../reports/mutation/calculus/.stryker-tmp`, so its sandbox sits five folders below the repository root, while
-StrykerJS 10.1.1's tsconfig rewriter adds exactly `../../` to a path that leaves the working folder. The package
-tsconfig's `extends` then points at a tsconfig in the reports folder, which does not exist, and Vite's transform throws on every
-`.ts` file (measured by the reviewer with the installed Vite on that layout). No mutant would ever be tested. Nothing
-here has been pushed; every workflow change still waits for its reviews.
+mod-types check) with thermos (bug and quality reviewers, Opus at medium) and open-code-review's delegate-review. Every
+round 1 finding was fixed; the triaged survivors below are minor or cosmetic. This task first also carried T004's
+findings; the orchestrator split those into T028 (see Log). Nothing here has been pushed; every workflow change still
+waits for its reviews.
 
 ## Approach
 
-- The orchestrator decided these designs (labelled as the orchestrator's, not Lars's):
-  - Both calculus Stryker configs set `tempDirName` to `../../reports/mutation/calculus`, so the sandbox
-    (`reports/mutation/calculus/sandbox-<id>`) is four folders deep and the rewritten `extends` reaches the root
-    tsconfig. This keeps the mutation setup contract's wording (reports and sandbox under `reports/mutation/<project>`).
-    StrykerJS 10.1.1 deletes only its `sandbox-<id>` folder on disposal and removes the parent only when it is empty
-    (its temporary-directory module at tag v10.1.1, read by the orchestrator in the local stryker-js clone), so the HTML report
-    in the same folder survives.
-  - `packages/calculus/stryker.config.json` is the one place the file selection lives: drop the `mutate` key from
-    `stryker.browser.config.json` (every run passes `--mutate`, and `tools/mutate-shards.ts` reads only
-    `stryker.config.json`).
-  - The `mutate` target has one command that names its config through an option, for example
-    `run {args.config} --mutate ../../{args.mutate}` with `options.config` set to `stryker.config.json` and
-    `configurations.browser.config` set to `stryker.browser.config.json`. That options reach `{args.*}` is read from
-    Nx 24.0.6's `run-commands.impl.ts` (`parsedArgs` built from options outside the executor schema), not run: measure
-    it with the installed Nx `interpolateArgsIntoCommand` the way T004's Log did, for both the default and the
-    `browser` configuration, and record the two resulting commands in Log. If it does not interpolate, keep the two
-    commands and say so in Log.
-  - `mutate.yml`: install Chromium with `npm exec -- playwright install --with-deps --only-shell chromium`, the
-    command `check.yml` uses for the same headless Vitest Browser Mode launch; put the configuration in the report
-    artifact's name so a `node` and a `browser` run of the same file are told apart; fail the shard-listing job with a
-    clear message when `configuration` is `browser` and `files` is empty (only some projects define the `browser`
-    configuration, and the listing cannot tell which).
 - `tools/mod-types-hash.ts`:
-  - Keep comparing an engine folder whose `claude-code` declaration file is missing or has no well-formed version line (the
-    safer reading); state it in the header comment and pin it with a test.
+  - Keep comparing an engine folder whose `claude-code` declaration file is missing or has no well-formed version line
+    (the safer reading); state it in the header comment and pin it with a test.
   - Reject any argument other than none or `--version` with a message and a non-zero exit.
   - Spell the version file's path once (one repository-relative path built the way `repoPath` builds the others).
   - Replace the nested ternary in `filesBelow` with plain control flow.
@@ -83,27 +53,16 @@ here has been pushed; every workflow change still waits for its reviews.
 
 ## Acceptance criteria
 
-1. Both calculus Stryker configs set `tempDirName` to `../../reports/mutation/calculus`; `stryker.browser.config.json`
-   has no `mutate` key; Log records the reason from StrykerJS's source.
-2. `packages/calculus/project.json`'s `mutate` target names its config through one option per configuration, or, if
-   Nx does not interpolate options, keeps two commands; Log records the measured interpolation for `mutate` and
-   `mutate:browser` with `--mutate=packages/calculus/src/index.ts`.
-3. `mutate.yml` installs Chromium with `--only-shell`, names the artifact with the configuration, and fails the
-   listing job with a message when `configuration` is `browser` and `files` is empty; it keeps the SHA pins, `env`-only
-   inputs, `contents: read` and no concurrency group.
-4. `node tools/mod-types-hash.ts --bogus` exits non-zero with a message; `tools/mod-types-hash.test.ts` covers an
+1. `node tools/mod-types-hash.ts --bogus` exits non-zero with a message; `tools/mod-types-hash.test.ts` covers an
    engine folder without a version line (compared, not skipped) and an unknown argument, and its command test matches
    a version pattern; `filesBelow` has no nested ternary.
-5. AGENTS.md's mod-types bullet is shortened as the Approach says, `check.yml` has no comment repeating it, and overlap
+2. AGENTS.md's mod-types bullet is shortened as the Approach says, `check.yml` has no comment repeating it, and overlap
    is clean on AGENTS.md.
 
 ## Verify
 
 ```bash
 set -e
-(
-ls packages/calculus/stryker.config.json packages/calculus/stryker.browser.config.json docs/records/mutation/calculus.md && rg -q '^- browser launch: ' docs/records/mutation/calculus.md && rg -q 'stryker\.browser\.config\.json' packages/calculus/project.json && rg -q '"@stryker-mutator/vitest-runner": "10\.1\.1"' package.json && npm ci && npm exec -- nx show project calculus --json | rg -q '"mutate"'
-)
 (
 set -e
 (
@@ -115,17 +74,6 @@ ls .github/workflows/check.yml tools/mod-types-hash.test.ts docs/records/ci/firs
 Heavy: no
 
 ## Review findings
-
-### t004_stryker_sandbox
-
-Criterion: Mutation setup (T004 sets the pattern): each package has a stryker.config.json beside its Vitest configs that runs StrykerJS 10.1.1's Vitest runner on the package's Node.js Vitest config with the default mutators and no TypeScript checker, and whose `mutate` globs select the package's source files and no test file; an uncached `mutate` target in its project.json runs it, and `nx run <project>:mutate --mutate=<file>` mutates only `<file>`, a repository path as the shard listing of `.github/workflows/mutate.yml` selects it from those globs. StrykerJS writes its reports and its temporary sandbox under the git-ignored `reports/mutation/<project>` folder at the workspace root, never under the packages folder, which the `overlap` command scans. `calculus` adds a `browser` configuration of `mutate` that runs `packages/calculus/stryker.browser.config.json` on the Browser Mode Vitest config with the same globs. StrykerJS runs only in `mutate.yml`, never locally.
-
-- thermos bug reviewer, blocker, `packages/calculus/stryker.config.json:8`, `packages/calculus/stryker.browser.config.json:8`: "the copied tsconfig's `extends` points at a missing file, so Vite cannot transform any `.ts` file in either run. `tempDirName: "../../reports/mutation/calculus/.stryker-tmp"` puts StrykerJS's working copy (its sandbox) five folders below the repo root. Its tsconfig rewriter adds exactly `../../` to any path that leaves the cwd (`tryRewriteReference` in `packages/core/src/sandbox/ts-config-preprocessor.ts` at tag v10.1.1). That only works when the sandbox is at its default depth. Here it turns `packages/calculus/tsconfig.json:2` `"extends": "../../tsconfig.json"` into `"../../../../tsconfig.json"`, which resolves to `<repo>/reports/tsconfig.json`. That file does not exist. Measured: I called the installed Vite's `transformWithOxc` on a `.ts` file in the exact sandbox layout with the rewritten `extends`. It threw `[TSCONFIG_ERROR] Failed to load tsconfig '.../reports/tsconfig.json': Tsconfig not found`. Fix: put the sandbox four folders below the root, so the added `../../` lands on the root. `tempDirName: "../../reports/mutation/calculus"` keeps the contract's "under `reports/mutation/<project>`"."
-- thermos quality reviewer, M1 (major), `tools/mutate-shards.ts:92`, `packages/calculus/project.json:49,53`, `stryker.browser.config.json:7`: "The listing tool doesn't know which configuration runs, so the browser config's globs are dead. Nothing in CI reads `stryker.browser.config.json:7`: it is a copy that can drift without effect or failure. The rule "browser only for projects that define it" exists only as text in the input description (`mutate.yml:20-22`). With `browser` and empty `files`, the tooling shards fail. Smaller fallback: delete the unread `mutate` key from the browser config, and have the listing refuse a configuration a project lacks."
-- thermos quality reviewer, m1 (minor): "the `browser` configuration repeats the whole command. Nx 24.0.6 run-commands passes options that are not in its schema into `parsedArgs` (`run-commands.impl.ts:284-294`, read with `{args.*}` at 317-327). One command with `run {args.config} ...` would do the job, with `options.config` holding `stryker.config.json` and `configurations.browser.config` holding `stryker.browser.config.json`. I checked this in the source but did not run it."
-- thermos bug reviewer, minor, `.github/workflows/mutate.yml:19-28`, `:92-97`: "`configuration: browser` with empty `files` starts one `tooling:mutate:browser` job per tooling file. `tools/mutate-shards.ts` reads only each project's `stryker.config.json`, so it does not know which projects have a browser configuration. I did not measure whether Nx 24.0.6 fails on the missing configuration or quietly runs the default one. The first wastes runner minutes; the second records a node run as a browser run."
-- thermos quality reviewer, m3 (minor), `mutate.yml:59`: "both configs write `reports/mutation/calculus/mutation.html`, and `mutate.yml:59` names the artifact by project and file only. A node run and a browser run of the same file therefore look identical, although the mutation record contract requires the config per run. One of the two should carry the configuration."
-- open-code-review (orchestrator), minor, `.github/workflows/mutate.yml:86`: "Chromium installs as `--with-deps chromium`, while check.yml (T026) now installs `--with-deps --only-shell chromium` for the same headless Vitest Browser Mode launch. Two commands for one need."
 
 ### t026_mod_types_check
 
@@ -147,9 +95,28 @@ Criterion: In this checkout, where `.claude/mods/oracle-guard/.claude-plugin/typ
   when the CLI changes, the only event that rewrites a same-version folder; a folder an older session rewrites is
   skipped); merging the three CLI steps of `check.yml` into one (separate steps show which stage failed in the run
   summary; the cost is two `env` lines); making the skipped-folder line more visible (by design, CI installs the
-  snapshot's version); an `.mjs` Stryker config that imports the JSON one (the repository's scripts are erasable
-  TypeScript or JSON; StrykerJS JSON configs have no `extends`; after this task the two configs share no file
-  selection); making `nx run calculus:mutate` without `--mutate` fail (StrykerJS runs only in `mutate.yml`, which
-  always passes it, per the mutation setup contract). Deferred: renaming `tools/mod-types-hash.ts` to
-  `tools/mod-types-check.ts` (outside this task's files; now one `git mv` and five references: project.json,
-  check.yml, AGENTS.md twice, the test).
+  snapshot's version). Deferred: renaming `tools/mod-types-hash.ts` to `tools/mod-types-check.ts` (outside this
+  task's files; now one `git mv` and five references: project.json, check.yml, AGENTS.md twice, the test).
+- 2026-11-30 — orchestrator: split. This task first carried T004's findings too, with a Verify running T004's and
+  T026's Verify in turn. That cannot land on this machine: the first half's `nx show project` starts the Nx daemon,
+  which holds `nx.win32-arm64-msvc.node` open on Windows, so the second half's `npm ci` fails with EPERM (measured by
+  build_T027), and in serial mode the daemon kept the verify sidecar from being deleted, which stopped the driver
+  before it wrote the Verify result (two attempts). T004's findings moved to T028, with one source Verify each. The
+  serial activation was undone by restoring this file and the product files to the committed state, after saving
+  build_T027's work; the orchestrator copies that work into the new isolates unchanged.
+- 2026-11-30 — build_T027 (before the split), the part of its report for these files:
+  - `check.yml`: the comment above the version step is gone. AGENTS.md's mod-types bullet keeps where the version
+    lives, that the workflow installs it and how to refresh the snapshot, and points at the tool's header for the
+    comparison rules.
+  - `tools/mod-types-hash.ts`: header states that a folder whose `claude-code/index.d.ts` is missing or has no
+    well-formed version line is compared; an argument other than none or `--version` prints
+    `unknown argument: <arg>; usage: ...` to stderr and exits 1 (measured: `--bogus` exits 1); the version file's
+    path is one `versionFile` constant and the snapshot error builds its path with `repoPath`; `filesBelow` uses two
+    `if`s in place of the nested ternary.
+  - Cycles (node:test, `node --test tools/mod-types-hash.test.ts`):
+    - 1 | run as a command with an unknown argument, it fails naming the argument | red: `ℹ fail 1` / `AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 0` | green: (unconditional -> if) an `else if (argument !== undefined)` branch that writes to stderr and sets `process.exitCode = 1` | refactor: Extract Function `runCommand` in the spec (two copies of the spawn call); then the Approach's structure-only items in the tool (Decompose Conditional on `filesBelow`, one `versionFile` path), spec green after each
+    - test-after | a mod whose engine-written types have no version line is compared, not skipped | pins existing behaviour; with `engineVersion !== undefined &&` removed by a temporary edit (reverted right after) it fails with `ℹ fail 1`
+    - the command test now matches `/^\d+\.\d+\.\d+\n$/` and no longer imports `snapshotVersion`.
+  - This half of the Verify, run alone in the primary after `nx daemon --stop`: exit 0 (8 tests pass;
+    `check:targets -c ci --projects=tooling` 5 tasks succeeded). `node tools/source-overlap.ts AGENTS.md`: clean.
+    `nx format:check --all`: exit 0.
