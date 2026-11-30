@@ -44,6 +44,16 @@
           "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
         }
       ]
+    },
+    "mutate": {
+      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run stryker.config.json --mutate ../../{args.mutate}",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": false,
+      "configurations": {
+        "browser": {
+          "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run stryker.browser.config.json --mutate ../../{args.mutate}"
+        }
+      }
     }
   }
 }

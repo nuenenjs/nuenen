@@ -8,3 +8,8 @@ dispositions, and no non-cosmetic finding stays open.
 
 - code review: pending
 - security review: pending
+
+### .github/workflows/mutate.yml — T004
+
+- code review: pending
+- security review: pending
