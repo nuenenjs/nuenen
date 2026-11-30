@@ -46,6 +46,18 @@ _Avoid_: copy, match
 **Permitted phrase**:
 A title or an author's name that the overlap check treats as a name, so a run made of it is not overlap.
 
+## Programs
+
+**Logical constant**:
+A name in a program value or specification that keeps one value through a run, that no statement or guard reads or
+assigns, and that an obligation reads as holding for every value of it.
+_Avoid_: ghost variable, free variable (an unbound name in logic), constant alone (a TypeScript `const` local is a
+program variable here)
+
+**Entry value**:
+The value a variable or parameter has when a function or a specification statement starts.
+_Avoid_: old value (`old` is not in the contract vocabulary), initial variable (except when citing Morgan)
+
 ## Standing
 
 **Proved**:

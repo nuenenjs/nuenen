@@ -128,7 +128,9 @@ Programs, predicates and specifications as immutable data, built by a typed buil
   Programming_ Ch.10 and Ch.11 allow zero guarded commands and leave both cases as exercises; the two results follow
   from those chapters' weakest preconditions (per the oracle, which derived them).
 - Expressions: integers as `bigint`, booleans, quantifiers with a dummy, a range and a term, the conditional
-  operators `cand` and `cor` for partial terms, and logical constants that relate initial and final values.
+  operators `cand` and `cor` for partial terms, and logical constants that relate initial and final values: a kind of
+  their own, `constant('X')`, and `entry(x)` in a specification statement's postcondition, both in step 1, with no
+  `con` block (ticket 43, "Logical constants").
 - Numbers: Euclidean `div` and `mod`, truncating `quot` and `rem`, and exact division. Subrange types over the
   unbounded integer widen freely and narrow with an obligation. Every partial operation emits an "is defined"
   condition.
