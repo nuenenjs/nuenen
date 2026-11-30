@@ -1,239 +1,186 @@
 # Evidence — stack
 
-<!-- Written by one researcher role. Consumed by the decider. -->
+<!-- Written by one researcher role. Consumed by the decider. M001 milestone scope; the program-scope file of the same
+     name is kept in git history. "Measured" marks a check run on 2026-11-30; everything else is read from source. -->
 
 Dimension: stack
-Questions assigned: How to pin lz-node-test's and stryker-playwright-runner's StrykerJS packages: both repositories mark them private at 0.0.0, unpublished (measured 2026-11-23, `npm view` 404), so pinning means a git commit, a packed tarball or a file reference.; Vitest 5 Browser Mode with Playwright's Chromium on Windows ARM64, and StrykerJS's Vitest runner with Browser Mode.; `@typescript-eslint/rule-tester` against ESLint 10 and TypeScript 6 pre-release versions.; Which packages to install for the first slice (`z3-solver`, fast-check, typescript-estree, Vitest 5 and its Browser Mode provider): none is installed at 538bb66 (`research/evidence-codebase.md`).
+Questions assigned: Whether `test-mods`, which needs the `claude` CLI, is left out of the `ci` configuration like `test` and `overlap`, and what runner-side value the `claude --version` runtime input takes (Claude's reading of Lars's 2026-11-30 ruling, to confirm in planning).
 
-All probes ran on 2026-11-23 on this machine (Windows 11, `node -p process.arch` = `arm64`, Node.js 26.13.0, npm
-12.2.0) in the scratch folder `research-stack/` of this session's scratchpad, never in the repository. "Measured"
-marks a result of a command run; "inferred" marks a conclusion drawn from sources without a run.
+Constraint received during the run (Lars, 2026-11-30, relayed verbatim by the coordinator): "You may install the
+`claude` CLI globally in CI and later we can add the `anthropics/claude-code-action` GitHub Action with an OAuth token
+for my personal Pro plan if needed (avoid spend if possible)".
 
-## Finding: npm's git dependency form cannot select a package inside a monorepo
+## Finding: `test-mods` runs four `claude plugin` commands and reads nothing from the store
 
-- **Claim**: npm's git URL grammar is `<protocol>://...<path>[#<commit-ish> | #semver:<semver>]` with no
-  subdirectory part, and a git dependency whose repository uses `workspaces` is cloned, has all its dependencies
-  installed, is built and packed as a whole; so `github:LayZeeDK/lz-node-test#<sha>` would install the root package
-  `@layzee/source` (private, `workspaces: ["packages/*"]`), not `@layzee/stryker-node-test-runner`.
-- **Source**: npm docs, package.json, "Git URLs as Dependencies" (fetched via markdown.new from
-  `https://docs.npmjs.com/cli/v11/configuring-npm/package-json`); `LayZeeDK/lz-node-test/package.json`
-  (root name `@layzee/source`, `workspaces`).
+- **Claim**: `test-mods` is `claude plugin validate` then `claude plugin test` for each of `.claude/mods/oracle-scrub`
+  and `.claude/mods/oracle-guard`, cached, with inputs `{projectRoot}/.claude/mods/**/*` and `{ "runtime": "claude
+  --version" }`. The mod code it exercises does no file reads: the only imports under `.claude/mods/*/hooks/` are the
+  local `paths.ts`, `claude-code` types and `claude-code/testing`; no `readFile`, `existsSync` or `readdir` appears.
+- **Source**: `project.json:41-46`; Grep for `^import|readFile|existsSync|readdir` over `.claude/mods/**/hooks/*.ts`.
 - **Confidence**: high
-  - Confidence note: docs plus the root manifest; the git install itself was not run.
-- **Why it matters here**: it rules out the "git commit" route for the charter's pinned lz-node-test and
-  stryker-playwright-runner packages under npm, the workspace's package manager.
+- **Why it matters here**: Lars's ruling leaves out the *store-dependent* targets; `test-mods` is not one, so leaving it
+  out rests on the missing CLI alone, which Lars's new input says may be installed. "Left out the same way" is Claude's
+  reading, not something the ruling's own criterion implies.
 
-## Finding: the packages ship only a built `dist/`, which git does not hold, and the local `dist/` folders are stale
+## Finding: `claude --version` and `claude plugin validate` run with no login and no credential (measured)
 
-- **Claim**: every `@layzee/*` package in both repositories sets `main: ./dist/index.js` and `files: ["dist", ...]`;
-  `dist` is git-ignored (`lz-node-test/.gitignore:4`); in-repo consumers read source through the custom condition
-  `@layzee/source` (`node --conditions=@layzee/source`). The local `dist/index.js` of the node:test runner is dated
-  2026-11-07 while its `src/` last changed 2026-11-11; the Playwright runner's is dated 2026-11-11 11:57 while its
-  `src/` last changed 2026-11-11 12:05 (measured: `stat`, `git log -1 -- <pkg>/src`).
-- **Source**: `packages/*/package.json` in `LayZeeDK/lz-node-test` (HEAD `a78a56c`) and
-  `<sandbox>/stryker-playwright-runner` (HEAD `f39d8acd`); `git check-ignore -v`.
+- **Claim**: With `CLAUDE_CONFIG_DIR` set to a new empty folder and `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`
+  unset, `claude --version` printed `2.1.327 (Claude Code)` and exited 0, and `claude plugin validate
+  .claude/mods/oracle-scrub` printed its report ("Validation passed with warnings") and exited 0. The run wrote
+  `.claude.json` and `backups/` into the empty config folder. Whether either command made a network request was not
+  measured, and Linux x64 (the same CLI) was not run.
+- **Source**: local run on this Windows machine, Claude Code 2.1.327, 2026-11-30; `claude plugin validate --help`
+  (its `--strict` flag says "Use in CI").
 - **Confidence**: high
-- **Why it matters here**: a `file:` link to the sibling checkout's package folder would load whatever `dist/` is
-  lying there, not a commit; a pin must build at a named commit and capture the output.
+- **Why it matters here**: Installing the CLI on a runner needs no secret for these two commands, so this part of
+  `test-mods` spends nothing.
 
-## Finding: build-at-commit, `npm pack`, and a `file:` tarball dependency works and records an integrity hash
+## Finding: `claude plugin test` runs test files in a child of the binary; its no-login behaviour is unmeasured
 
-- **Claim**: at lz-node-test `a78a56c819b78edd21ba935523074512d99c4307` (pushed, `git ls-remote origin HEAD` matches;
-  the GitHub repository is public), a fresh clone + `npm ci` + `nx build stryker-node-test-runner` + `npm pack
-  --pack-destination` produced `layzee-stryker-node-test-runner-0.0.0.tgz` (58,728 bytes) although the package is
-  `private: true`; `npm install -D ./vendor/<tgz>` wrote `"file:vendor/layzee-stryker-node-test-runner-0.0.0.tgz"` to
-  `package.json` and `resolved` + `integrity: sha512-DHW66MV4...` to `package-lock.json`, and the package imported
-  with exports `LzNodeTestTestRunner`, `strykerPlugins`, `strykerValidationSchema` (all measured).
-- **Source**: commands run in the scratch clone `research-stack/lz-node-test` and consumer `research-stack/probe`;
-  the same route is the one stryker-playwright-runner documents for outside consumers:
-  `<sandbox>/stryker-playwright-runner/tools/packed-demo/README.md` and `oss\README.md:184,237`
-  ("`file:<runner tarball>`", "tarballs from `npm pack`").
-- **Confidence**: high
-- **Why it matters here**: it is a working pin for the charter's "lz-node-test's StrykerJS packages, pinned", with
-  the lockfile's integrity making a changed tarball fail the install.
-
-## Finding: a tarball of a package with a sibling `@layzee/*` dependency needs the sibling tarball plus an override
-
-- **Claim**: `@layzee/stryker-node-mutators` depends on `@layzee/stryker-mutator-core: "*"`; installing its tarball
-  alone fails with `npm error 404` (measured); adding the core tarball as a `file:` dev dependency plus
-  `"overrides": { "@layzee/stryker-mutator-core": "$@layzee/stryker-mutator-core" }` installs, and `npm ls` shows the
-  nested copy `deduped` (measured). stryker-playwright-runner's mutator packages depend on
-  `@layzee/stryker-mutator-install: "0.0.0"` the same way; the Playwright runner itself has no `@layzee/*` dependency.
-- **Source**: scratch consumer `research-stack/consumer2`; `packages/*/package.json` of both repositories.
-- **Confidence**: high
-  - Confidence note: lz-node-test measured; stryker-playwright-runner inferred from its manifests.
-- **Why it matters here**: the charter lets "lz-node-test's non-runner plugins and mutators" serve Node.js code;
-  each such pin is a set of tarballs, not one.
-
-## Finding: tarballs at a fixed 0.0.0 name collide across repacks
-
-- **Claim**: every pinned package is version 0.0.0, so `npm pack` names every build the same
-  (`layzee-<pkg>-0.0.0.tgz`); stryker-playwright-runner's packed-demo README warns that with a lockfile "npm would
-  take each tarball's contents from its cache by the recorded integrity and install the old package after a repack".
-- **Source**: `<sandbox>/stryker-playwright-runner/tools/packed-demo/README.md:30-33`; `npm pack` output above.
+- **Claim**: `claude plugin test [dir]` "Runs every *.test.ts and *.test.tsx under dir, each file in a child of this
+  binary, in an environment like the one the mod's hooks run in", with a kit imported from `claude-code/testing`, and
+  exits 1 on a failing test. Nothing in the help mentions a model call, a login or an API key. It was not run here
+  (the brief forbids test runs while a timing-sensitive slot may be held).
+- **Source**: `claude plugin test --help`, Claude Code 2.1.327; `.claude/mods/*/hooks/register.test.ts` imports.
 - **Confidence**: medium
-  - Confidence note: documented by the sibling repo; not reproduced here.
-- **Why it matters here**: inference: a vendored tarball should carry the source commit in its file name or folder
-  so that a re-pin changes the `resolved` path as well as the integrity.
+- **Why it matters here**: It is the one command of `test-mods` whose behaviour without a login was unknown; the next
+  finding settles it.
 
-## Finding: Vitest 5.1.1, its Playwright provider and Playwright 1.65.1 are the current releases, and their peers fit the workspace
+## Finding: `claude plugin test` passes with no login and no credential (measured by the coordinator)
 
-- **Claim**: `vitest@5.1.1` (latest) has engines `node ^22.12.0 || ^24.0.0 || >=26.0.0`, peers `vite ^6.4.0 || ^7.0.0 ||
-  ^8.0.0`, `@types/node ^22.0.0 || >=24.0.0`, `@vitest/browser-playwright 5.1.1`; `@vitest/browser-playwright@5.1.1`
-  peers `vitest 5.1.1`, `playwright *`; `playwright@1.65.1` is latest; `vite@8.3.8` is latest. A scratch `npm install`
-  of vitest 5.1.1 + @vitest/browser-playwright 5.1.1 + playwright 1.65.1 resolved `vite@8.3.8` as the peer, with no
-  peer-conflict error (measured).
-- **Source**: `npm view <pkg> version dist-tags peerDependencies engines --json`; scratch `probe` install; Vitest's
-  docs at tag `v5.1.1` (`docs/guide/browser/index.md:79,124-132`: `npm install -D vitest @vitest/browser-playwright`,
-  `provider: playwright()`, `instances: [...]`).
+- **Claim**: With `CLAUDE_CONFIG_DIR` set to a new empty folder and `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`
+  unset, `claude plugin test .claude/mods/oracle-scrub` ran 16 tests, all passing, in 0.62 s and exited 0, and
+  `claude plugin test .claude/mods/oracle-guard` ran 8, all passing, in 0.56 s and exited 0. The only file written to
+  the config folder was `.claude.json`. Network traffic was not measured, and Linux x64 was not run.
+- **Source**: local run on this Windows machine by the research coordinator after the researcher returned, Claude Code
+  2.1.327, 2026-11-30.
 - **Confidence**: high
-- **Why it matters here**: the charter's "Vitest 5 with a Node.js project and a Browser Mode project on Playwright's
-  headless Chromium" maps to these three packages; Vite comes in as a peer.
+- **Why it matters here**: All four commands of `test-mods` run without a secret, so option B needs no credential and
+  makes no model call.
 
-## Finding: Playwright has no Windows ARM64 browser build; it runs the x64 Chromium
+## Finding: The official Linux install route is `install.sh`, which takes a pinned version; npm is deprecated
 
-- **Claim**: Playwright 1.65.1 maps every `win32` host to `win64` (`hostPlatform.ts:124-125`) and downloads
-  `chrome-win64.zip` / `chrome-headless-shell-win64.zip` (registry lines 163, 198); `npx playwright install --dry-run
-  chromium` on this machine printed the `win64` URLs for Chrome for Testing 159.0.8154.6 (measured).
-  `chromium_headless_shell-1255`, the build Playwright 1.65.1 wants, is already present under
-  `%LOCALAPPDATA%\ms-playwright`.
-- **Source**: local clone `microsoft/playwright` at tag `v1.65.1` (`packages/utils/hostPlatform.ts`,
-  `registry/index.ts`); dry-run output.
+- **Claim**: The `anthropics/claude-code` README says "Installation via npm is deprecated" and gives `curl -fsSL
+  https://claude.ai/install.sh | bash` for Linux. The script accepts one optional argument, `stable`, `latest` or an
+  exact `X.Y.Z` version, downloads from `downloads.claude.ai/claude-code-releases/<version>/`, checks the binary's
+  SHA-256 against that version's `manifest.json`, installs under `$HOME` (`~/.local/bin`), and refuses to run under
+  `sudo` from a user shell but allows plain root (CI). The npm route still exists: `@anthropic-ai/claude-code` 2.1.332
+  has `bin.claude`, a `postinstall`, and per-platform optional dependencies including
+  `@anthropic-ai/claude-code-linux-x64`.
+- **Source**: https://raw.githubusercontent.com/anthropics/claude-code/main/README.md;
+  https://claude.ai/install.sh (read, not run); https://registry.npmjs.org/@anthropic-ai/claude-code/latest.
 - **Confidence**: high
-  - Confidence note: high for the mapping; inferred that the x64 build runs under Windows' x64 emulation, at a speed
-    not measured here.
-- **Why it matters here**: the Browser Mode project and any Stryker run over it pay emulation cost on this machine;
-  stryker-playwright-runner's `docs/VERDICT.md:127` records its Playwright timings from the same Windows 11 arm64
-  machine, so Chromium under Playwright does run here.
+- **Why it matters here**: A workflow can install a pinned version (`bash -s 2.1.332`), so the runner's `claude
+  --version` output is fixed by the workflow file, not by whatever is latest on the day.
 
-## Finding: the Vitest 5 Browser Mode run itself was not measured
+## Finding: The Linux x64 binary is about 402 MB per install
 
-- **Claim**: the Browser Mode probe (`vitest.config.ts` with a `node` project and a `browser` project, `playwright()`,
-  `headless: true`, one `chromium` instance) is written in scratch `research-stack/probe` but was not run: the
-  shared heavy-run lock was held (lz-oop, Docker CLI tests, to 19:14 local) with lz-gardening queued for an 80-minute
-  run, so this session left the queue rather than wait.
-- **Source**: `heavy-lock.ts status` / `acquire` exit 2 at about 18:00Z, 2026-11-23.
+- **Claim**: The 2.1.332 release manifest gives `linux-x64` a size of 402,325,736 bytes; the npm platform package
+  `@anthropic-ai/claude-code-linux-x64@2.1.332` unpacks to 402,326,322 bytes in 4 files. Install time on a runner was
+  not measured.
+- **Source**: https://downloads.claude.ai/claude-code-releases/2.1.332/manifest.json;
+  https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/2.1.332.
 - **Confidence**: high
-  - Confidence note: that it was not run.
-- **Why it matters here**: Browser Mode on Windows ARM64 remains an unmeasured claim; the probe can be rerun with
-  `npx vitest run` in that folder once the lock is free.
+- **Why it matters here**: Installing the CLI adds a ~400 MB download to every push's run unless the workflow caches it
+  (for example with `actions/cache` keyed on the pinned version). Adding it as a root devDependency would put the same
+  download into every local and CI `npm install`.
 
-## Finding: StrykerJS 10.1.1's Vitest runner supports Browser Mode in code and tests; its docs say the opposite
+## Finding: A missing `claude` binary does not fail a `runtime` input; Nx hashes the shell's error text
 
-- **Claim**: the runner has supported Browser Mode since `3d0296914` "feat(vitest): support browser mode (#4628)"
-  (2023-11-30), with `309eb5bb3` (copy the setup file into the sandbox so Vite can serve it) and forcing
-  `browser.screenshotFailures = false` per project (`vitest-test-runner.ts:225-231` at `v10.1.1`); it has an
-  integration test `test/integration/browser-mode.it.spec.ts` and an e2e case
-  `e2e/test/coverage-analysis/vitest.browser.config.js` using `@vitest/browser-playwright` with headless chromium.
-  Yet `docs/vitest-runner.md:120` at `v10.1.1` and on `origin/master` still reads that Browser Mode "is not supported".
-- **Source**: `stryker-mutator/stryker-js` at tag `v10.1.1` (`git log --grep=browser`, `git show`);
-  prior-art note `<sandbox>/stryker-playwright-runner/docs/research/vitest-browser-mode-prior-art.md`
-  (2026-10-26), which analyses the same code: one Vitest instance per Stryker worker, a fresh iframe per test file
-  per run, Stryker forces `maxWorkers: 1`.
+- **Claim**: In Nx 24.0.6, `hash_runtime` runs the input through `sh -c` (`cmd /C` on Windows), ignores the exit code,
+  and hashes stdout plus stderr; it errors only when the shell itself cannot start. On a runner without `claude`, `sh
+  -c "claude --version"` exits 127 and its stderr is hashed, so `typecheck`, `lint` and `test-mods` still get a stable
+  hash. The value is cached per command and environment within one hashing run. The exact Linux stderr text was not
+  measured.
+- **Source**: `packages/nx/src/native/tasks/hashers/hash_runtime.rs` and `packages/nx/src/native/utils/command.rs` at tag
+  `24.0.6` in the local clone of `nrwl/nx` (installed version measured with `node -p
+  "require('nx/package.json').version"` -> 24.0.6).
 - **Confidence**: high
-  - Confidence note: code and tests; conflict recorded, not resolved: the docs line is stale or the support is
-    unofficial.
-- **Why it matters here**: the charter's "StrykerJS's first-party Vitest runner for Vitest and Vitest Browser Mode" is
-  backed by upstream code and tests, not by its docs.
+- **Why it matters here**: Whichever option is chosen, the runtime input does not break the `ci` run; with the CLI
+  left out, the runner-side value is the shell's "not found" text, and with the CLI installed it is the pinned
+  version's `--version` line.
 
-## Finding: StrykerJS 10.1.1 added Vitest 5 support, but its own suite runs Vitest 4.1
+## Finding: The runtime value matters on the runner only if the Nx cache is carried between runs
 
-- **Claim**: `v10.1.1` (tagged 2026-10-23) contains `10e2cca95` "feat(vitest-runner): support vitest v5 (#6214)",
-  which matches Vitest 5's test-name separator when filtering tests, plus `cf5695e88` (#6269, collection failures
-  reported instead of false survivors) and `6ad4adbe2` (#6246); the runner's peer is `vitest >=2.0.0`, but its dev
-  dependencies are `vitest 4.1.11`, `@vitest/browser-playwright 4.1.11`. `@stryker-mutator/vitest-runner` latest is
-  10.1.1 and `origin/master`'s last commit is 2026-10-29 (`gh api .../commits`), still on Vitest 4.1.12.
-- **Source**: stryker-js clone at `v10.1.1` and `origin/master`; `npm view @stryker-mutator/vitest-runner`;
-  GitHub PR #6260 body (a closed duplicate of #6214) describing the Vitest 5 false-survivor failure and its check
-  against Vitest 2.1.9, 3.1.4, 4.1.11 and 5.0.5, with browser mode explicitly not run.
+- **Claim**: `nx.json` has no Nx Cloud entry and no remote cache, so a fresh GitHub Actions runner starts with an empty
+  local cache; the `claude --version` hash then affects only replays within one run, or across runs if the workflow
+  restores `.nx/cache` itself.
+- **Source**: `nx.json`.
 - **Confidence**: high
-- **Why it matters here**: Vitest 5 under the Stryker runner is supported but outside the runner's own CI; Vitest 5
-  Browser Mode under Stryker has no upstream test at all.
+- **Why it matters here**: The "runner-side value" question has a real effect only if the workflow caches `.nx/cache`;
+  otherwise every target runs each time.
 
-## Finding: open StrykerJS Vitest-runner issues touch this setup
+## Finding: A target without a `ci` configuration falls back to its default under `run-many -c ci`
 
-- **Claim**: open on 2026-11-23: #6272 "@stryker-mutator/vitest-runner 10.1.1 + Vitest 5: --logLevel debug crashes
-  with circular JSON"; #6329 "Vitest runner reports covered mutants as `NoCoverage` on Windows with `isolate: false`";
-  #6233 "an unhandled error reads `[object Object]` in browser mode, and crashes the runner in node mode"; #6244
-  "allow real repo root in each project's vite dev server for symlinked node_modules"; #6335 (bail race scores a
-  killed mutant Survived).
-- **Source**: `gh api search/issues` and `gh api repos/stryker-mutator/stryker-js/issues/<n>` (titles, state, dates).
+- **Claim**: In Nx 24.0.6, `resolveConfiguration` uses the requested configuration only when the target has it and
+  otherwise falls back to `defaultConfiguration` (or none), and `combineOptionsForExecutor` merges
+  `target.configurations[config]` over `target.options`. So `nx run-many -t ... -c ci` runs inferred targets such as
+  the packages' `lint` unchanged, and a `ci` configuration on `test`, `overlap` or `test-mods` can replace the
+  `command` option, for example with one that prints the left-out target's name and reason. `inputs` and `cache` are
+  target-level and do not change per configuration. Read from source, not run.
+- **Source**: `packages/nx/src/tasks-runner/create-task-graph.ts` (`resolveConfiguration`) and
+  `packages/nx/src/utils/params.ts` (`combineOptionsForExecutor`) at tag `24.0.6`.
 - **Confidence**: high
-  - Confidence note: high that they are open; their effect on this workspace is not measured.
-- **Why it matters here**: Windows, Browser Mode and Vitest 5 are each named in an open runner bug; a first
-  mutation run on a package should check for these symptoms before trusting a score.
+- **Why it matters here**: This is how `test-mods` can match whatever `test` and `overlap` do under `ci`: the same
+  `configurations.ci.command` pattern, so the run log names each left-out target as SC12 asks.
 
-## Finding: `@typescript-eslint/rule-tester` 8.73.0 runs under Vitest 5.1.1, ESLint 10.13.0 and TypeScript 6.0.3
+## Finding: `run-many --exclude` excludes projects, not targets
 
-- **Claim**: a scratch project with `@typescript-eslint/rule-tester@8.73.0`, `@typescript-eslint/utils@8.73.0`,
-  `eslint@10.13.0`, `typescript@6.0.3` and `vitest@5.1.1`, with the hooks assigned in a `setupFiles` script as the
-  docs show, passed an untyped and a typed (`projectService` with `allowDefaultProject`) `RuleTester.run` for a
-  `LabeledStatement` rule: 8 passed, 1 skipped by design (measured). typescript-eslint's own repository at `v8.73.0`
-  builds and tests with `eslint ^10.0.0`, `vitest ^5.0.3` and an override `typescript: npm:@typescript/typescript6@6.0.2`.
-- **Source**: scratch `research-stack/probe/rules/`; `npx vitest run --project node --reporter=verbose`;
-  `typescript-eslint/typescript-eslint` at `v8.73.0` (`pnpm-workspace.yaml:28-52`,
-  `docs/packages/Rule_Tester.mdx:245-259`).
+- **Claim**: The `exclude` option is described as "Exclude certain projects from being processed."
+- **Source**: `packages/nx/src/command-line/yargs-utils/shared-options.ts` at tag `24.0.6`.
 - **Confidence**: high
-- **Why it matters here**: the lint spec's seam (typescript-eslint's RuleTester driven by Vitest) works at the
-  workspace's versions.
+- **Why it matters here**: `tooling` is the root project holding `typecheck`, `lint`, `test`, `test-mods` and
+  `overlap`; excluding it would also drop its `typecheck` and `lint`, which the ruling keeps. Leaving out single
+  targets needs a `ci` configuration or a separate target list.
 
-## Finding: ESLint 10 and TypeScript 6 are no longer pre-releases, and `typescript@latest` is now 7
+## Finding: `anthropics/claude-code-action` runs a model and is not needed for `test-mods`
 
-- **Claim**: `eslint` latest is 10.15.0 (workspace pins 10.13.0); TypeScript's 6.x line is `6.0.0-beta 6.0.1-rc 6.0.2
-  6.0.3` with no 6.1; `typescript` `latest` is `7.0.2` and `beta` is `7.1.0-beta`. typescript-eslint 8.73.0 and
-  8.74.0 (`parser`, `typescript-estree`, `rule-tester`) peer `typescript >=4.8.4 <6.1.0` and `eslint ^8.57.0 ||
-  ^9.0.0 || ^10.0.0`; `typescript-estree` also has an optional peer `@typescript/native: npm:typescript@>=7.1.0-dev.20261009.1
-  || >=7.1.0-beta <7.1.0-dev`, which the workspace's `@typescript/native` alias to `typescript@7.1.0-beta` satisfies.
-- **Source**: `npm view typescript versions`, `npm view <pkg>@8.73.0 peerDependencies peerDependenciesMeta --json`.
+- **Claim**: The action runs Claude Code on a prompt or an `@claude` mention. It authenticates with `anthropic_api_key`
+  or `claude_code_oauth_token`; the OAuth token comes from `claude setup-token`, works on Pro, Max, Ultra, Team and
+  Enterprise plans, and is stored as the repository secret `CLAUDE_CODE_OAUTH_TOKEN`. Runs with it use the
+  subscription instead of API billing. The docs' examples grant `id-token: write` (needed for the action's default
+  GitHub App authentication) with `contents: read` or `write`, and the quick setup installs the Claude GitHub App,
+  which needs a repository admin. `test-mods` makes no model call, so it needs none of this.
+- **Source**: https://code.claude.com/docs/en/github-actions (fetched through markdown.new);
+  https://raw.githubusercontent.com/anthropics/claude-code-action/main/README.md;
+  https://raw.githubusercontent.com/anthropics/claude-code-action/main/action.yml.
 - **Confidence**: high
-- **Why it matters here**: an unpinned `npm install typescript` would fetch 7.0.2, outside typescript-eslint's peer
-  range; the "pre-release" part of the question now applies only to TypeScript 7.1.
+- **Why it matters here**: The action is the only option that spends (Lars's Pro plan usage); it adds a secret, a
+  GitHub App and `id-token: write` to a public repository, for no gain to `test-mods`.
 
-## Finding: `dependencyConstraints` strings mean "at least", and a range string silently skips the case
+## Finding: A runner run needs no interactive session for `test-mods`; the mod types matter only to `typecheck`
 
-- **Claim**: `satisfiesDependencyConstraint` turns a string constraint `c` into the range `>=c` with
-  `includePrerelease: true`; so `{ eslint: '10', typescript: '6' }` runs, `{ typescript: '7' }` skips under 6.0.3,
-  and `{ eslint: '>=10' }` becomes `>=>=10` and skips with no error (all three measured); a range needs the object
-  form `{ range: '...' }`.
-- **Source**: `packages/rule-tester/src/utils/dependencyConstraints.ts` at `v8.73.0`; the probe's verbose output.
+- **Claim**: The mod engine writes `.claude-plugin/types/` only when an interactive session loads the mod (a headless
+  run does not), and the types are git-ignored by a `.gitignore` inside each `types/` folder. `test-mods` does not read
+  them; `typecheck` and `lint` do, through `tsc -p` and the `node tools/mod-types-hash.ts` runtime input, which prints
+  `none` when no types exist. Lars ruled that `typecheck` runs against the types committed as a snapshot.
+- **Source**: `AGENTS.md` (Nx workspace); `tools/mod-types-hash.ts:5,34-36`; Glob of `.claude/mods/**/*` (types and
+  their `.gitignore` present, not tracked per `git ls-files .claude/mods`); `.project/ROADMAP.md:112`.
 - **Confidence**: high
-- **Why it matters here**: the lint spec relies on `dependencyConstraints` to skip cases outside a version range; a
-  wrong spelling hides a test instead of failing it.
+- **Why it matters here**: Installing the CLI on the runner would not need the interactive session that writes types;
+  the snapshot handles `typecheck` independently of the `test-mods` choice.
 
-## Finding: the first slice's packages install cleanly on Windows ARM64 at these versions
+## Options found (not decided)
 
-- **Claim**: one scratch `npm install` of `vitest@5.1.1`, `@vitest/browser-playwright@5.1.1`, `playwright@1.65.1`,
-  `fast-check@4.11.0`, `z3-solver@5.4.1`, `@typescript-eslint/typescript-estree@8.73.0`, `@typescript-eslint/parser@8.73.0`,
-  `@typescript-eslint/utils@8.73.0`, `@typescript-eslint/rule-tester@8.73.0`, `eslint@10.13.0`, `typescript@6.0.3`,
-  `@stryker-mutator/core@10.1.1` and `@stryker-mutator/vitest-runner@10.1.1` added 313 packages in 16 s with exit 0,
-  and `npm ls` showed one `typescript@6.0.3` and one `vite@8.3.8` (measured). A Vitest Node.js project then ran a
-  fast-check property test (measured). Latest versions: fast-check 4.11.0 (dependency `pure-rand ^8.0.0`), z3-solver
-  5.4.1 (dependency `async-mutex ^0.3.2`, unpacked 40,107,066 bytes), typescript-estree 8.74.0.
-- **Source**: scratch `research-stack/probe/package.json`, `npm install`, `npm ls`; `npm view` per package.
-- **Confidence**: high
-  - Confidence note: high for install; whether z3 runs is the pitfalls dimension's question and was not tested here.
-- **Why it matters here**: answers which packages to add; the workspace lockfile already holds
-  `@typescript-eslint/typescript-estree`, `parser` and `utils` at 8.73.0 (`package-lock.json:2578,2699,2750`), so
-  pinning them at 8.73.0 adds no second copy, while 8.74.0 (rule-tester depends on `parser` and `typescript-estree`
-  at its own exact version) would.
+| Option | What changes | Cost | Spend |
+| --- | --- | --- | --- |
+| A. Leave `test-mods` out under `ci`, like `test` and `overlap` | `configurations.ci.command` prints the target and its reason | Mod manifest checks and the two `register.test.ts` files run only locally; runner-side `claude --version` value is the shell's "not found" text | none |
+| B. Install a pinned CLI with `install.sh <version>` and run `test-mods` unchanged | one install step adding `~/.local/bin` to `GITHUB_PATH` | ~400 MB download per run unless cached; install time unmeasured; `claude plugin test` with no login unmeasured; runtime value is the pinned version's line | none expected (no model call); all four commands measured with no login on Windows |
+| C. Install through npm (`npm install -g @anthropic-ai/claude-code@<version>`) | same as B by the deprecated route | as B, plus a deprecated route; as a root devDependency it adds ~400 MB to every local install | none expected |
+| D. `anthropics/claude-code-action` with `CLAUDE_CODE_OAUTH_TOKEN` | secret, GitHub App, `id-token: write` | adds credentials to a public repository; does nothing `test-mods` needs | Pro plan usage |
 
 ## Assigned questions — answers
 
-- How to pin lz-node-test's and stryker-playwright-runner's StrykerJS packages: both repositories mark them private at 0.0.0, unpublished (measured 2026-11-23, `npm view` 404), so pinning means a git commit, a packed tarball or a file reference. → Not by git: npm's git form has no subdirectory and would install the private root package (npm docs). Not by a `file:` folder link: packages ship git-ignored `dist/`, and the local `dist/` folders are older than their `src/` (measured). The working route, measured for lz-node-test at `a78a56c`: clone at the commit, `npm ci`, `nx build <pkg>`, `npm pack --pack-destination`, then depend on `file:<path>.tgz`, which writes `resolved` and a sha512 `integrity` to the lockfile. Packages with `@layzee/*` siblings need each sibling's tarball and an `overrides` entry (measured). stryker-playwright-runner documents the same tarball route (`tools/packed-demo/README.md`). Inferred: put the commit in the tarball's path, since every build is named `-0.0.0.tgz`.
-- Vitest 5 Browser Mode with Playwright's Chromium on Windows ARM64, and StrykerJS's Vitest runner with Browser Mode. → Packages and peers fit (vitest 5.1.1, @vitest/browser-playwright 5.1.1, playwright 1.65.1, vite 8.3.8; install measured). Playwright ships only x64 Windows browsers, so Chromium runs emulated on ARM64 (source and dry run). The Browser Mode test run itself was NOT measured: the heavy-run lock was taken (probe ready in scratch). StrykerJS 10.1.1's Vitest runner supports Browser Mode in code, integration and e2e tests although its docs say it does not (conflict recorded), and added Vitest 5 support (#6214) while its own suite still runs Vitest 4.1; open issues #6272, #6329 (Windows), #6233 (browser mode) and #6244 bear on this setup.
-- `@typescript-eslint/rule-tester` against ESLint 10 and TypeScript 6 pre-release versions. → Works: rule-tester 8.73.0 ran untyped and typed cases under Vitest 5.1.1, ESLint 10.13.0, TypeScript 6.0.3 (measured), and typescript-eslint's own repository tests with ESLint 10, Vitest 5 and TypeScript 6.0.2. ESLint 10 and TypeScript 6 are released, not pre-releases; peer `typescript <6.1.0` excludes 7.x, and `typescript@latest` is 7.0.2. `dependencyConstraints` takes a minimum version string or `{ range }`; a range in the string form skips silently.
-- Which packages to install for the first slice (`z3-solver`, fast-check, typescript-estree, Vitest 5 and its Browser Mode provider): none is installed at 538bb66 (`research/evidence-codebase.md`). → Measured to install together on this machine: `vitest@5.1.1`, `@vitest/browser-playwright@5.1.1`, `playwright@1.65.1` (Vite 8.3.8 arrives as a peer), `fast-check@4.11.0`, `z3-solver@5.4.1`, `@typescript-eslint/typescript-estree@8.73.0` (the version the workspace's typescript-eslint 8.73.0 already locks), and for tests `@typescript-eslint/rule-tester@8.73.0` and `@typescript-eslint/utils@8.73.0`; for mutation testing `@stryker-mutator/core@10.1.1` and `@stryker-mutator/vitest-runner@10.1.1` (add `@stryker-mutator/typescript-checker@10.1.1`, peer `typescript >=3.6`, if a checker is wanted; not installed in the probe).
+- Whether `test-mods`, which needs the `claude` CLI, is left out of the `ci` configuration like `test` and `overlap`, and what runner-side value the `claude --version` runtime input takes (Claude's reading of Lars's 2026-11-30 ruling, to confirm in planning). → No source decides it; the evidence frames it. `test-mods` is not store-dependent (it reads no files), so the ruling's criterion does not require leaving it out; it needs only the `claude` binary, which Lars now allows installing globally in CI. All four of its commands ran with no login or credential (measured, Windows). Options A (leave out) and B (install a pinned CLI with `install.sh`) both spend nothing; D (`claude-code-action`) is the only one that spends and is not needed for `test-mods`. Runner-side value of the runtime input: under A, Nx hashes the shell's "not found" stderr, which neither fails nor changes between runs (Nx 24.0.6 source); under B, it is the pinned version's `--version` line. Either way it affects replays only if the workflow carries `.nx/cache` between runs, since the workspace has no remote cache. Sources: findings above.
 
 ## Dead ends
 
-- `git clone` of the two repositories at their remotes' `HEAD`: not needed; both local checkouts are clean and in
-  sync with `origin/main` (`git status -sb`), and both GitHub repositories are public (`gh repo view`).
-- A git dependency on the `@layzee/*` packages: npm's git URL form has no subdirectory (npm docs); not attempted.
-- Running the Vitest Browser Mode probe and a small Stryker Vitest run: blocked by the shared heavy-run lock (held
-  by lz-oop, lz-gardening queued for 80 minutes); left the queue.
-- `rule-tester` `dependencyConstraints: { eslint: '>=10' }`: skips the case silently (see Finding above).
-- Searching local repositories for a Vitest Browser Mode setup that is known to have run on this machine: found ten
-  projects listing `@vitest/browser-playwright` (for example `<sandbox>/nx22-3-angular21-0-vitest-browser-playwright`),
-  but no record of a run, so none is cited as evidence.
-- The Nx build in the scratch clone of lz-node-test replayed from cache ("2/2 hit") in a fresh clone with no Nx
-  Cloud configured; where that cache lives was not traced.
+- `markdown.new` on https://code.claude.com/docs/en/setup — refused ("This URL pattern is not allowed for security
+  reasons"); the GitHub Actions page on the same site was served. Install facts came from the `anthropics/claude-code`
+  README and `install.sh` instead.
+- `url-to-markdown.mjs` — fails to start: its `@mozilla/readability` dependency is not installed.
+- A plain `curl` of the setup page's `.md` with a browser user agent — denied by the auto mode classifier; not retried.
+- Tarball download size of `@anthropic-ai/claude-code-linux-x64` — the registry's HEAD response had no
+  `Content-Length`; the manifest's unpacked size is reported instead.
+- Running `claude plugin test` with no login — not attempted by the researcher, whose brief forbade test runs while
+  another session might hold a timing-sensitive slot; the coordinator ran it afterwards (finding above).
