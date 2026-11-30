@@ -3,9 +3,9 @@ id: T005
 title: Add the ci configuration, the mod-types snapshot and the GitHub Actions check workflow
 wave: 1
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: cc400a9f758f3420babfc2fed94e439fae4aa60c
 worktree: null
 task_branch: null
 files:
@@ -72,3 +72,39 @@ Heavy: no
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: per-project jobs within 15 minutes, a local run of the `tooling` share only, the first pushed run recorded in place of the container rehearsal (T006 merged here), workflow reviews before the first push
+- 2026-11-30 — coder (build_T005): ready. Verify exit 0 in the task worktree.
+  - Check scripts: `check:targets` holds the one `nx run-many` list; `check` and `check:ci` both run it, then `nx format:check --all`. `tooling:test` and `tooling:overlap` gained a `ci` configuration whose command is a plain `echo` (works under `sh` and `cmd`); `test-mods` has none.
+  - Local `npm run check:targets -- -c ci --projects=tooling` (Windows 11 on ARM64, CLI 2.1.327): exit 0; left-out lines as printed: `tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds` and `tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds`; `tooling:test-mods` ran `claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard`, all passing (validate prints warnings only).
+  - Snapshot: `.claude/mods/types-snapshot/` holds `claude-code/index.d.ts` and `claude-code-tools/index.d.ts` copied from the primary checkout's `oracle-scrub` engine types written by Claude Code 2.1.327; `claude-code-mcp` (the session's connected MCP tools, which name Lars's own connectors) is left out. Both mod tsconfigs include the snapshot in place of `.claude-plugin/types`. `claude-code` alone did not typecheck `oracle-scrub` (built-in tool inputs needed), so `claude-code-tools` is in. N6 read: the only email-shaped token is `team@example.com`; no local user path; URLs are example or Anthropic docs hosts; `claude-code-tools` names only the build's built-in tools, and its six `mcp__` hits are built-in `enable__mcp__claude-in-chrome` / `remote-devices` settings, no private tool name.
+  - `oracle-guard/hooks/register.test.ts`: its `agent.list` fixture gained the fields 2.1.327's `AgentInfo` requires (`kind`, `taskStatus`, `label`, `startTime`, `cwd`, `tokenCount`, `tokenSamples`, `hasRow`); the guard's old engine types were from 2.1.322. `typecheck` passes from this worktree, which has no engine-written types.
+  - `tools/mod-types-hash.ts` now hashes the snapshot and throws when a mod's engine-written types differ from, or lack, a snapshot file. Measured: Nx 24.0.6 runs the task even when a `runtime` input command fails, so `typecheck`'s command now starts with `node tools/mod-types-hash.ts`; a probe with a differing engine file failed `typecheck` on two runs (not cached), then passed and cached once removed. The `none` result is gone: with no snapshot the tool fails.
+  - Cycle log (node:test, `tools/mod-types-hash.test.ts`; the old engine-hash tests were replaced, their behaviour gone):
+    - 1 | the hash follows the snapshot when no mod has engine-written types | red: `ℹ fail 1` / `AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:` | green: (statement -> statements) hash the snapshot folder in place of the engine folders | refactor: none
+    - 2 | a mod whose engine-written types differ from the snapshot fails the check, naming the file | red: `ℹ fail 1` / `AssertionError [ERR_ASSERTION]: Missing expected exception.` | green: (unconditional -> if) inside an iteration over engine folders and snapshot files | refactor: none (nested `forEach` kept: its body throws)
+    - test-after | a mod matching the snapshot passes, and engine files the snapshot leaves out do not count | pins that `claude-code-mcp` never fails the check
+    - 3 | a mod whose engine-written types lack a snapshot file fails the check, naming the file | red: `ℹ fail 1` / `AssertionError [ERR_ASSERTION]: The input did not match the regular expression` | green: (if -> if with a second condition) `!existsSync(engineFile) ||` | refactor: removed the untested `none` branch; the CLI test now expects a 64-hex line
+  - Workflow: `.github/workflows/check.yml` per the contract (jobs below); review entry created in `docs/records/workflow-reviews.md` with both verdicts pending; CI record `docs/records/ci/first-run.md` with the named lines pending. Overlap clean (8 words) on AGENTS.md and both records.
+  - Caveat for the orchestrator: the primary checkout's `oracle-guard/.claude-plugin/types/` still holds 2.1.322 types, so after landing, local `typecheck` and the CLI test in `tools/mod-types-hash.test.ts` fail there until an interactive session reloads the guard mod under 2.1.327 (the check doing its job). `eslint.config.ts` and `.gitignore` needed no change.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T005): pass, exit 0; output tail:
+  ```
+  ℹ tests 5
+  ℹ suites 0
+  ℹ pass 5
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 423.0228
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m5 tasks: 5 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      684ms
+    Cache:             3/5 hit (60%)
+    Critical path:     48ms (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap -c ci --projects=tooling
+  ```

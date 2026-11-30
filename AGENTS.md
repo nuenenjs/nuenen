@@ -198,8 +198,17 @@ from the root `project.json`) and one project per package under `packages/`, the
   its own `lint` command, because the plugin infers none for a root project without `src/`. `@nx/eslint-plugin`'s
   `enforce-module-boundaries` enforces the packages' dependency table (`tracker/composition/spec.md`, Dependencies)
   through the `pkg:` tags, one row per package in `eslint.config.ts`.
-- `npm run check` runs `nx run-many -t typecheck lint test test-browser test-mods overlap`, then
-  `nx format:check --all`. Fix a failing format check with `npm exec -- nx format:write --all`.
+- `npm run check:targets` holds the one target list, `nx run-many -t typecheck lint test test-browser test-mods
+  overlap`, and passes extra arguments to `nx run-many`. `npm run check` runs it, then `nx format:check --all`;
+  `npm run check:ci` runs it with `-c ci`, then the same format check. Fix a failing format check with
+  `npm exec -- nx format:write --all`.
+- The `ci` configuration leaves out `tooling:test` and `tooling:overlap`, because both read the git-ignored store and
+  no CI checkout holds it: under `-c ci` each prints its name and that reason and exits 0, with no stand-in. Every other
+  target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
+- `.github/workflows/check.yml` runs on every push on x64 Linux runners: one job per Nx project, listed from the
+  workspace at run time, each running `npm run check:targets -- -c ci --projects=<project>`, plus one job for
+  `nx format:check --all`. Package jobs install Playwright's Chromium; the `tooling` job installs the `claude` CLI at the
+  workflow's `CLAUDE_VERSION` and fails unless `claude --version` prints it.
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
@@ -222,8 +231,10 @@ from the root `project.json`) and one project per package under `packages/`, the
   replay means an input is missing; add it.
 - Never set `NX_DAEMON=false` or pass `--skip-nx-cache`. Either one is a smell of a misconfigured workspace or
   environment (inputs, outputs, `continuous`, `parallelism` or `cache`); fix the configuration instead.
-- `typecheck` reads each mod's `.claude-plugin/types/`, which Claude Code's mod engine writes, git-ignored, when an
-  interactive session loads the mod. A fresh clone gets them from its first Claude Code session in this project; a
-  headless `claude -p` run does not write them. Nx does not hash git-ignored files, so `typecheck` and `lint` take
-  `node tools/mod-types-hash.ts` as a `runtime` input: the engine rewrites the types without a version change when the
-  connected MCP tools change.
+- `typecheck` reads the committed mod-types snapshot, `.claude/mods/types-snapshot/` (the engine's `claude-code` and
+  `claude-code-tools` declarations, never the session's `claude-code-mcp`), so it passes from a checkout with no
+  engine-written types. Claude Code's mod engine writes each mod's git-ignored `.claude-plugin/types/` when an
+  interactive session loads the mod; `node tools/mod-types-hash.ts`, run by `typecheck` and as a `runtime` input of
+  `typecheck` and `lint`, fails `typecheck` when those differ from the snapshot. The snapshot and the check workflow's
+  `CLAUDE_VERSION` move together, in one commit of their own: copy the files from a mod's `.claude-plugin/types/`
+  written by the new version, and read them for private tool names before committing.

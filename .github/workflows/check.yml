@@ -1,0 +1,103 @@
+name: Check
+
+on:
+  push:
+
+# A later push to the same branch cancels the run still in progress.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The Claude Code version that wrote .claude/mods/types-snapshot/; both move together in one commit.
+  CLAUDE_VERSION: 2.1.327
+
+jobs:
+  list-projects:
+    name: List the projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: List the Nx projects
+        id: list
+        run: |
+          projects=$(npm exec --silent -- nx show projects --json | jq -c .)
+          echo "$projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Check ${{ matrix.project }}
+    needs: list-projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.list-projects.outputs.projects) }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        if: ${{ matrix.project != 'tooling' }}
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Install the claude CLI
+        if: ${{ matrix.project == 'tooling' }}
+        run: |
+          start=$(date +%s)
+          curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "cli install seconds: $(( $(date +%s) - start ))"
+      - name: Require the pinned claude CLI
+        if: ${{ matrix.project == 'tooling' }}
+        run: |
+          version=$(claude --version)
+          echo "claude --version: $version"
+          if [ "$version" != "$CLAUDE_VERSION (Claude Code)" ]; then
+            echo "expected $CLAUDE_VERSION (Claude Code)"
+            exit 1
+          fi
+      - name: Run the check targets
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: npm run check:targets -- -c ci "--projects=$PROJECT"
+
+  format:
+    name: Check formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: Check formatting
+        run: npm exec -- nx format:check --all

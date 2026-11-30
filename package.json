@@ -8,7 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "check": "nx run-many -t typecheck lint test test-browser test-mods overlap && nx format:check --all"
+    "check:targets": "nx run-many -t typecheck lint test test-browser test-mods overlap",
+    "check": "npm run check:targets && nx format:check --all",
+    "check:ci": "npm run check:targets -- -c ci && nx format:check --all"
   },
   "nx": {
     "includedScripts": []
