@@ -419,6 +419,35 @@ Appendix A and the bibliography not read; conversion from PostScript, not proofr
   stays feasible, so its departure is conjunctivity, not miracles; it is closer in kind to a local invariant, another
   declaration that serves the development and must go before code.
 
+**Gries, _The Science of Programming_** (read: front matter, Ch.4, Ch.6 to 23, Appendix 2; Ch.1 to 3, Ch.5 and
+Appendices 1, 3, 4 not read; the store holds no answer pages; confidence 85).
+
+- Required of every command (Ch.7, stated): the excluded miracle and conjunctivity over two goals are axioms, each
+  first motivated from the informal meaning of wp; monotonicity and the one-way disjunction law follow. A notation
+  defined by wp should admit commands that can be run and keep out those that cannot, and each new command carries
+  the obligation to obey both axioms (Ch.7 to 11, stated).
+- Names fixed for part of a development, all read universally (the grouping is the oracle's):
+  - a whole specification or procedure body, through universal closure (Ch.4 §4.5, Ch.6 §6.2, Ch.12, stated); at a
+    call the body's closed triple lets each such name be replaced by a fresh name or an expression (Ch.12, stated);
+  - one segment in mid-derivation: a name for a value before the segment, the segment specified to keep it, and the
+    precondition's equation used to rewrite the name away, so the code never mentions it (Ch.9 §9.2, stated; that the
+    universal reading applies there is the oracle's observation);
+  - the bound's value across one iteration, by a copy that exists only in the obligation, or in the proof by a free
+    name for every value (Ch.11, stated);
+  - a name for an answer the program must compute, whose existence the problem gives, used in the result, the
+    invariant and the bound but barred from guards because code may not name it (Ch.16 §16.4, stated).
+- No command has a wp that is an existential over a name or fails conjunctivity, and the Ch.7 rule would bar one as a
+  command; whether a non-conjunctive transformer could serve as a reasoning device is never discussed (the oracle's
+  framing). The one primitive choice is read universally (Appendix 2, stated). Existential and universal binding of a
+  name appear only as exercises (Ch.7, Ch.12); the oracle notes that when the name is absent from the command and the
+  goal, the universal reading of a precondition equals an existential antecedent, which is where the two coincide
+  (the oracle's inference, from the predicate calculus).
+- On what a notation should offer: commands must be implementable and obey both axioms (Ch.7); capitals for values
+  before and after are a convention (Ch.6); quantified formulas never appear in executable text (Ch.4 §4.5). All
+  stated. The book never addresses local constant declarations, specification statements or refinement (an absence).
+- The book proves goals one conjunct at a time throughout (Ch.12, 14, 16, 19, 20) but never names conjunctivity as
+  the reason (an absence).
+
 ## Analysis
 
 Claude's reading of the round, 2026-11-30.
