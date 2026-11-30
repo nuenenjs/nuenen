@@ -21,31 +21,35 @@ log level shows the Chromium launch.
 
 ## Node.js config
 
-- date: pending
+- date: 2026-11-30
 - dispatch: `gh workflow run mutate.yml -f ref=<commit> -f files=<calculus files> -f configuration=node`
 - config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: pending
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending
+- run: 46517044842
+- commit: 889a767, of the lineage before the 2026-11-30 rewrite; its product files are identical to 731e23d
+- result: success
+- longest job: `Mutate calculus packages/calculus/src/index.ts`, 24 s (21:28:35Z to 21:28:59Z)
+- shards: one, `packages/calculus/src/index.ts`
+- score: 14.29 (14 mutants)
+- killed, survived, timed out, no coverage: 2, 12, 0, 0 (errors: 0)
+- survivors: 12, being 4 BlockStatement, 4 ObjectLiteral and 4 StringLiteral mutants in the bodies of `variable`,
+  `integer`, `equal` and `skip`; no current test observes those bodies (`packages/calculus/src/skip.test.ts` checks
+  only that `wp` and `wlp` of `skip()` return the postcondition)
 
 ## Browser Mode config
 
-- date: pending
+- date: 2026-11-30
 - dispatch: `gh workflow run mutate.yml -f ref=<commit> -f files=<calculus files> -f configuration=browser`
 - config: `packages/calculus/stryker.browser.config.json`, Nx configuration: `browser` (`calculus:mutate:browser`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: pending
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending
-- browser launch: pending
+- run: 46517052032
+- commit: 889a767, of the lineage before the 2026-11-30 rewrite; its product files are identical to 731e23d
+- result: success
+- longest job: `Mutate calculus packages/calculus/src/index.ts`, 65 s (21:28:55Z to 21:30:00Z)
+- shards: one, `packages/calculus/src/index.ts`
+- score: 14.29 (14 mutants), the same as the Node.js config
+- killed, survived, timed out, no coverage: 2, 12, 0, 0 (errors: 0)
+- survivors: the same 12 as the Node.js config
+- browser launch: not shown; at the default log level the log has no line naming the Chromium launch, so this run
+  does not count as the Browser Mode measurement. The job installed Chrome Headless Shell 159.0.8154.6, and
+  StrykerJS's initial test run took 3 s with 3323 ms of overhead (the Node.js run: 182 ms)

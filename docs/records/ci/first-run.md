@@ -19,6 +19,8 @@ workspace.
 
 ## First pushed run
 
+- lineage: the commits below are of the lineage before the 2026-11-30 history rewrite; their rewritten counterparts
+  are b382d50 (for 2fdb98a) and 731e23d (for 889a767), and each run's page names the commit it checked out
 - run: 46505836884 (commit 2fdb98a, 2026-11-30), then 46516031867 (commit 889a767, 2026-11-30) after fix task T029
 - result: 46505836884 failed in `Check tooling` only (`List the projects`, `Check formatting` and `Check calculus`
   passed); 46516031867 passed every job
