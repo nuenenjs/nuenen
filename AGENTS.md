@@ -185,6 +185,12 @@ from the root `project.json`) and one project per package under `packages/`, the
   (`vitest.browser.config.ts`); `vitest.config.ts` holds both. Both are cached with explicit inputs. Red-green cycles
   run `test`; `test-browser` is a heavy run and runs in CI. Playwright runs the x64 headless Chromium on Windows on
   ARM64; a fresh machine installs it with `node node_modules/playwright/cli.js install chromium-headless-shell`.
+- The root `postinstall`, `node tools/nx-native-cache.ts`, renames this checkout's copy of the Nx native binding in Nx's
+  native file cache out of the way on Windows when an install has made it out of date, and deletes the copies it
+  renamed before. Each install rewrites the binding, so the next Nx process would replace the copy, and Windows refuses
+  that while a running Nx process (the daemon, a plugin worker) holds it; Nx then loads the binding from
+  `node_modules`, which keeps it locked and makes the next `npm ci` fail. Elsewhere it does nothing, and it never fails
+  an install.
 
 - Node.js 26 is the minimum supported version (Lars, 2026-11-22: "I'm happy to set Node.js 26 as the minimum
   officially supported version to reduce complexity, maintenance, and CI usage."). The workspace itself needs 26.12 or
