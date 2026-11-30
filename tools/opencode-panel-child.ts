@@ -1,0 +1,165 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import {
+  outputPathOf,
+  type PanelChildResult,
+  refuse,
+  replyInstruction,
+  shellArgRefusal,
+  writeReply,
+} from './panel-file.ts';
+
+export interface OpencodeOutcome {
+  readonly exitCode: number;
+  readonly stdout: string;
+}
+
+export type OpencodeRun = (
+  args: readonly string[],
+  input: string,
+  env: Readonly<Record<string, string>>,
+) => OpencodeOutcome;
+
+const fixedArgs: readonly string[] = [
+  'run',
+  '--standalone',
+  '--format',
+  'json',
+];
+
+const readOnlyConfig =
+  '{"$schema":"https://opencode.ai/config.json","permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}';
+
+const refusedFlags: ReadonlySet<string> = new Set([
+  '--auto',
+  '--agent',
+  '--server',
+  '--continue',
+  '-c',
+  '--session',
+  '-s',
+  '--fork',
+  '--file',
+  '-f',
+]);
+
+export function runPanelChild(
+  forwardedArgs: readonly string[],
+  brief: string,
+  workDir: string,
+  runOpencode: OpencodeRun,
+): PanelChildResult {
+  const output = outputPathOf(brief, workDir);
+
+  if (!output.ok) {
+    return output;
+  }
+
+  const refusedArg = forwardedArgs.find((arg) =>
+    refusedFlags.has(arg.split('=')[0] ?? arg),
+  );
+
+  if (refusedArg !== undefined) {
+    return refuse(
+      `The forwarded arg ${refusedArg} would loosen the read-only run.`,
+    );
+  }
+
+  const shellRefusal = shellArgRefusal(forwardedArgs);
+
+  if (shellRefusal !== undefined) {
+    return shellRefusal;
+  }
+
+  const { exitCode, stdout } = runOpencode(
+    [...fixedArgs, ...forwardedArgs],
+    `${brief}\n\n${replyInstruction(output.outputPath)}\n`,
+    { OPENCODE_CONFIG_CONTENT: readOnlyConfig },
+  );
+
+  if (exitCode !== 0) {
+    return refuse(`opencode exited with code ${String(exitCode)}.`);
+  }
+
+  const reply = replyOf(stdout);
+
+  if (reply === undefined || reply.trim() === '') {
+    return refuse('opencode gave no text reply.');
+  }
+
+  return writeReply(workDir, output.outputPath, reply);
+}
+
+function replyOf(stdout: string): string | undefined {
+  return stdout
+    .split('\n')
+    .map((line) => textOf(parsedOrUndefined(line)))
+    .findLast((text) => text !== undefined);
+}
+
+function parsedOrUndefined(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch {
+    return undefined;
+  }
+}
+
+function textOf(event: unknown): string | undefined {
+  if (
+    typeof event === 'object' &&
+    event !== null &&
+    'type' in event &&
+    event.type === 'text' &&
+    'part' in event &&
+    typeof event.part === 'object' &&
+    event.part !== null &&
+    'text' in event.part &&
+    typeof event.part.text === 'string'
+  ) {
+    return event.part.text;
+  }
+
+  return undefined;
+}
+
+// On Windows opencode is opencode.cmd, which Node.js spawns only through a shell.
+function runOpencodeProcess(
+  args: readonly string[],
+  input: string,
+  env: Readonly<Record<string, string>>,
+): OpencodeOutcome {
+  const onWindows = process.platform === 'win32';
+  const child = spawnSync(
+    onWindows ? 'opencode.cmd' : 'opencode',
+    onWindows ? args.map((arg) => `"${arg}"`) : args,
+    {
+      input,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+      shell: onWindows,
+      stdio: ['pipe', 'pipe', 'inherit'],
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
+
+  if (child.error !== undefined) {
+    process.stderr.write(`opencode did not start: ${child.error.message}\n`);
+  }
+
+  return { exitCode: child.status ?? 1, stdout: child.stdout };
+}
+
+if (import.meta.main) {
+  const result = runPanelChild(
+    process.argv.slice(2),
+    readFileSync(0, 'utf8'),
+    process.cwd(),
+    runOpencodeProcess,
+  );
+
+  if (!result.ok) {
+    process.stderr.write(`opencode-panel-child: ${result.reason}\n`);
+    process.exitCode = 1;
+  }
+}

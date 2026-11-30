@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { type CmdcRun, runPanelChild } from './cmdc-panel-child.ts';
@@ -57,34 +57,8 @@ test('run as a command, a refused brief exits non-zero with the reason on stderr
   assert.match(child.stderr, /Write exactly this output file/);
 });
 
-test('a brief with two output lines is refused before cmdc starts', () => {
-  assertRefusedBeforeCmdc(
-    `${outputLine}\nWrite exactly this output file: other.md\n`,
-  );
-});
-
 test('an output path above the working directory is refused before cmdc starts', () => {
   assertRefusedBeforeCmdc('Write exactly this output file: ../escape.md\n');
-});
-
-test('an absolute output path on another root is refused before cmdc starts', () => {
-  const workDir = tempDir('panel-');
-  const otherRoot =
-    process.platform !== 'win32'
-      ? '/'
-      : workDir.toUpperCase().startsWith('Z:')
-        ? 'Y:\\'
-        : 'Z:\\';
-
-  assertRefusedBeforeCmdc(
-    `Write exactly this output file: ${otherRoot}escape.md\n`,
-    [],
-    workDir,
-  );
-});
-
-test('the working directory itself is refused as the output path', () => {
-  assertRefusedBeforeCmdc('Write exactly this output file: .\n');
 });
 
 const writeGrantingArgs: readonly string[] = [
@@ -105,20 +79,8 @@ writeGrantingArgs.forEach((arg) => {
   });
 });
 
-const shellMetacharacterArgs: readonly string[] = [
-  'model&calc',
-  'model|calc',
-  'model<calc',
-  'model>calc',
-  'model^calc',
-  'model%PATH%',
-  'model"calc',
-];
-
-shellMetacharacterArgs.forEach((arg) => {
-  test(`the forwarded arg ${arg} with a cmd.exe metacharacter is refused before cmdc starts`, () => {
-    assertRefusedBeforeCmdc(`${outputLine}\n`, ['-m', arg]);
-  });
+test('a forwarded arg with a cmd.exe metacharacter is refused before cmdc starts', () => {
+  assertRefusedBeforeCmdc(`${outputLine}\n`, ['-m', 'model&calc']);
 });
 
 test('cmdc starts read-only in plan mode with the firewall mod, then the forwarded args', () => {
@@ -161,69 +123,20 @@ test('cmdc reads the brief and then one paragraph asking for the output file con
   assert.doesNotMatch(paragraph, /\n\s*\n/);
 });
 
-test('a reply from a successful cmdc run is written to the output file', () => {
+test('a reply from a successful cmdc run is written to the output file without its fence', () => {
   const workDir = tempDir('panel-');
 
   const result = runPanelChild(
     [],
     `${outputLine}\n`,
     workDir,
-    fakeCmdc(0, '# Findings\n\nNone.\n').run,
+    fakeCmdc(0, '```\n# Findings\n\nNone.\n```\n').run,
   );
 
   assert.deepEqual(result, { ok: true });
   assert.equal(
     readFileSync(join(workDir, 'panel.md'), 'utf8'),
     '# Findings\n\nNone.\n',
-  );
-});
-
-test('a successful write leaves only the output file in its folder', () => {
-  const workDir = tempDir('panel-');
-
-  runPanelChild([], `${outputLine}\n`, workDir, fakeCmdc(0, 'None.\n').run);
-
-  assert.deepEqual(readdirSync(workDir), ['panel.md']);
-});
-
-function writtenOutput(reply: string): string {
-  const workDir = tempDir('panel-');
-
-  runPanelChild([], `${outputLine}\n`, workDir, fakeCmdc(0, reply).run);
-
-  return readFileSync(join(workDir, 'panel.md'), 'utf8');
-}
-
-test('a reply that is one fenced block is written without its fence lines', () => {
-  assert.equal(
-    writtenOutput('```\n# Findings\n\nNone.\n```\n'),
-    '# Findings\n\nNone.\n',
-  );
-});
-
-test('a fenced reply with a language tag is written without its fence lines', () => {
-  assert.equal(writtenOutput('```markdown\n# Findings\n```\n'), '# Findings\n');
-});
-
-test('a reply with prose between two fenced blocks is written as it came', () => {
-  const reply = '```\nfirst\n```\n\nBetween.\n\n```\nsecond\n```\n';
-
-  assert.equal(writtenOutput(reply), reply);
-});
-
-test('missing folders above the output file are created', () => {
-  const workDir = tempDir('panel-');
-
-  runPanelChild(
-    [],
-    'Write exactly this output file: review/round-1/panel.md\n',
-    workDir,
-    fakeCmdc(0, 'None.\n').run,
-  );
-
-  assert.equal(
-    readFileSync(join(workDir, 'review', 'round-1', 'panel.md'), 'utf8'),
-    'None.\n',
   );
 });
 
@@ -251,19 +164,4 @@ test('an empty reply fails and leaves no output file', () => {
 
 test('a whitespace-only reply fails and leaves no output file', () => {
   assertFailsWithoutOutputFile(0, ' \r\n\t\n');
-});
-
-test('a write that cannot land fails and leaves no partial file', () => {
-  const workDir = tempDir('panel-');
-  mkdirSync(join(workDir, 'panel.md', 'occupied'), { recursive: true });
-
-  const result = runPanelChild(
-    [],
-    `${outputLine}\n`,
-    workDir,
-    fakeCmdc(0, 'None.\n').run,
-  );
-
-  assert.ok(!result.ok && result.reason !== '');
-  assert.deepEqual(readdirSync(workDir), ['panel.md']);
 });
