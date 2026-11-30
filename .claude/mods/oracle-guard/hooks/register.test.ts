@@ -1,5 +1,5 @@
 import type { On } from 'claude-code';
-import { expect, test } from 'claude-code/testing';
+import { type Engine, expect, test } from 'claude-code/testing';
 
 const projectDir = 'D:\\repo';
 const storeIndex = 'D:\\repo\\.oracle\\talks\\index.md';
@@ -107,13 +107,34 @@ test('the store tools are denied the store from another folder', async ($, on) =
   expect(ran.deny).toMatch(/oracle-guard/);
 });
 
-const subagents = 'C:\\Users\\u\\.claude\\projects\\D--repo\\s1\\subagents';
+type Subagents = (file: string) => string;
 
-// Answers the metadata file beside each transcript, as Claude Code writes it.
-function transcripts(on: On, owners: Readonly<Record<string, string>>): void {
+const windowsSubagents: Subagents = (file) =>
+  `C:\\Users\\u\\.claude\\projects\\D--repo\\s1\\subagents\\${file}`;
+const posixSubagents: Subagents = (file) =>
+  `/home/u/.claude/projects/D--repo/s1/subagents/${file}`;
+
+// Answers the metadata file beside each transcript, as Claude Code writes it, in a subagents folder
+// absolute on the engine's platform: the engine resolves any other path against the mod folder
+// before a test's fs.read hook sees it. A test's own $ has no plugin root, so a classic event carries
+// the question to a hook's, whose root is written in its platform's form; the returned call raises it
+// once the hooks are registered.
+function transcripts(
+  on: On,
+  owners: Readonly<Record<string, string>>,
+): ($: Engine) => Promise<Subagents> {
+  let at: Subagents | undefined;
+
+  on('classic.SessionStart', ($) => {
+    at = /^[A-Za-z]:[\\/]/.test($.plugin.root)
+      ? windowsSubagents
+      : posixSubagents;
+
+    return {};
+  });
   on('fs.read', (_, e) => {
     const owner = Object.entries(owners).find(
-      ([id]) => e.path === `${subagents}\\agent-${id}.meta.json`,
+      ([id]) => e.path === at?.(`agent-${id}.meta.json`),
     )?.[1];
 
     if (owner === undefined) {
@@ -122,15 +143,25 @@ function transcripts(on: On, owners: Readonly<Record<string, string>>): void {
 
     return { value: JSON.stringify({ agentType: owner }) };
   });
+
+  return async ($) => {
+    await $.classic.SessionStart({ source: 'startup' });
+
+    if (at === undefined) {
+      throw new Error('the classic.SessionStart hook did not run');
+    }
+
+    return at;
+  };
 }
 
 test("a Read of another agent's transcript passes", async ($, on) => {
   session(on);
-  transcripts(on, { g1: 'general-purpose' });
+  const at = await transcripts(on, { g1: 'general-purpose' })($);
 
   const ran = await $.tool.call({
     tool: 'Read',
-    file_path: `${subagents}\\agent-g1.jsonl`,
+    file_path: at('agent-g1.jsonl'),
   });
 
   expect(ran.result).toBe('ran');
@@ -138,15 +169,15 @@ test("a Read of another agent's transcript passes", async ($, on) => {
 
 test("a Read of an oracle agent's transcript, or of one whose metadata cannot be read, is denied", async ($, on) => {
   session(on);
-  transcripts(on, { o1: 'oracle' });
+  const at = await transcripts(on, { o1: 'oracle' })($);
 
   const oracle = await $.tool.call({
     tool: 'Read',
-    file_path: `${subagents}\\agent-o1.jsonl`,
+    file_path: at('agent-o1.jsonl'),
   });
   const unknown = await $.tool.call({
     tool: 'Read',
-    file_path: `${subagents}\\agent-missing.jsonl`,
+    file_path: at('agent-missing.jsonl'),
   });
 
   expect(oracle.deny).toMatch(/oracle-guard/);
