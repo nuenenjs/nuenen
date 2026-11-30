@@ -19,11 +19,17 @@ workspace.
 
 ## First pushed run
 
-- run: pending
-- result: pending
-- claude --version: pending
-- test-mods: pending
-- chromium install: pending
-- cli install seconds: pending (read from the `Install the claude CLI` step's duration in the run's job data)
-- left out: pending
-- browser launch: pending
+- run: 46505836884 (commit 2fdb98a, 2026-11-30), then 46516031867 (commit 889a767, 2026-11-30) after fix task T029
+- result: 46505836884 failed in `Check tooling` only (`List the projects`, `Check formatting` and `Check calculus`
+  passed); 46516031867 passed every job
+- claude --version: `2.1.327 (Claude Code)` in both runs; the `Require the pinned claude CLI` step passed
+- test-mods: 46505836884 failed one test of `.claude/mods/oracle-guard/hooks/register.test.ts` (7 pass, 1 fail): its
+  transcript fixtures were Windows-absolute literals, which the engine resolved against the mod folder on Linux
+  (ENOENT); T029 builds them absolute for the running platform, and `tooling:test-mods` passed in 46516031867
+- chromium install: `npm exec -- playwright install --with-deps --only-shell chromium` succeeded in `Check calculus`
+  in 14 s (46516031867), downloading Chrome Headless Shell 159.0.8154.6
+- cli install seconds: 11 (46505836884), 6 (46516031867), from the `Install the claude CLI` step's start and end
+- left out: `tooling:test:ci` and `tooling:overlap:ci` ran their `ci` configuration and succeeded; Nx printed no
+  task output for passing tasks, so the reason lines themselves are not in the log
+- browser launch: `calculus:test-browser` passed on the runner; the launch is inferred from that pass, since Nx
+  printed no task output for it
