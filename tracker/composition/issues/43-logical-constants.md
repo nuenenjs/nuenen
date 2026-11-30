@@ -113,6 +113,13 @@ follows them in the same sitting.
   no-aliasing condition; Ch.7's every-state reading is the usual one, not a definition (Gries gate, this commit).
 - Oracle round, Morgan: the reading of undeclared capitals under `con` is stated for one exercise and extended by the
   oracle (Morgan gate, this commit).
+- Oracle round, EWDs: EWD413's abbreviation is now a formula, not a quoted paraphrase; EWD372's missing declaration
+  is an observed absence and its inner values' dependence on the outer ones is stated; EWD418/472's convention is the
+  oracle's observation; the negative on relational procedure specifications is withdrawn, because EWD372's shared
+  free names give one (EWD gate, this commit).
+- Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
+  values in the in-place chapters are observations, not statements; the book's readable block constants are set
+  apart from row 1(a)'s ban (gate on that book, this commit).
 
 ## Question
 
@@ -228,19 +235,19 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
 1300; 29 essay manuscripts not opened; confidence 80).
 
 - EWD372: A simple axiomatic basis for programming language constructs, 1973: predicates are built from state
-  coordinates, constants and free variables as separate kinds, so free names are formally apart from coordinates,
-  though never declared (stated). A precondition and postcondition are coupled by sharing free names; in the
-  recursion invariance theorem the outer call's values and the inner call's values of those names are told apart, the
-  inner ones computed from the outer (stated); that the outer ones are universal and the inner ones chosen per outer
-  value is the oracle's inference.
-- EWD413: The formal treatment of some small examples, c. 1974: a requirement that some variables stay fixed
-  abbreviates "for any chosen values, a postcondition equating each variable with its value yields a precondition that
-  implies the same equations", and it must hold whichever values are chosen (stated, universal). The program
-  discharges it by never assigning those variables (stated); its label names the held variable, not the value. A
-  loop-decrease theorem is proved for every earlier bound value at once (stated).
+  coordinates, constants and free variables as separate kinds, so free names are formally apart from coordinates
+  (stated); no declaration for them appears (an observed absence). A procedure's precondition and postcondition are
+  coupled by sharing free names, which makes them a relation between starting and final values; in the recursion
+  invariance theorem the inner call's values of those names exist and depend on the outer call's (stated); that the
+  outer ones are universal is the oracle's inference.
+- EWD413: The formal treatment of some small examples, c. 1974: a requirement that variables `x` stay fixed means,
+  in this repository's notation, `(∀v · x = v ⇒ wp(S, x = v))` for every choice of `v` (stated, universal). The
+  program discharges it by never assigning those variables (stated); its label names the held variable, not the
+  value. A loop-decrease theorem is proved for every earlier bound value at once (stated).
 - EWD418 (1973) and EWD472: Guarded commands, nondeterminacy and formal derivation of programs, 1975: capitals name
-  fixed inputs, copied into lower-case working variables; the capitals appear in the initialisation, the invariant and
-  the postcondition, and only convention marks them (stated). The variant names only working variables; the earlier
+  inputs the problem calls fixed, copied into lower-case working variables; the capitals appear in the
+  initialisation, the invariant and the postcondition (stated). That nothing but this convention marks them is the
+  oracle's observation. The variant names only working variables; the earlier
   bound value lives in the decrease obligation (stated).
 - EWD821: From predicate transformers to predicates, 1982: for a predicate that names no program variable, wp of a
   statement is wp at true conjoined with it, and wp distributes over a disjunction with it (stated); the source calls
@@ -252,8 +259,8 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   oracle's inference. EWD835 defines substitution through a fresh name (stated).
 - EWD550: A more formal treatment of a less simple example, 1976: a ghost string that grows as input is consumed, a
   history device, not a constant (stated).
-- No manuscript read gives a declaration or an occurrence rule beyond never assigning, or a formal relational
-  specification of a procedure (absences observed in what was read).
+- No manuscript read gives a declaration or an occurrence rule beyond never assigning (absences observed in what was
+  read).
 
 **Dijkstra, _A Discipline of Programming_** (read: Ch.0, 2 to 16, 26, 27; the foreword, preface, Ch.1 and Ch.17 to
 25 not read; the conversion garbles comparison signs and drops some formulas; confidence 85).
@@ -269,16 +276,20 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   precondition and postcondition as a pair because a free name ties them (Ch.6, stated). Under substitution these names
   are untouched, as the assignment check with a preserved value shows (Ch.4, stated).
 - Where they occur (stated): postconditions and invariants; fixed quantities also in guards and in the variant, and in
-  program text on the right of the copies that initialise working variables; pure logical names (the zero-subscripted
-  ones and the earlier bound) never in program text. No rule restricts which assertions may hold free names (an
+  program text on the right of the copies that initialise working variables. That pure logical names (the
+  zero-subscripted ones and the earlier bound) never appear in program text is observed in the examples, not stated.
+  No rule restricts which assertions may hold free names (an
   absence observed).
 - The earlier bound value: a free name in the decrease obligation, for every value (Ch.6, stated); the book then
   removes it by defining the weakest precondition for a decrease by at least one, a predicate on the state alone, and
   uses that to judge candidate steps (Ch.6, Ch.7, stated).
-- Avoiding the device: the book mostly keeps inputs unassigned and writes results to other variables, or copies
-  capital inputs into working variables (Ch.7, Ch.8, Ch.10, Ch.16, stated). Where an input is changed in place
-  (Ch.8's card permutation, Ch.13, Ch.14, Ch.15) it names no initial value and specifies in prose (stated; one
-  formula is missing from the conversion).
+- Avoiding the device: the examples mostly keep inputs unassigned and write results to other variables, or copy
+  capital inputs into working variables (Ch.7, Ch.8, Ch.10, Ch.16; a pattern the oracle observed across examples).
+  Where an input is changed in place (Ch.8's card permutation, Ch.13, Ch.14, Ch.15) the specification is in prose
+  (stated) and names no initial value (observed; one formula is missing from the conversion).
+- The book's declared block constants may be read in guards and initialisations; its zero-subscripted and
+  earlier-bound names are never declared (stated for the first, observed for the second). So row 1(a)'s ban on
+  constants in code is Morgan's rule and this project's choice, not this book's position (Claude's note).
 
 ## Analysis
 
