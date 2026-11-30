@@ -1,7 +1,7 @@
 // What the firewall decides for one tool call, kept apart from the mod so node:test covers it.
 // Rules and permitted routes: AGENTS.md, "Oracle firewall".
 
-import { resolve } from 'node:path';
+import { win32 } from 'node:path';
 
 // Same pattern as ./scrub.ts; a test guards the copy.
 export const storePath = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
@@ -150,9 +150,11 @@ function lowThreshold(command: string): boolean {
   );
 }
 
-// Case-insensitive, as the Windows file systems this project runs on are.
+// Windows path rules on every host, compared case-insensitively, as the Windows file systems this project runs on are.
 function sameDir(left: string, right: string): boolean {
-  return resolve(left).toLowerCase() === resolve(right).toLowerCase();
+  return (
+    win32.resolve(left).toLowerCase() === win32.resolve(right).toLowerCase()
+  );
 }
 
 // The reason to deny the call, or undefined to let it run.
@@ -166,9 +168,10 @@ export function decide(call: GuardCall): string | undefined {
 
   // Inside means below this project's store folder, compared case-insensitively as Windows paths are.
   if (curators.has(agentType) && writeTools.has(call.toolName)) {
-    const store = `${resolve(call.projectDir, '.oracle').toLowerCase()}\\`;
+    const store = `${win32.resolve(call.projectDir, '.oracle').toLowerCase()}\\`;
     const inside = (path: string): boolean =>
-      path !== '' && resolve(call.cwd, path).toLowerCase().startsWith(store);
+      path !== '' &&
+      win32.resolve(call.cwd, path).toLowerCase().startsWith(store);
 
     return targets(call).every(inside) ? undefined : curatorWriteReason;
   }
