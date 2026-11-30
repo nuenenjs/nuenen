@@ -59,7 +59,9 @@ run it.
   says so), with two or more words and at least one letter, never a header row. A book's index is never read for
   titles, because its chapter headings are expression. `tools/store-check.ts` names a collection's files in its
   report, and a code clone's when it is added to `namedEntries` there; for every other entry it prints counts alone.
-  Both sets start empty, so by default nothing is masked and nothing is named.
+  Both sets started empty. `permittedPhrases` now holds 70 phrases, among them every admitted work's title and its
+  authors' names, and `titledEntries` holds the EWD collection, `dijkstra-ewd-manuscripts`; `namedEntries` in
+  `tools/store-check.ts` starts from `titledEntries`.
 - `--corpus <folder>` compares against an open source outside the store instead, so a check against both is two runs.
   The tool refuses a folder that is the store or lies inside it, and a folder that is missing or holds no text files,
   so a typo never reads as a clean result. The `overlap` target checks only the store.

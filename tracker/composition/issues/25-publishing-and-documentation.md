@@ -39,7 +39,7 @@ All five rows were decided by Lars on 2026-11-23; the answers are under `## Answ
 3. **1.0 waits** until `calculus`, `check` and `lang-typescript` have each had a release in use. Recommendation: yes.
 4. **The docs' shape**: each README is reference; one tutorial derives the integer square root from its specification;
    explanation pages carry the why. Recommendation: yes.
-5. **The `contracts` docs** show the production setting of `dijkstraRuntimeChecks` per bundler and recommend
+5. **The `contracts` docs** show the production setting of `nuenenRuntimeChecks` per bundler and recommend
    `'requires'`. Recommendation: yes.
 
 Round table: all five rows are independent; round 1 takes them together.
@@ -50,6 +50,13 @@ Round table: all five rows are independent; round 1 takes them together.
   published.
 - Ticket 26, "The plugin's shape", now ticket 01 of
   [the Claude Code plugin map](../../claude-plugin/issues/01-the-plugins-shape.md): how the plugin is released.
+
+## Errata
+
+- The package names and the check level (brief row 5; body, Decided, Already decided and Documentation): packages are
+  named `@nuenen/<name>`, as `AGENTS.md` now says, and the level is `nuenenRuntimeChecks`, after ticket 27 renamed the
+  family. Commits: "docs(tracker): brief ticket 27 and name the family @nuenen" and "docs(tracker): rename the check
+  level to nuenenRuntimeChecks".
 
 ## Question
 
@@ -73,15 +80,16 @@ package(s).", "Q5: OK". Publishing stays his gate.
 - The docs' shape: reference READMEs, one tutorial that derives the integer square root, explanation pages.
 - The docs' readers: developers new to the domain, and AI coding agents that want to use the packages. Neither is
   assumed to know the calculus.
-- The `contracts` docs show the production setting of `dijkstraRuntimeChecks` per bundler and recommend `'requires'`.
-  Renamed `nuenenRuntimeChecks`, and packages named `@nuenen/<name>`, by ticket 27, "The package family's name and
-  mark" (2026-11-23).
+- The `contracts` docs show the production setting of `nuenenRuntimeChecks` per bundler and recommend `'requires'`.
+  The level was `dijkstraRuntimeChecks` until ticket 27, "The package family's name and mark", renamed it on
+  2026-11-23.
   The documentation part builds on ticket 16, "How far proof reaches ordinary TypeScript", which Lars confirmed on
   2026-11-23.
 
 **Already decided** (`AGENTS.md`):
 
-- Each package is named `@layzee/dijkstra-<name>` (Lars, 2026-11-21).
+- Each package is named `@nuenen/<name>` (Lars, 2026-11-23, on ticket 27). It replaced `@layzee/dijkstra-<name>`
+  (Lars, 2026-11-21).
 - Each package has an `ATTRIBUTION.md` that credits each work it draws on once. It is added in the change that first
   draws on the work (Lars, 2026-11-21: "Attribution: OK"). A README may name Dijkstra, or another author, as the
   originator of a concept it implements.
@@ -118,6 +126,6 @@ package(s).", "Q5: OK". Publishing stays his gate.
 - Each README that makes a claim about a source passes an `oracle-reviewer` gate against each entry it cites before
   its first release. A README changed later passes the gate again in that change.
 - The `overlap` target gains each package's docs folder when the package lands. `AGENTS.md` already says so.
-- The `contracts` docs show how a production build sets `dijkstraRuntimeChecks` (ticket 20, "The shape of contract
+- The `contracts` docs show how a production build sets `nuenenRuntimeChecks` (ticket 20, "The shape of contract
   calls"): `define` for esbuild and Vite, `@rollup/plugin-replace` for Rollup, `globalThis` for Node.js without a
   bundler. They recommend `'requires'` and say that an unset level runs every check.

@@ -93,7 +93,7 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
   reaches ordinary TypeScript": a closure cannot be proved, but its source can, inside a subset.
 - Ticket 16, [How far proof reaches ordinary TypeScript](issues/16-how-far-proof-reaches-ordinary-typescript.md) TypeScript in
   a verifiable subset is proved through the `lang-typescript` package and ships as written; the `cli` package installs
-  the `dijkstra` command. Confirmed by Lars.
+  the `dijkstra` command (renamed `nuenen` by ticket 27). Confirmed by Lars.
 - Ticket 17, [Check the spec against the three books](issues/17-check-the-spec-against-the-three-books.md): the spec agrees
   with the books; five refinements folded in; "variant" stays.
 - Ticket 18, [Arrays in the calculus and the verifiable subset](issues/18-arrays-in-the-calculus-and-the-subset.md): read-only
