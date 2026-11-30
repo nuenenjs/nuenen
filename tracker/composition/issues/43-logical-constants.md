@@ -92,8 +92,8 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    - Ruling: (a). Lars, 2026-11-30, on the recommendation: "T43R4: OK".
 5. **Morgan's `con` block, a statement that declares a constant mid-program** (Ch.6 §6.3, wp existential, Ch.23
    §23.3.5). Lars, 2026-11-30: "T43R5: What would Dijkstra and other oracle sources recommend?"; the answers are under
-   `### Row 5 round`. Dijkstra and Gries admit no statement whose wp fails conjunctivity, and EWD372 rejects the very
-   construct an existential amounts to; Morgan uses the block in about 7 of 23 chapters, carries it three or four
+   `### Row 5 round`. Dijkstra and Gries admit no statement whose wp fails conjunctivity, and EWD372 rejects a
+   disjunction of transformers, which an existential amounts to (the oracle's inference); Morgan uses the block in about 7 of 23 chapters, carries it three or four
    steps, removes it before code, and notes the conjunctivity cost once without discussing it. When an equation pins the constant on entry the
    block is plain substitution, conjunctive and feasible, and every source's practice agrees with it (Analysis).
    - (a) Unpinned `con` out entirely, recorded as a departure from Morgan; a pinned constant block (a logical constant
@@ -143,6 +143,13 @@ follows them in the same sitting.
 - Row 5 round, Morgan: the two constant-introducing laws of Ch.8 are cited to §8.3 and Ex 8.3 (§8.5) separately; the
   type-checking sentence is restated in new words; the brief and the Analysis say the book notes the conjunctivity
   cost once, not that it leaves it undiscussed (Morgan gate).
+- Row 5 round, EWDs: EWD550's name staying in assertions is observed, not stated; EWD1060's aim is narrowed to Hoare's
+  inference rules, absorbed or proved; EWD372 rejects the disjunction by its formula, not by name, and its
+  identification with an existential is marked as the oracle's inference in the Analysis and in row 5 (EWD gate).
+- Row 5 round, _A Discipline of Programming_: the preface clause is restated in new words; block constants' missing
+  quantifier reading is an absence, with Ch.10's link to Ch.8's fixed quantities noted; existentials in definitions
+  range over a guard's index and the iteration count, not only the latter; the Ch.4 rule names the four Ch.3
+  properties (gate on that book).
 - Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
   values in the in-place chapters are observations, not statements; the book's readable block constants are set
   apart from row 1(a)'s ban (gate on that book, this commit).
@@ -357,25 +364,27 @@ to 15 and Ch.17 to 25 not read; scan conversion, some formulas garbled; confiden
   nondeterminism as the normal case. Continuity over a growing chain of postconditions is proved for every construct
   and judged essential, because it excludes a statement that always terminates yet picks among unboundedly many
   outcomes (Ch.9, stated).
-- A rule that builds new constructs must yield only transformers with those properties, or its predicates no longer
-  read as a postcondition and its weakest precondition (Ch.4, stated). The book gives no further reason for
-  conjunctivity than its derivation (stated as an absence).
+- A rule that builds new constructs must yield only transformers with the four Ch.3 properties, or its predicates no
+  longer read as a postcondition and its weakest precondition (Ch.4, stated); continuity joins only in Ch.9. The book
+  gives no further reason for conjunctivity than its derivation (an absence).
 - Names fixed for part of a computation, as the oracle sorted them: free variables, fixed for one run and open across
   runs (Ch.2, stated; "every value" is the oracle's reading); temporary constants, fixed for the whole task, with the
   universal requirement stated and met by never assigning (Ch.8); the earlier bound in the termination argument, read
   for every value and then removed through the decrease predicate (Ch.6, stated); block constants, program names set
-  once by an initialising statement and read but not changed by inner blocks, with no quantifier reading (Ch.10,
-  stated). Block constants are the book's only device that fixes a name partway through a program, and they are
-  program constants, not logical ones (the oracle's reading).
+  once by an initialising statement and read but not changed by inner blocks (Ch.10, stated), given no quantifier
+  reading (an absence). Block constants are the book's only device that fixes a name partway through a program; the
+  oracle reads them as program constants rather than logical ones, though Ch.10 links its constant marking to Ch.8's
+  fixed quantities, whose meaning is universal (stated).
 - Not found in what was read: a local statement that introduces a logical constant, or a name read as "some value" in
-  an obligation. The one existential in a definition is the repetition's iteration bound, not a state name; that it
-  keeps conjunctivity because the approximations grow is the oracle's inference (Ch.4, Ch.9).
+  an obligation. The definitions quantify existentially only over a guard's index and the repetition's iteration
+  count, never over a state name (Ch.4); that the repetition's existential keeps conjunctivity because the
+  approximations grow is the oracle's inference (Ch.9).
 - No construct read fails conjunctivity, and by the Ch.4 rule one would be illegitimate (stated rule, applied by the
   oracle). The construct the book rejects is unbounded choice that always terminates, for breaking continuity (Ch.9,
   stated). That a statement whose wp is an existential over a fresh name keeps the excluded miracle, monotonicity and
   the disjunction property, but fails conjunctivity and so describes no mechanism, is the oracle's inference.
-- On what a notation should offer: admit only constructs whose transformers keep the required properties (Ch.4); make
-  only the commitments that seem unavoidable (preface); the major design choices were settled by formal simplicity
+- On what a notation should offer: admit only constructs whose transformers keep the required properties (Ch.4); keep
+  the mini-language's commitments to the few the author judged necessary (preface); the major design choices were settled by formal simplicity
   (Ch.27); constancy shown at a block's head, a marking whose removal leaves correct programs correct (Ch.10). All
   stated. Fixedness in a specification comes from the universal reading plus a ban on assignment, not from a
   construct (Ch.8, stated).
@@ -491,12 +500,14 @@ text; several are unproofread transcriptions; confidence 80).
 - Names for fixed values: universal for fixed quantities (EWD413); the existence of values for an inner call's free
   names, possibly depending on the outer ones, is a proof obligation at the call, not part of a statement's wp
   (EWD372, stated; the second half is the oracle's reading); a name introduced in an assertion by an equation over
-  ghost strings lives only in assertions (EWD550: A more formal treatment of a less simple example, 1976, stated);
+  ghost strings is introduced in post-assertions (EWD550: A more formal treatment of a less simple example, 1976,
+  stated), and that it appears nowhere outside assertions is observed;
   fresh names for substitution are bound universally (EWD821, EWD835). No program text introduces a local
   fixed-but-unknown name (an absence).
 - On notation and tools (stated): a new construct means a new way of building transformers, and only those that keep
-  the required properties are allowed (EWD372); the deliverable is program, specification and proof, and laws once
-  postulated should become theorems (EWD1060: Predicate Calculus and Program Semantics (course introduction), 1989).
+  the required properties are allowed (EWD372); the deliverable is program, specification and proof, and Hoare's
+  original inference rules are to be absorbed into the predicate calculus or proved as theorems (EWD1060: Predicate
+  Calculus and Program Semantics (course introduction), 1989).
   None addresses a checker offering a local existential name (an absence).
 - EWD1060's introduction asks whether a triple whose postcondition is a conjunction is equivalent to the pair of
   triples for its conjuncts, and whether that extends to universal quantification, without answering there (stated).
@@ -525,8 +536,8 @@ Claude's reading of the round, 2026-11-30.
   such.
 - Row 5 round, Claude's reading. The sources split along one line. Dijkstra (EWD372 onward, _A Discipline of
   Programming_ Ch.4, _Predicate Calculus and Program Semantics_ Ch.7) and Gries (Ch.7) admit no statement whose wp
-  fails conjunctivity, and EWD372 rejects by name the disjunctive construct that an existential over a name amounts
-  to. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
+  fails conjunctivity, and EWD372 rejects, by its formula, a construct that takes the disjunction of two transformers;
+  that an existential over a name amounts to that construct is the EWD oracle's inference. Where they need a name for a value established partway, they keep it in assertions or proof obligations, pinned
   by an equation or read for every value (EWD372, EWD550, Gries Ch.9 §9.2 and Ch.16 §16.4). Morgan uses the
   existential `con` block freely during development, always removes it before code, and notes its conjunctivity cost
   once without discussing it. M001 already takes one of Morgan's departures, miracles in specification statements, confined to
