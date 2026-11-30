@@ -192,12 +192,17 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
   docs and each plugin folder to its command when it lands.
 - `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
-  `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI; narrow a run with `--mutate`.
+  `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.
 - Heavy runs go to CI (GitHub Actions), not the development machine: mutation testing, Browser Mode runs, many test
   suites at once, Docker. Lars, 2026-11-30: "Delegate heavy runs to CI". Split a CI job that would run for more than 15
   minutes into shards, bins or chunks that each finish within 15 minutes. Lars, 2026-11-30: "CI jobs that run for more
   than 15 minutes should be sharded/binned/chunked".
+- A push cancels the in-progress CI run of the same branch. Mutation testing runs on demand instead:
+  `.github/workflows/mutate.yml` takes a ref (and optionally the files), runs one job per mutated file, and its runs
+  never cancel each other. Lars, 2026-11-30: "CI jobs should cancel in-progress CI jobs on the same branch. Add an
+  on-demand trigger CI job for mutation testing a specific ref that intentionally doesn't cancel in-progress on-demand
+  CI job runs."
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
   package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
   replay means an input is missing; add it.

@@ -1,0 +1,81 @@
+name: Mutation testing
+
+# On demand only. No concurrency group: on-demand runs never cancel each other, unlike the push workflows, where a
+# later push to the same branch cancels the earlier run (Lars, 2026-11-30).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The branch, tag or commit to mutation-test
+        required: true
+        type: string
+      files:
+        description: Space-separated files to mutate; empty means every file stryker.config.json mutates
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  shards:
+    name: Plan the shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      # One shard per file keeps each job within 15 minutes (Lars, 2026-11-30); the globs come from
+      # stryker.config.json, so the config stays the one list of mutated files.
+      - id: list
+        env:
+          FILES: ${{ inputs.files }}
+        run: |
+          if [ -n "$FILES" ]; then
+            read -ra list <<< "$FILES"
+          else
+            mapfile -t specs < <(jq -r '.mutate[] | if startswith("!") then ":(exclude,glob)" + .[1:] else ":(glob)" + . end' stryker.config.json)
+            mapfile -t list < <(git ls-files -- "${specs[@]}")
+          fi
+
+          if [ "${#list[@]}" -eq 0 ]; then
+            echo "No files to mutate." >&2
+            exit 1
+          fi
+
+          printf '%s\n' "${list[@]}"
+          echo "files=$(printf '%s\n' "${list[@]}" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  mutate:
+    name: Mutate ${{ matrix.file }}
+    needs: shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJSON(needs.shards.outputs.files) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - env:
+          FILE: ${{ matrix.file }}
+        run: npm exec -- nx run tooling:mutate "--mutate=$FILE"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report-${{ strategy.job-index }}
+          path: reports/mutation/
+          if-no-files-found: warn
