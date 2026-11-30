@@ -3,9 +3,9 @@ id: T001
 title: Run the z3 spike from the repository's own install
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 241751bdf9d5f8da14325e7d088c38f61233627f
 worktree: null
 task_branch: null
 files:
@@ -55,3 +55,27 @@ Heavy: no
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: Verify checks the sat line and the fallback line (plan panel F4)
+- 2026-11-30 — coder: added `z3-solver` 5.4.1 exact to root devDependencies (lockfile adds it and `async-mutex` 0.3.2, both with sha512 integrity); ran the git-ignored high-level probe `.scratch/spikes/z3-smtlib/probe.ts` three times on Node.js 26.13.1: unsat yes, sat with a model yes (x = 7, y = 3), unknown with reason timeout yes (about 240 ms on a 200 ms budget), clean exit after killThreads yes (exit code 0, about 100 ms later); no fallback needed. Wrote `docs/records/z3-spike.md`. Verify: exit 0.
+- 2026-11-30 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+  
+  12 moderate severity vulnerabilities
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  @nuenen/source@ <gsd-worktree-root>/verify/task-t001-verify
+  `-- z3-solver@5.4.1
+  
+  31:- unsat: yes
+  32:- sat with a model: yes (x = 7, y = 3)
+  33:- unknown with reason timeout: yes
+  34:- clean exit after killThreads: yes
+  ```
