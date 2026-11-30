@@ -171,6 +171,10 @@ Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issue
   zip of Dafny is x64 only. Lean 4.36.0 and elan 4.4.0 publish `linux_aarch64` builds but no Windows ARM64 build, so
   native Lean here means an ARM64 Linux container or WSL2 (not yet run); a Windows ARM64 build from source has no
   upstream issue or release and is unmeasured.
+  Plan, Lars, 2026-11-30, on Claude's recommendations ("1-2: OK"): after M001's define phase, first check whether
+  LemmaScript's Lean output needs Mathlib, whose prebuilt cache may not match a fork build; only if a native Lean still
+  pays off, install MSYS2 with its ARM64 clang packages, build Lean on a local branch of a lean4 clone with MSYS2's
+  ARM64 toolchain in place of lean-llvm, and fork lean4 under Lars's account once that build works.
 
 Opened on 2026-11-23 for the parts of steps 4 to 6 that the Nuenen program's charter waits on (Lars: "Opening the
 wayfinder tickets: OK"):
