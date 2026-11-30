@@ -18,22 +18,78 @@ correction here names the body claim it retires. Both directions are listed unde
    "T38R3: OK" ([ticket 38](38-mutable-array-parameters.md)).
 3. The proving sources ticket 38 read name an entry value by a name outside the program, not by an operator (ticket
    38, settled item 8, per the oracle).
+4. The meaning is settled by all four entries: a logical constant is never assigned, keeps one value through a run,
+   and an obligation that names one holds for every value of it (Gries Ch.6 §6.2; EWD413; _A Discipline of
+   Programming_ Ch.6, Ch.8; Morgan Ch.23 §23.3.2 binds initial variables in the specification statement's own wp).
+   Substitution for a program variable leaves it untouched (_A Discipline of Programming_ Ch.4; EWD372).
+5. Where it may occur: never in code (Morgan Ch.6 §6.2.3); in preconditions, postconditions and invariants (all
+   four). Morgan bars initial variables from loop invariants and guards (Ch.5 §5.4); logical constants are allowed in
+   invariants.
+6. The variant's earlier value needs no new device: the first slice's variant-step obligation already names it, as
+   Gries (Ch.11), Dijkstra (_A Discipline of Programming_ Ch.6) and Morgan (Ch.5) each do.
+7. The store suffices: four entries answer every row the sources can answer, at confidence 80 to 85, and the rows
+   left below are design and vocabulary choices no source makes. No curation proposed.
 
 ### The reframing
 
-Gap: whether the question is one decision or three (representation in `calculus`, meaning in `check`, milestone).
+The question is three choices, and the sources settle the middle one (items 4 and 5): how `calculus` represents a
+logical constant, what `check` does with one (settled: every value, untouched by substitution), and when it ships.
+The open parts are the representation and the milestone, plus one vocabulary choice.
 
 ### What the decision turns on
 
-Gap: whether M001's specification statements and partly refined programs can be stated without logical constants.
+Whether M001's specification statements can do without them. A specification statement whose postcondition relates
+a changed variable to its starting value (a swap, an increment, a loop body's variant clause) cannot be written
+without one. Morgan uses the initial variable routinely wherever a statement changes its own inputs (Ch.5, Ch.8, the
+oracle's judgement), and M001 builds specification statements and checks partly refined programs against them. Dijkstra
+mostly avoids the device by keeping inputs unassigned and copying them into working variables (_A Discipline of
+Programming_ Ch.7, Ch.8), which the TypeScript surface already does (item 1), but a program value has no such rule.
 
 ### What each source gives
 
-Gap: the oracle round below (Gries, Morgan, the EWD manuscripts, _A Discipline of Programming_).
+| Entry | Representation | Meaning in an obligation |
+| --- | --- | --- |
+| Gries | Undeclared capitals by convention; no term | Universal closure, written out in Ch.6 §6.2 and Ch.12 |
+| Morgan | Declared logical constants (`con` blocks) and initial variables `x0`, the second defined through the first | Specification statement binds `x0`; a `con` block's wp is existential |
+| EWD manuscripts | EWD372: free variables a separate kind from coordinates; EWD413, 418, 472: convention | Universal (EWD413); a law for predicates naming no program variable (EWD821) |
+| _A Discipline of Programming_ | Free variables (Ch.2) and temporary constants (Ch.8), block constants (Ch.10) | Universal, said in words (Ch.6, Ch.8) |
+
+All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle round`; each entry gets an
+`oracle-reviewer` gate before the grilling round.
 
 ### What only Lars can decide
 
-Gap: rows follow the oracle round.
+1. **How `calculus` represents a logical constant.**
+   - (a) A kind of its own in the builder, apart from program variables, refused as an assignment target and anywhere
+     in code (statements and guards), allowed in predicates, invariants and specifications. Follows EWD372's separate
+     kind and Morgan's declaration, and lets the builder refuse misuse.
+   - (b) Any name the program never assigns, by convention (Gries, EWD413, _A Discipline of Programming_ Ch.8). No new
+     kind, but nothing can refuse a constant used in code, and a read-only program variable and a constant look alike.
+   - Recommended: (a).
+2. **How a specification statement names a changed variable's starting value.**
+   - (a) A builder form for the initial variable, allowed only in a specification statement's postcondition, defined
+     as a fresh logical constant equated with the variable in the precondition (Morgan Ch.8 §8.2), with Morgan's wp
+     (Ch.23 §23.3.2).
+   - (b) No shorthand: the developer declares a constant and writes the equation in the precondition.
+   - Recommended: (a); its name is row 3.
+3. **Vocabulary.** The glossary gains "logical constant" (the sources' term, Morgan) with _Avoid_: ghost variable,
+   old value. The builder names: `constant(name)` for row 1 and `entry(x)` for row 2's initial variable, reusing
+   ticket 38's `entry` so one word names a starting value on both surfaces. Alternative: Morgan's own "initial
+   variable" as the builder name. Recommended: `constant` and `entry`.
+4. **The milestone.**
+   - (a) M001, with rows 1 and 2: the builder kind, the specification statement's initial variable, `check` treating
+     constants as universal in every decider (rule, z3 as unconstrained symbols, domain and sampling generating their
+     values too), and the interpreter taking their values from the precondition's equations or from the caller.
+   - (b) M005, after the first slice; M001's specification statements then speak only of variables outside their
+     frame.
+   - Recommended: (a). M001 already builds specification statements, and (b) would ship them unable to state a swap.
+5. **Morgan's `con` block, a statement that declares a constant mid-program** (Ch.6 §6.3, wp existential, Ch.23
+   §23.3.5). Recommended: not now. Top-level constants in a specification, plus row 2, cover what M001's checks need;
+   a `con` block serves stepwise derivation, which Nuenen checks but does not perform. Recorded as a departure from
+   Morgan, to revisit if a partly refined program needs one.
+
+Round table: rows 1, 2, 4 and 5 have no open prerequisite (round 1); row 3 names what rows 1 and 2 choose, so it
+follows them in the same sitting.
 
 ### What belongs to other tickets
 
@@ -70,5 +126,157 @@ obligation, and in which milestone do they ship?
   covering specification statements and story 57). In Morgan, a specification statement's postcondition commonly
   names initial values with zero-subscripted names (ticket 38's oracle round, Morgan Ch.5 §5.3.1). Whether M001's
   specification statements need logical constants is therefore part of the question (Claude's inference).
+
+## Oracle round
+
+One `oracle` call per entry, 2026-11-30, each asked how the name is introduced, what it means in an obligation, where
+it may occur, how loops and calls treat it, and which laws handle it. Findings in Claude's words, with the oracle's
+citations; "stated" means the source says it, "inferred" means the oracle concluded it.
+
+**Gries, _The Science of Programming_** (read: Ch.4, 6, 7, 9, 11, 12, 16, 18, 20, 21; thirteen chapters, the
+appendices and the front matter not read; confidence 80).
+
+- Introduction: extra names, written in capitals by convention and never assigned, that the precondition equates with
+  the variables and the postcondition relates to them; never declared, and with no term of their own (Ch.6 §6.2,
+  stated; the absence of a term is observed in the chapters read). Procedure specifications may hold free names the
+  program never uses, to name starting values (Ch.12 §12.1, stated).
+- Meaning: a triple is the implication from the precondition to the weakest precondition, holding in every state
+  (Ch.7, stated). A proved predicate equals its universal closure, so the swap's triple holds for every value of the
+  capital names, and of the program variables too (Ch.6 §6.2 with Ch.4 §4.5, stated). That the precondition pins the
+  name is the oracle's inference. The quantification is written out in those places and in Ch.12, and left implicit
+  elsewhere.
+- Where it occurs: preconditions and postconditions (Ch.12 §12.1, stated); invariants often (Ch.11, Ch.16 §16.5,
+  Ch.18, Ch.20, Ch.21, stated). A guard may not compare with a name for a not-yet-known result, because code may not
+  refer to it (Ch.16 §16.4, stated); for starting-value names no explicit ban exists beyond the naming convention, and
+  that the ban carries over is the oracle's inference.
+- Loops: no rule changes (the oracle's inference: the names are not program variables, so they stay constant). The
+  termination theorem records the bound in a fresh name before the body and quantifies over it (Ch.11, theorem 11.6,
+  stated), the same device.
+- Laws: none of its own. Universal introduction needs a fresh name and elimination allows any instance (Ch.4 §4.5,
+  stated). Deriving an assignment that keeps a sum names the starting sum and then replaces it through the
+  precondition's equality (Ch.9 §9.2, stated). The forward rule binds the starting value existentially (Ch.9 §9.1,
+  exercise, stated).
+- Calls: the body's proved triple may have such a name replaced by a new name or by any expression (Ch.12 §12.2,
+  examples 2 to 4, stated); unknown result values are quantified explicitly in the call theorem (theorem 12.2.1,
+  stated); a postcondition may mention value parameters directly when the body never assigns them, which removes the
+  extra name (Ch.12 §12.4, stated). Ticket 20's unassignable parameters match that last rule (Claude's note).
+- Also present and distinct: a specification's list of variables the program must leave unchanged (Ch.6 §6.1,
+  stated), and names for an unknown answer (Ch.16 §16.4, stated).
+
+**Morgan, _Programming from Specifications_** (read: Ch.1, 3, 5 to 8, 11, 13, 19, 23, Appendices B and C; the other
+chapters, Appendix A and the front matter not read; confidence 85). Formulas in this repository's notation:
+`w:[P, Q]` is a specification statement with frame `w`, and `x0` names `x`'s starting value.
+
+- Two devices with the book's own terms: the initial variable (`x0`) and the logical constant (Ch.5 §5.3.1, Ch.6
+  §6.2.3, stated). Initial variables first appear because a loop body cannot otherwise state that its variant falls
+  (Ch.5 §5.3.1, stated). A logical constant is declared with `con` in a local block, or as a shorthand for one on a
+  refinement step; the declaration does not run, so it must be removed before code, which is possible only once
+  nothing names it (Ch.6 §6.2.3 and §6.3, stated). Capitals are custom, not rule; earlier chapters' undeclared capitals
+  are to be read as sitting under a `con` (Ch.6, stated), so the book never treats them as free (the oracle's reading).
+- The initial variable is defined through the logical constant: a statement whose postcondition names `x0` equals a
+  block declaring a fresh `X`, adding `x = X` to the precondition and writing `X` for `x0` (Ch.8 §8.2, stated). Which
+  form to use is the developer's taste (Ch.8 §8.1, stated).
+- Meaning: `wp(w:[P, Q], A) = P ∧ (∀w · Q ⇒ A)`, then every `x0` replaced by `x`; `A` never holds initial variables
+  (Ch.23 §23.3.2, stated). `wp(con c · S, A) = (∃c · wp(S, A))` when `c` is not free in `A` (Ch.23 §23.3.5, stated),
+  and logical constants cost wp its distribution over conjunction (same section, stated). That the two definitions
+  agree through the one-point rule is the oracle's inference.
+- Laws, all stated: introduce a logical constant (fresh `c`; the old precondition implies some `c` meets the new one)
+  and fix an initial value (add `c = E`), the latter the usual form (Ch.6 §6.3.2); remove a logical constant once
+  nothing names it (same section); expand and contract the frame (Ch.5, Ch.8 §8.2); a special form of sequential
+  composition that keeps `x0` meaning the very start, because the ordinary law would silently make it mean the middle
+  state (Ch.8 §8.3), with the ordinary law forbidding initial variables in the middle assertion and the postcondition
+  (Ch.3, footnote); leading assignment (Ch.8 §8.4).
+- Where they occur, stated: never in code (Ch.6 §6.2.3); initial variables never in a loop invariant or a guard
+  (Ch.5 §5.4); logical constants freely in invariants (Ch.6 §6.2.3, Appendix B on Ex 11.6); a loop body states its
+  variant's fall by comparing it with its initial-variable form, a fresh reference point each pass, and a "law" fixing
+  the variant once in one constant outside the loop is shown unsound (Ch.5, Ex 6.10 answered in Appendix B); a named
+  recursion variant is assumed equal to its expression right after its declaration (Ch.13 §13.2), and whether it is a
+  logical constant is not said.
+- How often: routine wherever a statement changes its own inputs, and always in a loop body's variant clause; neither
+  is needed when the postcondition names only variables outside the frame (the oracle's judgement, not counted).
+- A postcondition with no initial variable is the same construct; the laws reduce to their earlier forms (Ch.5
+  §5.3.1, Ch.8, Law B.2, stated).
+- Procedures: parameter substitution renames initial variables too; a value parameter's specification may name `f0`
+  but not `f`, and at the call `f0` becomes the argument over starting values (Ch.11, stated). Nothing on how a tool
+  or checker treats these names.
+
+**Dijkstra's EWD manuscripts** (read: EWD372, 413, 418, 472, 550, 574, 592, 597, 737, 813, 816, 821, 835, 1060,
+1300; 29 essay manuscripts not opened; confidence 80).
+
+- EWD372: A simple axiomatic basis for programming language constructs, 1973: predicates are built from state
+  coordinates, constants and free variables as separate kinds, so free names are formally apart from coordinates,
+  though never declared (stated). A precondition and postcondition are coupled by sharing free names; in the
+  recursion invariance theorem the outer call's values and the inner call's values of those names are told apart, the
+  inner ones computed from the outer (stated); that the outer ones are universal and the inner ones chosen per outer
+  value is the oracle's inference.
+- EWD413: The formal treatment of some small examples, c. 1974: a requirement that some variables stay fixed
+  abbreviates "for any chosen values, a postcondition equating each variable with its value yields a precondition that
+  implies the same equations", and it must hold whichever values are chosen (stated, universal). The program
+  discharges it by never assigning those variables (stated); its label names the held variable, not the value. A
+  loop-decrease theorem is proved for every earlier bound value at once (stated).
+- EWD418 (1973) and EWD472: Guarded commands, nondeterminacy and formal derivation of programs, 1975: capitals name
+  fixed inputs, copied into lower-case working variables; the capitals appear in the initialisation, the invariant and
+  the postcondition, and only convention marks them (stated). The variant names only working variables; the earlier
+  bound value lives in the decrease obligation (stated).
+- EWD821: From predicate transformers to predicates, 1982: for a predicate that names no program variable, wp of a
+  statement is wp at true conjoined with it, and wp distributes over a disjunction with it (stated); the source calls
+  it a constant predicate. A primed copy of the state is bound by a universal (stated). The oracle names this the
+  nearest thing in the entry to a calculus law for logical constants.
+- EWD813: About predicate transformers in general, 1982, and EWD835: Lecture notes "Predicate transformers" (Draft),
+  1982: everywhere-brackets quantify over the whole space, and a predicate on some coordinates is one on any larger
+  set (stated); that a logical constant would then be one more coordinate, quantified with no extra rule, is the
+  oracle's inference. EWD835 defines substitution through a fresh name (stated).
+- EWD550: A more formal treatment of a less simple example, 1976: a ghost string that grows as input is consumed, a
+  history device, not a constant (stated).
+- No manuscript read gives a declaration or an occurrence rule beyond never assigning, or a formal relational
+  specification of a procedure (absences observed in what was read).
+
+**Dijkstra, _A Discipline of Programming_** (read: Ch.0, 2 to 16, 26, 27; the foreword, preface, Ch.1 and Ch.17 to
+25 not read; the conversion garbles comparison signs and drops some formulas; confidence 85).
+
+- Two named devices (stated). Free variables: names besides the coordinates and literal constants, standing for a
+  value left open, that connect the states of one computation, as the starting pair of the gcd example does in its
+  invariant and postcondition (Ch.2, Ch.3); mostly capitals, sometimes a name with a zero (Ch.4, Ch.6). Temporary
+  constants: program quantities declared fixed, whose preservation is an obligation for every choice of their values,
+  met by never assigning them (Ch.8); at block level a constant a block may read but not change, with headings for an
+  inherited and a private constant (Ch.10). Capitals are habit, not rule (the oracle's reading).
+- Meaning: obligations hold for all states, which quantifies the coordinates; quantification over a free name is said
+  in words, outside the formula, and is universal (Ch.6, Ch.8, stated). The alternative construct's theorem treats a
+  precondition and postcondition as a pair because a free name ties them (Ch.6, stated). Under substitution these names
+  are untouched, as the assignment check with a preserved value shows (Ch.4, stated).
+- Where they occur (stated): postconditions and invariants; fixed quantities also in guards and in the variant, and in
+  program text on the right of the copies that initialise working variables; pure logical names (the zero-subscripted
+  ones and the earlier bound) never in program text. No rule restricts which assertions may hold free names (an
+  absence observed).
+- The earlier bound value: a free name in the decrease obligation, for every value (Ch.6, stated); the book then
+  removes it by defining the weakest precondition for a decrease by at least one, a predicate on the state alone, and
+  uses that to judge candidate steps (Ch.6, Ch.7, stated).
+- Avoiding the device: the book mostly keeps inputs unassigned and writes results to other variables, or copies
+  capital inputs into working variables (Ch.7, Ch.8, Ch.10, Ch.16, stated). Where an input is changed in place
+  (Ch.8's card permutation, Ch.13, Ch.14, Ch.15) it names no initial value and specifies in prose (stated; one
+  formula is missing from the conversion).
+
+## Analysis
+
+Claude's reading of the round, 2026-11-30.
+
+- The four entries agree on meaning and differ on representation: two declare (Morgan's `con`, Dijkstra's block
+  constants), EWD372 makes free variables a separate kind without a declaration, and the rest rely on convention. A
+  builder can follow either: a separate kind lets it refuse a constant in code, which Morgan requires before code;
+  convention cannot tell a constant from a program variable the program happens not to assign.
+- A program value assigns its variables freely, so the TypeScript surface's answer (unassignable parameters) does not
+  carry over. Specification statements are where the need shows first: Morgan's initial variable exists for
+  statements that change their own inputs, and M001 builds specification statements and checks partly refined
+  programs against them (first-slice spec, story 57).
+- What `check` does follows from the settled meaning. Every decider treats a constant as universally quantified:
+  the rule decider keeps it as a free symbol; z3 gets it as an unconstrained symbol, so a satisfying assignment of
+  the negated obligation is a counterexample that includes the constants' values; domain checks and sampling generate
+  its values with the state's. The interpreter needs values to run: from the precondition's equations where they fix
+  the constant, otherwise supplied by the caller. This is Claude's design, not a source's.
+- Morgan's `con` block declares a constant mid-program with an existential wp and costs wp its distribution over
+  conjunction (Ch.23 §23.3.5). Nothing M001 checks needs one; leaving it out departs from Morgan and is recorded as
+  such.
+- Naming: Morgan's "logical constant" is a source term and free to use. Ticket 38 already chose `entry` for a starting
+  value on the TypeScript surface, so the same word in the builder keeps one name per concept.
 
 ## Comments
