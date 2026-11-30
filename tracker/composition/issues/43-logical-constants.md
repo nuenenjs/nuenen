@@ -18,15 +18,18 @@ correction here names the body claim it retires. Both directions are listed unde
    "T38R3: OK" ([ticket 38](38-mutable-array-parameters.md)).
 3. The proving sources ticket 38 read name an entry value by a name outside the program, not by an operator (ticket
    38, settled item 8, per the oracle).
-4. The meaning is settled by all four entries: a logical constant is never assigned, keeps one value through a run,
-   and an obligation that names one holds for every value of it (Gries Ch.6 §6.2; EWD413; _A Discipline of
-   Programming_ Ch.6, Ch.8; Morgan Ch.23 §23.3.2 binds initial variables in the specification statement's own wp).
-   Substitution for a program variable leaves it untouched (_A Discipline of Programming_ Ch.4; EWD372).
+4. The meaning: a logical constant keeps one value through a run, and an obligation that names one holds for every
+   value of it (Gries Ch.6 §6.2; EWD413; _A Discipline of Programming_ Ch.6, Ch.8). Morgan states no such reading for
+   a whole obligation: its stated meanings are the specification statement's wp, which replaces initial variables by
+   the starting values (Ch.23 §23.3.2), and an existential wp for a `con` declaration (Ch.23 §23.3.5); that the
+   universal reading agrees with these is Claude's inference. Substitution for a program variable leaves a constant
+   untouched (_A Discipline of Programming_ Ch.4; EWD372).
 5. Where it may occur: never in code (Morgan Ch.6 §6.2.3); in preconditions, postconditions and invariants (all
    four). Morgan bars initial variables from loop invariants and guards (Ch.5 §5.4); logical constants are allowed in
    invariants.
 6. The variant's earlier value needs no new device: the first slice's variant-step obligation already names it, as
-   Gries (Ch.11), Dijkstra (_A Discipline of Programming_ Ch.6) and Morgan (Ch.5) each do.
+   Dijkstra (_A Discipline of Programming_ Ch.6) and Morgan (Ch.5) each do; Gries assigns it to a fresh name before the
+   body (Ch.11, theorem 11.6).
 7. The store suffices: four entries answer every row the sources can answer, at confidence 80 to 85, and the rows
    left below are design and vocabulary choices no source makes. No curation proposed.
 
@@ -63,7 +66,8 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    - (a) A kind of its own in the builder, apart from program variables, refused as an assignment target and anywhere
      in code (statements and guards), allowed in predicates, invariants and specifications. Follows EWD372's separate
      kind and Morgan's declaration, and lets the builder refuse misuse.
-   - (b) Any name the program never assigns, by convention (Gries, EWD413, _A Discipline of Programming_ Ch.8). No new
+   - (b) Any name the program never assigns, by convention: the fixed quantities of EWD413 and _A Discipline of
+     Programming_ Ch.8, close to Gries's capitals, which the program does not use at all (Ch.6 §6.2). No new
      kind, but nothing can refuse a constant used in code, and a read-only program variable and a constant look alike.
    - Recommended: (a).
 2. **How a specification statement names a changed variable's starting value.**
@@ -96,6 +100,19 @@ follows them in the same sitting.
 - Ticket 38, [Mutable array parameters](38-mutable-array-parameters.md): the `entry` call on the TypeScript surface.
 - Ticket 34, [The recursion rule's unsourced half](34-the-recursion-rules-unsourced-half.md): a variant compared with
   its initial value at a recursive call.
+
+## Errata
+
+- Settled item 4: Morgan no longer counted among the entries that state the every-value reading; its stated meanings
+  (the specification statement's wp, the existential `con` wp) are named, and the agreement is Claude's inference
+  (Morgan gate, this commit).
+- Settled item 6 and row 1(b): Gries's bound name is assigned before the loop body; row 1(b)'s convention credited to
+  EWD413 and _A Discipline of Programming_ Ch.8, Gries's capitals named apart (Gries gate, this commit).
+- Oracle round, Gries: "never assigned" and "never declared" are observed absences, not statements; invariant
+  citations narrowed to Ch.16 §16.5 and Ch.21; theorem 11.6 assigns its fresh name; §12.4 carries a second,
+  no-aliasing condition; Ch.7's every-state reading is the usual one, not a definition (Gries gate, this commit).
+- Oracle round, Morgan: the reading of undeclared capitals under `con` is stated for one exercise and extended by the
+  oracle (Morgan gate, this commit).
 
 ## Question
 
@@ -136,30 +153,36 @@ citations; "stated" means the source says it, "inferred" means the oracle conclu
 **Gries, _The Science of Programming_** (read: Ch.4, 6, 7, 9, 11, 12, 16, 18, 20, 21; thirteen chapters, the
 appendices and the front matter not read; confidence 80).
 
-- Introduction: extra names, written in capitals by convention and never assigned, that the precondition equates with
-  the variables and the postcondition relates to them; never declared, and with no term of their own (Ch.6 §6.2,
-  stated; the absence of a term is observed in the chapters read). Procedure specifications may hold free names the
+- Introduction: extra names, set apart from program variables by a capital-letter convention, that the precondition
+  equates with the variables and the postcondition relates to them (Ch.6 §6.2, stated). That they are never assigned
+  and never declared follows from the convention and from what the chapters read do not contain; no term of their own
+  was found in them (observed absences, not statements). Procedure specifications may hold free names the
   program never uses, to name starting values (Ch.12 §12.1, stated).
-- Meaning: a triple is the implication from the precondition to the weakest precondition, holding in every state
-  (Ch.7, stated). A proved predicate equals its universal closure, so the swap's triple holds for every value of the
+- Meaning: a triple is the implication from the precondition to the weakest precondition, usually meant to hold in
+  every state (Ch.7, stated as the usual reading, not a definition). A proved predicate equals its universal closure, so the swap's triple holds for every value of the
   capital names, and of the program variables too (Ch.6 §6.2 with Ch.4 §4.5, stated). That the precondition pins the
   name is the oracle's inference. The quantification is written out in those places and in Ch.12, and left implicit
   elsewhere.
-- Where it occurs: preconditions and postconditions (Ch.12 §12.1, stated); invariants often (Ch.11, Ch.16 §16.5,
-  Ch.18, Ch.20, Ch.21, stated). A guard may not compare with a name for a not-yet-known result, because code may not
+- Where it occurs: preconditions and postconditions (Ch.12 §12.1, stated); invariants (Ch.16 §16.5, Ch.21, stated);
+  elsewhere the starting values are left out of the invariant (Ch.11) or given in words inside it, in Ch.18 to avoid
+  introducing a name (Ch.18, Ch.20, stated). A guard may not compare with a name for a not-yet-known result, because code may not
   refer to it (Ch.16 §16.4, stated); for starting-value names no explicit ban exists beyond the naming convention, and
   that the ban carries over is the oracle's inference.
 - Loops: no rule changes (the oracle's inference: the names are not program variables, so they stay constant). The
-  termination theorem records the bound in a fresh name before the body and quantifies over it (Ch.11, theorem 11.6,
-  stated), the same device.
+  termination theorem assigns the bound to a fresh name before the body and requires the bound to end below it (Ch.11,
+  theorem 11.6, stated); the quantification over an earlier bound value appears in a step of its proof (stated). That
+  this is the same device is the oracle's inference: the fresh name is assigned, unlike a starting-value name.
 - Laws: none of its own. Universal introduction needs a fresh name and elimination allows any instance (Ch.4 §4.5,
   stated). Deriving an assignment that keeps a sum names the starting sum and then replaces it through the
   precondition's equality (Ch.9 §9.2, stated). The forward rule binds the starting value existentially (Ch.9 §9.1,
   exercise, stated).
 - Calls: the body's proved triple may have such a name replaced by a new name or by any expression (Ch.12 §12.2,
   examples 2 to 4, stated); unknown result values are quantified explicitly in the call theorem (theorem 12.2.1,
-  stated); a postcondition may mention value parameters directly when the body never assigns them, which removes the
-  extra name (Ch.12 §12.4, stated). Ticket 20's unassignable parameters match that last rule (Claude's note).
+  stated); a postcondition may mention value parameters directly when the body never assigns them and assignments to
+  the other parameters cannot affect the value arguments, which removes the extra name (Ch.12 §12.4, stated). Ticket
+  20's unassignable parameters meet the first condition; the second is a no-aliasing condition, which the subset meets
+  while parameters are scalars and arrays are read-only, and which ticket 38's storage condition answers for changed
+  arrays (Claude's note).
 - Also present and distinct: a specification's list of variables the program must leave unchanged (Ch.6 §6.1,
   stated), and names for an unknown answer (Ch.16 §16.4, stated).
 
@@ -171,8 +194,9 @@ chapters, Appendix A and the front matter not read; confidence 85). Formulas in 
   §6.2.3, stated). Initial variables first appear because a loop body cannot otherwise state that its variant falls
   (Ch.5 §5.3.1, stated). A logical constant is declared with `con` in a local block, or as a shorthand for one on a
   refinement step; the declaration does not run, so it must be removed before code, which is possible only once
-  nothing names it (Ch.6 §6.2.3 and §6.3, stated). Capitals are custom, not rule; earlier chapters' undeclared capitals
-  are to be read as sitting under a `con` (Ch.6, stated), so the book never treats them as free (the oracle's reading).
+  nothing names it (Ch.6 §6.2.3 and §6.3, stated). Capitals are custom, not rule. Ch.6 reads one earlier exercise's
+  undeclared capital as sitting under a `con` and refers back to three more (stated); that the book means this of
+  every undeclared capital, and never treats them as free, is the oracle's reading.
 - The initial variable is defined through the logical constant: a statement whose postcondition names `x0` equals a
   block declaring a fresh `X`, adding `x = X` to the precondition and writing `X` for `x0` (Ch.8 §8.2, stated). Which
   form to use is the developer's taste (Ch.8 §8.1, stated).
