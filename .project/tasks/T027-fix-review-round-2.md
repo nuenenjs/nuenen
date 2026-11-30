@@ -3,9 +3,9 @@ id: T027
 title: Fix the round 2 review findings on T026's mod-types check
 wave: 1
 deps: [T026]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T027
+base: dbc16a32a004f1872887caceb050d22c40f6a443
 worktree: null
 task_branch: null
 files:
@@ -120,3 +120,26 @@ Criterion: In this checkout, where `.claude/mods/oracle-guard/.claude-plugin/typ
   - This half of the Verify, run alone in the primary after `nx daemon --stop`: exit 0 (8 tests pass;
     `check:targets -c ci --projects=tooling` 5 tasks succeeded). `node tools/source-overlap.ts AGENTS.md`: clean.
     `nx format:check --all`: exit 0.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T027): pass, exit 0; output tail:
+  ```
+  ℹ tests 8
+  ℹ suites 0
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1892.7181
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m5 tasks: 5 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      2.4s
+    Cache:             3/5 hit (60%)
+    Critical path:     428ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap -c ci --projects=tooling
+  ```

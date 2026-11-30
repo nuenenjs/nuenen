@@ -70,7 +70,6 @@ jobs:
       - name: Install Chromium
         if: ${{ matrix.project != 'tooling' }}
         run: npm exec -- playwright install --with-deps --only-shell chromium
-      # The first line of .claude/mods/types-snapshot/claude-code/index.d.ts is the one place the CLI version is written.
       - name: Read the claude CLI version from the mod-types snapshot
         if: ${{ matrix.project == 'tooling' }}
         id: cli
