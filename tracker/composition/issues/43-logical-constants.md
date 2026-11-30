@@ -331,6 +331,40 @@ the front matter and the index not read; the store's copy is an unproofread scan
 - The book does not tie conjunctivity to proving a postcondition one conjunct at a time (an absence in what was
   read); that link is the oracle's inference.
 
+**Dijkstra, _A Discipline of Programming_** (read: preface, Ch.2 to 12, 16, 26, 27; the foreword, Ch.0, Ch.1, Ch.13
+to 15 and Ch.17 to 25 not read; scan conversion, some formulas garbled; confidence 85).
+
+- Required of every statement (Ch.3, derived from what a weakest precondition means, stated): the excluded miracle,
+  monotonicity, conjunctivity over two postconditions, and the one-way implication from a disjunction of wps to the
+  wp of the disjunction. Equality for disjunction holds only for deterministic statements, and the book treats
+  nondeterminism as the normal case. Continuity over a growing chain of postconditions is proved for every construct
+  and judged essential, because it excludes a statement that always terminates yet picks among unboundedly many
+  outcomes (Ch.9, stated).
+- A rule that builds new constructs must yield only transformers with those properties, or its predicates no longer
+  read as a postcondition and its weakest precondition (Ch.4, stated). The book gives no further reason for
+  conjunctivity than its derivation (stated as an absence).
+- Names fixed for part of a computation, as the oracle sorted them: free variables, fixed for one run and open across
+  runs (Ch.2, stated; "every value" is the oracle's reading); temporary constants, fixed for the whole task, with the
+  universal requirement stated and met by never assigning (Ch.8); the earlier bound in the termination argument, read
+  for every value and then removed through the decrease predicate (Ch.6, stated); block constants, program names set
+  once by an initialising statement and read but not changed by inner blocks, with no quantifier reading (Ch.10,
+  stated). Block constants are the book's only device that fixes a name partway through a program, and they are
+  program constants, not logical ones (the oracle's reading).
+- Not found in what was read: a local statement that introduces a logical constant, or a name read as "some value" in
+  an obligation. The one existential in a definition is the repetition's iteration bound, not a state name; that it
+  keeps conjunctivity because the approximations grow is the oracle's inference (Ch.4, Ch.9).
+- No construct read fails conjunctivity, and by the Ch.4 rule one would be illegitimate (stated rule, applied by the
+  oracle). The construct the book rejects is unbounded choice that always terminates, for breaking continuity (Ch.9,
+  stated). That a statement whose wp is an existential over a fresh name keeps the excluded miracle, monotonicity and
+  the disjunction property, but fails conjunctivity and so describes no mechanism, is the oracle's inference.
+- On what a notation should offer: admit only constructs whose transformers keep the required properties (Ch.4); make
+  only the commitments that seem unavoidable (preface); the major design choices were settled by formal simplicity
+  (Ch.27); constancy shown at a block's head, a marking whose removal leaves correct programs correct (Ch.10). All
+  stated. Fixedness in a specification comes from the universal reading plus a ban on assignment, not from a
+  construct (Ch.8, stated).
+- Conjunctivity is used inside proofs to merge separately established facts (Ch.5, Ch.8), and Ch.16 checks one
+  invariant conjunct apart from the rest, but the book never states a per-conjunct proof principle (an absence).
+
 ## Analysis
 
 Claude's reading of the round, 2026-11-30.
