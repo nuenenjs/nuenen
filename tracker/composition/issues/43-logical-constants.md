@@ -89,6 +89,7 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
    - (b) M005, after the first slice; M001's specification statements then speak only of variables outside their
      frame.
    - Recommended: (a). M001 already builds specification statements, and (b) would ship them unable to state a swap.
+   - Ruling: (a). Lars, 2026-11-30, on the recommendation: "T43R4: OK".
 5. **Morgan's `con` block, a statement that declares a constant mid-program** (Ch.6 §6.3, wp existential, Ch.23
    §23.3.5). Recommended: not now. Top-level constants in a specification, plus row 2, cover what M001's checks need;
    a `con` block serves stepwise derivation, which Nuenen checks but does not perform. Recorded as a departure from
