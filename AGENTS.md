@@ -106,6 +106,10 @@ Three layers back the prose, and none of them replaces it.
 - The `oracle-scrub` mod (`.claude/mods/`) removes store paths from Glob and Grep results that did not aim at the
   store, and withholds shell output that lists them.
 
+Command Code sessions get the same three layers from one mod, `.commandcode/mods/oracle/`: the review panel's `cmdc`
+child loads it with `--mod .commandcode/mods/oracle`, and the store's guard, scrub and hand-back there make the
+decisions the Claude Code layers make.
+
 What each layer misses, and the detailed reading, writing and citing rules:
 [`references/oracle-firewall.md`](references/oracle-firewall.md). The store's layout, how to admit a source, and the
 record of what was imported: [`references/oracle-store.md`](references/oracle-store.md). Which of Lars's skills, pstack

@@ -29,6 +29,10 @@ const scriptFolders: readonly {
       '.claude/mods/oracle-guard/.node-test',
     ],
   },
+  {
+    folder: '.commandcode/mods/oracle',
+    testFolders: ['.commandcode/mods/oracle'],
+  },
 ];
 
 const isScript = (name: string): boolean =>

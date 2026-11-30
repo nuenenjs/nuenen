@@ -6,6 +6,7 @@
       "{projectRoot}/.claude/hooks/**/*",
       "{projectRoot}/.claude/mods/**/*",
       "{projectRoot}/.claude/settings.json",
+      "{projectRoot}/.commandcode/mods/**/*",
       "{projectRoot}/tools/**/*",
       "{projectRoot}/*.ts",
       "{projectRoot}/package.json",
@@ -35,7 +36,7 @@
       ]
     },
     "test": {
-      "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\"",
+      "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\" \".commandcode/mods/oracle/*.test.ts\"",
       "cache": false
     },
     "test-mods": {
@@ -45,7 +46,7 @@
       "outputs": []
     },
     "overlap": {
-      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills",
+      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills .commandcode/mods/oracle",
       "cache": false
     }
   }
