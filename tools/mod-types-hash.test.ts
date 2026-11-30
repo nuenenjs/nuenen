@@ -3,8 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { modTypesHash } from './mod-types-hash.ts';
+import { checkModTypes, snapshotVersion } from './mod-types-hash.ts';
 import { tempDir } from './temp-dir.ts';
+
+const v1 = '// Written by Claude Code 1.0.0.\n';
 
 function modsWith(files: Readonly<Record<string, string>>): string {
   const dir = tempDir('mod-types-');
@@ -18,63 +20,71 @@ function modsWith(files: Readonly<Record<string, string>>): string {
   return dir;
 }
 
-test('the hash follows the snapshot when no mod has engine-written types', () => {
-  const before = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
-  });
-  const same = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
-  });
-  const after = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 2',
+test('a snapshot without a well-formed version line fails the check', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': '// Written by Claude Code\n',
   });
 
-  assert.equal(modTypesHash(before), modTypesHash(same));
-  assert.notEqual(modTypesHash(before), modTypesHash(after));
+  assert.throws(
+    () => checkModTypes(mods),
+    /\.claude\/mods\/types-snapshot\/claude-code\/index\.d\.ts has no version line/,
+  );
 });
 
 test('a mod whose engine-written types differ from the snapshot fails the check, naming the file', () => {
   const mods = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
-    'guard/.claude-plugin/types/claude-code/index.d.ts': '// Written by 2',
+    'types-snapshot/claude-code/index.d.ts': `${v1}// one`,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': `${v1}// two`,
   });
 
-  assert.throws(() => modTypesHash(mods), /guard.*claude-code\/index\.d\.ts/);
+  assert.throws(
+    () => checkModTypes(mods),
+    /^Error: \.claude\/mods\/guard\/\.claude-plugin\/types\/claude-code\/index\.d\.ts differs from \.claude\/mods\/types-snapshot\/claude-code\/index\.d\.ts/,
+  );
 });
 
 test('a mod whose engine-written types lack a snapshot file fails the check, naming the file', () => {
   const mods = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
-    'types-snapshot/claude-code-tools/index.d.ts': '// Written by 1',
-    'guard/.claude-plugin/types/claude-code/index.d.ts': '// Written by 1',
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'types-snapshot/claude-code-tools/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': v1,
   });
 
   assert.throws(
-    () => modTypesHash(mods),
-    /guard\/\.claude-plugin\/types\/claude-code-tools\/index\.d\.ts differs/,
+    () => checkModTypes(mods),
+    /^Error: \.claude\/mods\/guard\/\.claude-plugin\/types\/claude-code-tools\/index\.d\.ts is missing/,
   );
 });
 
-test('a mod matching the snapshot passes, and engine files the snapshot leaves out do not count', () => {
-  const snapshotOnly = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
+test('a mod whose engine-written types come from another Claude Code version is skipped with a note', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': `${v1}// one`,
+    'guard/.claude-plugin/types/claude-code/index.d.ts':
+      '// Written by Claude Code 0.9.0.\n// two',
   });
-  const matching = modsWith({
-    'types-snapshot/claude-code/index.d.ts': '// Written by 1',
-    'guard/.claude-plugin/types/claude-code/index.d.ts': '// Written by 1',
+
+  assert.deepEqual(checkModTypes(mods), [
+    'skipped .claude/mods/guard/.claude-plugin/types: written by Claude Code 0.9.0, the snapshot by 1.0.0',
+  ]);
+});
+
+test('a mod matching the snapshot passes, and engine files the snapshot leaves out do not count', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': v1,
     'guard/.claude-plugin/types/claude-code-mcp/index.d.ts': '// session tools',
   });
 
-  assert.equal(modTypesHash(matching), modTypesHash(snapshotOnly));
+  assert.deepEqual(checkModTypes(mods), []);
 });
 
-test('run as a command, it prints one line for the repository mods', () => {
+test('run as a command with --version, it prints the committed snapshot version', () => {
   const run = spawnSync(
     process.execPath,
-    [join(import.meta.dirname, 'mod-types-hash.ts')],
+    [join(import.meta.dirname, 'mod-types-hash.ts'), '--version'],
     { encoding: 'utf8' },
   );
 
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /^[0-9a-f]{64}\n$/);
+  assert.equal(run.stdout, `${snapshotVersion()}\n`);
 });

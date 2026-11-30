@@ -207,8 +207,9 @@ from the root `project.json`) and one project per package under `packages/`, the
   target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
 - `.github/workflows/check.yml` runs on every push on x64 Linux runners: one job per Nx project, listed from the
   workspace at run time, each running `npm run check:targets -- -c ci --projects=<project>`, plus one job for
-  `nx format:check --all`. Package jobs install Playwright's Chromium; the `tooling` job installs the `claude` CLI at the
-  workflow's `CLAUDE_VERSION` and fails unless `claude --version` prints it.
+  `nx format:check --all`. Package jobs install Playwright's headless Chromium shell; the `tooling` job reads the
+  `claude` CLI version from the mod-types snapshot with `node tools/mod-types-hash.ts --version`, installs that
+  version and fails unless `claude --version` prints it.
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
@@ -225,7 +226,10 @@ from the root `project.json`) and one project per package under `packages/`, the
   on-demand trigger CI job for mutation testing a specific ref that intentionally doesn't cancel in-progress on-demand
   CI job runs."
 - Every GitHub Actions workflow change gets a code review and a security review before it runs or lands on `main`.
-  Lars, 2026-11-30: "GitHub Actions workflows must be code reviewed and security reviewed".
+  Lars, 2026-11-30: "GitHub Actions workflows must be code reviewed and security reviewed". The tools: "Use
+  /security-review and /security-audit:security-audit for security review", "For code review, we use thermos but also
+  /open-code-review:delegate-review except for files its CLI excludes", and "Generally, we follow the /lars-review
+  workflow with these skills and plugins for code review and security review" (Lars, 2026-11-30).
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
   package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
   replay means an input is missing; add it.
@@ -234,7 +238,11 @@ from the root `project.json`) and one project per package under `packages/`, the
 - `typecheck` reads the committed mod-types snapshot, `.claude/mods/types-snapshot/` (the engine's `claude-code` and
   `claude-code-tools` declarations, never the session's `claude-code-mcp`), so it passes from a checkout with no
   engine-written types. Claude Code's mod engine writes each mod's git-ignored `.claude-plugin/types/` when an
-  interactive session loads the mod; `node tools/mod-types-hash.ts`, run by `typecheck` and as a `runtime` input of
-  `typecheck` and `lint`, fails `typecheck` when those differ from the snapshot. The snapshot and the check workflow's
-  `CLAUDE_VERSION` move together, in one commit of their own: copy the files from a mod's `.claude-plugin/types/`
-  written by the new version, and read them for private tool names before committing.
+  interactive session loads the mod. The first line of the snapshot's `claude-code/index.d.ts`,
+  `// Written by Claude Code <version>.`, is the one place the CLI version is written: the check workflow installs that
+  version. `node tools/mod-types-hash.ts`, the first command of `typecheck`, fails when that line is missing or
+  malformed, and compares each engine-written folder whose own first line names the same version with the snapshot,
+  failing on a snapshot file that is missing there or differs. A folder written by another version (an older session
+  still running, or a CLI that updated itself) is skipped, with a printed line naming the folder and both versions. To
+  move to a new CLI version, copy the files from a mod's `.claude-plugin/types/` written by that version into the
+  snapshot, in one commit of their own, and read them for private tool names before committing.

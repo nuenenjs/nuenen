@@ -11,9 +11,10 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # The Claude Code version that wrote .claude/mods/types-snapshot/; both move together in one commit.
-  CLAUDE_VERSION: 2.1.327
+# Every run step gets bash -eo pipefail, so a failing command in a pipeline fails the step.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   list-projects:
@@ -36,7 +37,10 @@ jobs:
       - name: List the Nx projects
         id: list
         run: |
-          projects=$(npm exec --silent -- nx show projects --json | jq -c .)
+          if ! projects=$(npm exec --silent -- nx show projects --json | jq -c -e 'select(length > 0)'); then
+            echo "::error::nx show projects failed or listed no project"
+            exit 1
+          fi
           echo "$projects"
           echo "projects=$projects" >> "$GITHUB_OUTPUT"
 
@@ -45,6 +49,9 @@ jobs:
     needs: list-projects
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The claude CLI must not update itself between the version check and the test-mods commands.
+      DISABLE_AUTOUPDATER: 1
     strategy:
       fail-fast: false
       matrix:
@@ -62,21 +69,31 @@ jobs:
         run: npm ci
       - name: Install Chromium
         if: ${{ matrix.project != 'tooling' }}
-        run: npm exec -- playwright install --with-deps chromium
+        run: npm exec -- playwright install --with-deps --only-shell chromium
+      # The first line of .claude/mods/types-snapshot/claude-code/index.d.ts is the one place the CLI version is written.
+      - name: Read the claude CLI version from the mod-types snapshot
+        if: ${{ matrix.project == 'tooling' }}
+        id: cli
+        run: |
+          version=$(node tools/mod-types-hash.ts --version)
+          echo "claude CLI version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Install the claude CLI
         if: ${{ matrix.project == 'tooling' }}
+        env:
+          CLI_VERSION: ${{ steps.cli.outputs.version }}
         run: |
-          start=$(date +%s)
-          curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+          curl -fsSL https://claude.ai/install.sh | bash -s "$CLI_VERSION"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "cli install seconds: $(( $(date +%s) - start ))"
       - name: Require the pinned claude CLI
         if: ${{ matrix.project == 'tooling' }}
+        env:
+          CLI_VERSION: ${{ steps.cli.outputs.version }}
         run: |
           version=$(claude --version)
           echo "claude --version: $version"
-          if [ "$version" != "$CLAUDE_VERSION (Claude Code)" ]; then
-            echo "expected $CLAUDE_VERSION (Claude Code)"
+          if [ "$version" != "$CLI_VERSION (Claude Code)" ]; then
+            echo "expected $CLI_VERSION (Claude Code)"
             exit 1
           fi
       - name: Run the check targets
