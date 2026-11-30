@@ -166,6 +166,11 @@ Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issue
   on 2026-11-30 ("*Later* (deferred item), look into mitigating the Lean issues"): keep the 13 GB setup opt-in, but
   have it locally on this machine and in CI; research running Lean natively on Windows on ARM64, locally and in CI;
   and when the plugin, which writes proof hints, is built. Lars expects nothing can change what a failure says.
+  Measured 2026-11-30: Dafny 4.11.0 runs natively on this machine as the `dafny` .NET tool (an ARM64 executable on the
+  ARM64 .NET SDK) with z3 4.12.6's `arm64-win` release, verifying a probe and refuting its wrong method; the release
+  zip of Dafny is x64 only. Lean 4.36.0 and elan 4.4.0 publish `linux_aarch64` builds but no Windows ARM64 build, so
+  native Lean here means an ARM64 Linux container or WSL2 (not yet run); a Windows ARM64 build from source has no
+  upstream issue or release and is unmeasured.
 
 Opened on 2026-11-23 for the parts of steps 4 to 6 that the Nuenen program's charter waits on (Lars: "Opening the
 wayfinder tickets: OK"):

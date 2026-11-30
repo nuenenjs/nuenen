@@ -11,9 +11,10 @@ call-effect clause restated for in-place stores (ticket 39, "Mutual recursion", 
 verdict is yes (ticket 37, "Useful beyond integer algorithms", row 5). Where this spec and the design spec differ, the
 design spec wins and this spec gets corrected. It assumes everything [the first slice](../first-slice/spec.md) (steps 1
 to 3), [the wider subset](../wider-subset/spec.md) (step 4), [the read-only arrays spec](../read-only-arrays/spec.md)
-(step 5) and [the export and recursion spec](../export-and-recursion/spec.md) (step 6) deliver. Lars has not ruled on
-this spec's test seams. The three in Testing Decisions are Claude's default, taken from the step 5 spec, applied during
-an AFK run on 2026-11-30 and waiting for Lars's confirmation.
+(step 5) and [the export and recursion spec](../export-and-recursion/spec.md) (step 6) deliver. Its test seams are the
+three of the step 5 spec, proposed by Claude during an AFK run and confirmed by Lars, 2026-11-30: "5: OK". The same
+ruling leaves the public surface (the run-time store check's form and the `entry` call) to `pstack:architect` when the
+milestone is planned.
 
 ## Problem Statement
 
@@ -341,8 +342,7 @@ Array writes join the `gcl` grammar, so a program value with stores can be writt
 - A good test drives a package through its public entry point and asserts what a user observes: results per
   obligation, counterexamples and their replays, refusals and their positions, premises, the manifest, thrown errors
   and exit codes. It never asserts the SMT text, an internal data structure or the order of internal calls.
-- The seams are the three of the step 5 spec, as Claude's default applied during an AFK run on 2026-11-30 and waiting
-  for Lars's confirmation:
+- The seams are the three of the step 5 spec (Lars, 2026-11-30: "5: OK"):
   1. **`npx nuenen check` on a source file**, with the result read per obligation. Fixtures, each in both array forms
      where the form allows it, all written fresh:
      - fill a section with a value, the rest unchanged, proved; with the guard one past the end, refuted with a
