@@ -14,8 +14,10 @@
     "node": ">=26.12.0"
   },
   "devDependencies": {
+    "@layzee/stryker-node-test-runner": "file:vendor/lz-node-test-a78a56c/layzee-stryker-node-test-runner-0.0.0.tgz",
     "@nx/eslint": "24.0.6",
     "@nx/eslint-plugin": "24.0.6",
+    "@stryker-mutator/core": "10.1.1",
     "@types/node": "26.6.6",
     "@typescript/native": "npm:typescript@7.1.0-beta",
     "eslint": "10.13.0",

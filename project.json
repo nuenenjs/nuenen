@@ -45,6 +45,10 @@
       "inputs": ["{projectRoot}/.claude/mods/**/*", { "runtime": "claude --version" }],
       "outputs": []
     },
+    "mutate": {
+      "command": "node node_modules/@stryker-mutator/core/bin/stryker.js run",
+      "cache": false
+    },
     "overlap": {
       "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills .commandcode/mods/oracle",
       "cache": false

@@ -3,6 +3,8 @@ node_modules/
 dist/
 coverage/
 .nx/
+.stryker-tmp/
+reports/
 plans/
 .scratch/
 .claude/settings.local.json

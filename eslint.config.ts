@@ -10,6 +10,8 @@ export default defineConfig(
       '.claude/worktrees/**',
       'dist/**',
       '.nx/**',
+      '.stryker-tmp/**',
+      'reports/**',
     ],
   },
   {

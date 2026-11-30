@@ -185,6 +185,9 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
 - `overlap` checks the repository's own instructions, glossary and tracker against the store at 8 words. Add each package's
   docs and each plugin folder to its command when it lands.
 - `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
+- `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
+  `vendor/` (its README holds the recipe). It is uncached and heavy: take the shared lock, and narrow a run with
+  `--mutate`. The sandbox leaves out the store, and the tests that need it skip themselves there.
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
   package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
   replay means an input is missing; add it.
