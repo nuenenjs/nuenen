@@ -287,7 +287,10 @@ Vitest tests. The function that was proved is the function that ships.
 - A specification statement's postcondition may name a changed variable's starting value as `entry(x)`, meaning a
   fresh logical constant `X` with `x = X` added to the precondition and `X` written for `entry(x)`. Its weakest
   precondition is `wp(w:[P, Q], A) = P ∧ (∀w · Q ⇒ A)` with `entry(x)` then replaced by `x` (Morgan Ch.8 §8.2 and
-  Ch.23 §23.3.2). `entry` is refused anywhere else in the builder. In `gcl` text both enter as holes.
+  Ch.23 §23.3.2). Morgan binds the fresh constant in a `con` block, whose meaning is existential; here it is a
+  logical constant read for every value, and the equation `x = X` that pins it makes the two give the same weakest
+  precondition (ticket 43, Analysis). `entry` is refused anywhere else in the builder. In `gcl` text both enter as
+  holes.
 - There is no `con` block, a statement declaring a constant partway through a program: its existential weakest
   precondition fails conjunctivity, which Dijkstra and Gries require of every statement, and leaving it out departs
   from Morgan. A value established partway through is named by a local declared with its value and never assigned
