@@ -9,8 +9,11 @@ log level shows the Chromium launch.
 
 - StrykerJS: `@stryker-mutator/core` 10.1.1 and `@stryker-mutator/vitest-runner` 10.1.1, pinned exactly in the root
   `package.json`; default mutators, no TypeScript checker, Vitest's `isolate` at its default.
-- `mutate` globs (both configs): `src/**/*.ts`, `!src/**/*.test.ts`, relative to `packages/calculus/`.
-- Reports and the temporary sandbox: `reports/mutation/calculus/` at the workspace root (git-ignored).
+- `mutate` globs, in `stryker.config.json` only (the browser config has none; every run passes `--mutate`):
+  `src/**/*.ts`, `!src/**/*.test.ts`, relative to `packages/calculus/`.
+- Reports and the temporary sandbox: `reports/mutation/calculus/` at the workspace root (git-ignored); the sandbox is
+  `reports/mutation/calculus/sandbox-<id>`, four folders deep, so StrykerJS's tsconfig rewrite reaches the root
+  tsconfig.
 - The `mutate` target runs StrykerJS with `packages/calculus/` as its working directory and passes the shard's
   repository path as `--mutate ../../<file>`.
 - Open runner issues to rule out before a score is recorded: 6272 (debug logging), 6329 (Vitest `isolate`, and
