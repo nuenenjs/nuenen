@@ -1,0 +1,38 @@
+---
+pipeline: gsd-path/v2
+project: dijkstra-js
+milestone: core-calculus-and-check
+phase: roadmap
+                    # inspect only for brownfield; greenfield starts at define
+                    # roadmap only in program flow (CHARTER.md exists)
+status: done
+branch: gsd-path/M001
+                    # the router rebinds before any next-milestone file change
+                    # the bound branch is never main; ship integrates it there
+archive: null       # persisted archive transaction path; never recomputed
+integration_default: direct # direct | pull-request | external-landing; project setting
+integration: direct # current milestone; may override the default before build
+integration_source: default # default | milestone; preserves override provenance
+default_branch: main # origin default branch; initialization records it once, nothing changes it
+---
+
+# Project State
+
+One file, always current. The router reads this first; every phase updates
+it on completion. If this file and the artifacts disagree, the artifacts win
+— fix this file.
+
+## Log
+
+<!-- append one line per transition: date, phase, event -->
+- 2026-11-23 — inspect — project initialized
+- 2026-11-23 — inspect — router bound initial milestone
+- 2026-11-23 — inspect — inspection artifacts passed
+- 2026-11-23 — define — definition started
+- 2026-11-23 — define — program charter approved
+- 2026-11-23 — research — research started
+- 2026-11-23 — research — research done: .project/research/RESEARCH.md; dispatched domain, stack, pitfalls, review-panel; skipped similar; 7 questions; orchestrator removed the [RESEARCH] tag from evidence headers and unwrapped charter questions (format only)
+- 2026-11-23 — decide — decision synthesis started
+- 2026-11-23 — decide — decide done: .project/SYNTHESIS.md (13 decisions; check_handoffs decide exit 0; overlap clean; Lars's rulings recorded: Firewall port OK, Panel write access OK, GLM ledger entry No)
+- 2026-11-23 — roadmap — roadmap started
+- 2026-11-30 — roadmap — program roadmap approved
