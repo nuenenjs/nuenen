@@ -16,6 +16,14 @@ function session(
       type,
       description: 'd',
       status: 'running' as const,
+      kind: 'local_agent' as const,
+      taskStatus: 'running' as const,
+      label: 'd',
+      startTime: 0,
+      cwd,
+      tokenCount: 0,
+      tokenSamples: [],
+      hasRow: false,
     })),
   }));
   on('session.cwd', () => ({ value: cwd }));

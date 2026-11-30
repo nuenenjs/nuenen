@@ -15,7 +15,7 @@
   },
   "targets": {
     "typecheck": {
-      "command": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
+      "command": "node tools/mod-types-hash.ts && node node_modules/@typescript/native/bin/tsc -p tsconfig.json &&node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
       "inputs": [
         "default",
         {
@@ -37,7 +37,12 @@
     },
     "test": {
       "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\" \".commandcode/mods/oracle/*.test.ts\"",
-      "cache": false
+      "cache": false,
+      "configurations": {
+        "ci": {
+          "command": "echo tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds"
+        }
+      }
     },
     "test-mods": {
       "command": "claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard",
@@ -51,7 +56,12 @@
     },
     "overlap": {
       "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills .commandcode/mods/oracle packages",
-      "cache": false
+      "cache": false,
+      "configurations": {
+        "ci": {
+          "command": "echo tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds"
+        }
+      }
     }
   }
 }

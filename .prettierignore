@@ -13,5 +13,7 @@ package-lock.json
 /.scratch
 # Written by Claude Code's mod engine.
 **/.claude-plugin/types
+# The committed copy of the engine's types, kept byte for byte.
+/.claude/mods/types-snapshot
 # Command Code's machine-written preferences, git-ignored.
 **/.commandcode/taste

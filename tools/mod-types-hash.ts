@@ -1,8 +1,10 @@
-// Prints one hash of every mod's `.claude-plugin/types/` folder, for the typecheck target's runtime input.
-// Claude Code's mod engine writes those files, git-ignored, so Nx cannot hash them; they change when the engine
-// rewrites them, which `claude --version` alone does not follow (the connected MCP tools are part of them).
+// Prints one hash of the committed mod-types snapshot, `.claude/mods/types-snapshot/`, which `typecheck` reads,
+// for the typecheck and lint targets' runtime input. Fails when a mod's engine-written `.claude-plugin/types/`
+// (git-ignored, written by Claude Code's mod engine when a session loads the mod) holds a snapshot file with other
+// content: the local CLI moved on, so the snapshot and the CI pin of the CLI move together in one commit.
+// Engine files the snapshot leaves out (the session's MCP tools) do not count.
 //
-// Usage: node tools/mod-types-hash.ts        Prints `none` when no mod has types yet.
+// Usage: node tools/mod-types-hash.ts
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -23,17 +25,27 @@ function filesBelow(dir: string): readonly string[] {
 }
 
 export function modTypesHash(dir: string = modsDir): string {
-  const typeFolders = existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => join(dir, entry.name, '.claude-plugin', 'types'))
-        .filter((folder) => existsSync(folder))
-    : [];
-  const files = typeFolders.flatMap(filesBelow).sort();
+  const snapshot = join(dir, 'types-snapshot');
+  const files = [...filesBelow(snapshot)].sort();
+  const engineFolders = readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(dir, entry.name, '.claude-plugin', 'types'))
+    .filter((folder) => existsSync(folder));
 
-  if (files.length === 0) {
-    return 'none';
-  }
+  engineFolders.forEach((folder) => {
+    files.forEach((file) => {
+      const engineFile = join(folder, relative(snapshot, file));
+
+      if (
+        !existsSync(engineFile) ||
+        !readFileSync(engineFile).equals(readFileSync(file))
+      ) {
+        throw new Error(
+          `${relative(dir, engineFile).split(sep).join('/')} differs from the snapshot in ${relative(dir, snapshot)}`,
+        );
+      }
+    });
+  });
 
   const hash = createHash('sha256');
 
