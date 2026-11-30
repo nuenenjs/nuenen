@@ -44,14 +44,17 @@ and the maintainer, who runs `npm run check` locally and in CI.
    `test` and `test-browser`, and lint refuses an import the dependency table forbids, shown once in a throwaway file.
 4. At the `@nuenen/calculus` builder API, a test builds each statement form, quantifier and division operator and reads
    back weakest liberal preconditions and weakest preconditions, with an empty alternative aborting and an empty
-   repetition skipping.
+   repetition skipping; the builder refuses a logical constant as an assignment target and in a guard, and reads back
+   the weakest precondition of a specification statement whose postcondition uses `entry(x)`.
 5. At the `@nuenen/calculus` builder API, a subrange narrowing yields its obligation, the residue of a candidate step is
    the part the invariant does not give, each published simplifier law carries its tag and has a test, and the
    evaluator gives a predicate's value in a state.
 6. At the `@nuenen/check` API, the walking skeleton's single assignment comes back proved by rule with its premises, and
    tests show each of the seven results reachable, the five loop obligations named, a refuted variant step reported
    with both states and both variant values, a refuted bound reported with the value that went negative, a partly
-   refined program checked against its specification statements, and `smt` not loaded for rule and domain proofs.
+   refined program checked against its specification statements, and `smt` not loaded for rule and domain proofs; a
+   swap and an increment specified with `entry` come back proved, and a refuted obligation that names a logical
+   constant reports a counterexample that includes the constant's value.
 7. Required tests 1 to 12 and 16 exist at the `check` seam and pass.
 8. At the `@nuenen/interpreter` API, tests run a nondeterministic program under each strategy, the exhaustive mode
    reports a cycle, an abort and the longest path, and results read as bounded.
@@ -88,6 +91,12 @@ and the maintainer, who runs `npm run check` locally and in CI.
 | E15 | SC11 | none | dismissed | Proposed: the overlap tool's own behaviour is existing tooling with its own tests. |
 | E16 | SC12 | concurrency | criterion SC12 | Proposed amendment to SC12: a later push to the same branch cancels the earlier run of the workflow. |
 | E17 | SC13 | none | dismissed | Proposed: a review closing is a process outcome with no data shape. |
+| E18 | SC4 | boundary | held-out | Proposed: the builder refuses `entry(x)` in a precondition, an invariant, a guard, a statement and any predicate outside a specification statement's postcondition, with an error naming the place (first-slice spec, Implementation Decisions). |
+| E19 | SC4 | encoding | held-out | Proposed: the builder refuses a program value in which a logical constant and a program variable share a name, compared as exact case-sensitive strings, with an error naming both. Morgan's laws that bring in a constant require a fresh name (Ch.6 §6.3.2, Ch.8 §8.2); neither Morgan nor Gries (Ch.6 §6.2, Ch.12 §12.1) gives a clash a meaning. |
+| E20 | SC4 | empty | held-out | Proposed: `entry(x)` for a variable outside the specification statement's frame is allowed and means `x`, since the statement leaves `x` unchanged; its weakest precondition equals the one with `x` written in its place. Morgan states this and calls the form redundant (Ch.5 §5.3.2, Ch.8 §8.2, Ex.8.2); Gries names start values of unchanged variables (Ch.12 §12.1). |
+| E21 | SC6 | empty | held-out | Proposed: a postcondition that names a logical constant the precondition does not pin with an equation is read for every value of it, so `check` refutes it and the counterexample gives the constant a value that breaks it. |
+| E22 | SC8 | empty | held-out | Proposed: when a logical constant has neither an equation in the precondition nor a value from the caller, the interpreter refuses to start and names the constant; it never invents a value. |
+| E23 | SC8 | adjacency | held-out | Proposed: a value from the caller takes the place of the precondition's equation, and the precondition is then checked as usual, so a caller value that contradicts the equation fails the precondition at the start and is reported as such. |
 
 ## Prohibitions
 
@@ -128,7 +137,10 @@ Every Scope: in bullet of `.project/ROADMAP.md` M001, as approved on 2026-11-30:
   `test-browser`, `test-browser` in `npm run check`, package docs in `overlap`, AGENTS.md's Nx section).
 - Recorded runs on this machine: Vitest Browser Mode under the heavy-run lock, and StrykerJS per Vitest config on
   `calculus`.
-- `@nuenen/calculus`, `@nuenen/check`, `@nuenen/smt` and `@nuenen/interpreter` as the roadmap entry lists them.
+- `@nuenen/calculus`, `@nuenen/check`, `@nuenen/smt` and `@nuenen/interpreter` as the roadmap entry lists them,
+  including logical constants (`constant('X')`) and `entry(x)` in `calculus`, every decider reading a logical
+  constant for every value in `check`, and the interpreter taking a constant's value from the precondition's
+  equations or the caller (ticket 43, "Logical constants").
 - Required tests 1 to 12 (harvested) and 16 (ticket 32) at the `check` seam, written fresh with no code copied from the
   tag.
 - The walking skeleton at the `check` seam, from which the deciders grow one at a time.
@@ -149,6 +161,8 @@ Every Scope: in bullet of `.project/ROADMAP.md` M001, as approved on 2026-11-30:
 - Lexicographic and summed variants, calls through contracts, `notation` (M005); arrays and bounded `forall` and
   `exists` contract calls (M006); `print`, the exporter and recursion (M007); element assignment (M008).
 - The z3 adapter in a browser — charter, "Waits on a decision".
+- Morgan's `con` block, a statement declaring a constant partway through a program — out entirely and in no
+  milestone; a value established partway is named by a local assigned once (ticket 43, Lars 2026-11-30: "T43R5: OK").
 - The tag's `.commandcode/agents/` and `.commandcode/skills/` folders — not part of Lars's ruling.
 - Pinning any stryker-playwright-runner package — SYNTHESIS, pinning decision.
 - Publishing, the `@nuenen` npm organisation, issues and PRs — Lars's actions.
@@ -196,10 +210,14 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
 - [RESEARCH] Whether `test-mods`, which needs the `claude` CLI, is left out of the `ci` configuration like `test` and
   `overlap`, and what runner-side value the `claude --version` runtime input takes (Claude's reading of Lars's
   2026-11-30 ruling, to confirm in planning).
-- [NEEDS-USER] The design spec lists logical constants that relate initial and final values among `calculus`
-  expressions; no spec places them in a step. Ticket 43, "Logical constants" (`tracker/composition/issues/`), decides
-  their representation, their meaning in `check` and their milestone; this intent waits for it.
+- Decided (Lars, 2026-11-30: "T43R1: OK" to "T43R5: OK", on ticket 43, "Logical constants"; roadmap re-slice
+  approved the same day): logical constants and `entry(x)` ship in M001 as Scope: in gives them, and Morgan's `con`
+  block is out entirely.
 
 ## Corrections
 
 - 2026-11-30: "1: Wait for "Logical constants" to be resovled" and "2: OK. Open, prepare, and claim that ticket now."
+- 2026-11-30: "Approve the roadmap re-slice and resume the active milestone, M001: OK" (INTENT redrafted from the
+  re-sliced M001 entry: SC4, SC6, Scope in and out, E18 to E23).
+- 2026-11-30: "1: OK" (M001 intent approved as drafted, every edge and prohibition ruling as proposed, E19 and E20
+  included, after the Morgan and Gries oracle answers).
