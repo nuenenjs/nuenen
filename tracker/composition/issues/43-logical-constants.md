@@ -155,6 +155,7 @@ follows them in the same sitting.
   over a state name, the repetition's iteration count aside; the absence covers a refinement calculus, not refinement;
   §16.4's answer name is fixed from the start, its universal reading the oracle's inference, and the Analysis no
   longer cites it for values established partway; "should keep out" is softened to the book's hedge (Gries gate).
+  The re-gate moved Ch.9 out of the binding comparison: its exercise is the forward rule's existential.
 - Oracle round, _A Discipline of Programming_: the absence of logical names in program text and of named initial
   values in the in-place chapters are observations, not statements; the book's readable block constants are set
   apart from row 1(a)'s ban (gate on that book, this commit).
@@ -476,7 +477,8 @@ Appendices 1, 3, 4 not read; the store holds no answer pages; confidence 85).
   such a transformer could serve as a reasoning device is never discussed (the oracle's framing). The one primitive
   choice is read universally (Appendix 2, stated). Universal binding appears in the main text (the closure in Ch.6
   §6.2, the result values in the procedure-call theorem of Ch.12, the choice command in Appendix 2); comparing the two
-  bindings for a precondition's name is set as an exercise (Ch.7, Ch.9, Ch.12). The oracle notes that when the name
+  bindings for a precondition's name is set as an exercise (Ch.7, Ch.12), and a Ch.9 exercise gives the forward rule
+  for assignment with an existential over the starting value. The oracle notes that when the name
   is absent from the command and the goal, the universal reading of a precondition equals an existential antecedent,
   which is where the two coincide (the oracle's inference, from the predicate calculus).
 - On what a notation should offer: commands must be implementable and obey both axioms (Ch.7); capitals for values
