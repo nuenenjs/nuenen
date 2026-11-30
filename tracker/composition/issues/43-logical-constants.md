@@ -70,6 +70,7 @@ All four rows come from oracle answers of 2026-11-30, detailed under `## Oracle 
      Programming_ Ch.8, close to Gries's capitals, which the program does not use at all (Ch.6 §6.2). No new
      kind, but nothing can refuse a constant used in code, and a read-only program variable and a constant look alike.
    - Recommended: (a).
+   - Ruling: (a). Lars, 2026-11-30, on the recommendation: "T43R1: OK".
 2. **How a specification statement names a changed variable's starting value.**
    - (a) A builder form for the initial variable, allowed only in a specification statement's postcondition, defined
      as a fresh logical constant equated with the variable in the precondition (Morgan Ch.8 §8.2), with Morgan's wp
