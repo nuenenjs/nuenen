@@ -365,6 +365,45 @@ to 15 and Ch.17 to 25 not read; scan conversion, some formulas garbled; confiden
 - Conjunctivity is used inside proofs to merge separately established facts (Ch.5, Ch.8), and Ch.16 checks one
   invariant conjunct apart from the rest, but the book never states a per-conjunct proof principle (an absence).
 
+**Morgan, _Programming from Specifications_** (read: front matter, all 23 chapters, Appendices B and C, the index;
+Appendix A and the bibliography not read; conversion from PostScript, not proofread; confidence 85).
+
+- The device: a constant declaration does not run, so it must be gone before code, which is possible once nothing
+  names it (Ch.6 §6.2.3, stated). Three laws introduce a constant, pin it with an equation in the precondition, and
+  remove its block once unused; the pinning law is the one used most (Ch.6 §6.3, stated). The initial variable is
+  itself defined as a constant block (Ch.8 §8.2), and two Ch.8 laws introduce a fresh constant (Ch.8 §8.3, stated).
+- What it does that a whole-specification constant and the initial variable cannot (rules stated, comparison the
+  oracle's): it turns a precondition equation into a choice of value rather than a test, since an undeclared name
+  there would strictly mean abort on mismatch (Ch.6 §6.2.3, stated); it carries an original value into a loop
+  invariant, where initial variables are barred (Ch.5, Ch.6); it keeps an original value fixed across a split of a
+  statement, where the initial variable would silently name the intermediate state (Ch.8 §8.3); and it names a value
+  established partway through, such as the output so far or an expression over a local not yet declared at entry
+  (the oracle's inference from Ch.14, 15 and 17).
+- How often (the oracle's tally): about 7 of 23 chapters use one, about 4 of them introduced partway through a
+  development; about 4 answers in Appendix B; none in Ch.7, 18, 20, 21, 22. A named recursion variant plays a similar
+  role without being called a constant (Ch.13 §13.2 and later chapters, the oracle's reading).
+- Lifetime (observed): carried for three or four steps from its introduction through the invariant, the loop and one
+  refinement of the body, then removed; the two sorting chapters keep it for the whole development (Ch.10, 12). No
+  example keeps one in code. Removal is applied silently after its first use (Ch.6, stated).
+- No law moves a declaration outward or pushes it through composition, alternation or repetition (an absence across
+  the whole book). Swapping a pinned constant for the initial variable is the definition read backwards (Ch.8 §8.1
+  and §8.2, stated as a choice of style).
+- Meaning: wp of a constant block is the existential over the constant of the body's wp (Ch.23 §23.3.5, stated),
+  against a universal for a local variable; the book calls the definition less familiar, credits it to joint work with
+  Gardiner, and notes that it fails Dijkstra's conjunctivity property, with nothing further on whether that matters
+  or how to handle it (stated, and an absence).
+- A constant declared outside a loop to hold the variant is chosen once for all passes, so the second pass aborts;
+  the iteration law uses the initial variable instead (Ch.6 exercise and its answer, stated). A badly chosen split can
+  leave a constant that never goes, so that branch never reaches code (Ch.8 §8.3, stated).
+- Advice (stated): the composition law that introduces a constant is much more complicated than plain composition and
+  is for cases that need it; lighter laws, one in Appendix B judged best for general use, manage without one (Ch.8
+  §8.3, Appendix B). No advice on constants for teaching, tools or mechanised checking (an absence).
+- Outer and inner alike: a declaration at the outermost level gets the same existential meaning as an inner one, and
+  the book never says how a free, undeclared name is quantified in a law's side condition (stated and an absence). So
+  this project's universal reading of whole-specification constants is not Morgan's; when a precondition equation
+  pins the constant, the two readings give the same obligations, and they part only when it is left open (the
+  oracle's inference).
+
 ## Analysis
 
 Claude's reading of the round, 2026-11-30.
