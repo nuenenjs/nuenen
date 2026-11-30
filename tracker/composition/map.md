@@ -162,6 +162,11 @@ second map for the Claude plugin"). Turned into build specs on 2026-11-23: [the 
 Graduated on 2026-11-23 into tickets 16 to 26. Ticket 28, [Exact decimals](issues/28-exact-decimals.md), opened on
 2026-11-23, waits for the first slice to ship.
 
+- Mitigating the Lean costs that ticket 33, "The LemmaScript exporter and a second prover", measured, deferred by Lars
+  on 2026-11-30 ("*Later* (deferred item), look into mitigating the Lean issues"): keep the 13 GB setup opt-in, but
+  have it locally on this machine and in CI; research running Lean natively on Windows on ARM64, locally and in CI;
+  and when the plugin, which writes proof hints, is built. Lars expects nothing can change what a failure says.
+
 Opened on 2026-11-23 for the parts of steps 4 to 6 that the Nuenen program's charter waits on (Lars: "Opening the
 wayfinder tickets: OK"):
 
