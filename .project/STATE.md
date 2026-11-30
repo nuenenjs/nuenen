@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: define
+phase: research
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -39,3 +39,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-30 — define — definition started
 - 2026-11-30 — define — program roadmap re-slice approved
 - 2026-11-30 — define — milestone intent approved
+- 2026-11-30 — research — research started
+- 2026-11-30 — research — research complete: .project/research/RESEARCH.md; dispatched stack; skipped domain, pitfalls, similar; 1 question

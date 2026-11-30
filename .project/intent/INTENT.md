@@ -207,9 +207,7 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
 
 ## Open questions
 
-- [RESEARCH] Whether `test-mods`, which needs the `claude` CLI, is left out of the `ci` configuration like `test` and
-  `overlap`, and what runner-side value the `claude --version` runtime input takes (Claude's reading of Lars's
-  2026-11-30 ruling, to confirm in planning).
+- [RESEARCH] Whether `test-mods`, which needs the `claude` CLI, is left out of the `ci` configuration like `test` and `overlap`, and what runner-side value the `claude --version` runtime input takes (Claude's reading of Lars's 2026-11-30 ruling, to confirm in planning).
 - Decided (Lars, 2026-11-30: "T43R1: OK" to "T43R5: OK", on ticket 43, "Logical constants"; roadmap re-slice
   approved the same day): logical constants and `entry(x)` ship in M001 as Scope: in gives them, and Morgan's `con`
   block is out entirely.
