@@ -5,7 +5,7 @@ milestone: core-calculus-and-check
 phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -38,3 +38,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-30 — roadmap — program roadmap approved
 - 2026-11-30 — define — definition started
 - 2026-11-30 — define — program roadmap re-slice approved
+- 2026-11-30 — define — milestone intent approved
