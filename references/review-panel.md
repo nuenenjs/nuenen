@@ -1,0 +1,65 @@
+# Review panel fallback chain
+
+GSD Path's review panel gives the plan and each `full` or `deep` wave a second opinion from another model family.
+Here that family is DeepSeek, and the model is DeepSeek V4.1 Flash. The panel only advises: the plan's structural
+gate, the canonical wave reviewer and Lars's approval stay the gates.
+
+Lars, 2026-11-30:
+
+> Add project-scope rules/references about a fallback chain for the review panel in this order:
+>
+> - Command Code
+> - OpenCode
+> - Turned `off`
+
+## The chain
+
+Try each harness in this order at every panel run, and use the first that works:
+
+| Step | Harness      | Model slug                          | Child command                         |
+| ---- | ------------ | ----------------------------------- | ------------------------------------- |
+| 1    | Command Code | `deepseek/deepseek-v4.1-flash`      | `node tools/cmdc-panel-child.ts`      |
+| 2    | OpenCode     | `opencode/deepseek-v4.1-flash-free` | `node tools/opencode-panel-child.ts`  |
+| 3    | Off          | none                                | none; the panel records a skip        |
+
+Start at step 1 every time, so the panel returns to Command Code as soon as it works again.
+
+## When to move to the next step
+
+- **At once**: the harness refuses for credits or billing (Command Code answered "insufficient credits" with exit
+  10 on 2026-11-30), the slug is missing from the harness's model list (`cmdc --list-models`, `opencode models`),
+  or the harness is not installed.
+- **After three failed attempts**: a rate limit, a timeout or a server error. Wait about 1 minute before the second
+  attempt and about 5 minutes before the third. A failed attempt is a non-zero exit from the child command, which
+  writes no family file.
+
+The retry counts and waits are Claude's defaults, not Lars's words.
+
+## How each step reaches GSD Path
+
+PLAN.md's Config holds `- review_panel: detected`. `review_panel.py resolve` then picks the panel from the slugs the
+orchestrator passes in `--advertised`:
+
+- Steps 1 and 2: advertise exactly that step's one DeepSeek slug, and pass the capabilities file and child command
+  for that harness. Resolve returns `ready` with family `deepseek`.
+- Step 3: advertise no slug. Resolve returns `skipped`, and GSD Path writes its skip receipt
+  (`PLAN-PANEL.skipped.json` for the plan, `wave-N.cycleC.panel.skipped.json` for a wave) and goes on without a
+  panel.
+
+Never advertise a slug of another family: `detected` would seat it. With `- review_panel: deepseek` instead, a
+missing DeepSeek slug makes resolve exit 2 and blocks the wave, which is why the plan uses `detected`.
+
+Tell Lars in the next report which step each panel ran on, and why each skipped step failed.
+
+## Spend
+
+Command Code spend is pre-approved for `review_panel` only (`.project/CHARTER.md`). OpenCode's step uses the free
+slug only. A paid DeepSeek key, through OpenCode or another harness, is not in the chain; adding one needs Lars's yes.
+
+## The firewall at each step
+
+- **Command Code**: the wrapper loads the oracle mod (`--mod .commandcode/mods/oracle`), which guards, scrubs and
+  gates the child as the Claude Code layers do, and runs in plan permission mode.
+- **OpenCode**: OpenCode loads no mod. The wrapper's config denies every tool but read, glob and grep, and denies
+  paths outside the working directory. The child runs in a GSD Path verify sidecar, a git worktree that holds no
+  store. Run `node tools/source-overlap.ts <family file>` on its family file before `review_panel.py merge`.

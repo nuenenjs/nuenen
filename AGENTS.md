@@ -145,6 +145,12 @@ Issues, specs and wayfinder maps are committed Markdown files under `tracker/`. 
 
 Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`references/domain.md`](references/domain.md).
 
+### Review panel
+
+GSD Path's review panel runs DeepSeek V4.1 Flash through a fallback chain: Command Code, then OpenCode, then off.
+When to move down the chain, how each step reaches GSD Path, and the firewall at each step:
+[`references/review-panel.md`](references/review-panel.md).
+
 ## Packages and notes
 
 - Name each npm package `@nuenen/<name>`, after the village where Dijkstra lived from 1964; the command is `nuenen`.
