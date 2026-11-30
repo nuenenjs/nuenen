@@ -3,9 +3,9 @@ id: T028
 title: Fix the review findings on T004's StrykerJS sandbox, mutate target and mutation workflow
 wave: 1
 deps: [T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T028
+base: dbc16a32a004f1872887caceb050d22c40f6a443
 worktree: null
 task_branch: null
 files:
@@ -128,3 +128,26 @@ Criterion: Mutation setup (T004 sets the pattern): each package has a stryker.co
     empty, and the artifact name is `mutation-<configuration>-<project>-<file>` (jq `--arg`). SHA pins, `env`-only
     inputs, `contents: read` and no concurrency group unchanged. Not run (no dispatch).
   - This half of the Verify, run alone in the primary: exit 0.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T028): pass, exit 0; output tail:
+  ```
+  
+  added 572 packages, and audited 574 packages in 45s
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  13 moderate severity vulnerabilities
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```

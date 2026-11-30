@@ -46,13 +46,11 @@
       ]
     },
     "mutate": {
-      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run stryker.config.json --mutate ../../{args.mutate}",
-      "options": { "cwd": "{projectRoot}" },
+      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate}",
+      "options": { "cwd": "{projectRoot}", "config": "stryker.config.json" },
       "cache": false,
       "configurations": {
-        "browser": {
-          "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run stryker.browser.config.json --mutate ../../{args.mutate}"
-        }
+        "browser": { "config": "stryker.browser.config.json" }
       }
     }
   }

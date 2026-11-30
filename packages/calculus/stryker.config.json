@@ -5,7 +5,7 @@
     "configFile": "vitest.node.config.ts"
   },
   "mutate": ["src/**/*.ts", "!src/**/*.test.ts"],
-  "tempDirName": "../../reports/mutation/calculus/.stryker-tmp",
+  "tempDirName": "../../reports/mutation/calculus",
   "htmlReporter": {
     "fileName": "../../reports/mutation/calculus/mutation.html"
   },

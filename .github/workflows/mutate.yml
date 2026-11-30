@@ -54,10 +54,15 @@ jobs:
         id: list
         env:
           FILES: ${{ inputs.files }}
+          CONFIGURATION: ${{ inputs.configuration }}
         run: |
+          if [ "$CONFIGURATION" = browser ] && [ -z "$FILES" ]; then
+            echo "::error::configuration browser needs files: only some projects define it, so name their files"
+            exit 1
+          fi
           shards=$(node tools/mutate-shards.ts "$FILES")
           echo "$shards" | jq -r '.[] | "\(.project) \(.file)"'
-          echo "shards=$(echo "$shards" | jq -c 'map(. + {artifact: ("mutation-" + .project + "-" + .file | gsub("[^A-Za-z0-9._-]"; "-"))})')" >> "$GITHUB_OUTPUT"
+          echo "shards=$(echo "$shards" | jq -c --arg configuration "$CONFIGURATION" 'map(. + {artifact: ("mutation-" + $configuration + "-" + .project + "-" + .file | gsub("[^A-Za-z0-9._-]"; "-"))})')" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   mutate:
@@ -83,7 +88,7 @@ jobs:
         run: npm ci
       - name: Install Chromium
         if: ${{ inputs.configuration == 'browser' }}
-        run: npm exec -- playwright install --with-deps chromium
+        run: npm exec -- playwright install --with-deps --only-shell chromium
       - name: Mutate the file
         env:
           PROJECT: ${{ matrix.shard.project }}
