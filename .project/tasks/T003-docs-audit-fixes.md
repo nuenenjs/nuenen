@@ -3,9 +3,9 @@ id: T003
 title: Amend the docs-audit fix-doc rows in place
 wave: 1
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: cc400a9f758f3420babfc2fed94e439fae4aa60c
 worktree: null
 task_branch: null
 files:
@@ -63,3 +63,5 @@ Heavy: no
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: row 2 and AGENTS.md moved to T006, which adds the first ADR (plan panel F7)
+- 2026-11-30 — coder: rows 6, 7, 11 to 16. Row 6: `rg -n -i -w -e 'calculus|helper' packages AGENTS.md references` exits 0 now that `packages/` exists (measured), so `references/glossary-and-adrs.md` is unchanged. Row 7: `references/oracle-firewall.md` says both sets started empty; `permittedPhrases` holds 70 phrases, `titledEntries` holds `dijkstra-ewd-manuscripts` (counts read from `tools/source-overlap.ts` at base). Row 11: ticket 01 names EWD372 and records the four scanned manuscripts and the three books as admitted, per `references/oracle-store.md`. Row 12: the 10 named rules (`no-labels`, `no-continue`, `no-fallthrough`, `eqeqeq`, `no-implicit-coercion`, `guard-for-in`, `no-cond-assign`, `no-sequences`; typescript-eslint `switch-exhaustiveness-check`, `strict-boolean-expressions`) all present in ESLint 10.13.0 and typescript-eslint 8.73.0, probed by loading the packages installed in the primary checkout (the worktree has no `node_modules`; same pinned versions in `package.json`), with a negative control that reported missing; ticket 12 cites the re-check dated 2026-11-30. Rows 13 to 15: tickets 16, 20 and 25 amended in place to `@nuenen/lang-typescript`, `@nuenen/cli`, `nuenen`, `nuenen check`, `@nuenen/<name>` and `nuenenRuntimeChecks`; the old names stay only where a line records the rename; each has a new `## Errata` line citing "docs(tracker): brief ticket 27 and name the family @nuenen" and, for the check level, "docs(tracker): rename the check level to nuenenRuntimeChecks" (ticket 25 gets its first `## Errata` section, between the brief and `## Question`). Row 16: map ticket 16 line reads "the `dijkstra` command (renamed `nuenen` by ticket 27). Confirmed by Lars.", matching the ticket 20 line's placement. Overlap (primary checkout's `tools/source-overlap.ts` on each amended worktree file): `[OK] no run of 8+ words shared with the store`, exit 0, for all seven files. Prettier `--check` on the seven files: pass. Verify: exit 0.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/T003): pass, exit 0

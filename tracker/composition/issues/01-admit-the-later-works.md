@@ -22,7 +22,7 @@ weakest preconditions, predicate transformers, derivation, invariants, bound fun
 programming in natural language, teaching, notation and the 1972 Turing lecture. The list, sizes and checks are in
 [`references/oracle-store.md`](../../../references/oracle-store.md), Import record.
 
-Waiting on Lars, who starts a refactoring-oracle session for a conversion: the books _A Discipline of Programming_
-(1976), _The Science of Programming_ (1981) and _Predicate Calculus and Program Semantics_ (1990), and four
-manuscripts that exist only as scans (EWD371, EWD813, EWD816, EWD835). The calculus tickets can proceed on the
-manuscripts; the books would deepen them.
+The rest came through refactoring-oracle sessions that Lars started for the conversions, and all of it is admitted
+(`references/oracle-store.md`, Import record, 2026-11-23): the four manuscripts that exist only as scans (EWD372,
+EWD813, EWD816, EWD835) joined the collection, and the books _A Discipline of Programming_ (1976), _The Science of
+Programming_ (1981) and _Predicate Calculus and Program Semantics_ (1990) are entries of their own.

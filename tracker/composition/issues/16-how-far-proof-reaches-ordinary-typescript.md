@@ -51,8 +51,8 @@ All three rows were decided on 2026-11-23; the answers are under `## Answer`.
    the text that runs. Lars chose B.
 2. **The result wording "proved, of the lowered model"**, with premises listed on each result. Public vocabulary.
    Recommendation: keep it; plain "proved" would hide premise 3. Lars kept it.
-3. **The package names.** Public vocabulary. Decided: `@layzee/dijkstra-lang-typescript` (one package that reads the
-   subset now and prints it later) and `@layzee/dijkstra-cli`, which installs the `dijkstra` command.
+3. **The package names.** Public vocabulary. Decided: `@nuenen/lang-typescript` (one package that reads the subset now
+   and prints it later) and `@nuenen/cli`, which installs the `nuenen` command.
 
 Round table: row 1 first; rows 2 and 3 matter only under B.
 
@@ -68,6 +68,9 @@ Round table: row 1 first; rows 2 and 3 matter only under B.
 - The delivery route (brief item 2, the sources table, row 1, and the body's status line): the manuscripts ground it,
   and the route is the consults' and Claude's inference, not something the sources settle. Commit: "docs(tracker):
   brief ticket 16 and record the bundler spike".
+- The package names (brief row 3 and the body's answers to Q3a and Q3b): the packages are now `@nuenen/lang-typescript`
+  and `@nuenen/cli`, and the command is `nuenen`, after ticket 27 renamed the family. Commit: "docs(tracker): brief
+  ticket 27 and name the family @nuenen".
 
 ## Question
 
@@ -90,10 +93,11 @@ infer from them; the sources leave the reach of proof open, so Lars decided it. 
 - Option B and the result wording: "Q1: OK" and "Q2: OK".
 - The package for TypeScript: he asked "Which names would align well with prior art and conventions?", then of
   `dijkstra-typescript`, "Dijkstra and TypeScript _what_?", then whether one or two packages were recommended. To the
-  recommendation of one package named `@layzee/dijkstra-lang-typescript`, after CodeMirror's `@codemirror/lang-*`
-  packages: "Q3a: OK". The package was called `source` until then.
-- The command-line package: to `@layzee/dijkstra-cli` installing a `dijkstra` command with `check` as a subcommand,
-  after `@angular/cli` (`ng`), `esverify` and `lemmascript` (`lsc`): "Q3b: OK".
+  recommendation of one package named `lang-typescript` in the family, after CodeMirror's `@codemirror/lang-*`
+  packages: "Q3a: OK". The package was called `source` until then. It is now `@nuenen/lang-typescript`.
+- The command-line package: to a `cli` package installing a command named after the family, with `check` as a
+  subcommand, after `@angular/cli` (`ng`), `esverify` and `lemmascript` (`lsc`): "Q3b: OK". It is now `@nuenen/cli`,
+  which installs the `nuenen` command.
 
 **What Lars is choosing between:**
 
