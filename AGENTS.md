@@ -203,6 +203,8 @@ root `project.json`); packages go under `packages/`. Run Nx as `npm exec -- nx`.
   never cancel each other. Lars, 2026-11-30: "CI jobs should cancel in-progress CI jobs on the same branch. Add an
   on-demand trigger CI job for mutation testing a specific ref that intentionally doesn't cancel in-progress on-demand
   CI job runs."
+- Every GitHub Actions workflow change gets a code review and a security review before it runs or lands on `main`.
+  Lars, 2026-11-30: "GitHub Actions workflows must be code reviewed and security reviewed".
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
   package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
   replay means an input is missing; add it.
