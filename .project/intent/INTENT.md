@@ -62,7 +62,7 @@ and the maintainer, who runs `npm run check` locally and in CI.
    `--skip-nx-cache` or `NX_DAEMON=false`; every browser-capable test file passes in Chromium and each Node.js-only file
    is named with its reason in its Vitest config.
 10. Each of the four packages and `tooling` has a recorded StrykerJS run at its last checkpoint, and the browser-config
-    run's log shows the Chromium launch.
+    run's initial test run passes with a test that passes only in Chromium.
 11. The docs-audit fix-doc rows are amended with Errata lines, and `node tools/source-overlap.ts` reports no overlap on
     the amended files and the new package docs.
 12. At the GitHub Actions `npm run check` workflow, a run on an x64 Linux runner for a pushed commit completes
@@ -221,3 +221,4 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
 - C3 2026-11-30: "1: OK" (M001 intent approved as drafted, every edge and prohibition ruling as proposed, E19 and E20 included, after the Morgan and Gries oracle answers).
 - C4 2026-11-30: "Delegate heavy runs to CI", "CI jobs that run for more than 15 minutes should be sharded/binned/chunked", "GitHub Actions workflows must be code reviewed and security reviewed", and "1-2: OK" on Claude's recommendation to amend Scope: in, Constraints and Risks to CI runs and revise the plan (heavy runs as CI jobs, the plan panel's findings F1 to F8).
 - C5 2026-11-28: "1: OK. You don't have to block on me before pushing. User-scope permissions, rules, and references allow pushing." (applied 2026-11-30: SC12, Constraints and Risks no longer wait for Lars on an ordinary push.)
+- C6 2026-12-01: "1: OK" on Claude's recommendation (a) for SC10's browser-config clause, after StrykerJS 10.1.1 proved unable to print the Chromium launch at the default log level: the browser-config run counts when its initial test run passes with a test that passes only in Chromium, so StrykerJS stops unless Vitest ran in Chromium; this replaces the quoted launch line that T004 acceptance 3 and its mutation record contract ask for, and new tasks carry the test and the record.
