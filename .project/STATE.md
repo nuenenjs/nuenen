@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: decide
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -54,3 +54,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-01 — research — research complete: .project/research/RESEARCH.md reused after the C6 define correction (no new question); dispatched stack; skipped domain, pitfalls, similar; 1 question
 - 2026-12-01 — decide — decision synthesis started
 - 2026-12-01 — decide — decision synthesis complete: .project/research/SYNTHESIS.md revised for C6 (SC10), check_handoffs decide passed
+- 2026-12-01 — plan — planning started
+- 2026-12-01 — plan — plan approved
