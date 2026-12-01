@@ -5,7 +5,7 @@ milestone: core-calculus-and-check
 phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -49,3 +49,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-01 — build — wave 1 cycle 1 blocked: SC10's browser-config clause needs a user ruling (StrykerJS 10.1.1 prints no Chromium launch at the default log level; PLAN.md wave 1 names this a milestone finding that reopens SC10 and the browser-config decision)
 - 2026-12-01 — define — build intent corrections requested
 - 2026-12-01 — define — build recovery: {"base": "1096150ddaeea07d773240ac8831fd6b89bae09c", "branch": "gsd-path/M001", "kind": "define", "source": "build"}
+- 2026-12-01 — define — milestone intent approved
