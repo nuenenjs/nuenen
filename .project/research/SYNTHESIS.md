@@ -41,6 +41,9 @@ where a decision leans on either.
 - Logical constants — `constant('X')` and `entry(x)` ship in M001 and Morgan's `con` block is out entirely (INTENT.md,
   Open questions and Scope: out; ticket 43, "Logical constants")
 - Milestone order — M001 is not thinned (Lars, 2026-11-30: "2: OK"; INTENT.md, Scope: out)
+- Proof that the browser-config StrykerJS run used Chromium — its initial test run passes with a test that passes only
+  in Chromium, so StrykerJS stops unless Vitest ran there; no launch line is read from the log, and new tasks carry the
+  test and the mutation record (INTENT.md, SC10 and C6)
 
 ## Decisions
 
@@ -131,8 +134,8 @@ where a decision leans on either.
      waits.
   3. The Nx generator dry run and `nx show project calculus`; the hand-written `project.json` is the decided fallback.
   4. One Vitest Browser Mode run in this workspace under the heavy-run lock, with the Chromium install step.
-  5. One StrykerJS run per Vitest config on `calculus`, with the Chromium launch read from the log at the default log
-     level.
+  5. One StrykerJS run per Vitest config on `calculus`; the browser-config run counts when its initial test run passes
+     with a test that passes only in Chromium (INTENT.md, SC10 and C6).
   6. The `ci` configuration proved locally before any push: the `ci` run on this machine exits 0, prints `test` and
      `overlap` with their reasons, and runs `test-mods`; the mod-types snapshot is committed and `typecheck` passes
      from a checkout that has no engine-written types.
@@ -269,8 +272,8 @@ where a decision leans on either.
 - SMT-LIB text loaded into z3's high-level solver — wave-1 spike (the z3 spike)
 - Which Nx generator and plugin create a package that fits type stripping and `noEmit`, and whether Vitest targets
   are inferred or written out — wave-1 spike
-- Vitest 5 Browser Mode in this workspace, and StrykerJS with Vitest 5 on the Browser Mode config with the browser
-  launch confirmed — wave-1 spikes
+- Vitest 5 Browser Mode in this workspace, and StrykerJS with Vitest 5 on the Browser Mode config, its initial test
+  run passing with a Chromium-only test (INTENT.md, SC10 and C6) — wave-1 spikes
 - The two readings at medium confidence that set success criteria for every milestone (Node.js-only test files, and
   cached package tests) — accept risk; INTENT.md's SC9 and Scope: in state both, and Lars approved the intent
 - SC12 itself — checked only after Lars pushes; no task pushes
