@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+
+import { localizePaths, localRoots } from './local-paths.ts';
 
 export interface Finding {
   readonly line: number;
@@ -88,9 +91,10 @@ function reportLines(path: string, content: Buffer): readonly string[] {
   return [...homeLines, ...driveLines];
 }
 
-function runGit(cwd: string, args: readonly string[]): Buffer {
+function runGit(cwd: string, args: readonly string[], input = ''): Buffer {
   const child = spawnSync('git', args, {
     cwd,
+    input,
     maxBuffer: 256 * 1024 * 1024,
   });
 
@@ -106,6 +110,33 @@ function runGit(cwd: string, args: readonly string[]): Buffer {
 interface Source {
   readonly listArgs: readonly string[];
   readonly read: (path: string) => Buffer;
+  // Working files differ from what git stores where the local-paths clean filter applies.
+  readonly workingTree: boolean;
+}
+
+export interface Environment {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly home: string;
+}
+
+function localPathsFiltered(
+  cwd: string,
+  paths: readonly string[],
+): ReadonlySet<string> {
+  // Output is path, attribute, value, each NUL-terminated.
+  const fields = runGit(
+    cwd,
+    ['check-attr', '-z', '--stdin', 'filter'],
+    paths.join('\0'),
+  )
+    .toString('utf8')
+    .split('\0');
+
+  return new Set(
+    fields.filter(
+      (_field, index) => index % 3 === 0 && fields[index + 2] === 'local-paths',
+    ),
+  );
 }
 
 const usage = 'usage: node tools/public-paths.ts [--staged | --rev <commit>]';
@@ -117,6 +148,7 @@ function sourceFor(args: readonly string[], cwd: string): Source | string {
     return {
       listArgs: ['ls-files', '-z'],
       read: (path) => readFileSync(join(cwd, path)),
+      workingTree: true,
     };
   }
 
@@ -124,6 +156,7 @@ function sourceFor(args: readonly string[], cwd: string): Source | string {
     return {
       listArgs: ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'],
       read: (path) => runGit(cwd, ['show', `:${path}`]),
+      workingTree: false,
     };
   }
 
@@ -131,6 +164,7 @@ function sourceFor(args: readonly string[], cwd: string): Source | string {
     return {
       listArgs: ['ls-tree', '-r', '-z', '--name-only', commit],
       read: (path) => runGit(cwd, ['show', `${commit}:${path}`]),
+      workingTree: false,
     };
   }
 
@@ -142,6 +176,7 @@ export function main(
   cwd: string,
   write: (line: string) => void,
   warn: (line: string) => void,
+  { env, home }: Environment = { env: process.env, home: homedir() },
 ): number {
   const source = sourceFor(args, cwd);
 
@@ -151,14 +186,25 @@ export function main(
     return 2;
   }
 
-  const { listArgs, read } = source;
+  const { listArgs, read, workingTree } = source;
 
   try {
     const paths = runGit(cwd, listArgs)
       .toString('utf8')
       .split('\0')
       .filter((path) => path !== '' && !path.startsWith(storeFolder));
-    const findings = paths.flatMap((path) => reportLines(path, read(path)));
+    const filtered = workingTree
+      ? localPathsFiltered(cwd, paths)
+      : new Set<string>();
+    const roots = filtered.size === 0 ? undefined : localRoots(cwd, env, home);
+    const stored = (path: string): Buffer => {
+      const content = read(path);
+
+      return roots === undefined || !filtered.has(path)
+        ? content
+        : Buffer.from(localizePaths(content.toString('utf8'), roots));
+    };
+    const findings = paths.flatMap((path) => reportLines(path, stored(path)));
 
     findings.forEach(write);
 

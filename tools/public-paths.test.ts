@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -220,6 +220,21 @@ test('a drive path is reported by its drive outside test files, where fixtures n
     code: 1,
     lines: ['notes/log.md:1: local absolute path D:\\...'],
   });
+});
+
+test('a working file the local-paths filter names is scanned as the filter stores it', () => {
+  const dir = repositoryWith({
+    '.gitattributes': 'notes/ledger.jsonl filter=local-paths\n',
+    'notes/ledger.jsonl': '{}\n',
+    'notes/other.md': 'ok\n',
+  });
+
+  writeFileSync(
+    join(dir, 'notes/ledger.jsonl'),
+    `${JSON.stringify({ cwd: join(realpathSync.native(dir), 'tools') })}\n`,
+  );
+
+  assert.deepEqual(run(dir), { code: 0, lines: [] });
 });
 
 test('a Windows system folder is allowed in a skill and reported elsewhere', () => {
