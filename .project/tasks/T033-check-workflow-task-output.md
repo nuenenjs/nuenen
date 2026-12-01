@@ -3,9 +3,9 @@ id: T033
 title: Make the check workflow print each task's output and repair the first-run record
 wave: 1
 deps: [T029, T030, T031]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T033
+base: 03dba1611ee7f44c8e294c37756e1501bedd2938
 worktree: null
 task_branch: null
 files:
@@ -112,3 +112,28 @@ Heavy: no
 
 - 2026-12-01 — created by planner (build repair after the wave 1 review, cycle 1: T005/AC6 and SC12)
 - 2026-12-01 -- revised by planner for plan panel F1, F5 (Lars, 2026-12-01: "1: OK")
+- 2026-12-01 -- coder: preflight clean (all `files` paths exist; the Check workflow output contract matches T023 verbatim). `check.yml`'s project-job Nx step now runs `npm run check:targets -- -c ci "--projects=$PROJECT" --output-style=static`, with a one-line comment giving the reason; nothing else in the workflow changed. `tooling:test-mods` echoes `<command>: exit 0` after each of its four `claude plugin` commands, still joined by `&&` (stops at the first failure), no `ci` configuration, no other target changed. Workflow review entry `### .github/workflows/check.yml — T033` added with both lines `pending`. AGENTS.md check workflow bullet names `--output-style=static` and the reason. `first-run.md`: the first block now names only run https://github.com/nuenenjs/nuenen/actions/runs/46516031867, commit 889a767710b3ff8b13545b343e228e3d301a2e09 (counterpart 731e23d4b0b0ba50134d05acea9bb8a7f440c1fc), `- result: success`, `- longest job: 0.7` (read from `gh run view 46516031867 --repo nuenenjs/nuenen --json jobs`: Check calculus 21:22:50Z-21:23:31Z and Check tooling 21:22:51Z-21:23:32Z, 41 s each; headSha 889a767..., conclusion success); run 46505836884 and the unquoted left out, test-mods and browser launch lines removed; the lineage line keeps b382d50 and 731e23d; a new block for the first push after landing reads `pending` in run, commit, result, longest job, left out, test-mods and browser launch.
+- 2026-12-01 -- coder Verify: `npm ci` exit 0 (Node.js v26.13.1); `npm run check:targets -- -c ci --projects=tooling --output-style=static` exit 0, printing `tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds`, `tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds`, and `claude plugin validate .claude/mods/oracle-scrub: exit 0`, `claude plugin test .claude/mods/oracle-scrub: exit 0`, `claude plugin validate .claude/mods/oracle-guard: exit 0`, `claude plugin test .claude/mods/oracle-guard: exit 0` (under Windows cmd each echo line carries one trailing space; sh prints none). Every other Verify clause passed, except that under Git Bash the run-address `rg` clause exits 1 because MSYS rewrites the `//` in the pattern; it exits 0 with `MSYS_NO_PATHCONV=1` and with `[/]` for each slash, so the record holds the address (no MSYS rewriting on Linux). `prettier --check` on both records, `check.yml`, AGENTS.md and project.json: clean. `node tools/source-overlap.ts AGENTS.md` exits with ENOENT in this worktree (no store); the orchestrator runs it in the primary checkout.
+- 2026-12-01 — orchestrator Verify (isolate gsd-path-task/T033): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  13 moderate severity vulnerabilities
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap -c ci --projects=tooling --output-style=static
+  ```

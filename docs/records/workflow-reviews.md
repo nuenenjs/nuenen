@@ -54,3 +54,8 @@ dispositions, and no non-cosmetic finding stays open.
   (the smaller fix round 2 proposed).
 - security review: done 2026-11-30, /security-review on the final head: no findings; /security-audit (guidance
   mode): no concrete exploitable issue.
+
+### .github/workflows/check.yml — T033
+
+- code review: pending
+- security review: pending

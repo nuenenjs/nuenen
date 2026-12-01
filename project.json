@@ -43,7 +43,7 @@
       }
     },
     "test-mods": {
-      "command": "claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard",
+      "command": "claude plugin validate .claude/mods/oracle-scrub && echo claude plugin validate .claude/mods/oracle-scrub: exit 0 && claude plugin test .claude/mods/oracle-scrub && echo claude plugin test .claude/mods/oracle-scrub: exit 0 && claude plugin validate .claude/mods/oracle-guard && echo claude plugin validate .claude/mods/oracle-guard: exit 0 && claude plugin test .claude/mods/oracle-guard && echo claude plugin test .claude/mods/oracle-guard: exit 0",
       "cache": true,
       "inputs": ["{projectRoot}/.claude/mods/**/*", { "runtime": "claude --version" }],
       "outputs": []
