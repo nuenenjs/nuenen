@@ -148,6 +148,26 @@ function workspaceRoots(receipts: string): readonly string[] {
     .map((name) => receiptRoot(join(receipts, name)));
 }
 
+export function localRoots(
+  cwd: string,
+  env: Readonly<Record<string, string | undefined>>,
+  home: string,
+): Roots {
+  const [commonDir = '', topLevel = ''] = runGit(cwd, [
+    'rev-parse',
+    '--path-format=absolute',
+    '--git-common-dir',
+    '--show-toplevel',
+  ]).split('\n');
+
+  return {
+    repos: [dirname(commonDir), topLevel],
+    workspaces: workspaceRoots(join(commonDir, 'gsd-path', 'workspaces')),
+    worktreeRoot: env['GSD_PATH_WORKTREE_ROOT'] || undefined,
+    home,
+  };
+}
+
 export function main(args: readonly string[], io: Io): number {
   if (args.length !== 1 || args[0] !== '--clean') {
     io.warn(`local-paths: unknown argument: ${args.join(' ')}; ${usage}`);
@@ -157,21 +177,7 @@ export function main(args: readonly string[], io: Io): number {
 
   // A filter marked required stops the commit on a non-zero exit instead of storing the raw text.
   try {
-    const [commonDir = '', topLevel = ''] = runGit(io.cwd, [
-      'rev-parse',
-      '--path-format=absolute',
-      '--git-common-dir',
-      '--show-toplevel',
-    ]).split('\n');
-
-    io.write(
-      localizePaths(io.input(), {
-        repos: [dirname(commonDir), topLevel],
-        workspaces: workspaceRoots(join(commonDir, 'gsd-path', 'workspaces')),
-        worktreeRoot: io.env['GSD_PATH_WORKTREE_ROOT'] || undefined,
-        home: io.home,
-      }),
-    );
+    io.write(localizePaths(io.input(), localRoots(io.cwd, io.env, io.home)));
 
     return 0;
   } catch (error) {
