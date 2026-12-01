@@ -3,6 +3,7 @@
   "testRunner": "lz-node-test",
   "appendPlugins": ["@layzee/stryker-node-test-runner"],
   "coverageAnalysis": "perTest",
+  "disableTypeChecks": false,
   "mutate": [
     ".claude/hooks/*.ts",
     "!.claude/hooks/*.test.ts",
