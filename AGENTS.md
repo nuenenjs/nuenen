@@ -257,3 +257,15 @@ from the root `project.json`) and one project per package under `packages/`, the
   `// Written by Claude Code <version>.`, is the one place the CLI version is written: the check workflow installs that
   version. To move to a new CLI version, copy the files from a mod's `.claude-plugin/types/` written by that version into the
   snapshot, in one commit of their own, and read them for private tool names before committing.
+
+## Rules and what enforces them
+
+Each rule an agent was corrected for, and what stops the next agent from breaking it. When a rule here is broken
+again, make its enforcement stronger in the same change; drop a row once its mistake can no longer happen.
+
+| Rule                                                                                                         | Enforced by                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| No tracked file holds a local home-folder path                                                               | `tooling:public-paths` in `npm run check` and CI; `.githooks/pre-commit` on staged files once `core.hooksPath` is set                |
+| The store's text never enters an agent's context or the repository                                           | The layers under Oracle firewall, Enforcement, and `tooling:overlap`                                                                 |
+| A done GSD Path task file is never edited; evidence gathered after landing goes in its record and the commit | GSD Path's `isolation.py recover` and `build_state.py ready`, which refuse a done task file that differs from its landing commit     |
+| Every GitHub Actions workflow change gets a code review and a security review before it runs                 | Nothing yet: each review is recorded in `docs/records/workflow-reviews.md`                                                           |
