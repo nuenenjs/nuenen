@@ -2,8 +2,12 @@
 
 StrykerJS runs of `calculus` through the on-demand `.github/workflows/mutate.yml`, one shard per file its
 `stryker.config.json` selects. The run on the Node.js config is the package's mutation gate; the run on the Browser
-Mode config is the measurement of StrykerJS under Vitest 5 Browser Mode, and counts only when its log at the default
-log level shows the Chromium launch.
+Mode config is the measurement of StrykerJS under Vitest 5 Browser Mode. A Browser Mode config run
+counts when its initial test run passes with a test that passes only in Chromium
+(`packages/calculus/src/chromium-only.test.ts`): StrykerJS stops when its initial test run fails, so a run whose
+initial test run passed with that test included ran Vitest in Chromium. This rule (Lars, 2026-12-01) replaces the
+earlier requirement that the log show the Chromium launch, a line StrykerJS 10.1.1 does not print at the default log
+level. Run 46517052032 below does not count under it.
 
 ## Known locally
 
@@ -18,38 +22,98 @@ log level shows the Chromium launch.
   repository path as `--mutate ../../<file>`.
 - Open runner issues to rule out before a score is recorded: 6272 (debug logging), 6329 (Vitest `isolate`, and
   `NoCoverage` on covered code), 6335 (a survivor after a bail).
+- The Chromium-only test is left out of the Node.js config (`vitest.node.config.ts`) and included by the browser
+  config (`vitest.browser.config.ts`, `src/**/*.test.ts`).
 
 ## Node.js config
 
 - date: 2026-11-30
-- dispatch: `gh workflow run mutate.yml -f ref=<commit> -f files=<calculus files> -f configuration=node`
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=889a767710b3ff8b13545b343e228e3d301a2e09 -f files=packages/calculus/src/index.ts -f configuration=node`
 - config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: 46517044842
-- commit: 889a767, of the lineage before the 2026-11-30 rewrite; its product files are identical to 731e23d
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46517044842
+- commit: 889a767710b3ff8b13545b343e228e3d301a2e09, of the lineage before the 2026-11-30 rewrite; its rewritten
+  counterpart is 731e23d4b0b0ba50134d05acea9bb8a7f440c1fc, with identical product files
 - result: success
-- longest job: `Mutate calculus packages/calculus/src/index.ts`, 24 s (21:28:35Z to 21:28:59Z)
+- longest job: Mutate calculus packages/calculus/src/index.ts, 0.4 minutes
 - shards: one, `packages/calculus/src/index.ts`
 - score: 14.29 (14 mutants)
 - killed, survived, timed out, no coverage: 2, 12, 0, 0 (errors: 0)
-- survivors: 12, being 4 BlockStatement, 4 ObjectLiteral and 4 StringLiteral mutants in the bodies of `variable`,
-  `integer`, `equal` and `skip`; no current test observes those bodies (`packages/calculus/src/skip.test.ts` checks
-  only that `wp` and `wlp` of `skip()` return the postcondition)
+- survivors: 12, in the bodies of `variable`, `integer`, `equal` and `skip`, which no test at that commit observed
+  (`packages/calculus/src/skip.test.ts` checks only that `wp` and `wlp` of `skip()` return the postcondition):
+  - survivor: BlockStatement in variable: killed by a test in T032 (`builders.test.ts`, "builds a variable
+    expression with its name")
+  - survivor: ObjectLiteral in variable: killed by a test in T032 (`builders.test.ts`, "builds a variable
+    expression with its name")
+  - survivor: StringLiteral in variable: killed by a test in T032 (`builders.test.ts`, "builds a variable
+    expression with its name")
+  - survivor: BlockStatement in integer: killed by a test in T032 (`builders.test.ts`, "builds an integer
+    expression with its value")
+  - survivor: ObjectLiteral in integer: killed by a test in T032 (`builders.test.ts`, "builds an integer
+    expression with its value")
+  - survivor: StringLiteral in integer: killed by a test in T032 (`builders.test.ts`, "builds an integer
+    expression with its value")
+  - survivor: BlockStatement in equal: killed by a test in T032 (`builders.test.ts`, "builds an equality of its
+    two operands")
+  - survivor: ObjectLiteral in equal: killed by a test in T032 (`builders.test.ts`, "builds an equality of its
+    two operands")
+  - survivor: StringLiteral in equal: killed by a test in T032 (`builders.test.ts`, "builds an equality of its
+    two operands")
+  - survivor: BlockStatement in skip: killed by a test in T032 (`builders.test.ts`, "builds the skip statement")
+  - survivor: ObjectLiteral in skip: killed by a test in T032 (`builders.test.ts`, "builds the skip statement")
+  - survivor: StringLiteral in skip: killed by a test in T032 (`builders.test.ts`, "builds the skip statement")
 
 ## Browser Mode config
 
 - date: 2026-11-30
-- dispatch: `gh workflow run mutate.yml -f ref=<commit> -f files=<calculus files> -f configuration=browser`
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=889a767710b3ff8b13545b343e228e3d301a2e09 -f files=packages/calculus/src/index.ts -f configuration=browser`
 - config: `packages/calculus/stryker.browser.config.json`, Nx configuration: `browser` (`calculus:mutate:browser`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: 46517052032
-- commit: 889a767, of the lineage before the 2026-11-30 rewrite; its product files are identical to 731e23d
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46517052032
+- commit: 889a767710b3ff8b13545b343e228e3d301a2e09, of the lineage before the 2026-11-30 rewrite; its rewritten
+  counterpart is 731e23d4b0b0ba50134d05acea9bb8a7f440c1fc, with identical product files
 - result: success
-- longest job: `Mutate calculus packages/calculus/src/index.ts`, 65 s (21:28:55Z to 21:30:00Z)
+- longest job: Mutate calculus packages/calculus/src/index.ts, 1.1 minutes
 - shards: one, `packages/calculus/src/index.ts`
 - score: 14.29 (14 mutants), the same as the Node.js config
 - killed, survived, timed out, no coverage: 2, 12, 0, 0 (errors: 0)
-- survivors: the same 12 as the Node.js config
-- browser launch: not shown; at the default log level the log has no line naming the Chromium launch, so this run
-  does not count as the Browser Mode measurement. The job installed Chrome Headless Shell 159.0.8154.6, and
-  StrykerJS's initial test run took 3 s with 3323 ms of overhead (the Node.js run: 182 ms)
+- survivors: the same 12 as the Node.js config; their dispositions are the `survivor:` lines of the Node.js config
+  block above
+- browser launch: not shown; at the default log level the log has no line naming the Chromium launch. The job
+  installed Chrome Headless Shell 159.0.8154.6, and StrykerJS's initial test run took 3 s with 3323 ms of overhead
+  (the Node.js run: 182 ms)
+- counts for SC10: no; under the Chromium-only rule above the run does not count, because no Chromium-only test was
+  in its initial test run
+
+## Node.js config, rerun after T032
+
+- date: pending
+- dispatch: pending
+- config: pending
+- versions: pending
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: pending
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending
+
+## Browser Mode config, rerun after T032
+
+- date: pending
+- dispatch: pending
+- config: pending
+- versions: pending
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: pending
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending
+- chromium-only test: pending

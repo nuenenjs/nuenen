@@ -3,9 +3,9 @@ id: T032
 title: Add calculus's Chromium-only test, kill the first run's survivors and repair the mutation record
 wave: 1
 deps: [T031, T035]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T032
+base: d0c2cb75ed23a4654dae38f34e139ea7d7ff8912
 worktree: null
 task_branch: null
 files:
@@ -143,3 +143,74 @@ Heavy: no
   `.prettierignore` as the fix, and T035's `files` at its base did not hold it. `files` gains `.prettierignore` and
   Verify ends with `npm exec -- nx format:check --all`, so this task adds the two paths to `.prettierignore` (the
   orchestrator measured format exit 0 with them listed).
+- 2026-12-01 -- build_T032: preflight clean (every named path exists or is in `files`; SC10 is in INTENT; the
+  mutation record contract matches PLAN's wording as quoted here).
+- 2026-12-01 -- build_T032, test cycles (lz-tdd: `lz-red` to pick and shape, `lz-refactor` after; no `lz-tpp`, since
+  no test drove a source change and `packages/calculus/src/index.ts` is unchanged). Every builder test is
+  `test-after` (characterization; the code existed), added one test per edit, all green
+  (`Tests  1 passed (1)` after the first, `Tests  10 passed (10)` for the Node.js project with all eight):
+  - test-after | variable > builds a variable expression with its name | BlockStatement, ObjectLiteral and
+    StringLiteral in `variable`
+  - test-after | variable > freezes the variable expression | the frozen value (no survivor)
+  - test-after | integer > builds an integer expression with its value | BlockStatement, ObjectLiteral and
+    StringLiteral in `integer`
+  - test-after | integer > freezes the integer expression | the frozen value (no survivor)
+  - test-after | equal > builds an equality of its two operands | BlockStatement, ObjectLiteral and StringLiteral in
+    `equal`
+  - test-after | equal > freezes the equality | the frozen value (no survivor)
+  - test-after | skip > builds the skip statement | BlockStatement, ObjectLiteral and StringLiteral in `skip`
+  - test-after | skip > freezes the skip statement | the frozen value (no survivor)
+  - refactor: none (repeated per-test setup is kept as readable test style; Extract Function declined: it adds a
+    fixture to save one line per test; the Chromium-only test's `flatMap` has no loop to convert)
+  - The kills are inferred from the mutants' shapes (each mutant returns `undefined`, `{}` or `kind: ""`, which
+    `toStrictEqual` rejects); the orchestrator's StrykerJS rerun proves them.
+- 2026-12-01 -- build_T032, Chromium-only test: `packages/calculus/src/chromium-only.test.ts` reads
+  `navigator.userAgentData.brands` as `unknown` through `Reflect.get`, narrows with no cast, and expects a `Chromium`
+  brand. `vitest.node.config.ts` excludes it (`[...configDefaults.exclude, 'src/chromium-only.test.ts']`). Node.js
+  failure shown once with the exclude removed, then restored at once: from `packages/calculus`,
+  `node ../../node_modules/vitest/vitest.mjs run --config vitest.node.config.ts src/chromium-only.test.ts` exited 1
+  with `AssertionError: expected [] to include 'Chromium'` and `Tests  1 failed (1)`. With the exclude back, the
+  Node.js project ran 2 files, 10 tests, all passed.
+- 2026-12-01 -- build_T032, `/lars-verify` (claim mode, kind `new`, feature `run-test-file`, sub-feature
+  "Passing run", entry point the repository-relative path, head side only, 2 runs): verdict `verified`, lint exit 0.
+  Verdict file: `tmp/control-calculus-browser/verify/run-test-file/20261201T075243Z-chromium-only/verdict.json`
+  (spec and condition script beside it, git-ignored). Both runs' condition printed
+  `src/chromium-only.test.ts in chromium: 1 passed, 0 failed`; head d0c2cb7 dirty (this task's uncommitted files);
+  map entry unproven (`fingerprint.ts check --feature run-test-file` exit 1), which does not affect the verdict.
+  Teardown checked by `check-teardown.ts` in each run; `control.mjs info` afterwards exits 2 (nothing runs).
+- 2026-12-01 -- build_T032, record sources: run addresses, head SHA (889a767710b3ff8b13545b343e228e3d301a2e09),
+  head branch (`gsd-path/M001`) and job start and end times from
+  `gh run view <id> --repo nuenenjs/nuenen --json headBranch,headSha,jobs`; longest jobs: 46517044842
+  `Mutate calculus packages/calculus/src/index.ts` 24 s (0.4 minutes), 46517052032 the same job 65 s (1.1 minutes).
+  Dispatch inputs from `gh run view <id> --log`: the listing step's environment gives `FILES:
+  packages/calculus/src/index.ts` and `CONFIGURATION: node` or `browser`, and the checkout step's `ref:` gives the
+  `ref` input; `--ref` is the head branch. `--repo nuenenjs/nuenen` in each dispatch line is inferred (the runs
+  belong to that repository; the log cannot show the flags typed). The 731e23d counterpart is from this task's
+  Context. `npm exec -- prettier --check docs/records/mutation/calculus.md` exit 0; `node tools/source-overlap.ts
+  docs/records/mutation/calculus.md` exit 0 in the primary checkout (`no run of 8+ words shared with the store`).
+- 2026-12-01 -- build_T032, Verify: exit 0 (every `rg` and count check passed, `npm ci` ok, `nx run-many -t typecheck
+  lint test -p calculus` 3 tasks succeeded, `nx format:check --all` exit 0 with the two byte copies in
+  `.prettierignore`).
+- 2026-12-01 — orchestrator Verify (sidecar gsd-path-verify/task-t032-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      44ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
