@@ -3,9 +3,9 @@ id: T034
 title: Stop StrykerJS from rewriting tooling's TypeScript files in its sandbox
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T034
+base: 03dba1611ee7f44c8e294c37756e1501bedd2938
 worktree: null
 task_branch: null
 files:
@@ -73,3 +73,10 @@ Heavy: no
 
 - 2026-12-01 — created by planner (build repair: tooling mutation run 46540149277)
 - 2026-12-01 -- revised by planner for plan panel F4 (Lars, 2026-12-01: "1: OK")
+- 2026-12-01 -- coder: added `"disableTypeChecks": false` after `coverageAnalysis` in `stryker.config.json`, nothing
+  else changed; created `docs/records/mutation/tooling.md` with a one-line opening and the block
+  `## tools/mod-types-hash.ts after T034` (date, dispatch, config, versions, run, commit, result, longest job, shards,
+  score, counts, `initial test run`, survivors all `pending`; survivors' dispositions deferred to T024's block).
+  `npm exec -- prettier --check stryker.config.json docs/records/mutation/tooling.md`: all files use Prettier code
+  style. Verify: exit 0. StrykerJS not run locally (left for the orchestrator's `mutate.yml` dispatch).
+- 2026-12-01 — orchestrator Verify (isolate gsd-path-task/T034): pass, exit 0
