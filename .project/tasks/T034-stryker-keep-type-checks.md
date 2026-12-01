@@ -80,3 +80,7 @@ Heavy: no
   `npm exec -- prettier --check stryker.config.json docs/records/mutation/tooling.md`: all files use Prettier code
   style. Verify: exit 0. StrykerJS not run locally (left for the orchestrator's `mutate.yml` dispatch).
 - 2026-12-01 — orchestrator Verify (isolate gsd-path-task/T034): pass, exit 0
+- 2026-12-01 -- orchestrator: `mutate.yml` run 46550355145 on d4598d9 (`tools/mod-types-hash.ts`, configuration
+  `node`) succeeded; StrykerJS's initial test run passed ("Initial test run succeeded. Ran 339 tests in 1 second"),
+  score 82.18 over 101 mutants (83 killed, 12 survived, 6 no coverage). `docs/records/mutation/tooling.md`'s block
+  filled from it; survivors' dispositions stay with T024.

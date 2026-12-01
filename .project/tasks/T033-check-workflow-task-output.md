@@ -137,3 +137,6 @@ Heavy: no
   npm notice run check:targets
   npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap -c ci --projects=tooling --output-style=static
   ```
+- 2026-12-01 -- orchestrator: the first push after landing, check run 46550325809 on d4598d9, succeeded with every
+  task's output printed; `docs/records/ci/first-run.md`'s last block filled from its log (the two left-out lines, the
+  four `exit 0` lines, Vitest's `browser (chromium)` line for `src/skip.test.ts`, longest job 0.6 minutes).
