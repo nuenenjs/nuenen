@@ -37,10 +37,15 @@ workspace.
 The project jobs run `npm run check:targets -- -c ci --projects=<project> --output-style=static`, so the log holds
 the output of every task, passing and cached ones included.
 
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- left out: pending
-- test-mods: pending
-- browser launch: pending
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46550325809
+- commit: d4598d9266b79efff4536e74a4c69ca9bd4ddaf3
+- result: success
+- longest job: 0.6 minutes (`Check calculus`, 37 s, from the jobs' start and end times in
+  `gh run view 46550325809 --json jobs`)
+- left out: "tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds"; "tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds"
+- test-mods:
+  - "claude plugin validate .claude/mods/oracle-scrub: exit 0"
+  - "claude plugin test .claude/mods/oracle-scrub: exit 0"
+  - "claude plugin validate .claude/mods/oracle-guard: exit 0"
+  - "claude plugin test .claude/mods/oracle-guard: exit 0"
+- browser launch: "✓  browser (chromium)  src/skip.test.ts (2 tests) 4ms"
