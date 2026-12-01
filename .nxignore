@@ -1,0 +1,2 @@
+# A control skill's scripts/package.json only marks its byte copies as ES modules; it names no Nx project.
+/.claude/skills/control-calculus-browser/scripts/package.json

@@ -227,6 +227,9 @@ from the root `project.json`) and one project per package under `packages/`, the
   suites at once, Docker. Lars, 2026-11-30: "Delegate heavy runs to CI". Split a CI job that would run for more than 15
   minutes into shards, bins or chunks that each finish within 15 minutes. Lars, 2026-11-30: "CI jobs that run for more
   than 15 minutes should be sharded/binned/chunked".
+- One exception for Browser Mode: a package's control skill (`.claude/skills/control-calculus-browser` for
+  `calculus`) and `lars-verify` may run Browser Mode locally, one test file of one package's browser project per run.
+  The full `test-browser` target and mutation runs stay in CI. Lars, 2026-12-01: "1-2: OK".
 - A push cancels the in-progress CI run of the same branch. Mutation testing runs on demand instead:
   `.github/workflows/mutate.yml` takes a ref (and optionally the files), runs one job per mutated file, and its runs
   never cancel each other. Lars, 2026-11-30: "CI jobs should cancel in-progress CI jobs on the same branch. Add an

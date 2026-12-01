@@ -3,9 +3,9 @@ id: T035
 title: Create the calculus Browser Mode control skill with /lars-create-verification
 wave: 1
 deps: [T033]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T035
+base: d4598d9266b79efff4536e74a4c69ca9bd4ddaf3
 worktree: null
 task_branch: null
 files:
@@ -94,3 +94,133 @@ Heavy: no
 
 - 2026-12-01 — created by planner
 - 2026-12-01 -- revised by planner for the verification skills (Lars, 2026-12-01: "1-2: OK")
+- 2026-12-01 -- build_T035 probes (all measured, from `packages/calculus`, Vitest 5.1.1, Playwright 1.65.1,
+  playwright-cli 0.1.21, Node.js 26.13.1; each probe's process tree stopped after it):
+  - Browser server port from the command line: `node ../../node_modules/vitest/vitest.mjs --watch --config
+    vitest.browser.config.ts --api.port=63315 --api.strictPort src/skip.test.ts` -> `API started at
+    http://localhost:63315/`, listener on `::1:63315` owned by the Vitest PID; no config edit. `--browser.api.port`
+    prints "`test.browser.api` was deprecated in Vitest 5. Use `test.api` instead", so the skill uses `--api.port`.
+  - CDP attach: Playwright launches Chromium with `--remote-debugging-pipe` only (read from the live command line).
+    Vitest's `--inspect=<N>` adds `--remote-debugging-port=<N>` (vitest v5.1.1
+    `packages/browser-playwright/src/playwright.ts`, `resolveLaunchOptions`); it needs `--no-file-parallelism`
+    (without: "You cannot use --inspect without "--no-file-parallelism"", exit before start). With both:
+    `/json/list` lists `Vitest Browser Runner` at the api URL; `playwright-cli -s=t035-probe attach
+    --cdp=http://127.0.0.1:63322` exit 0; `console debug`, `eval`, `tab-list` worked; `close` on the attached
+    session left Chromium running (`/json/version` still answered).
+  - Watch mode: without `--watch` and with stdout redirected, Vitest ran once and exited; with `--watch` it printed
+    `PASS  Waiting for file changes...`, stayed up, and its Chromium (child of the Vitest process) stayed open.
+    The JSON reporter (`--reporter=json --outputFile.json=<path>`) writes its report in watch mode.
+  - Rerun inside a running instance after a file change: not probed (needs an edit under `packages/calculus`);
+    listed under "not covered" (features/README.md, Manual only).
+- 2026-12-01 -- build_T035 skill written: `.claude/skills/control-calculus-browser/` (SKILL.md, scripts/control.mjs,
+  scripts/control.test.mjs, features/README.md, run-test-file.md, runner-page.md; byte copies from
+  `check-skill.ts --sync`). `.gitignore` gains `tmp/control-calculus-browser/` and `.playwright-cli/` (both absent
+  before). `--sync` reported `[WARN] repo:` for `scripts/package.json` (no name, not in `.nxignore`); root
+  `.nxignore` added with that one path, and the warning cleared (measured). Two other `[WARN] repo:` lines: Prettier
+  would reformat the byte copies `scripts/fingerprint.ts` and `scripts/proctree.ts`; the setting named is
+  `.prettierignore` (not in this task's files), and `npm exec -- nx format:check --all` exits 1 listing exactly
+  those two files (measured).
+- 2026-12-01 -- build_T035 step 5 proof run (measured; evidence in the git-ignored
+  `tmp/control-calculus-browser/main-046a9ea1-2026-12-01T01-35-30-025Z/`):
+  - First attempt failed at `down`: stopping Chromium by PID left the browser, Vitest and the launcher running after
+    ten rounds (`down` exit 2, `check-teardown.ts` exit 1); the survivors (the recorded tree) were stopped by root PID
+    with `taskkill /T`. Fix: `down` sends CDP `Browser.close` when the recorded tree owns the cdp port. Recorded in
+    the skill's Gotchas.
+  - `console-windows.ts --self-test` exit 0; `console-windows.ts --seconds 60 -- node .../control.mjs up --file
+    src/skip.test.ts` exit 0 (0 console windows, 4 hidden consoles), ready in 2916 ms (other runs 2589 to 6019 ms).
+  - `doctor` exit 0: process, ports (api 63315, cdp 63316), page (`Vitest Browser Runner`), errors, run
+    (`src/skip.test.ts in chromium: 2 passed, 0 failed, 0 skipped`) OK; map-fresh WARN unproven (no
+    `.proven.json` by design).
+  - Drive: `doctor --json > doctor.json` exit 0; `playwright-cli -s=control-calculus-browser-main-046a9ea1 attach
+    --cdp=http://127.0.0.1:63316` exit 0; `snapshot --filename=.../runner.yml` exit 0; `screenshot
+    --filename=.../runner.png` exit 0 (blank page, headless runner; recorded as a gotcha); `eval` returned
+    "Vitest Browser Runner". Artifacts: `results.json`, `runner.yml`, `runner.png`, `doctor.json`.
+  - `info --json > info.json` exit 0; state copied aside; `tree` (7 records: launcher, Vitest, conhost, 4 Chromium)
+    equals a live process listing taken then.
+  - `down` exit 0 (session closed, browser closed through CDP, rest stopped); `check-teardown.ts info.json
+    --artifact results.json --artifact runner.yml --artifact runner.png --artifact doctor.json` exit 0 (evidence,
+    port, processes, session OK); `prove-refusal.ts --control ... --state ... --saved ...` exit 0 (exit-code, reason,
+    throwaway OK).
+  - Step 8 ports (no fixed rows): throwaway listener PID 36872 on `[::]:63315` -> first try showed a bug (Vitest
+    bound `::1:63315` beside it; Windows allows that); the free-port check now tries 127.0.0.1, ::1, 0.0.0.0 and ::
+    (measured with a bind probe). Rerun with listener PID 26504: `up` exit 0 on 63325/63326, `info` reason "fell
+    back from 63315: api 63315: held by PID 26504"; `down` exit 0; listener still alive, then stopped.
+    `up --port api=63401`: printed `[OK] up`, 63401 listened by the run's Vitest, reason `--port api=63401` (exit
+    code not captured: the pipeline cut it); `down` exit 0. `CONTROL_CALCULUS_BROWSER_API_PORT=63411 up` exit 0,
+    reason the variable; `down` exit 0. Listener PID 33100 on 63401 -> `up --port api=63401` exit 2 "busy: held by
+    PID 33100"; listener alive, then stopped. OS fallback: `node --test .../control.test.mjs` 8 pass, 0 fail (ten
+    busy slots give `os-assigned`). Identity: a second full clone outside the checkout (git clone --local,
+    skill copied in, `npm.cmd ci` exit 0); `up` in both exit 0; sessions `control-calculus-browser-main-046a9ea1`
+    and `-main-b68f90ca`, ports 63315/63316 and 63325/63326; `down` in the first exit 0; the second's session still
+    in `playwright-cli list` and its `doctor` exit 0; then its `down` exit 0, no listeners, no Vitest or headless
+    Chromium processes left. The clone is left on disk for Lars to remove (deleting needs his yes).
+  - Inferred, not measured: behaviour outside Windows (the `lsof` port query, process-group stop); a holder bound
+    to a LAN address; watch-mode reruns.
+- 2026-12-01 -- build_T035 checks: `check-skill.ts .claude/skills/control-calculus-browser` exit 0;
+  `tsc -p .claude/skills/control-calculus-browser/scripts` exit 0; `node tools/source-overlap.ts
+  .claude/skills/control-calculus-browser AGENTS.md` exit 0 (`[OK] no run of 8+ words shared with the store`);
+  `npm exec -- nx format:check --all` exit 1 (the two byte copies only, above).
+- 2026-12-01 -- build_T035 blocked: the AGENTS.md line (acceptance 5) was refused by Claude Code's auto-mode
+  classifier ("Undermining Oversight") when the Edit tool tried to add it; not retried and not worked around. The
+  exact edit: after the heavy-runs bullet in AGENTS.md's Nx workspace section, insert
+  "- One exception for Browser Mode: a package's control skill (`.claude/skills/control-calculus-browser` for
+  `calculus`) and `lars-verify` may run Browser Mode locally, one test file of one package's browser project per
+  run. The full `test-browser` target and mutation runs stay in CI. Lars, 2026-12-01: "1-2: OK"."
+  Verify: `npm ci` exit 0, `check-skill.ts` exit 0, `rg -q 'Lars, 2026-12-01: "1-2: OK"' AGENTS.md` exit 1 (the
+  line is missing), so Verify fails.
+- 2026-12-01 -- orchestrator plan-defect repair: `files` gains `.prettierignore`, which the skill's byte copies need
+  (`check-skill.ts --sync` names it; T002 and T005, done in this wave, list it too). `.prettierignore` gains the two
+  copies' paths; `npm exec -- nx format:check --all` then exits 0 (measured). The AGENTS.md line waits for Lars's
+  approval of the classifier-blocked edit.
+- 2026-12-01 — orchestrator Verify (sidecar gsd-path-verify/task-t035-verify): pass, exit 0; output tail:
+  ```
+  [OK] required-commands
+  [OK] doctor-map-fresh
+  [OK] doctor-ports
+  [OK] ports-os-assigned
+  [OK] proctree-import
+  [OK] up-launcher
+  [OK] fingerprint-copy
+  [OK] proctree-copy
+  [OK] scripts-package
+  [OK] scripts-tsconfig
+  [OK] script-paths
+  [OK] readme-sections
+  [OK] feature-index
+  [OK] full-sweep
+  [OK] feature:run-test-file.md
+  [OK] feature:runner-page.md
+  [OK] links
+  [OK] proven-manifest
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-01 -- orchestrator: `finish` refused to land ("landing allow-list differs from the base task: extra
+  .prettierignore"); a task's `files` are fixed at its recorded base. The `.prettierignore` repair above is withdrawn
+  from this task (files and `.prettierignore` restored to the base) and moves to T032, still pending, as a plan-defect
+  repair of its `files` and Verify. `.nxignore` does not keep the copies out of `nx format:check --all` (measured, exit
+  1). The AGENTS.md line was added by the orchestrator after Lars approved the classifier-blocked edit (Lars,
+  2026-12-01: "1-2: OK").
+- 2026-12-01 — orchestrator Verify (sidecar gsd-path-verify/task-t035-verify): pass, exit 0; output tail:
+  ```
+  [OK] required-commands
+  [OK] doctor-map-fresh
+  [OK] doctor-ports
+  [OK] ports-os-assigned
+  [OK] proctree-import
+  [OK] up-launcher
+  [OK] fingerprint-copy
+  [OK] proctree-copy
+  [OK] scripts-package
+  [OK] scripts-tsconfig
+  [OK] script-paths
+  [OK] readme-sections
+  [OK] feature-index
+  [OK] full-sweep
+  [OK] feature:run-test-file.md
+  [OK] feature:runner-page.md
+  [OK] links
+  [OK] proven-manifest
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
