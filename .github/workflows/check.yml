@@ -98,7 +98,8 @@ jobs:
       - name: Run the check targets
         env:
           PROJECT: ${{ matrix.project }}
-        run: npm run check:targets -- -c ci "--projects=$PROJECT"
+        # static prints every task's output, passing and cached ones included, so the log shows the left-out reasons.
+        run: npm run check:targets -- -c ci "--projects=$PROJECT" --output-style=static
 
   format:
     name: Check formatting

@@ -19,19 +19,28 @@ workspace.
 
 ## First pushed run
 
-- lineage: the commits below are of the lineage before the 2026-11-30 history rewrite; their rewritten counterparts
-  are b382d50 (for 2fdb98a) and 731e23d (for 889a767), and each run's page names the commit it checked out
-- run: 46505836884 (commit 2fdb98a, 2026-11-30), then 46516031867 (commit 889a767, 2026-11-30) after fix task T029
-- result: 46505836884 failed in `Check tooling` only (`List the projects`, `Check formatting` and `Check calculus`
-  passed); 46516031867 passed every job
-- claude --version: `2.1.327 (Claude Code)` in both runs; the `Require the pinned claude CLI` step passed
-- test-mods: 46505836884 failed one test of `.claude/mods/oracle-guard/hooks/register.test.ts` (7 pass, 1 fail): its
-  transcript fixtures were Windows-absolute literals, which the engine resolved against the mod folder on Linux
-  (ENOENT); T029 builds them absolute for the running platform, and `tooling:test-mods` passed in 46516031867
+- lineage: the commit below is of the lineage before the 2026-11-30 history rewrite; its rewritten counterpart is
+  731e23d (for 889a767), and b382d50 is the counterpart of 2fdb98a, the commit of the run that fix task T029
+  replaced; the run's page names the commit it checked out
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46516031867
+- commit: 889a767710b3ff8b13545b343e228e3d301a2e09 (rewritten counterpart 731e23d4b0b0ba50134d05acea9bb8a7f440c1fc)
+- result: success
+- longest job: 0.7 (`Check calculus` and `Check tooling`, 41 s each, from the jobs' start and end times in
+  `gh run view 46516031867 --json jobs`)
+- claude --version: `2.1.327 (Claude Code)`; the `Require the pinned claude CLI` step passed
 - chromium install: `npm exec -- playwright install --with-deps --only-shell chromium` succeeded in `Check calculus`
-  in 14 s (46516031867), downloading Chrome Headless Shell 159.0.8154.6
-- cli install seconds: 11 (46505836884), 6 (46516031867), from the `Install the claude CLI` step's start and end
-- left out: `tooling:test:ci` and `tooling:overlap:ci` ran their `ci` configuration and succeeded; Nx printed no
-  task output for passing tasks, so the reason lines themselves are not in the log
-- browser launch: `calculus:test-browser` passed on the runner; the launch is inferred from that pass, since Nx
-  printed no task output for it
+  in 14 s, downloading Chrome Headless Shell 159.0.8154.6
+- cli install seconds: 6, from the `Install the claude CLI` step's start and end
+
+## First push with each task's output printed
+
+The project jobs run `npm run check:targets -- -c ci --projects=<project> --output-style=static`, so the log holds
+the output of every task, passing and cached ones included.
+
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- left out: pending
+- test-mods: pending
+- browser launch: pending
