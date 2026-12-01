@@ -15,5 +15,8 @@ package-lock.json
 **/.claude-plugin/types
 # The committed copy of the engine's types, kept byte for byte.
 /.claude/mods/types-snapshot
+# Byte copies from lars-create-verification, kept byte for byte.
+/.claude/skills/control-calculus-browser/scripts/fingerprint.ts
+/.claude/skills/control-calculus-browser/scripts/proctree.ts
 # Command Code's machine-written preferences, git-ignored.
 **/.commandcode/taste
