@@ -1,0 +1,2 @@
+.project/build/verify-ledger.jsonl filter=local-paths
+.project/tasks/*.md filter=local-paths

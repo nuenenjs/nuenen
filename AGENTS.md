@@ -232,6 +232,12 @@ from the root `project.json`) and one project per package under `packages/`, the
   exceptions. The pre-commit hook in `.githooks/` runs the same check on the staged files; a fresh clone enables it
   with `git config core.hooksPath .githooks`. Lars, 2026-12-01: "Windows-username paths leaked: This must be resolved
   and prevented in the future."
+- GSD Path writes absolute paths into `.project/build/verify-ledger.jsonl` and each task file's Log on every landing.
+  The `local-paths` clean filter (`tools/local-paths.ts`, named in `.gitattributes`) stores those files with the
+  repository's own paths made repo-relative, GSD Path's managed worktree root as `<gsd-worktree-root>` and the home
+  folder as `~`, while the working files keep what GSD Path wrote; GSD Path's landing proofs hash through the same
+  filter. A fresh clone enables it with `git config filter.local-paths.clean "node tools/local-paths.ts --clean"`
+  and `git config filter.local-paths.required true`, so a failing filter stops the commit.
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
   `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.
@@ -273,7 +279,7 @@ again, make its enforcement stronger in the same change; drop a row once its mis
 
 | Rule                                                                                                         | Enforced by                                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| No tracked file holds a home-folder path or, outside its two exceptions, a drive-letter path                 | `tooling:public-paths` in `npm run check` and CI; `.githooks/pre-commit` on staged files once `core.hooksPath` is set                |
+| No tracked file holds a home-folder path or, outside its two exceptions, a drive-letter path                 | `tooling:public-paths` in `npm run check` and CI; `.githooks/pre-commit` on staged files once `core.hooksPath` is set; the `local-paths` clean filter for GSD Path's records |
 | The store's text never enters an agent's context or the repository                                           | The layers under Oracle firewall, Enforcement, and `tooling:overlap`                                                                 |
 | A done GSD Path task file is never edited; evidence gathered after landing goes in its record and the commit | GSD Path's `isolation.py recover` and `build_state.py ready`, which refuse a done task file that differs from its landing commit     |
 | Every GitHub Actions workflow change gets a code review and a security review before it runs                 | Nothing yet: each review is recorded in `docs/records/workflow-reviews.md`                                                           |
