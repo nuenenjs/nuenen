@@ -13,6 +13,7 @@ files:
   - packages/calculus/src/chromium-only.test.ts
   - packages/calculus/src/builders.test.ts
   - docs/records/mutation/calculus.md
+  - .prettierignore
 ---
 
 # T032 — Add calculus's Chromium-only test, kill the first run's survivors and repair the mutation record
@@ -125,7 +126,7 @@ observes: `packages/calculus/src/skip.test.ts` only checks that `wp` and `wlp` o
 ## Verify
 
 ```bash
-ls packages/calculus/src/chromium-only.test.ts packages/calculus/src/builders.test.ts && rg -q 'chromium-only\.test\.ts' packages/calculus/vitest.node.config.ts && rg -q '^- chromium-only test: ' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517052032' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517044842' docs/records/mutation/calculus.md && rg -q '889a767710b3ff8b13545b343e228e3d301a2e09' docs/records/mutation/calculus.md && test "$(rg -c '^- longest job: .*[0-9]+(\.[0-9]+)? minutes?$' docs/records/mutation/calculus.md)" -ge 2 && test "$(rg -c '^  - survivor: ' docs/records/mutation/calculus.md)" -ge 12 && rg -q 'counts when its initial test run passes with a test that passes only in Chromium' docs/records/mutation/calculus.md && npm ci && npm exec -- nx run-many -t typecheck lint test -p calculus
+ls packages/calculus/src/chromium-only.test.ts packages/calculus/src/builders.test.ts && rg -q 'chromium-only\.test\.ts' packages/calculus/vitest.node.config.ts && rg -q '^- chromium-only test: ' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517052032' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517044842' docs/records/mutation/calculus.md && rg -q '889a767710b3ff8b13545b343e228e3d301a2e09' docs/records/mutation/calculus.md && test "$(rg -c '^- longest job: .*[0-9]+(\.[0-9]+)? minutes?$' docs/records/mutation/calculus.md)" -ge 2 && test "$(rg -c '^  - survivor: ' docs/records/mutation/calculus.md)" -ge 12 && rg -q 'counts when its initial test run passes with a test that passes only in Chromium' docs/records/mutation/calculus.md && npm ci && npm exec -- nx run-many -t typecheck lint test -p calculus && npm exec -- nx format:check --all
 ```
 
 Heavy: no
@@ -136,3 +137,9 @@ Heavy: no
 - 2026-12-01 -- revised by planner for plan panel F3, F6, F7 (Lars, 2026-12-01: "1: OK")
 - 2026-12-01 -- revised by planner for the verification skills (Lars, 2026-12-01: "1-2: OK")
 - 2026-12-01 -- plan-defect repair by the orchestrator, Verify only: the two run-address `rg` patterns write each `/` of `//` as `[/]`. GSD Path runs Verify through Git for Windows' bash, whose path conversion rewrites `https://...` in an argument, so the plain pattern exited 1 on a record that holds the address (measured on T033's record: plain exit 1, `[/]` exit 0); `[/]` matches the same text on every platform.
+- 2026-12-01 -- plan-defect repair by the orchestrator, `files` and Verify: T035 landed (251a816) with two byte
+  copies, `.claude/skills/control-calculus-browser/scripts/fingerprint.ts` and `scripts/proctree.ts`, that
+  `npm exec -- nx format:check --all` would reformat (exit 1, measured); `check-skill.ts --sync` names
+  `.prettierignore` as the fix, and T035's `files` at its base did not hold it. `files` gains `.prettierignore` and
+  Verify ends with `npm exec -- nx format:check --all`, so this task adds the two paths to `.prettierignore` (the
+  orchestrator measured format exit 0 with them listed).
