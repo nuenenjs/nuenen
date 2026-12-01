@@ -57,5 +57,15 @@ dispositions, and no non-cosmetic finding stays open.
 
 ### .github/workflows/check.yml — T033
 
-- code review: pending
-- security review: pending
+- code review: done 2026-12-01, thermos bug and quality reviewers (Opus at medium) and open-code-review
+  delegate-review (2 of 2 reviewable files, no high or medium issue). Bug review clean: `--output-style=static` is a
+  `run-many` choice in Nx 24.0.6 and reaches it through `npm run check:targets --`; no other workflow property
+  changed. Quality review: minor and cosmetic only. Deferred to T035, which also lists AGENTS.md: reflowing the
+  151-column check-workflow line and dropping its sentence that repeats the comment beside the flag. Deferred until a
+  third mod lands: a `tools/test-mods.ts` that prints the command it ran and its exit code, in place of the
+  hand-written echo for each command. Declined: trimming the first-run record's lineage line (T019's Verify reads
+  it), recasing the comment, rewording the record's "Known locally" line (accurate for the first run).
+- security review: done 2026-12-01, /security-review scoped to commit 767005d: no findings (push trigger only,
+  `contents: read`, `persist-credentials: false`, no secret or token in any step, so printing every task's output
+  exposes nothing; the matrix value still reaches the shell only through `env`; the echoes print constant text);
+  /security-audit:security-audit (guidance mode): no concrete exploitable issue.
