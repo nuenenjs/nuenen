@@ -11,3 +11,6 @@ plans/
 .claude/worktrees
 # Command Code's machine-written preferences.
 .commandcode/taste/
+# Control skills' evidence and state, and playwright-cli's snapshots.
+tmp/control-calculus-browser/
+.playwright-cli/
