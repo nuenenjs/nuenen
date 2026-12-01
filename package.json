@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "postinstall": "node tools/nx-native-cache.ts",
-    "check:targets": "nx run-many -t typecheck lint test test-browser test-mods overlap",
+    "check:targets": "nx run-many -t typecheck lint test test-browser test-mods overlap public-paths",
     "check": "npm run check:targets && nx format:check --all",
     "check:ci": "npm run check:targets -- -c ci && nx format:check --all"
   },

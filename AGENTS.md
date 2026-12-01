@@ -205,9 +205,9 @@ from the root `project.json`) and one project per package under `packages/`, the
   `enforce-module-boundaries` enforces the packages' dependency table (`tracker/composition/spec.md`, Dependencies)
   through the `pkg:` tags, one row per package in `eslint.config.ts`.
 - `npm run check:targets` holds the one target list, `nx run-many -t typecheck lint test test-browser test-mods
-  overlap`, and passes extra arguments to `nx run-many`. `npm run check` runs it, then `nx format:check --all`;
-  `npm run check:ci` runs it with `-c ci`, then the same format check. Fix a failing format check with
-  `npm exec -- nx format:write --all`.
+  overlap public-paths`, and passes extra arguments to `nx run-many`. `npm run check` runs it, then
+  `nx format:check --all`; `npm run check:ci` runs it with `-c ci`, then the same format check. Fix a failing format
+  check with `npm exec -- nx format:write --all`.
 - The `ci` configuration leaves out `tooling:test` and `tooling:overlap`, because both read the git-ignored store and
   no CI checkout holds it: under `-c ci` each prints its name and that reason and exits 0, with no stand-in. Every other
   target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
@@ -220,6 +220,10 @@ from the root `project.json`) and one project per package under `packages/`, the
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
+- `public-paths` (`node tools/public-paths.ts`) fails on any tracked file that holds a local home-folder path, such as
+  an absolute path under a Windows, macOS or Linux user's home folder. The pre-commit hook in `.githooks/` runs the
+  same check on the staged files; a fresh clone enables it with `git config core.hooksPath .githooks`. Lars,
+  2026-12-01: "Windows-username paths leaked: This must be resolved and prevented in the future."
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
   `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.
