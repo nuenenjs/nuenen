@@ -236,8 +236,9 @@ from the root `project.json`) and one project per package under `packages/`, the
   The `local-paths` clean filter (`tools/local-paths.ts`, named in `.gitattributes`) stores those files with the
   repository's own paths made repo-relative, GSD Path's managed worktree root as `<gsd-worktree-root>` and the home
   folder as `~`, while the working files keep what GSD Path wrote; GSD Path's landing proofs hash through the same
-  filter. A fresh clone enables it with `git config filter.local-paths.clean "node tools/local-paths.ts --clean"`
-  and `git config filter.local-paths.required true`, so a failing filter stops the commit.
+  filter. A fresh clone enables it with `git config filter.local-paths.clean "node tools/local-paths.ts --clean"`,
+  `git config filter.local-paths.smudge cat` and `git config filter.local-paths.required true`, so a failing filter
+  stops the commit; `required` also needs the identity smudge, or every checkout of those files fails.
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
   `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.
