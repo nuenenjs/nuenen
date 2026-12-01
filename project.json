@@ -48,6 +48,12 @@
       "inputs": ["{projectRoot}/.claude/mods/**/*", { "runtime": "claude --version" }],
       "outputs": []
     },
+    "public-paths": {
+      "command": "node tools/public-paths.ts",
+      "cache": true,
+      "inputs": ["{workspaceRoot}/**/*"],
+      "outputs": []
+    },
     "mutate": {
       "command": "node node_modules/@stryker-mutator/core/bin/stryker.js run",
       "cache": false
