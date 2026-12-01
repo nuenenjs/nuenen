@@ -76,8 +76,8 @@ Use this fallback chain, in order, per URL:
 2. **WebFetch**: if markdown.new fails or a quick summary suffices (15-minute cache, Haiku
    summarization). Never use it for the body of a stored work: it summarizes, and a summary is not
    the text.
-3. **url-to-markdown**:
-   `node LayZeeDK/lz-cybernetics-ai-plugins/tools/url-to-markdown/url-to-markdown.mjs <url> --output <path>`
+3. **url-to-markdown**: `tools/url-to-markdown/url-to-markdown.mjs <url> --output <path>` from the local clone
+   of `LayZeeDK/lz-cybernetics-ai-plugins`, run with `node`; the global fetch fallback chain gives the clone's path.
 4. **playwright-cli** (the `/playwright-cli` skill): full browser rendering, slow but bypasses most bot detection.
 5. For known-blocked domains, skip directly to the working tool.
 
