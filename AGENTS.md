@@ -220,10 +220,18 @@ from the root `project.json`) and one project per package under `packages/`, the
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
-- `public-paths` (`node tools/public-paths.ts`) fails on any tracked file that holds a local home-folder path, such as
-  an absolute path under a Windows, macOS or Linux user's home folder. The pre-commit hook in `.githooks/` runs the
-  same check on the staged files; a fresh clone enables it with `git config core.hooksPath .githooks`. Lars,
-  2026-12-01: "Windows-username paths leaked: This must be resolved and prevented in the future."
+- Committed files name paths relative to the repository, never a local absolute path. Lars, 2026-12-01: "no local
+  path should be logged in committed items. Only project-relative (repo-relative) paths should be used." Cite another
+  repository as `<org>/<repo>/<path>`, a scratch file as `<scratchpad>/<name>`, and GSD Path's managed worktrees as
+  `<gsd-worktree-root>/...`. Two exceptions: test fixtures may hold absolute paths that are not under a home folder,
+  and skills under `.claude/skills/` may name the fixed Windows system folders (Lars, 2026-12-01: "For
+  Windows-specific but machine-agnostic paths in project-agnostic skills and artifacts created by them, I will allow
+  it.").
+- `public-paths` (`node tools/public-paths.ts`) enforces that: it fails on any tracked file holding a home-folder path
+  (Windows, Git Bash, macOS or Linux; placeholder accounts allowed), or a drive-letter path outside the two
+  exceptions. The pre-commit hook in `.githooks/` runs the same check on the staged files; a fresh clone enables it
+  with `git config core.hooksPath .githooks`. Lars, 2026-12-01: "Windows-username paths leaked: This must be resolved
+  and prevented in the future."
 - `mutate` runs StrykerJS on `tooling` from `stryker.config.json`, with lz-node-test's runner pinned in
   `vendor/` (its README holds the recipe). It is uncached and heavy, so it runs in CI (below); narrow a run with `--mutate`.
   The sandbox leaves out the store, and the tests that need it skip themselves there.
@@ -265,7 +273,7 @@ again, make its enforcement stronger in the same change; drop a row once its mis
 
 | Rule                                                                                                         | Enforced by                                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| No tracked file holds a local home-folder path                                                               | `tooling:public-paths` in `npm run check` and CI; `.githooks/pre-commit` on staged files once `core.hooksPath` is set                |
+| No tracked file holds a home-folder path or, outside its two exceptions, a drive-letter path                 | `tooling:public-paths` in `npm run check` and CI; `.githooks/pre-commit` on staged files once `core.hooksPath` is set                |
 | The store's text never enters an agent's context or the repository                                           | The layers under Oracle firewall, Enforcement, and `tooling:overlap`                                                                 |
 | A done GSD Path task file is never edited; evidence gathered after landing goes in its record and the commit | GSD Path's `isolation.py recover` and `build_state.py ready`, which refuse a done task file that differs from its landing commit     |
 | Every GitHub Actions workflow change gets a code review and a security review before it runs                 | Nothing yet: each review is recorded in `docs/records/workflow-reviews.md`                                                           |
