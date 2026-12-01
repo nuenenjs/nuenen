@@ -3,7 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { findHomePaths, main, placeholderAccounts } from './public-paths.ts';
+import {
+  findDrivePaths,
+  findHomePaths,
+  main,
+  placeholderAccounts,
+} from './public-paths.ts';
 import { tempDir } from './temp-dir.ts';
 
 test('a text with no home-folder path yields no finding', () => {
@@ -62,6 +67,14 @@ test('a Linux home path is a finding', () => {
   ]);
 });
 
+test('a home folder under a drive letter is a finding', () => {
+  const driveHome = ['D:', 'home', 'alice'].join('\\');
+
+  assert.deepEqual(findHomePaths(`${driveHome}\\x`), [
+    { line: 1, prefix: driveHome },
+  ]);
+});
+
 test('a macOS home path is a finding', () => {
   const macOs = posixHome('Users', 'alice');
 
@@ -102,6 +115,42 @@ test('a placeholder account is allowed', () => {
     .join('\n');
 
   assert.deepEqual(findHomePaths(text), []);
+});
+
+// Lars, 2026-12-01: "no local path should be logged in committed items".
+test('a drive-letter path outside the home folders is a finding with its line and drive', () => {
+  const text = `ok\nsee ${['D:', 'projects', 'x'].join('\\')}\\y\n`;
+
+  assert.deepEqual(findDrivePaths(text), [{ line: 2, prefix: 'D:\\' }]);
+});
+
+test('the home folders are not drive-path findings; the home-folder check has them', () => {
+  const text = [
+    ['C:', 'Users', 'alice'].join('\\'),
+    ['D:', 'home', 'u'].join('/'),
+  ].join('\n');
+
+  assert.deepEqual(findDrivePaths(text), []);
+});
+
+test('the Windows system folders are findings unless allowed', () => {
+  const text = ['C:', 'Windows', 'System32'].join('\\');
+
+  assert.deepEqual(findDrivePaths(text), [{ line: 1, prefix: 'C:\\' }]);
+});
+
+// Lars, 2026-12-01: "For Windows-specific but machine-agnostic paths in project-agnostic skills and artifacts
+// created by them, I will allow it."
+test('allowed Windows system folders are not findings', () => {
+  const text = [
+    ['C:', 'Windows', 'System32'].join('\\\\'),
+    ['C:', 'Program Files', 'PowerShell'].join('\\'),
+    ['C:', 'Program Files (x86)', 'x'].join('\\'),
+    ['C:', 'ProgramData', 'x'].join('\\'),
+    `?? '${['C:', 'Program Files'].join('\\\\')}',`,
+  ].join('\n');
+
+  assert.deepEqual(findDrivePaths(text, { systemFolders: true }), []);
 });
 
 function git(cwd: string, ...args: readonly string[]): void {
@@ -156,6 +205,33 @@ test('a tracked file holding a home path is reported without its account and the
   assert.deepEqual(run(dir), {
     code: 1,
     lines: [`notes/log.md:2: home-folder path ${masked}`],
+  });
+});
+
+test('a drive path is reported by its drive outside test files, where fixtures need one', () => {
+  const local = ['D:', 'projects', 'x'].join('\\');
+  const dir = repositoryWith({
+    'notes/log.md': `cwd ${local}\n`,
+    'tools/x.test.ts': `const fixture = '${local}';\n`,
+    'mod/.node-test/y.ts': `const fixture = '${local}';\n`,
+  });
+
+  assert.deepEqual(run(dir), {
+    code: 1,
+    lines: ['notes/log.md:1: local absolute path D:\\...'],
+  });
+});
+
+test('a Windows system folder is allowed in a skill and reported elsewhere', () => {
+  const system = `'${['C:', 'Windows', 'System32'].join('\\\\')}'`;
+  const dir = repositoryWith({
+    '.claude/skills/control-x/scripts/a.ts': `const shell = ${system};\n`,
+    'notes/b.md': `run ${system}\n`,
+  });
+
+  assert.deepEqual(run(dir), {
+    code: 1,
+    lines: ['notes/b.md:1: local absolute path C:\\...'],
   });
 });
 
