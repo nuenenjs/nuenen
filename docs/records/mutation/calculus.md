@@ -89,31 +89,37 @@ level. Run 46517052032 below does not count under it.
 
 ## Node.js config, rerun after T032
 
-- date: pending
-- dispatch: pending
-- config: pending
-- versions: pending
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: pending
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending
+- date: 2026-12-01
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=0ed67426298454c64fe52ab21e3ba0a947c6a3ab -f files=packages/calculus/src/index.ts -f configuration=node`
+- config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46603000480
+- commit: 0ed67426298454c64fe52ab21e3ba0a947c6a3ab
+- result: success
+- longest job: Mutate calculus packages/calculus/src/index.ts, 0.5 minutes
+- shards: one, `packages/calculus/src/index.ts`
+- score: 100.00 (14 mutants)
+- killed, survived, timed out, no coverage: 14, 0, 0, 0 (errors: 0)
+- survivors: none; the initial test run ran 10 tests (`skip.test.ts` and `builders.test.ts`)
 
 ## Browser Mode config, rerun after T032
 
-- date: pending
-- dispatch: pending
-- config: pending
-- versions: pending
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: pending
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending
-- chromium-only test: pending
+- date: 2026-12-01
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=0ed67426298454c64fe52ab21e3ba0a947c6a3ab -f files=packages/calculus/src/index.ts -f configuration=browser`
+- config: `packages/calculus/stryker.browser.config.json`, Nx configuration: `browser` (`calculus:mutate:browser`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/46603004893
+- commit: 0ed67426298454c64fe52ab21e3ba0a947c6a3ab
+- result: success
+- longest job: Mutate calculus packages/calculus/src/index.ts, 0.8 minutes
+- shards: one, `packages/calculus/src/index.ts`
+- score: 100.00 (14 mutants), the same as the Node.js config
+- killed, survived, timed out, no coverage: 14, 0, 0, 0 (errors: 0)
+- survivors: none
+- chromium-only test: not in the initial test run. The run reports 10 tests, the Node.js config's count; the Vitest
+  runner's `related` option defaults to true and its dry run passes the mutated files as related files (read from
+  the runner's source at v10.1.1), so only test files importing `src/index.ts` ran, and the Chromium-only test
+  imports nothing from it
+- counts for SC10: no; the Chromium-only test was not in its initial test run
