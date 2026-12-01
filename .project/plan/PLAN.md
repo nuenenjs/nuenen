@@ -151,6 +151,15 @@ Walkthrough:
 2. Read the logs: the pinned `claude --version` line in the `tooling` job, Chromium installed in each package job, the Nx task lists with the four packages' targets, and the two left-out targets named with their reason.
 3. See the run complete green.
 
+## Wave 9 — fix wave 1 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 1 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T036 | Fix wave 1 cycle 1 review findings in T004, T032 | T004, T032 | .github/workflows/mutate.yml, .gitignore, .prettierignore, docs/records/mutation/calculus.md, docs/records/workflow-reviews.md, package-lock.json, package.json, packages/calculus/project.json, packages/calculus/src/builders.test.ts, packages/calculus/src/chromium-only.test.ts, packages/calculus/stryker.browser.config.json, packages/calculus/stryker.config.json, packages/calculus/vitest.node.config.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
