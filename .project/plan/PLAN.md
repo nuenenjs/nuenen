@@ -47,19 +47,19 @@ run can give has one shape everywhere:
 
 | Record | Producing task | Run |
 | ------ | -------------- | --- |
-| `docs/records/ci/first-run.md` | T005 | first push after T005 lands |
-| `docs/records/workflow-reviews.md` | T004, T005, T023 | reviews before the push (T004's `mutate.yml` change, T005's `check.yml`, T023's `check.yml` change) |
-| `docs/records/mutation/calculus.md` | T004, T019 | `mutate.yml`, both configs, then the Node.js config |
+| `docs/records/ci/first-run.md` | T005, T033 | first push after T005 lands, then the first push after T033 lands |
+| `docs/records/workflow-reviews.md` | T004, T005, T033, T023 | reviews before the push (T004's `mutate.yml` change, T005's `check.yml`, T033's and T023's `check.yml` changes) |
+| `docs/records/mutation/calculus.md` | T004, T032, T019 | `mutate.yml`, both configs after T004 and again after T032 (the browser rerun counts for SC10 under INTENT C6 when its block reads `- chromium-only test: packages/calculus/src/chromium-only.test.ts passed in the initial test run`, a line concluded from the run's report or log saying the initial test run passed and the browser config including that file, not quoted), then the Node.js config |
 | `docs/records/ci/walking-skeleton.md` | T007 | push after T007 lands |
 | `docs/records/mutation/check.md` | T020 | `mutate.yml` |
 | `docs/records/mutation/smt.md` | T021 | `mutate.yml` |
 | `docs/records/mutation/interpreter.md` | T022 | `mutate.yml` |
 | `docs/records/check-replay.md` | T023 | push after T023 lands, plus a local run of the store targets |
-| `docs/records/mutation/tooling.md` | T024 | `mutate.yml`, `tooling` files |
+| `docs/records/mutation/tooling.md` | T034, T024 | `mutate.yml` of `tools/mod-types-hash.ts` after T034 (its block reads `- initial test run: passed`), then `tooling` files |
 
 ## Wave 1 — risk burn-down
 
-Goal: Measure every assumption that could change the plan before package work starts: z3's high-level SMT-LIB text route from the repository's own install (T001), the Nx generator route for `calculus` (T002), the `ci` configuration, the Linux install path for the `claude` CLI and Vitest Browser Mode on the x64 Linux runner through the first pushed check run (T005), and StrykerJS on both Vitest configs of `calculus` through the on-demand mutation workflow (T004); the docs-audit queue is cleared alongside (T003), except row 2, which T006 lands in wave 7 with the first ADR. If the z3 text route fails, T009's adapter takes the low-level call alone and only "proved by the solver" waits; if the generator output cannot be trimmed, packages are hand-written; if `test-mods` fails on the runner for a reason the workflow cannot fix, it gets a printing `ci` configuration like `test` and `overlap`; if the browser-config mutation run shows no Chromium launch, that is a milestone finding that reopens SC10 and the browser-config decision.
+Goal: Measure every assumption that could change the plan before package work starts: z3's high-level SMT-LIB text route from the repository's own install (T001), the Nx generator route for `calculus` (T002), the `ci` configuration, the Linux install path for the `claude` CLI and Vitest Browser Mode on the x64 Linux runner through the first pushed check run (T005), and StrykerJS on both Vitest configs of `calculus` through the on-demand mutation workflow (T004); the docs-audit queue is cleared alongside (T003), except row 2, which T006 lands in wave 7 with the first ADR. If the z3 text route fails, T009's adapter takes the low-level call alone and only "proved by the solver" waits; if the generator output cannot be trimmed, packages are hand-written; if `test-mods` fails on the runner for a reason the workflow cannot fix, it gets a printing `ci` configuration like `test` and `overlap`. Build repair after the first review of this wave: StrykerJS cannot print the Chromium launch at the default log level, so under INTENT C6 the browser-config run counts when its initial test run passes with a test that passes only in Chromium; T032 adds that test and tests for the 12 survivors of the first calculus runs and repairs the mutation record, whose reruns the orchestrator dispatches after it lands; T033 makes the check workflow print each task's output and each `test-mods` command's exit code and repairs the first-run record; T034 stops StrykerJS from rewriting `tooling`'s TypeScript files, which broke the `tooling` mutation run; T035 creates the `control-calculus-browser` control skill with `/lars-create-verification`, whose `lars-verify` verdict T032 uses for the Chromium-only claim, and records in AGENTS.md that local Browser Mode runs of single test files are allowed for it (Lars, 2026-12-01: "1-2: OK").
 Review depth: full
 
 ## Wave 2 — walking skeleton
@@ -186,6 +186,7 @@ Walkthrough:
 | SC9 | T023 | AC1 |
 | SC9 | T025 | AC3 |
 | SC10 | T004 | AC3 |
+| SC10 | T032 | AC4 |
 | SC10 | T019 | AC5 |
 | SC10 | T020 | AC5 |
 | SC10 | T021 | AC2 |
@@ -199,6 +200,7 @@ Walkthrough:
 | SC11 | T022 | AC3 |
 | SC11 | T006 | AC4 |
 | SC12 | T005 | AC2 |
+| SC12 | T033 | AC4 |
 | SC12 | T023 | AC4 |
 | SC12 | T025 | AC3 |
 | SC13 | T025 | AC1 |
@@ -247,6 +249,7 @@ Landed before this plan runs (the roadmap's precondition of planning, not tasks 
 
 Landed before Wave 1 dispatch, by Claude and outside the tasks: the reviewed change to `mutate.yml` that lists one shard per (project, file) from `nx show projects --with-target mutate` and each project's own `stryker.config.json`, through the tested `tools/mutate-shards.ts`, and runs `nx run "$PROJECT:mutate" "--mutate=$FILE"` (ca5ffac and 479f259; the workflow file also on `main` at e564abb, since GitHub dispatches only a workflow the default branch holds). The packages' `mutate` targets and configs (T004, T020, T021, T022) are planned to fit it. The landed workflow neither reaches the `browser` configuration of `calculus:mutate` nor installs Playwright's Chromium, so T004 adds both under the workflow review rule.
 
+- T035 → T032: a landed-effect edge: T032's `/lars-verify` run needs the control skill to exist and to drive calculus's browser project; a reviewer sees `.claude/skills/control-calculus-browser` at T032's base and its proof run in T035's Log.
 - T001 → T002: both edit the root package.json and package-lock.json (z3-solver, then the workspace, Vitest and Playwright pins).
 - T002 → T003: docs-audit row 6's claim check runs `rg` over the `packages` folder T002 creates; before T002 lands, that command exits 2.
 - T002 → T005: T005 reshapes the `check` script T002 extended with `test-browser`, edits project.json, eslint.config.ts, .gitignore, .prettierignore and AGENTS.md after T002, and its first pushed run reads `calculus:test-browser` and `packages/calculus/src/skip.test.ts`.
