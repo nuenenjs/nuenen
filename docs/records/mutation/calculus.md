@@ -130,17 +130,19 @@ The browser config now sets the Vitest runner's `related` option to false, so th
 file `vitest.browser.config.ts` includes, `chromium-only.test.ts` among them, instead of only the files related to the
 mutated file.
 
-- date: pending
-- dispatch: pending
+- date: 2026-12-04
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=f16ce42840d1a73eeb1ac92d425fd6ac58bb771e -f configuration=browser -f files=packages/calculus/src/index.ts`
 - config: `packages/calculus/stryker.browser.config.json`, Nx configuration: `browser` (`calculus:mutate:browser`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
+- run: https://github.com/nuenenjs/nuenen/actions/runs/47442857239
+- commit: f16ce42840d1a73eeb1ac92d425fd6ac58bb771e
+- result: success
+- longest job: Mutate calculus packages/calculus/src/index.ts, 0.8 minutes
 - shards: one, `packages/calculus/src/index.ts`
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending
-- chromium-only test: pending
-- counts for SC10: pending
+- score: 100.00 (14 mutants), the same as the Node.js config
+- killed, survived, timed out, no coverage: 14, 0, 0, 0 (errors: 0)
+- survivors: none
+- chromium-only test: packages/calculus/src/chromium-only.test.ts passed in the initial test run
+- counts for SC10: yes; the log reads "Initial test run succeeded. Ran 11 tests", one more than the Node.js config's
+  10, and lists `chromium-only.test.ts` among the test files; it covers no mutant
