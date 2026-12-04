@@ -153,12 +153,13 @@ Walkthrough:
 
 ## Wave 9 — fix wave 1 cycle 1 review findings
 
-Goal: Repair the blocking findings of the wave 1 cycle 1 review without changing source task contracts.
+Goal: Repair the blocking findings of the wave 1 cycle 1 review without changing source task contracts. Build repair at recovery base 98247d4 (Lars, 2026-12-01: "1: OK"): T037 supersedes T002, whose Verify has been stale since T005 moved the target list to `check:targets`, and lands first, because T002 declares the `packages/calculus` folder and its Verify would otherwise run at T036; T036 declares only the two files its findings need and supersedes T031, whose Verify forbids the `pending` block the mutation record contract requires.
 Review depth: full
 
 | Task | Title | Deps | Files |
 |------|-------|------|-------|
-| T036 | Fix wave 1 cycle 1 review findings in T004, T032 | T004, T032 | .github/workflows/mutate.yml, .gitignore, .prettierignore, docs/records/mutation/calculus.md, docs/records/workflow-reviews.md, package-lock.json, package.json, packages/calculus/project.json, packages/calculus/src/builders.test.ts, packages/calculus/src/chromium-only.test.ts, packages/calculus/stryker.browser.config.json, packages/calculus/stryker.config.json, packages/calculus/vitest.node.config.ts |
+| T036 | Fix wave 1 cycle 1 review findings in T004, T032 | T004, T032, T037 | docs/records/mutation/calculus.md, packages/calculus/stryker.browser.config.json |
+| T037 | Carry the workspace Verify of T002 onto the check:targets script | T005 | package.json |
 
 ## Intent coverage
 
@@ -259,6 +260,8 @@ Landed before this plan runs (the roadmap's precondition of planning, not tasks 
 Landed before Wave 1 dispatch, by Claude and outside the tasks: the reviewed change to `mutate.yml` that lists one shard per (project, file) from `nx show projects --with-target mutate` and each project's own `stryker.config.json`, through the tested `tools/mutate-shards.ts`, and runs `nx run "$PROJECT:mutate" "--mutate=$FILE"` (ca5ffac and 479f259; the workflow file also on `main` at e564abb, since GitHub dispatches only a workflow the default branch holds). The packages' `mutate` targets and configs (T004, T020, T021, T022) are planned to fit it. The landed workflow neither reaches the `browser` configuration of `calculus:mutate` nor installs Playwright's Chromium, so T004 adds both under the workflow review rule.
 
 - T035 → T032: a landed-effect edge: T032's `/lars-verify` run needs the control skill to exist and to drive calculus's browser project; a reviewer sees `.claude/skills/control-calculus-browser` at T032's base and its proof run in T035's Log.
+- T005 → T037: T037's Verify reads the `check:targets` and `check` scripts of T005's check scripts contract.
+- T037 → T036: a landed-effect edge: T036 shares the `packages/calculus` folder with T002, whose stale Verify is retired only once T037, which supersedes T002, is `done`; a reviewer sees T037 landed at T036's base.
 - T001 → T002: both edit the root package.json and package-lock.json (z3-solver, then the workspace, Vitest and Playwright pins).
 - T002 → T003: docs-audit row 6's claim check runs `rg` over the `packages` folder T002 creates; before T002 lands, that command exits 2.
 - T002 → T005: T005 reshapes the `check` script T002 extended with `test-browser`, edits project.json, eslint.config.ts, .gitignore, .prettierignore and AGENTS.md after T002, and its first pushed run reads `calculus:test-browser` and `packages/calculus/src/skip.test.ts`.

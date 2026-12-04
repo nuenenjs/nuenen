@@ -2,26 +2,16 @@
 id: T036
 title: Fix wave 1 cycle 1 review findings in T004, T032
 wave: 9
-deps: [T004, T032]
+deps: [T004, T032, T037]
+supersedes: [T031]
 status: pending
 agent: null
 base: null
 worktree: null
 task_branch: null
 files:
-  - .github/workflows/mutate.yml
-  - .gitignore
-  - .prettierignore
   - docs/records/mutation/calculus.md
-  - docs/records/workflow-reviews.md
-  - package-lock.json
-  - package.json
-  - packages/calculus/project.json
-  - packages/calculus/src/builders.test.ts
-  - packages/calculus/src/chromium-only.test.ts
   - packages/calculus/stryker.browser.config.json
-  - packages/calculus/stryker.config.json
-  - packages/calculus/vitest.node.config.ts
 ---
 
 # T036 — Fix wave 1 cycle 1 review findings in T004, T032
@@ -37,6 +27,21 @@ The source task contracts are unchanged; read them and .project/intent/INTENT.md
 - Fix only what the Review findings name, inside the listed files; do not change the source
   tasks' acceptance criteria or interface contracts.
 - Re-run the source tasks' Verify commands after the fix and record the result in the Log.
+- Plan repair at recovery base 98247d4 (Lars, 2026-12-01: "1: OK"): the findings need only two files, the Vitest
+  runner's `related` option set to false in `packages/calculus/stryker.browser.config.json` and a new rerun block in
+  `docs/records/mutation/calculus.md`, so `files` lists those two. The new block reads `pending` until the
+  orchestrator fills it, so this task supersedes T031, whose Verify forbids `pending` anywhere in the record. T037
+  lands first and retires T002's stale Verify, which would otherwise run here because T002 declares the
+  `packages/calculus` folder.
+- The orchestrator dispatches `mutate.yml` with `configuration=browser` only at the landed commit; append no Node.js
+  rerun block. When the orchestrator fills the new block, it writes each survivor the rerun reports in the record's
+  existing shape, `  - survivor: <mutant>: <disposition>`, the disposition starting with `killed by`, `equivalent` or
+  `runner defect`; this task's Verify checks every survivor line at landing, and T025's Verify checks them again
+  after the fill.
+- Head the new block `## Browser Mode config, rerun after T036`, following the record's `## Browser Mode config,
+  rerun after T032` heading. Its `- chromium-only test:` line lands as `- chromium-only test: pending`, and the
+  orchestrator replaces it with the passed line of AC2. The Verify accepts only those two forms, because it also runs
+  again at later landings that touch the record (T019), after the fill.
 
 ## Interface contract
 
@@ -51,6 +56,19 @@ The source task contracts are unchanged; read them and .project/intent/INTENT.md
 1. Each of the four packages and `tooling` has a recorded StrykerJS run at its last checkpoint, and the browser-config run's initial test run passes with a test that passes only in Chromium.
 2. (SC10) The record holds one rerun block per config for the runs dispatched at this task's landed commit, per the mutation record contract; once the orchestrator fills them, the browser block reads `- result: success` and `- chromium-only test: packages/calculus/src/chromium-only.test.ts passed in the initial test run`, and every survivor of both reruns has a disposition.
 3. Mutation record: `docs/records/mutation/<project>.md` is a CI record for `mutate.yml` runs. For each run it gives the date, the dispatch command as it was run, the config file and Nx configuration, the StrykerJS and runner versions, the shard count, the mutation score with killed, survived, timed-out and no-coverage counts summed over the shards, and each survivor with its disposition (killed by a new test in a named fix task, equivalent with the reason, or a runner defect with the upstream issue number). A Browser Mode config's block carries the line `- chromium-only test: <test file> passed in the initial test run`, which reads `- chromium-only test: pending` until the run is read. The line is concluded, not quoted from the log: it is written when the run's report or log says its initial test run passed and the browser config's Vitest includes that test file, and it names the file (INTENT C6: the test passes only in Chromium, so StrykerJS's initial test run passes only when Vitest ran there).
+4. `packages/calculus/stryker.browser.config.json` sets the Vitest runner's `related` option to false (the `related`
+   key inside the `vitest` object), and the record gains a new Browser Mode block, its third, headed
+   `## Browser Mode config, rerun after T036`, whose `- chromium-only test:` line reads `pending` at landing and the
+   passed line of AC2 once the orchestrator fills it. Only `configuration=browser` is dispatched at this task's landed commit: this task changes only the browser
+   config, so for AC2 the Node.js config's rerun block stays T032's "Node.js config, rerun after T032", and "both
+   reruns" in AC2 means that block and this task's browser block.
+6. Every `  - survivor:` line in the record, those of this task's browser rerun included, reads
+   `  - survivor: <mutant>: <disposition>`, the disposition starting with `killed by`, `equivalent` or `runner defect`
+   as the mutation record contract lists them.
+5. Supersedes T031. The new block lands reading `pending`, as the mutation record contract requires, which T031's
+   Verify (no `pending` anywhere in the record) cannot pass. The replacement keeps what T031 proved: the record still
+   names runs 46517044842 and 46517052032 and the score 14.29, and `docs/records/ci/first-run.md` still names 731e23d
+   and b382d50.
 
 ## Verify
 
@@ -61,6 +79,9 @@ ls packages/calculus/stryker.config.json packages/calculus/stryker.browser.confi
 )
 (
 ls packages/calculus/src/chromium-only.test.ts packages/calculus/src/builders.test.ts && rg -q 'chromium-only\.test\.ts' packages/calculus/vitest.node.config.ts && rg -q '^- chromium-only test: ' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517052032' docs/records/mutation/calculus.md && rg -q 'https:[/][/]github\.com/nuenenjs/nuenen/actions/runs/46517044842' docs/records/mutation/calculus.md && rg -q '889a767710b3ff8b13545b343e228e3d301a2e09' docs/records/mutation/calculus.md && test "$(rg -c '^- longest job: .*[0-9]+(\.[0-9]+)? minutes?$' docs/records/mutation/calculus.md)" -ge 2 && test "$(rg -c '^  - survivor: ' docs/records/mutation/calculus.md)" -ge 12 && rg -q 'counts when its initial test run passes with a test that passes only in Chromium' docs/records/mutation/calculus.md && npm ci && npm exec -- nx run-many -t typecheck lint test -p calculus && npm exec -- nx format:check --all
+)
+(
+node -e 'const c = JSON.parse(require("fs").readFileSync("packages/calculus/stryker.browser.config.json", "utf8")); if (!c.vitest || c.vitest.related !== false) { process.exit(1); }' && test "$(rg -c '^  - survivor: ' docs/records/mutation/calculus.md)" -eq "$(rg -c '^  - survivor: [^:]+: (killed by|equivalent|runner defect)' docs/records/mutation/calculus.md)" && rg -q '^## Browser Mode config, rerun after T036$' docs/records/mutation/calculus.md && rg -q '^- chromium-only test: (pending|packages/calculus/src/chromium-only\.test\.ts passed in the initial test run)$' docs/records/mutation/calculus.md && rg -q '46517044842' docs/records/mutation/calculus.md && rg -q '46517052032' docs/records/mutation/calculus.md && rg -q '14\.29' docs/records/mutation/calculus.md && rg -q '731e23d' docs/records/ci/first-run.md && rg -q 'b382d50' docs/records/ci/first-run.md
 )
 ```
 
