@@ -4,9 +4,9 @@ title: Carry the workspace Verify of T002 onto the check:targets script
 wave: 9
 deps: [T005]
 supersedes: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T037
+base: 399e874bf444aba34d11f5819d99b4e45fe0030d
 worktree: null
 task_branch: null
 files:
@@ -76,3 +76,125 @@ Heavy: no
 ## Log
 
 - 2026-12-01 — created by planner (build repair at recovery base 98247d4; Lars, 2026-12-01: "1: OK")
+- 2026-12-04 — build_T037: preflight clean at base 399e874 (`packages/calculus/src/skip.test.ts`, `eslint.config.ts`,
+  `AGENTS.md`, `package.json` present). No product change: the tree already meets AC1 and AC2. Verify run from the
+  repository root in Git Bash with `NX_ISOLATE_PLUGINS=false`, on Node.js 26.13.1: `npm ci` completed,
+  `nx run-many -t typecheck lint test -p calculus` 3/3 succeeded (cache hits), and every `rg` and `test` step passed.
+  Verify exit 0. AC3: package.json SHA-256 identical before and after the run, and `git diff 399e874 -- package.json`
+  is empty.
+- 2026-12-04 — orchestrator Verify (sidecar gsd-path-verify/task-t037-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      37ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-04 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t037-verify): pass, exit 0; output tail:
+  ```
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  @nuenen/source@ <gsd-worktree-root>/verify/task-t037-verify
+  `-- z3-solver@5.4.1
+  
+  31:- unsat: yes
+  32:- sat with a model: yes (x = 7, y = 3)
+  33:- unknown with reason timeout: yes
+  34:- clean exit after killThreads: yes
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-04 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t037-verify): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-04 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t037-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 835.6853
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      745ms
+    Cache:             3/6 hit (50%)
+    Critical path:     536ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-04 — orchestrator regression Verify of T030 (sidecar gsd-path-verify/task-t037-verify): pass, exit 0; output tail:
+  ```
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show projects
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-04 — orchestrator regression Verify of T002 retired: superseded by T037
