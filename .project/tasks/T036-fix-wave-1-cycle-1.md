@@ -4,9 +4,9 @@ title: Fix wave 1 cycle 1 review findings in T004, T032
 wave: 9
 deps: [T004, T032, T037]
 supersedes: [T031]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T036
+base: 3fd382749644440fd3b639be1cbfe79a28b36e6c
 worktree: null
 task_branch: null
 files:
@@ -474,3 +474,129 @@ Criterion: Mutation record: `docs/records/mutation/<project>.md` is a CI record 
   a mangled path, redacted here. Rejected diff: `packages/calculus/stryker.browser.config.json` only, `git diff`
   blob 58ba24f6513611c529cd138e4ea4cac6b6b554ff, reverted. Lars approved a plan build-repair ("1: OK") for T002's
   stale Verify and T036's declared files; T036 returns to pending for it.
+- 2026-12-04 — build_T036 (second dispatch, base 3fd3827): reused the first attempt's reading of the vitest-runner
+  source at tag v10.1.1 (entry above; `node_modules` not read). Set `"related": false` beside `configFile` in
+  `packages/calculus/stryker.browser.config.json`, and appended to `docs/records/mutation/calculus.md` the block
+  `## Browser Mode config, rerun after T036`, its config, versions and shard known, `- chromium-only test: pending`
+  and every other run field pending; earlier blocks unchanged. No `mutate.yml` change and no dispatch: the
+  orchestrator dispatches `configuration=browser` at the landed commit and fills the block.
+- 2026-12-04 — build_T036: Verify run from the worktree root in Git Bash with `NX_ISOLATE_PLUGINS=false`: exit 0
+  (both `npm ci` runs, `nx run-many -t typecheck lint test -p calculus` 3 of 3 succeeded, `nx format:check --all`
+  clean). `node tools/public-paths.ts`: exit 0.
+- 2026-12-04 — orchestrator Verify (sidecar gsd-path-verify/task-t036-verify): pass, exit 0; output tail:
+  ```
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      35ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-04 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t036-verify): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-04 — orchestrator regression Verify of T028 (sidecar gsd-path-verify/task-t036-verify): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-04 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t036-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      55ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-04 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t036-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      50ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-04 — orchestrator regression Verify of T002 retired: superseded by T037
+- 2026-12-04 — orchestrator regression Verify of T031 retired: superseded by T036

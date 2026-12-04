@@ -123,3 +123,24 @@ level. Run 46517052032 below does not count under it.
   the runner's source at v10.1.1), so only test files importing `src/index.ts` ran, and the Chromium-only test
   imports nothing from it
 - counts for SC10: no; the Chromium-only test was not in its initial test run
+
+## Browser Mode config, rerun after T036
+
+The browser config now sets the Vitest runner's `related` option to false, so the initial test run runs every test
+file `vitest.browser.config.ts` includes, `chromium-only.test.ts` among them, instead of only the files related to the
+mutated file.
+
+- date: pending
+- dispatch: pending
+- config: `packages/calculus/stryker.browser.config.json`, Nx configuration: `browser` (`calculus:mutate:browser`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: one, `packages/calculus/src/index.ts`
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending
+- chromium-only test: pending
+- counts for SC10: pending
