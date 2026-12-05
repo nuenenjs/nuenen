@@ -44,8 +44,9 @@ and the maintainer, who runs `npm run check` locally and in CI.
    `test` and `test-browser`, and lint refuses an import the dependency table forbids, shown once in a throwaway file.
 4. At the `@nuenen/calculus` builder API, a test builds each statement form, quantifier and division operator and reads
    back weakest liberal preconditions and weakest preconditions, with an empty alternative aborting and an empty
-   repetition skipping; the builder refuses a logical constant as an assignment target and in a guard, and reads back
-   the weakest precondition of a specification statement whose postcondition uses `entry(x)`.
+   repetition skipping; the builder refuses a logical constant anywhere in a statement or a guard (an assignment
+   target, an assigned value, a local declaration's value, a guard), and reads back the weakest precondition of a
+   specification statement whose postcondition uses `entry(x)`.
 5. At the `@nuenen/calculus` builder API, a subrange narrowing yields its obligation, the residue of a candidate step is
    the part the invariant does not give, each published simplifier law carries its tag and has a test, and the
    evaluator gives a predicate's value in a state.
@@ -222,3 +223,4 @@ the docs-audit rulings. Everything committed is public (AGENTS.md).
 - C4 2026-11-30: "Delegate heavy runs to CI", "CI jobs that run for more than 15 minutes should be sharded/binned/chunked", "GitHub Actions workflows must be code reviewed and security reviewed", and "1-2: OK" on Claude's recommendation to amend Scope: in, Constraints and Risks to CI runs and revise the plan (heavy runs as CI jobs, the plan panel's findings F1 to F8).
 - C5 2026-11-28: "1: OK. You don't have to block on me before pushing. User-scope permissions, rules, and references allow pushing." (applied 2026-11-30: SC12, Constraints and Risks no longer wait for Lars on an ordinary push.)
 - C6 2026-12-01: "1: OK" on Claude's recommendation (a) for SC10's browser-config clause, after StrykerJS 10.1.1 proved unable to print the Chromium launch at the default log level: the browser-config run counts when its initial test run passes with a test that passes only in Chromium, so StrykerJS stops unless Vitest ran in Chromium; this replaces the quoted launch line that T004 acceptance 3 and its mutation record contract ask for, and new tasks carry the test and the record.
+- C7 2026-12-05: "1: OK" on Claude's recommendation (A) to refuse logical constants anywhere in statements and guards, as story 46a of `tracker/first-slice/spec.md` says, after the wave 4 review found the builder accepting a constant in an assigned value; then "1: A" for GSD Path's recovery route; and "Pre-approve INTENT change." SC4 now names every place in a statement (assignment target, assigned value, local declaration's value) and the guard. Morgan (§6.2.3, §6.3.2, §8.3) and Gries (§12.1, §16.4, §9.2), per the oracle, keep such names out of program text. Tests that assign a constant (T008's `constants.test.ts`, T012's acceptance 4 tests) name it in a condition instead; new tasks carry that.
