@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   add,
+  alternative,
   compose,
   skip,
   and,
@@ -8,8 +9,11 @@ import {
   atMost,
   bool,
   evaluate,
+  greater,
+  guard,
   implies,
   integer,
+  local,
   obligations,
   program,
   subrange,
@@ -57,6 +61,32 @@ describe('an assignment to a subrange variable', () => {
       skip(),
       assign(['n'], [add(variable('n'), integer(1n))]),
       compose(assign(['x'], [variable('n')])),
+    );
+
+    const result = obligations(narrowing(body));
+
+    expect(result[1]).toStrictEqual({
+      name: 'subrange narrowing',
+      predicate: implies(bool(true), inRange(add(variable('n'), integer(1n)))),
+    });
+  });
+
+  it('inside a guarded command states its obligation under the guard', () => {
+    const guarded = greater(variable('n'), integer(0n));
+    const body = alternative([guard(guarded, assign(['x'], [variable('n')]))]);
+
+    const result = obligations(narrowing(body));
+
+    expect(result[1]).toStrictEqual({
+      name: 'subrange narrowing',
+      predicate: implies(bool(true), implies(guarded, inRange(variable('n')))),
+    });
+  });
+
+  it('inside a local block states its obligation with the declared values in place', () => {
+    const body = local(
+      { t: { type: 'integer', value: add(variable('n'), integer(1n)) } },
+      assign(['x'], [variable('t')]),
     );
 
     const result = obligations(narrowing(body));

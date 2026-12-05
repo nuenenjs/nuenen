@@ -67,11 +67,34 @@ export function exists(
 
 export type Statement =
   | { readonly kind: 'skip' }
+  | { readonly kind: 'abort' }
   | {
       readonly kind: 'assign';
       readonly assignments: readonly (readonly [string, Expression])[];
     }
-  | { readonly kind: 'compose'; readonly statements: readonly Statement[] };
+  | { readonly kind: 'compose'; readonly statements: readonly Statement[] }
+  | {
+      readonly kind: 'alternative';
+      readonly commands: readonly GuardedCommand[];
+    }
+  | {
+      readonly kind: 'repetition';
+      readonly commands: readonly GuardedCommand[];
+      readonly invariant: Expression;
+      readonly variant: Expression;
+    }
+  | {
+      readonly kind: 'local';
+      readonly declarations: Declarations;
+      readonly body: Statement;
+    }
+  | { readonly kind: 'assertion'; readonly predicate: Expression }
+  | {
+      readonly kind: 'specification';
+      readonly frame: readonly string[];
+      readonly precondition: Expression;
+      readonly postcondition: Expression;
+    };
 
 export function variable(name: string): Expression {
   return Object.freeze<Expression>({ kind: 'variable', name });
@@ -193,6 +216,91 @@ export function skip(): Statement {
   return Object.freeze<Statement>({ kind: 'skip' });
 }
 
+export function abort(): Statement {
+  return Object.freeze<Statement>({ kind: 'abort' });
+}
+
+export type GuardedCommand = {
+  readonly guard: Expression;
+  readonly body: Statement;
+};
+
+export function guard(condition: Expression, body: Statement): GuardedCommand {
+  refuseEntry('guard: the condition', condition);
+
+  const [named] = constantNames(condition);
+
+  if (named !== undefined) {
+    throw new TypeError(
+      `guard: the condition uses the logical constant ${named}, and a logical constant cannot appear in a guard`,
+    );
+  }
+
+  return Object.freeze({ guard: condition, body });
+}
+
+export function repetition(
+  commands: readonly GuardedCommand[],
+  {
+    invariant,
+    variant,
+  }: { readonly invariant: Expression; readonly variant: Expression },
+): Statement {
+  refuseEntry('repetition: the invariant', invariant);
+  refuseEntry('repetition: the variant', variant);
+
+  return Object.freeze<Statement>({
+    kind: 'repetition',
+    commands: Object.freeze([...commands]),
+    invariant,
+    variant,
+  });
+}
+
+export type Declarations = Readonly<
+  Record<string, { readonly type: VariableType; readonly value: Expression }>
+>;
+
+export function local(declarations: Declarations, body: Statement): Statement {
+  Object.entries(declarations).forEach(([name, { value }]) => {
+    refuseEntry(`local: the value of ${name}`, value);
+  });
+
+  return Object.freeze<Statement>({
+    kind: 'local',
+    declarations: Object.freeze({ ...declarations }),
+    body,
+  });
+}
+
+export function assertion(predicate: Expression): Statement {
+  refuseEntry('assertion: the predicate', predicate);
+
+  return Object.freeze<Statement>({ kind: 'assertion', predicate });
+}
+
+export function specificationStatement(parts: {
+  readonly frame: readonly string[];
+  readonly precondition: Expression;
+  readonly postcondition: Expression;
+}): Statement {
+  refuseEntry('specificationStatement: the precondition', parts.precondition);
+
+  return Object.freeze<Statement>({
+    kind: 'specification',
+    frame: Object.freeze([...parts.frame]),
+    precondition: parts.precondition,
+    postcondition: parts.postcondition,
+  });
+}
+
+export function alternative(commands: readonly GuardedCommand[]): Statement {
+  return Object.freeze<Statement>({
+    kind: 'alternative',
+    commands: Object.freeze([...commands]),
+  });
+}
+
 export function assign(
   targets: readonly string[],
   values: readonly Expression[],
@@ -203,6 +311,10 @@ export function assign(
         `assign: target ${String(index + 1)} is the logical constant ${target.name}, and a logical constant cannot be assigned`,
       );
     }
+  });
+
+  values.forEach((value, index) => {
+    refuseEntry(`assign: value ${String(index + 1)}`, value);
   });
 
   if (targets.length !== values.length) {
@@ -384,6 +496,14 @@ function conjoin(...conjuncts: readonly Expression[]): Expression {
     : rest.reduce<Expression>((all, conjunct) => and(all, conjunct), first);
 }
 
+function disjoin(...disjuncts: readonly Expression[]): Expression {
+  const [first, ...rest] = disjuncts;
+
+  return first === undefined
+    ? bool(false)
+    : rest.reduce<Expression>((any, disjunct) => or(any, disjunct), first);
+}
+
 function freeNames(expression: Expression): ReadonlySet<string> {
   switch (expression.kind) {
     // An entry value counts as its variable, which it is read as once a specification statement is checked.
@@ -419,35 +539,123 @@ function freeNames(expression: Expression): ReadonlySet<string> {
   }
 }
 
-function constantNames(expression: Expression): ReadonlySet<string> {
+function refuseEntry(place: string, expression: Expression): void {
+  const [named] = entryNames(expression);
+
+  if (named !== undefined) {
+    throw new TypeError(
+      `${place} uses entry(${named}), and entry is allowed only in a specification statement’s postcondition`,
+    );
+  }
+}
+
+function entryNames(expression: Expression): ReadonlySet<string> {
+  return new Set(
+    subexpressions(expression).flatMap((part) =>
+      part.kind === 'entry' ? [part.name] : [],
+    ),
+  );
+}
+
+// Writes each entry value as the variable `starts` names for it.
+function withEntriesAs(
+  expression: Expression,
+  starts: ReadonlyMap<string, string>,
+): Expression {
   switch (expression.kind) {
-    case 'constant': {
-      return new Set([expression.name]);
+    case 'entry': {
+      const start = starts.get(expression.name);
+
+      return start === undefined ? expression : variable(start);
     }
     case 'variable':
-    case 'entry':
+    case 'constant':
     case 'integer':
     case 'boolean': {
-      return new Set();
+      return expression;
     }
     case 'negate':
     case 'not': {
-      return constantNames(expression.operand);
+      return unary(expression.kind, withEntriesAs(expression.operand, starts));
     }
     case 'forall':
     case 'exists': {
-      return new Set([
-        ...constantNames(expression.range),
-        ...constantNames(expression.term),
-      ]);
+      return quantified(
+        expression.kind,
+        expression.dummy,
+        withEntriesAs(expression.range, starts),
+        withEntriesAs(expression.term, starts),
+      );
     }
     default: {
-      return new Set([
-        ...constantNames(expression.left),
-        ...constantNames(expression.right),
-      ]);
+      return binary(
+        expression.kind,
+        withEntriesAs(expression.left, starts),
+        withEntriesAs(expression.right, starts),
+      );
     }
   }
+}
+
+function constantNames(expression: Expression): ReadonlySet<string> {
+  return new Set(
+    subexpressions(expression).flatMap((part) =>
+      part.kind === 'constant' ? [part.name] : [],
+    ),
+  );
+}
+
+function subexpressions(expression: Expression): readonly Expression[] {
+  switch (expression.kind) {
+    case 'variable':
+    case 'constant':
+    case 'entry':
+    case 'integer':
+    case 'boolean': {
+      return [expression];
+    }
+    case 'negate':
+    case 'not': {
+      return [expression, ...subexpressions(expression.operand)];
+    }
+    case 'forall':
+    case 'exists': {
+      return [
+        expression,
+        ...subexpressions(expression.range),
+        ...subexpressions(expression.term),
+      ];
+    }
+    default: {
+      return [
+        expression,
+        ...subexpressions(expression.left),
+        ...subexpressions(expression.right),
+      ];
+    }
+  }
+}
+
+// Every name the expression holds, bound dummies included.
+function everyName(expression: Expression): ReadonlySet<string> {
+  return new Set(
+    subexpressions(expression).flatMap((part) => {
+      switch (part.kind) {
+        case 'variable':
+        case 'constant':
+        case 'entry': {
+          return [part.name];
+        }
+        case 'forall':
+        case 'exists': {
+          return [part.dummy];
+        }
+        default: {
+          return [];
+        }
+      }
+    }),
+  );
 }
 
 function mentionedNames(expression: Expression): ReadonlySet<string> {
@@ -462,6 +670,21 @@ function freshName(
   const candidate = `${base}${String(suffix)}`;
 
   return taken.has(candidate) ? freshName(base, taken, suffix + 1) : candidate;
+}
+
+// Maps each name to a fresh one, distinct from `taken` and from each other.
+function freshNames(
+  names: readonly string[],
+  taken: ReadonlySet<string>,
+): ReadonlyMap<string, string> {
+  return names.reduce<ReadonlyMap<string, string>>(
+    (chosen, name) =>
+      new Map([
+        ...chosen,
+        [name, freshName(name, new Set([...taken, ...chosen.values()]))],
+      ]),
+    new Map(),
+  );
 }
 
 export type State = Readonly<Record<string, bigint | boolean>>;
@@ -670,7 +893,14 @@ export type Program = {
   readonly postcondition: Expression;
 };
 
-export type ObligationName = 'postcondition' | 'subrange narrowing';
+export type ObligationName =
+  | 'postcondition'
+  | 'subrange narrowing'
+  | 'invariant on entry'
+  | 'step keeps the invariant'
+  | 'invariant and negated guards give the goal'
+  | 'variant positive while a guard holds'
+  | 'step lowers the variant';
 
 export type Obligation = {
   readonly name: ObligationName;
@@ -679,50 +909,304 @@ export type Obligation = {
 };
 
 export function program(parts: Program): Program {
+  refuseEntry('program: the precondition', parts.precondition);
+  refuseEntry('program: the postcondition', parts.postcondition);
+  refuseSharedNames(parts);
+
   return Object.freeze({
     ...parts,
     variables: Object.freeze({ ...parts.variables }),
   });
 }
 
+function refuseSharedNames({
+  variables,
+  precondition,
+  body,
+  postcondition,
+}: Program): void {
+  const { reads, writes } = statementParts(body);
+  const expressions = [precondition, postcondition, ...reads];
+  const parts = expressions.flatMap(subexpressions);
+  const variableNames = new Set([
+    ...Object.keys(variables),
+    ...writes,
+    ...expressions.flatMap((expression) => [...freeNames(expression)]),
+  ]);
+  const dummies = new Set(
+    parts.flatMap((part) =>
+      part.kind === 'forall' || part.kind === 'exists' ? [part.dummy] : [],
+    ),
+  );
+  const [clash] = parts.flatMap((part) => {
+    if (part.kind !== 'constant') {
+      return [];
+    }
+
+    const other = variableNames.has(part.name)
+      ? 'variable'
+      : dummies.has(part.name)
+        ? 'quantifier dummy'
+        : undefined;
+
+    return other === undefined
+      ? []
+      : [
+          `program: the logical constant ${part.name} and the ${other} ${part.name} share a name`,
+        ];
+  });
+
+  if (clash !== undefined) {
+    throw new TypeError(clash);
+  }
+}
+
 export function obligations(
   { variables, precondition, body, postcondition }: Program,
-  correctness: 'total' | 'partial' = 'total',
+  correctness: Correctness = 'total',
 ): readonly Obligation[] {
-  const transformer = correctness === 'total' ? wp : wlp;
-  const narrowings = narrowingAssignments(variables, body).map(
-    ({ before, value, type }) =>
-      Object.freeze<Obligation>({
-        name: 'subrange narrowing',
-        predicate: implies(
-          precondition,
-          transformer(
-            compose(...before),
-            and(
-              atMost(integer(type.min), value),
-              atMost(value, integer(type.max)),
-            ),
-          ),
-        ),
-      }),
-  );
+  const found = obligationsWithin(body, {
+    precondition,
+    assumption: precondition,
+    before: (predicate) => predicate,
+    assigned: new Set(),
+    goal: postcondition,
+    variables,
+    correctness,
+    taken: new Set([
+      ...Object.keys(variables),
+      ...statementNames(body),
+      ...everyName(precondition),
+      ...everyName(postcondition),
+    ]),
+  });
+  const numbered = found.flatMap((group, index) => {
+    const loop = found.slice(0, index + 1).filter((each) => each.loop).length;
+
+    return group.obligations.map((obligation) =>
+      Object.freeze<Obligation>(
+        group.loop ? { ...obligation, loop } : obligation,
+      ),
+    );
+  });
 
   return Object.freeze([
     Object.freeze<Obligation>({
       name: 'postcondition',
-      predicate: implies(precondition, transformer(body, postcondition)),
+      predicate: implies(
+        precondition,
+        weakest(body, postcondition, correctness),
+      ),
     }),
-    ...narrowings,
+    ...numbered,
   ]);
 }
 
-type Subrange = Extract<VariableType, { readonly kind: 'subrange' }>;
-
-type NarrowingAssignment = {
-  readonly before: readonly Statement[];
-  readonly value: Expression;
-  readonly type: Subrange;
+// Where a statement sits: what holds on the way in, how a predicate there reads at the start, and what must hold after it.
+type Place = {
+  readonly precondition: Expression;
+  readonly assumption: Expression;
+  readonly before: (predicate: Expression) => Expression;
+  readonly assigned: ReadonlySet<string>;
+  readonly goal: Expression;
+  readonly variables: Program['variables'];
+  readonly correctness: Correctness;
+  readonly taken: ReadonlySet<string>;
 };
+
+type ObligationGroup = {
+  readonly loop: boolean;
+  readonly obligations: readonly Omit<Obligation, 'loop'>[];
+};
+
+function obligationsWithin(
+  statement: Statement,
+  place: Place,
+): readonly ObligationGroup[] {
+  switch (statement.kind) {
+    case 'assign': {
+      return statement.assignments.flatMap(([target, value]) => {
+        const type = place.variables[target];
+
+        return typeof type === 'object' &&
+          !staysInRange(place.variables, value, type)
+          ? [
+              {
+                loop: false,
+                obligations: [
+                  {
+                    name: 'subrange narrowing',
+                    predicate: implies(
+                      place.assumption,
+                      place.before(
+                        and(
+                          atMost(integer(type.min), value),
+                          atMost(value, integer(type.max)),
+                        ),
+                      ),
+                    ),
+                  },
+                ],
+              },
+            ]
+          : [];
+      });
+    }
+    case 'compose': {
+      const steps = statement.statements;
+
+      return steps.flatMap((step, index) => {
+        const earlier = compose(...steps.slice(0, index));
+
+        return obligationsWithin(step, {
+          ...place,
+          before: (predicate) =>
+            place.before(weakest(earlier, predicate, place.correctness)),
+          assigned: new Set([
+            ...place.assigned,
+            ...statementParts(earlier).writes,
+          ]),
+          goal: weakest(
+            compose(...steps.slice(index + 1)),
+            place.goal,
+            place.correctness,
+          ),
+        });
+      });
+    }
+    case 'alternative': {
+      return statement.commands.flatMap(({ guard: condition, body }) =>
+        obligationsWithin(body, {
+          ...place,
+          before: (predicate) => place.before(implies(condition, predicate)),
+        }),
+      );
+    }
+    case 'repetition': {
+      return statement.commands.length === 0
+        ? []
+        : loopObligations(statement, place);
+    }
+    case 'local': {
+      const { inward, outward } = localScope(statement, place.goal);
+
+      return obligationsWithin(statement.body, {
+        ...place,
+        before: (predicate) => place.before(substitute(predicate, outward)),
+        assigned: new Set([
+          ...place.assigned,
+          ...Object.keys(statement.declarations),
+        ]),
+        goal: substitute(place.goal, inward),
+        variables: {
+          ...place.variables,
+          ...Object.fromEntries(
+            Object.entries(statement.declarations).map(([name, { type }]) => [
+              name,
+              type,
+            ]),
+          ),
+        },
+      });
+    }
+    case 'skip':
+    case 'abort':
+    case 'assertion':
+    case 'specification': {
+      return [];
+    }
+  }
+}
+
+type RepetitionStatement = Extract<Statement, { readonly kind: 'repetition' }>;
+
+function loopObligations(
+  statement: RepetitionStatement,
+  place: Place,
+): readonly ObligationGroup[] {
+  const { commands, invariant, variant } = statement;
+  const guards = commands.map(({ guard: condition }) => condition);
+  const before = constant(freshName('variant', place.taken));
+  const assigned = new Set([
+    ...place.assigned,
+    ...statementParts(statement).writes,
+  ]);
+  const facts = conjuncts(place.precondition).filter((fact) =>
+    [...freeNames(fact)].every((name) => !assigned.has(name)),
+  );
+  const partial: readonly Omit<Obligation, 'loop'>[] = [
+    {
+      name: 'invariant on entry',
+      predicate: implies(place.assumption, place.before(invariant)),
+    },
+    {
+      name: 'step keeps the invariant',
+      predicate: implies(
+        conjoin(...facts, invariant),
+        conjoin(
+          ...guards.map(definedness),
+          ...commands.map(({ guard: condition, body }) =>
+            implies(condition, weakest(body, invariant, place.correctness)),
+          ),
+        ),
+      ),
+    },
+    {
+      name: 'invariant and negated guards give the goal',
+      predicate: implies(
+        conjoin(...facts, invariant, ...guards.map(not)),
+        place.goal,
+      ),
+    },
+  ];
+  const termination: readonly Omit<Obligation, 'loop'>[] = [
+    {
+      name: 'variant positive while a guard holds',
+      predicate: implies(
+        conjoin(...facts, invariant, disjoin(...guards)),
+        atLeast(variant, integer(0n)),
+      ),
+    },
+    {
+      name: 'step lowers the variant',
+      predicate: implies(
+        conjoin(...facts, invariant, equal(variant, before)),
+        conjoin(
+          ...commands.map(({ guard: condition, body }) =>
+            implies(condition, wp(body, less(variant, before))),
+          ),
+        ),
+      ),
+    },
+  ];
+
+  return [
+    {
+      loop: true,
+      obligations:
+        place.correctness === 'total' ? [...partial, ...termination] : partial,
+    },
+    ...commands.flatMap(({ guard: condition, body }) =>
+      obligationsWithin(body, {
+        ...place,
+        assumption: conjoin(...facts, invariant, condition),
+        before: (predicate) => predicate,
+        assigned,
+        goal: invariant,
+      }),
+    ),
+  ];
+}
+
+function conjuncts(expression: Expression): readonly Expression[] {
+  if (expression.kind === 'and') {
+    return [...conjuncts(expression.left), ...conjuncts(expression.right)];
+  }
+
+  return isTrue(expression) ? [] : [expression];
+}
+
+type Subrange = Extract<VariableType, { readonly kind: 'subrange' }>;
 
 function staysInRange(
   variables: Program['variables'],
@@ -734,46 +1218,140 @@ function staysInRange(
   return typeof source === 'object' && min <= source.min && source.max <= max;
 }
 
-function narrowingAssignments(
-  variables: Program['variables'],
-  statement: Statement,
-): readonly NarrowingAssignment[] {
-  switch (statement.kind) {
-    case 'assign': {
-      return statement.assignments.flatMap(([target, value]) => {
-        const type = variables[target];
+type Correctness = 'total' | 'partial';
 
-        return typeof type === 'object' && !staysInRange(variables, value, type)
-          ? [{ before: [], value, type }]
-          : [];
-      });
+// A failed condition aborts: total correctness needs it to hold, partial correctness only assumes it.
+function demand(
+  correctness: Correctness,
+  condition: Expression,
+  predicate: Expression,
+): Expression {
+  if (correctness === 'total') {
+    return conjoin(condition, predicate);
+  }
+
+  return isTrue(condition) ? predicate : implies(condition, predicate);
+}
+
+type LocalStatement = Extract<Statement, { readonly kind: 'local' }>;
+
+// Outer variables the block shadows are kept under fresh names inside it (`inward`), and restored with each declared name set to its value (`outward`).
+function localScope(
+  statement: LocalStatement,
+  outer: Expression,
+): {
+  readonly inward: ReadonlyMap<string, Expression>;
+  readonly outward: ReadonlyMap<string, Expression>;
+} {
+  const declared = Object.entries(statement.declarations);
+  const taken = new Set([...everyName(outer), ...statementNames(statement)]);
+  const saved = freshNames(
+    declared.map(([name]) => name).filter((name) => freeNames(outer).has(name)),
+    taken,
+  );
+
+  return {
+    inward: new Map(
+      [...saved].map(([name, fresh]) => [name, variable(fresh)] as const),
+    ),
+    outward: new Map([
+      ...declared.map(([name, { value }]) => [name, value] as const),
+      ...[...saved].map(([name, fresh]) => [fresh, variable(name)] as const),
+    ]),
+  };
+}
+
+type StatementParts = {
+  readonly reads: readonly Expression[];
+  readonly writes: readonly string[];
+};
+
+function statementParts(statement: Statement): StatementParts {
+  switch (statement.kind) {
+    case 'skip':
+    case 'abort': {
+      return { reads: [], writes: [] };
+    }
+    case 'assign': {
+      return {
+        reads: statement.assignments.map(([, value]) => value),
+        writes: statement.assignments.map(([target]) => target),
+      };
     }
     case 'compose': {
-      return statement.statements.flatMap((step, index) =>
-        narrowingAssignments(variables, step).map((narrowing) => ({
-          ...narrowing,
-          before: [
-            ...statement.statements.slice(0, index),
-            ...narrowing.before,
-          ],
-        })),
-      );
+      return joinParts(statement.statements.map(statementParts));
     }
-    case 'skip': {
-      return [];
+    case 'alternative': {
+      return joinParts(statement.commands.map(commandParts));
+    }
+    case 'repetition': {
+      return joinParts([
+        { reads: [statement.invariant, statement.variant], writes: [] },
+        ...statement.commands.map(commandParts),
+      ]);
+    }
+    case 'local': {
+      const declared = Object.entries(statement.declarations);
+
+      return joinParts([
+        {
+          reads: declared.map(([, { value }]) => value),
+          writes: declared.map(([name]) => name),
+        },
+        statementParts(statement.body),
+      ]);
+    }
+    case 'assertion': {
+      return { reads: [statement.predicate], writes: [] };
+    }
+    case 'specification': {
+      return {
+        reads: [statement.precondition, statement.postcondition],
+        writes: statement.frame,
+      };
     }
   }
 }
 
-// wp(S, Q) is wp(S, true) and wlp(S, Q); every statement form so far always terminates, so wp(S, true) is true.
+function commandParts({
+  guard: condition,
+  body,
+}: GuardedCommand): StatementParts {
+  return joinParts([{ reads: [condition], writes: [] }, statementParts(body)]);
+}
+
+function joinParts(parts: readonly StatementParts[]): StatementParts {
+  return {
+    reads: parts.flatMap(({ reads }) => reads),
+    writes: parts.flatMap(({ writes }) => writes),
+  };
+}
+
+function statementNames(statement: Statement): ReadonlySet<string> {
+  const { reads, writes } = statementParts(statement);
+
+  return new Set([...writes, ...reads.flatMap((read) => [...everyName(read)])]);
+}
+
 export function wp(statement: Statement, predicate: Expression): Expression {
-  return wlp(statement, predicate);
+  return weakest(statement, predicate, 'total');
 }
 
 export function wlp(statement: Statement, predicate: Expression): Expression {
+  return weakest(statement, predicate, 'partial');
+}
+
+function weakest(
+  statement: Statement,
+  predicate: Expression,
+  correctness: Correctness,
+): Expression {
   switch (statement.kind) {
     case 'skip': {
       return predicate;
+    }
+    case 'abort': {
+      return bool(correctness === 'partial');
     }
     case 'assign': {
       return conjoin(
@@ -783,8 +1361,68 @@ export function wlp(statement: Statement, predicate: Expression): Expression {
     }
     case 'compose': {
       return statement.statements.reduceRight<Expression>(
-        (after, step) => wlp(step, after),
+        (after, step) => weakest(step, after, correctness),
         predicate,
+      );
+    }
+    case 'alternative': {
+      const guards = statement.commands.map(
+        ({ guard: condition }) => condition,
+      );
+
+      return conjoin(
+        ...guards.map(definedness),
+        correctness === 'total' ? disjoin(...guards) : bool(true),
+        ...statement.commands.map(({ guard: condition, body }) =>
+          implies(condition, weakest(body, predicate, correctness)),
+        ),
+      );
+    }
+    // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient.
+    case 'repetition': {
+      return statement.commands.length === 0 ? predicate : statement.invariant;
+    }
+    case 'local': {
+      const { inward, outward } = localScope(statement, predicate);
+
+      return conjoin(
+        ...Object.values(statement.declarations).map(({ value }) =>
+          definedness(value),
+        ),
+        substitute(
+          weakest(statement.body, substitute(predicate, inward), correctness),
+          outward,
+        ),
+      );
+    }
+    case 'assertion': {
+      return demand(correctness, statement.predicate, predicate);
+    }
+    case 'specification': {
+      const { frame, precondition, postcondition } = statement;
+      const taken = new Set([
+        ...frame,
+        ...[precondition, postcondition, predicate].flatMap((part) => [
+          ...everyName(part),
+        ]),
+      ]);
+      const starts = freshNames([...entryNames(postcondition)], taken);
+      const bound = frame.reduceRight<Expression>(
+        (term, name) => forall(name, bool(true), term),
+        implies(withEntriesAs(postcondition, starts), predicate),
+      );
+
+      return demand(
+        correctness,
+        precondition,
+        substitute(
+          bound,
+          new Map(
+            [...starts].map(
+              ([name, start]) => [start, variable(name)] as const,
+            ),
+          ),
+        ),
       );
     }
   }
