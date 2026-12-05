@@ -113,33 +113,29 @@ describe('an assignment of a division', () => {
     ['quot', quot],
     ['rem', rem],
   ])(
-    'of %s conjoins the divisor being nonzero in both transformers',
+    'of %s needs the divisor nonzero, joined with and in wlp and with cand in wp',
     (_, operator) => {
       const value = operator(variable('a'), variable('b'));
       const statement = assign(['x'], [value]);
-      const expected = and(
-        notEqual(variable('b'), integer(0n)),
-        equal(value, integer(1n)),
-      );
+      const nonzero = notEqual(variable('b'), integer(0n));
+      const after = equal(value, integer(1n));
 
-      expect(wlp(statement, postcondition)).toStrictEqual(expected);
-      expect(wp(statement, postcondition)).toStrictEqual(expected);
+      expect(wlp(statement, postcondition)).toStrictEqual(and(nonzero, after));
+      expect(wp(statement, postcondition)).toStrictEqual(cand(nonzero, after));
     },
   );
 
-  it('of exactDivide conjoins the divisor being nonzero and dividing in both transformers', () => {
+  it('of exactDivide needs the divisor nonzero and dividing, joined with and in wlp and with cand in wp', () => {
     const value = exactDivide(variable('a'), variable('b'));
     const statement = assign(['x'], [value]);
-    const expected = and(
-      cand(
-        notEqual(variable('b'), integer(0n)),
-        equal(mod(variable('a'), variable('b')), integer(0n)),
-      ),
-      equal(value, integer(1n)),
+    const divides = cand(
+      notEqual(variable('b'), integer(0n)),
+      equal(mod(variable('a'), variable('b')), integer(0n)),
     );
+    const after = equal(value, integer(1n));
 
-    expect(wlp(statement, postcondition)).toStrictEqual(expected);
-    expect(wp(statement, postcondition)).toStrictEqual(expected);
+    expect(wlp(statement, postcondition)).toStrictEqual(and(divides, after));
+    expect(wp(statement, postcondition)).toStrictEqual(cand(divides, after));
   });
 });
 

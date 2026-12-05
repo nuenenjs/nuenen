@@ -227,16 +227,23 @@ export type GuardedCommand = {
 
 export function guard(condition: Expression, body: Statement): GuardedCommand {
   refuseEntry('guard: the condition', condition);
+  refuseConstant('guard: the condition', condition, 'a guard');
 
-  const [named] = constantNames(condition);
+  return Object.freeze({ guard: condition, body });
+}
+
+function refuseConstant(
+  place: string,
+  expression: Expression,
+  where: string,
+): void {
+  const [named] = constantNames(expression);
 
   if (named !== undefined) {
     throw new TypeError(
-      `guard: the condition uses the logical constant ${named}, and a logical constant cannot appear in a guard`,
+      `${place} uses the logical constant ${named}, and a logical constant cannot appear in ${where}`,
     );
   }
-
-  return Object.freeze({ guard: condition, body });
 }
 
 export function repetition(
@@ -264,6 +271,7 @@ export type Declarations = Readonly<
 export function local(declarations: Declarations, body: Statement): Statement {
   Object.entries(declarations).forEach(([name, { value }]) => {
     refuseEntry(`local: the value of ${name}`, value);
+    refuseConstant(`local: the value of ${name}`, value, 'a statement');
   });
 
   return Object.freeze<Statement>({
@@ -315,6 +323,7 @@ export function assign(
 
   values.forEach((value, index) => {
     refuseEntry(`assign: value ${String(index + 1)}`, value);
+    refuseConstant(`assign: value ${String(index + 1)}`, value, 'a statement');
   });
 
   if (targets.length !== values.length) {
@@ -1233,6 +1242,21 @@ function demand(
   return isTrue(condition) ? predicate : implies(condition, predicate);
 }
 
+// Under total correctness the rest is read only where the definedness holds, so an undefined term gives false, not undefined.
+function requireDefined(
+  correctness: Correctness,
+  conditions: readonly Expression[],
+  rest: readonly Expression[],
+): Expression {
+  const defined = conjoin(...conditions);
+
+  if (correctness === 'partial' || isTrue(defined)) {
+    return conjoin(...conditions, ...rest);
+  }
+
+  return cand(defined, conjoin(...rest));
+}
+
 type LocalStatement = Extract<Statement, { readonly kind: 'local' }>;
 
 // Outer variables the block shadows are kept under fresh names inside it (`inward`), and restored with each declared name set to its value (`outward`).
@@ -1354,9 +1378,10 @@ function weakest(
       return bool(correctness === 'partial');
     }
     case 'assign': {
-      return conjoin(
-        ...statement.assignments.map(([, value]) => definedness(value)),
-        substitute(predicate, new Map(statement.assignments)),
+      return requireDefined(
+        correctness,
+        statement.assignments.map(([, value]) => definedness(value)),
+        [substitute(predicate, new Map(statement.assignments))],
       );
     }
     case 'compose': {
@@ -1370,13 +1395,12 @@ function weakest(
         ({ guard: condition }) => condition,
       );
 
-      return conjoin(
-        ...guards.map(definedness),
+      return requireDefined(correctness, guards.map(definedness), [
         correctness === 'total' ? disjoin(...guards) : bool(true),
         ...statement.commands.map(({ guard: condition, body }) =>
           implies(condition, weakest(body, predicate, correctness)),
         ),
-      );
+      ]);
     }
     // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient.
     case 'repetition': {
@@ -1385,14 +1409,17 @@ function weakest(
     case 'local': {
       const { inward, outward } = localScope(statement, predicate);
 
-      return conjoin(
-        ...Object.values(statement.declarations).map(({ value }) =>
+      return requireDefined(
+        correctness,
+        Object.values(statement.declarations).map(({ value }) =>
           definedness(value),
         ),
-        substitute(
-          weakest(statement.body, substitute(predicate, inward), correctness),
-          outward,
-        ),
+        [
+          substitute(
+            weakest(statement.body, substitute(predicate, inward), correctness),
+            outward,
+          ),
+        ],
       );
     }
     case 'assertion': {

@@ -271,7 +271,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> (> |y| 0) (distinct |y| 0)) (=> (> |y| 0) (and (distinct |y| 0) (>= (div |x| |y|) 0))))))',
+        '(assert (not (and (=> (> |y| 0) (=> (distinct |y| 0) (distinct |y| 0))) (=> (> |y| 0) (and (distinct |y| 0) (>= (div |x| |y|) 0))))))',
       ].join('\n'),
     );
   });

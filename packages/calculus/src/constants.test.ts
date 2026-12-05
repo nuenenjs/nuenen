@@ -150,7 +150,7 @@ describe('substitution for a program variable', () => {
     );
   });
 
-  it('renames a dummy named like a logical constant in the assigned value', () => {
+  it('renames a dummy named like a logical constant in the substituted value', () => {
     const range = (dummy: string) =>
       and(
         atMost(integer(0n), variable(dummy)),
@@ -162,14 +162,14 @@ describe('substitution for a program variable', () => {
       atMost(variable('i'), variable('y')),
     );
 
-    const precondition = wlp(assign(['y'], [constant('i')]), predicate);
+    const result = substitute(predicate, new Map([['y', constant('i')]]));
 
-    expect(precondition).toStrictEqual(
+    expect(result).toStrictEqual(
       forall('i1', range('i1'), atMost(variable('i1'), constant('i'))),
     );
   });
 
-  it('renames a dummy named like a logical constant in the assigned value, so the precondition agrees with the predicate after the assignment', () => {
+  it('renames a dummy named like a logical constant in the substituted value, so the result agrees with the predicate at y equal to that constant', () => {
     const predicate = forall(
       'i',
       and(
@@ -180,9 +180,9 @@ describe('substitution for a program variable', () => {
     );
     const before = { n: 2n, i: -1n };
 
-    const precondition = wlp(assign(['y'], [constant('i')]), predicate);
+    const result = substitute(predicate, new Map([['y', constant('i')]]));
 
-    expect(evaluate(precondition, before)).toBe(
+    expect(evaluate(result, before)).toBe(
       evaluate(predicate, { ...before, y: before.i }),
     );
   });

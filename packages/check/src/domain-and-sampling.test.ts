@@ -322,15 +322,15 @@ describe('deciding by sampling', () => {
 });
 
 describe('logical constants', () => {
-  const assignConstant = program({
+  const namesConstant = program({
     variables: { x: 'integer' },
     precondition: bool(true),
-    body: assign(['x'], [constant('X')]),
-    postcondition: equal(variable('x'), integer(0n)),
+    body: skip(),
+    postcondition: equal(constant('X'), integer(0n)),
   });
 
   it('reports the value of a logical constant in a counterexample found over a domain', async () => {
-    const results = await check(assignConstant, {
+    const results = await check(namesConstant, {
       domain: { X: { min: 0n, max: 1n } },
     });
 
@@ -344,7 +344,7 @@ describe('logical constants', () => {
   });
 
   it('reports the value of a logical constant in a counterexample found by sampling', async () => {
-    const results = await check(assignConstant, { samples: 100, seed: 7 });
+    const results = await check(namesConstant, { samples: 100, seed: 7 });
 
     const constantValues = results.map((result) =>
       result.kind === 'refuted' ? result.counterexample['X'] : result.kind,
