@@ -3,9 +3,9 @@ id: T007
 title: Prove the walking skeleton's single assignment through check
 wave: 2
 deps: [T002, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: 48a17cc2358b6677b235cf9bad2b854c3fb16fe1
 worktree: null
 task_branch: null
 files:
@@ -71,3 +71,139 @@ Heavy: no
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — revised by planner: the Browser Mode result and the full check move to the pushed check run and its CI record; AC4 is SC3's lint-refusal evidence (plan panel F8)
+- 2026-12-05 — build_T007 implementation: `calculus` gains `bool`, the eleven binary and two unary builders, `assign` (concurrent; refuses mismatched lengths and a repeated target), `compose`, exported `substitute` (simultaneous, no renaming), `wlp`/`wp` for assignment and composition, `program`, `obligations` and the types `VariableType`, `Program`, `ObligationName`, `Obligation`. New package `packages/check` (`@nuenen/check`, tag `pkg:check`, depends on `@nuenen/calculus` alone) declares `State`, `Premise`, `RefusalReason` (`'not reducible by rule'`), `CheckOptions` (without `loadSolver`, which T016 adds with `SolverSeam`) and the whole `ObligationResult` union; `check` proves an obligation by rule (constant folding of `+` and `=` on integers, and replacing `x` by a constant `c` under an antecedent `x = c`) and otherwise returns `refused`, so nothing it cannot reduce is reported proved. Boundary refusal recorded in `docs/records/boundary-refusal.md`; the probe file is deleted. CI record `docs/records/ci/walking-skeleton.md` written with run lines `pending`.
+- 2026-12-05 — build_T007 lz-tdd cycle log (Vitest summary / first failure line):
+  - 1 | calculus: a single assignment's wlp replaces the target by the value | red: Tests  1 failed, 10 passed (11) / Error: not implemented | green: (nil -> constant) stub replaced by (unconditional -> if) case analysis in substitute | refactor: none
+  - 2 | calculus: a single assignment's wp | red: Tests  1 failed, 11 passed (12) / AssertionError: expected { kind: 'equal', ... } to strictly equal { kind: 'equal', ... } | green: (expression -> function) wp delegates to wlp (every statement form so far terminates) | refactor: none
+  - 3 | calculus: the eleven binary builders (one it.each table, 11 rows) | red: Tests  11 failed, 12 passed (23) / Error: not implemented | green: one binary node constructor, equal folded into it | refactor: none
+  - 4 | calculus: negate and not (it.each, 2 rows) | red: Tests  2 failed, 23 passed (25) / Error: not implemented | green: unary node constructor; substitute's unary case left throwing for cycle 6 | refactor: none
+  - 5 | calculus: bool builds a boolean constant | red: Tests  1 failed, 25 passed (26) / Error: not implemented | green: (nil -> constant) frozen boolean node | refactor: none
+  - 6 | calculus: substitute under a unary operator | red: Tests  1 failed, 26 passed (27) / Error: not implemented | green: (unconditional -> if) recursion through the unary case | refactor: substitute exported before red
+  - test-after | substitute replaces every name of the mapping at once | pins simultaneous substitution
+  - test-after | substitute leaves other names and the values' free names as written | pins no renaming and no capture
+  - test-after | swap wlp and swap wp (two tests) | pin concurrent assignment
+  - 7 | calculus: composition wlp | red: Tests  1 failed, 31 passed (32) / Error: not implemented | green: compose node and (expression -> function) reduceRight | refactor: none
+  - test-after | composition wp | pins wp = wlp for composition
+  - 8 | calculus: assign refuses a different number of targets and values | red: Tests  1 failed, 33 passed (34) / AssertionError: expected [Function build] to throw an error | green: (unconditional -> if) length guard | refactor: none
+  - 9 | calculus: assign refuses a target named twice | red: Tests  1 failed, 34 passed (35) / AssertionError: expected [Function build] to throw an error | green: (unconditional -> if) repeated-target guard | refactor: none
+  - 10 | calculus: obligations gives one postcondition obligation, pre implies wp(body, post) | red: Tests  1 failed, 35 passed (36) / Error: not implemented | green: (nil -> constant) one-element list from the program | refactor: Extract Module declined (adds 3 files, removes no duplication)
+  - 11 | check: the walking skeleton is proved by rule with premises 1 and 2 | red: Tests  1 failed (1) / Error: not implemented | green: (nil -> constant) every obligation proved by rule | refactor: none
+  - 12 | check: an obligation no rule reduces is refused, never proved | red: Tests  1 failed, 1 passed (2) / AssertionError: expected [ { kind: 'proved by rule', ... } ] to strictly equal [ { kind: 'refused', ... } ] | green: (unconditional -> if) rule decider in `src/rule.ts` | refactor: Substitute Algorithm, hand-written nodes replaced by calculus builders
+- 2026-12-05 — build_T007 Verify (from the root in Git Bash, `NX_ISOLATE_PLUGINS=false` in the environment): exit 0; `npm ci` added 573 packages; `nx run-many -t typecheck lint test -p calculus check`: 6 tasks succeeded. Also `node tools/public-paths.ts` exit 0, `node tools/source-overlap.ts` clean on both packages' `index.ts`, `check/src/rule.ts`, `check/README.md` and `calculus/src/assignment.test.ts`, Prettier clean on the changed files. `nx show project check` lists typecheck, lint, test, test-browser (plus the inferred `nx-release-publish`, as `calculus` has); project.json's one tag is `pkg:check`. Not run locally: `test-browser`, `mutate` (CI).
+- 2026-12-05 — build_T007 notes for the orchestrator: (a) the boundary rule's refusal message is its circular-dependency error, because any import of `check` from `calculus` is also a cycle; no forbidden non-cyclic pair exists yet. (b) `packages/calculus/README.md` still says the package builds three expressions and `skip`; it is outside this task's `files`, so it needs an update in a follow-up. (c) `check` has no `mutate` target or Stryker config; the task did not ask for one.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      45ms
+    Cache:             6/6 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  @nuenen/source@ <gsd-worktree-root>/verify/task-t007-verify
+  `-- z3-solver@5.4.1
+  
+  31:- unsat: yes
+  32:- sat with a model: yes (x = 7, y = 3)
+  33:- unknown with reason timeout: yes
+  34:- clean exit after killThreads: yes
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-05 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      34ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-05 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      45ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T002 retired: superseded by T037

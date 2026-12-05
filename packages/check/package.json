@@ -1,0 +1,21 @@
+{
+  "name": "@nuenen/check",
+  "version": "0.0.0",
+  "description": "Edsger W. Dijkstra's proof obligations for JavaScript and TypeScript: decide each obligation of a program value and report how it was decided.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "dijkstra",
+    "weakest-precondition",
+    "predicate-transformer"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nuenen/calculus": "0.0.0"
+  }
+}

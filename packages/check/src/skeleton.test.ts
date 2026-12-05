@@ -1,0 +1,52 @@
+import {
+  add,
+  assign,
+  bool,
+  equal,
+  integer,
+  program,
+  variable,
+} from '@nuenen/calculus';
+import { describe, expect, it } from 'vitest';
+import { check } from './index.ts';
+
+describe('the walking skeleton', () => {
+  it('proves the single assignment x := x + 1 from x = 0 to x = 1 by rule, with premises 1 and 2', async () => {
+    const increment = program({
+      variables: { x: 'integer' },
+      precondition: equal(variable('x'), integer(0n)),
+      body: assign(['x'], [add(variable('x'), integer(1n))]),
+      postcondition: equal(variable('x'), integer(1n)),
+    });
+
+    const results = await check(increment);
+
+    // toMatchObject holds arrays to their exact length, so this is one result with exactly premises 1 and 2.
+    expect(results).toMatchObject([
+      {
+        kind: 'proved by rule',
+        obligation: 'postcondition',
+        premises: [{ number: 1 }, { number: 2 }],
+      },
+    ]);
+  });
+
+  it('refuses, and never proves, an obligation that no rule reduces to true', async () => {
+    const unspecifiedStart = program({
+      variables: { x: 'integer' },
+      precondition: bool(true),
+      body: assign(['x'], [add(variable('x'), integer(1n))]),
+      postcondition: equal(variable('x'), integer(1n)),
+    });
+
+    const results = await check(unspecifiedStart);
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'not reducible by rule',
+      },
+    ]);
+  });
+});
