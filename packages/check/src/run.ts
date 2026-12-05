@@ -6,7 +6,7 @@ import {
 } from '@nuenen/calculus';
 
 // Every state the statement can end in from `state`; none when it cannot run there, as for abort, an undefined value,
-// a false assertion, a specification statement or a nested loop that passes the step bound.
+// a false assertion, a specification statement or a nested loop that ends in no state within the step bound.
 export function run(statement: Statement, state: State): readonly State[] {
   switch (statement.kind) {
     case 'skip': {
@@ -72,41 +72,61 @@ function openCommands(
     : undefined;
 }
 
-// A nested loop runs at most this many steps; one that would run longer gives no state, so a report never waits on it.
+// A nested loop visits at most this many states, so a report never waits on it; the states it ended in by then are kept.
 const stepBound = 1000;
 
 type Repetition = Extract<Statement, { readonly kind: 'repetition' }>;
 
-// One run of the loop, taking the first open guard at each step. A loop, not recursion, so nested loops never stack
-// their steps on the call stack.
+// Every state the loop can end in, following every open guard from each state it reaches, breadth first. Each state is
+// visited once, so a path that returns to a visited state ends there with no state of its own. A loop, not recursion,
+// so nested loops never stack their steps on the call stack.
 function repeated(loop: Repetition, state: State): readonly State[] {
-  let current = state;
+  const reached: State[] = [state];
+  const seen = new Set([keyOf(state)]);
+  const ended: State[] = [];
 
-  for (let steps = 0; ; steps += 1) {
+  for (
+    let visited = 0;
+    visited < reached.length && visited < stepBound;
+    visited += 1
+  ) {
+    const current = reached[visited];
+
+    if (current === undefined) {
+      break;
+    }
+
     const open = openCommands(loop.commands, current);
 
     if (open === undefined) {
-      return [];
+      continue;
     }
 
-    const [first] = open;
-
-    if (first === undefined) {
-      return [current];
+    if (open.length === 0) {
+      ended.push(current);
+      continue;
     }
 
-    if (steps === stepBound) {
-      return [];
-    }
+    open
+      .flatMap(({ body }) => run(body, current))
+      .forEach((next) => {
+        const key = keyOf(next);
 
-    const [next] = run(first.body, current);
-
-    if (next === undefined) {
-      return [];
-    }
-
-    current = next;
+        if (!seen.has(key)) {
+          seen.add(key);
+          reached.push(next);
+        }
+      });
   }
+
+  return ended;
+}
+
+function keyOf(state: State): string {
+  return Object.entries(state)
+    .map(([name, value]) => `${name}=${String(value)}`)
+    .sort()
+    .join(',');
 }
 
 // The state after a local block: its declared names dropped, and the outer value back for each name it shadowed.

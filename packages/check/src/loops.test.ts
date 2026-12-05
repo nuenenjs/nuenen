@@ -18,6 +18,7 @@ import {
   integer,
   less,
   local,
+  or,
   program,
   repetition,
   skip,
@@ -181,7 +182,7 @@ describe('the values reported with a refuted variant obligation', () => {
     ]);
   });
 
-  it('pending ruling: leave out the state after a specification statement body, reporting the state and the variant before it', async () => {
+  it('leave out the state after a specification statement body, reporting the state and the variant before it', async () => {
     const results = await check(
       countingWith(
         specificationStatement({
@@ -383,10 +384,90 @@ describe('the values reported with a refuted variant obligation', () => {
       variantAfter: 1n,
     });
   });
+
+  it('come from every guard of a loop nested in the body, when its first guard leads to a state that lowers the variant', async () => {
+    const results = await check(
+      countingWith(
+        repetition(
+          [
+            guard(equal(i, integer(0n)), assign(['i'], [integer(1n)])),
+            guard(equal(i, integer(0n)), assign(['i'], [integer(-1n)])),
+          ],
+          {
+            invariant: or(equal(i, integer(1n)), equal(i, integer(-1n))),
+            variant: subtract(integer(1n), i),
+          },
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+
+  it('come from every guard of a loop nested in the body, when its first guard leads to a state that keeps the variant from falling', async () => {
+    const results = await check(
+      countingWith(
+        repetition(
+          [
+            guard(equal(i, integer(0n)), assign(['i'], [integer(-1n)])),
+            guard(equal(i, integer(0n)), assign(['i'], [integer(1n)])),
+          ],
+          {
+            invariant: or(equal(i, integer(1n)), equal(i, integer(-1n))),
+            variant: subtract(integer(1n), i),
+          },
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+
+  it('come from a state a loop nested in the body ends in, when another path through that loop never ends', async () => {
+    const results = await check(
+      countingWith(
+        repetition(
+          [
+            guard(
+              atLeast(i, integer(0n)),
+              assign(['i'], [add(i, integer(1n))]),
+            ),
+            guard(equal(i, integer(0n)), assign(['i'], [integer(-1n)])),
+          ],
+          { invariant: less(i, integer(0n)), variant: i },
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
 });
 
-// Follows Claude's recommendation, pending Lars's ruling: such a result keeps the variant before the step and leaves out the after-state and the variant after it.
-describe('pending ruling: a refuted step whose body has no after-state', () => {
+describe('a refuted step whose body has no after-state', () => {
   it('reports the state and the variant before an abort body, with no after-state', async () => {
     const results = await check(countingWith(abort()), {
       domain: smallDomain,
@@ -400,13 +481,37 @@ describe('pending ruling: a refuted step whose body has no after-state', () => {
     });
   });
 
-  it('reports the state and the variant before a body whose nested loop passes the step bound, with no after-state', async () => {
+  it('reports the state and the variant before a body whose nested loop returns to a state it was in and never ends, with no after-state', async () => {
     const results = await check(
       countingWith(
         repetition([guard(atLeast(n, integer(0n)), skip())], {
           invariant: less(i, integer(0n)),
           variant: n,
         }),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+
+  it('reports the state and the variant before a body whose nested loop reaches a new state at every step and passes the step bound, with no after-state', async () => {
+    const results = await check(
+      countingWith(
+        repetition(
+          [
+            guard(
+              atLeast(i, integer(0n)),
+              assign(['i'], [add(i, integer(1n))]),
+            ),
+          ],
+          { invariant: less(i, integer(0n)), variant: i },
+        ),
       ),
       { domain: smallDomain },
     );
@@ -426,6 +531,30 @@ describe('pending ruling: a refuted step whose body has no after-state', () => {
           guard(equal(div(n, i), integer(0n)), skip()),
           guard(less(i, n), assign(['i'], [subtract(i, integer(1n))])),
         ]),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+});
+
+describe('a refuted step whose body reaches only states that lower the variant', () => {
+  it('reports the state and the variant before a body whose nested loop’s invariant does not hold on entry, with no after-state', async () => {
+    const results = await check(
+      countingWith(
+        repetition(
+          [guard(equal(i, integer(0n)), assign(['i'], [integer(1n)]))],
+          {
+            invariant: equal(i, integer(1n)),
+            variant: subtract(integer(1n), i),
+          },
+        ),
       ),
       { domain: smallDomain },
     );
