@@ -59,6 +59,11 @@ where a decision leans on either.
   bound-decrease condition is a total-correctness `wp` condition, false where the body aborts or is undefined (Gries
   Ch.8, Ch.9, Ch.11 theorem 11.6, per the oracle, an inference from the definitions). INTENT SC6 holds unchanged
   (Lars, 2026-12-05: "1-2: OK"; wave 5 cycle 1 review, T044)
+- A refuted variant step reports `after` and `variantAfter` only for a reached state where the variant is not lowered;
+  a nested loop in the body follows every open guard. When every state the body reaches lowers the variant, the step
+  is refuted only because a nested loop's invariant fails on entry (`calculus` stands a nested loop in by its
+  invariant): the result stays `refuted` with `counterexample` and `variantBefore`, and the nested loop's own
+  obligations name the cause (Lars, 2026-12-05: "1: OK"; wave 5 cycle 2 review, T045)
 
 ## Decisions
 
