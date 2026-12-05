@@ -1,0 +1,52 @@
+{
+  "name": "interpreter",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/interpreter/src",
+  "projectType": "library",
+  "tags": ["pkg:interpreter"],
+  "targets": {
+    "typecheck": {
+      "command": "node node_modules/@typescript/native/bin/tsc -p packages/interpreter/tsconfig.json",
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "command": "vitest run --config vitest.node.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+        }
+      ]
+    },
+    "test-browser": {
+      "command": "vitest run --config vitest.browser.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+        }
+      ]
+    }
+  }
+}
