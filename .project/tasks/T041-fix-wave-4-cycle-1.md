@@ -3,9 +3,9 @@ id: T041
 title: Fix wave 4 cycle 1 review findings in T011
 wave: 12
 deps: [T011, T040]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T041
+base: 02be95b937fa2d0ae4ecfeea52300609568f8476
 worktree: null
 task_branch: null
 files:
@@ -92,3 +92,91 @@ Criterion: `@nuenen/smt` solver seam: `toSmtLib(obligation: Obligation): string`
 
 - 2026-12-05 — created by dispatch_driver.py fix-tasks from wave 4 cycle 1
 - 2026-12-05 — revised by planner (build repair at recovery base 8b2e8e8): depends on T040, whose `cand` join this needs and whose `definedness.test.ts` change it builds on; carries the panel's F2 (corrected witness) and F3 (T011 acceptance 1 restated), the definedness-join interface shared with T040, and a Verify that fails while the old implication rule stands
+- 2026-12-05 — build_T041: removed the `implies` arm from `wellDefined` in `packages/smt/src/index.ts`, so an
+  implication's definedness is both operands' definedness (the default arm), as in `calculus` `definedness`; `cand`
+  and `cor` keep their rules. Consequences carried in the tests: ten expected texts in `definedness.test.ts` lose the
+  `(=> true ...)` guard on their definedness conjunct (the precondition no longer guards it); the z3 table test
+  "agrees with evaluate on div, mod, quot, rem and exact division ..." pinned `a` and `b` in a precondition, which no
+  longer guards the quotient's definedness, so its obligation is now built directly as `not(pinned) cor (quotient =
+  value)`, keeping unsat for defined rows and sat with the pinned model for divisor 0.
+- 2026-12-05 — build_T041 lz-tdd cycle log:
+  - 1 | definedness.test.ts "asks for both operands of an implication to be defined, whatever its antecedent" (replaces
+    the antecedent-guarded test) | red: `Tests  1 failed | 14 passed (15)` / `AssertionError: expected
+    '(declare-const |y| Int)\n(declare-con…' to be '(declare-const |y| Int)\n(declare-con…' // Object.is equality` |
+    green: delete the `implies` case so it falls to the default arm (conjoin both operands), with the ten pinned texts
+    and the z3 table obligation above updated to the new emission | refactor: none (arm already minimal; comment
+    rewritten to drop the implication rule)
+  - test-after | z3-adapter.test.ts "answers unsat for a division under a precondition that rules out a zero divisor"
+    (`x := x div y` under `y != 0`, postcondition `x = x`) | pins that the `cand` in `wp` still guards the division
+    once the emitter reads implication strictly; passed on its first run
+- 2026-12-05 — build_T041 Verify: exit 0 (`npm ci`, then `nx run-many -t typecheck lint test -p smt`: 3 tasks
+  succeeded); `node tools/public-paths.ts` exit 0. T009 and T011 Verify reruns are left to the landing.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t041-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      34ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-05 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t041-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      31ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T011 (sidecar gsd-path-verify/task-t041-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      36ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```

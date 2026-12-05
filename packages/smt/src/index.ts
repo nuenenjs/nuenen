@@ -70,8 +70,8 @@ export function toSmtLib(obligation: Obligation): string {
   ].join('\n');
 }
 
-// Where every partial term of the predicate is defined. An implication, like cand and cor, asks for its right operand
-// to be defined only where its left operand lets evaluation reach it, so a precondition guards the terms it implies.
+// Where every partial term of the predicate is defined, as calculus definedness reads it. Cand and cor ask for their
+// right operand to be defined only where their left operand lets evaluation reach it.
 function wellDefined(expression: Expression): Expression {
   switch (expression.kind) {
     case 'variable':
@@ -101,7 +101,6 @@ function wellDefined(expression: Expression): Expression {
     case 'not': {
       return wellDefined(expression.operand);
     }
-    case 'implies':
     case 'cand':
     case 'cor': {
       const { kind, left } = expression;

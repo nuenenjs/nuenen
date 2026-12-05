@@ -6,6 +6,7 @@ import {
   atMost,
   bool,
   constant,
+  cor,
   div,
   equal,
   evaluate,
@@ -17,6 +18,7 @@ import {
   mod,
   multiply,
   not,
+  notEqual,
   obligations,
   program,
   quot,
@@ -182,18 +184,22 @@ describe('the z3 adapter', () => {
       divisions.map(async ({ name, operator, a, b }) => {
         const quotient = quotientOf(operator);
         const value = evaluate(quotient, { a, b });
-        const obligation = postconditionOf({
-          variables: { a: 'integer', b: 'integer' },
-          precondition: and(
-            equal(variable('a'), integer(a)),
-            equal(variable('b'), integer(b)),
+        const pinned = and(
+          equal(variable('a'), integer(a)),
+          equal(variable('b'), integer(b)),
+        );
+        // An implication asks for its consequent to be defined in every state, so cor confines the quotient to the
+        // pinned state.
+        const obligation: Obligation = {
+          name: 'postcondition',
+          predicate: cor(
+            not(pinned),
+            equal(
+              quotient,
+              typeof value === 'bigint' ? integer(value) : quotient,
+            ),
           ),
-          body: skip(),
-          postcondition: equal(
-            quotient,
-            typeof value === 'bigint' ? integer(value) : quotient,
-          ),
-        });
+        };
 
         return {
           name,
@@ -221,6 +227,22 @@ describe('the z3 adapter', () => {
     const answer = await adapter.decide(toSmtLib(obligation), budgetMs);
 
     expect(answer).toMatchObject({ status: 'sat', model: { y: 0n } });
+  });
+
+  it('answers unsat for a division under a precondition that rules out a zero divisor', async () => {
+    const { adapter } = setup();
+    const x = variable('x');
+    const y = variable('y');
+    const obligation = postconditionOf({
+      variables: { x: 'integer', y: 'integer' },
+      precondition: notEqual(y, integer(0n)),
+      body: assign(['x'], [div(x, y)]),
+      postcondition: equal(x, x),
+    });
+
+    const answer = await adapter.decide(toSmtLib(obligation), budgetMs);
+
+    expect(answer).toEqual({ status: 'unsat' });
   });
 
   it('decides a quantified obligation over a bounded range', async () => {
