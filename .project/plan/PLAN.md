@@ -208,6 +208,15 @@ Review depth: full
 |------|-------|------|-------|
 | T044 | Fix wave 5 cycle 1 review findings in T014 | T014 | packages/check/src, packages/check/src/loops.test.ts |
 
+## Wave 15 — fix wave 5 cycle 2 review findings
+
+Goal: Repair the blocking findings of the wave 5 cycle 2 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T045 | Fix wave 5 cycle 2 review findings in T014 | T014, T044 | packages/check/src, packages/check/src/loops.test.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
