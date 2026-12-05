@@ -1,4 +1,5 @@
 import {
+  evaluate,
   obligations,
   type Expression,
   type ObligationName,
@@ -11,7 +12,14 @@ import {
   type DomainEntry,
   type Verdict,
 } from './domain.ts';
+import {
+  failedStep,
+  loopsIn,
+  withVariantPinned,
+  type Repetition,
+} from './loops.ts';
 import { freeNames, hasUndeclaredRange } from './names.ts';
+import { withOnePointRule } from './one-point.ts';
 import { decideBySampling } from './sampling.ts';
 import { provesByRule } from './rule.ts';
 
@@ -99,11 +107,45 @@ export function check(
   program: Program,
   options: CheckOptions = {},
 ): Promise<readonly ObligationResult[]> {
+  const loops = loopsIn(program.body);
+
   return Promise.resolve(
-    obligations(program, options.correctness).map(({ name, predicate }) =>
-      decide(name, predicate, program.variables, options),
+    obligations(program, options.correctness).map(
+      ({ name, predicate, loop }) => {
+        const result = decide(
+          name,
+          withOnePointRule(
+            name === 'step lowers the variant'
+              ? withVariantPinned(predicate)
+              : predicate,
+          ),
+          program.variables,
+          options,
+        );
+        const repetition = loop === undefined ? undefined : loops[loop - 1];
+
+        return result.kind === 'refuted' && repetition !== undefined
+          ? withLoopValues(result, repetition)
+          : result;
+      },
     ),
   );
+}
+
+function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
+  switch (refuted.obligation) {
+    case 'step lowers the variant': {
+      return { ...refuted, ...failedStep(repetition, refuted.counterexample) };
+    }
+    case 'variant positive while a guard holds': {
+      const variant = evaluate(repetition.variant, refuted.counterexample);
+
+      return typeof variant === 'bigint' ? { ...refuted, variant } : refuted;
+    }
+    default: {
+      return refuted;
+    }
+  }
 }
 
 function decide(
