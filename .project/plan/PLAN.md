@@ -161,6 +161,15 @@ Review depth: full
 | T036 | Fix wave 1 cycle 1 review findings in T004, T032 | T004, T032, T037 | docs/records/mutation/calculus.md, packages/calculus/stryker.browser.config.json |
 | T037 | Carry the workspace Verify of T002 onto the check:targets script | T005 | package.json |
 
+## Wave 10 — fix wave 3 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 3 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T038 | Fix wave 3 cycle 1 review findings in T008 | T008 | packages/calculus/src, packages/calculus/src/conditional.test.ts, packages/calculus/src/constants.test.ts, packages/calculus/src/division.test.ts, packages/calculus/src/evaluate.test.ts, packages/calculus/src/quantifiers.test.ts, packages/calculus/src/subrange.test.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
