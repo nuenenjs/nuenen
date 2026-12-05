@@ -3,9 +3,9 @@ id: T038
 title: Fix wave 3 cycle 1 review findings in T008
 wave: 10
 deps: [T008]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T038
+base: 756522d4cf8aa211289df95b52b15b6a0d81db85
 worktree: null
 task_branch: null
 files:
@@ -74,3 +74,105 @@ Criterion: `@nuenen/calculus` core (T002 starts it, T007 completes it): `variabl
 ## Log
 
 - 2026-12-05 — created by dispatch_driver.py fix-tasks from wave 3 cycle 1
+- 2026-12-05 — build_T038: in the quantifier case of `substitute` (`packages/calculus/src/index.ts`), the names a
+  fresh dummy avoids now include every logical constant in the range, the term and the mapped values (new
+  `constantNames` walk beside `freeNames`). `constants.test.ts` gains a test that `evaluate` of the `wlp` agrees with
+  `evaluate` of Q after `y := i` in the state `{ n: 2n, i: 0n, i1: -1n }`, and the test that pinned the capturing
+  output now expects the dummy `i2`. One lz-tdd cycle: red `Tests  1 failed | 11 passed (12)` /
+  `AssertionError: expected true to be false`; green: constant names added to the set given to `freshName`, after
+  which only the pinned test failed and was changed; refactor: none (merging the two walks declined). calculus node
+  suite 139 passed. Verify (Git Bash, worktree root, `NX_ISOLATE_PLUGINS=false`): exit 0, `typecheck`, `lint`, `test`
+  for calculus, 3 tasks succeeded. `source-overlap` clean on both changed files; `public-paths` exit 0.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t038-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      47ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t038-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      1.6s
+    Cache:             4/6 hit (67%)
+    Critical path:     1.5s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t038-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      39ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-05 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t038-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T002 retired: superseded by T037

@@ -269,11 +269,17 @@ export function substitute(
     case 'exists': {
       const { kind, dummy, range, term } = expression;
       const unbound = [...mapping].filter(([name]) => name !== dummy);
-      const valueNames = unbound.flatMap(([, value]) => [...freeNames(value)]);
+      const values = unbound.map(([, value]) => value);
+      const valueNames = values.flatMap((value) => [...freeNames(value)]);
       const name = valueNames.includes(dummy)
         ? freshName(
             dummy,
-            new Set([...valueNames, ...freeNames(range), ...freeNames(term)]),
+            new Set(
+              [range, term, ...values].flatMap((part) => [
+                ...freeNames(part),
+                ...constantNames(part),
+              ]),
+            ),
           )
         : dummy;
       const scoped = new Map([...unbound, [dummy, variable(name)]]);
@@ -410,6 +416,37 @@ function freeNames(expression: Expression): ReadonlySet<string> {
       return new Set([
         ...freeNames(expression.left),
         ...freeNames(expression.right),
+      ]);
+    }
+  }
+}
+
+function constantNames(expression: Expression): ReadonlySet<string> {
+  switch (expression.kind) {
+    case 'constant': {
+      return new Set([expression.name]);
+    }
+    case 'variable':
+    case 'entry':
+    case 'integer':
+    case 'boolean': {
+      return new Set();
+    }
+    case 'negate':
+    case 'not': {
+      return constantNames(expression.operand);
+    }
+    case 'forall':
+    case 'exists': {
+      return new Set([
+        ...constantNames(expression.range),
+        ...constantNames(expression.term),
+      ]);
+    }
+    default: {
+      return new Set([
+        ...constantNames(expression.left),
+        ...constantNames(expression.right),
       ]);
     }
   }
