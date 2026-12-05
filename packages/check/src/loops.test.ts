@@ -1,6 +1,9 @@
 import {
+  abort,
   add,
+  alternative,
   and,
+  assertion,
   assign,
   atLeast,
   atMost,
@@ -10,11 +13,14 @@ import {
   div,
   entry,
   equal,
+  greater,
   guard,
   integer,
   less,
+  local,
   program,
   repetition,
+  skip,
   specificationStatement,
   subtract,
   variable,
@@ -44,6 +50,19 @@ function counting(step: Expression, variant: Expression) {
       }),
     ),
     postcondition: equal(i, n),
+  });
+}
+
+function countingWith(body: Statement) {
+  return program({
+    ...counting(add(i, integer(1n)), subtract(n, i)),
+    body: compose(
+      assign(['i'], [integer(0n)]),
+      repetition([guard(less(i, n), body)], {
+        invariant: and(atMost(integer(0n), i), atMost(i, n)),
+        variant: subtract(n, i),
+      }),
+    ),
   });
 }
 
@@ -162,33 +181,260 @@ describe('the values reported with a refuted variant obligation', () => {
     ]);
   });
 
-  it('leave out the state after a step that cannot be run, reporting the state before it alone', async () => {
-    const specified = program({
-      ...counting(add(i, integer(1n)), subtract(n, i)),
-      body: compose(
-        assign(['i'], [integer(0n)]),
-        repetition(
-          [
-            guard(
-              less(i, n),
-              specificationStatement({
-                frame: ['i'],
-                precondition: bool(true),
-                postcondition: equal(i, entry('i')),
-              }),
-            ),
-          ],
-          { invariant, variant: subtract(n, i) },
-        ),
+  it('pending ruling: leave out the state after a specification statement body, reporting the state and the variant before it', async () => {
+    const results = await check(
+      countingWith(
+        specificationStatement({
+          frame: ['i'],
+          precondition: bool(true),
+          postcondition: equal(i, entry('i')),
+        }),
       ),
-    });
-
-    const results = await check(specified, { domain: smallDomain });
+      { domain: smallDomain },
+    );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
       counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+
+  it('come from running a body that is a sequence of two assignments in order', async () => {
+    const results = await check(
+      countingWith(
+        compose(
+          assign(['i'], [add(i, integer(1n))]),
+          assign(['i'], [subtract(i, integer(2n))]),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+
+  it('come from the branch of an alternative body that fails to lower the variant, when another true branch lowers it', async () => {
+    const results = await check(
+      countingWith(
+        alternative([
+          guard(atLeast(i, integer(0n)), assign(['i'], [add(i, integer(1n))])),
+          guard(less(i, n), assign(['i'], [subtract(i, integer(1n))])),
+        ]),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+
+  it('come from running a local block body, with its declared names gone from the state after it', async () => {
+    const k = variable('k');
+    const results = await check(
+      countingWith(
+        local(
+          { k: { type: 'integer', value: add(i, integer(2n)) } },
+          assign(['i'], [subtract(k, integer(3n))]),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+
+  it('come from running a local block body that shadows a program variable, with that variable’s value back after it', async () => {
+    const results = await check(
+      countingWith(
+        local(
+          { i: { type: 'integer', value: add(i, integer(5n)) } },
+          assign(['n'], [add(n, i)]),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 6n },
+      variantBefore: 1n,
+      variantAfter: 6n,
+    });
+  });
+
+  it('come from a skip body, which leaves the state as it was', async () => {
+    const results = await check(countingWith(skip()), { domain: smallDomain });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+
+  it('come from a body whose assertion holds, which leaves the state as it was', async () => {
+    const results = await check(countingWith(assertion(less(i, n))), {
+      domain: smallDomain,
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+
+  it('come from running a loop nested in the body until no guard of it holds', async () => {
+    const results = await check(
+      countingWith(
+        compose(
+          assign(['i'], [add(i, integer(2n))]),
+          repetition(
+            [
+              guard(
+                greater(i, integer(0n)),
+                assign(['i'], [subtract(i, integer(1n))]),
+              ),
+            ],
+            { invariant: atMost(i, integer(1n)), variant: i },
+          ),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+
+  it('come from running loops nested two levels deep in the body, each running hundreds of steps', async () => {
+    const j = variable('j');
+    const k = variable('k');
+    const countDown = (counter: Expression, name: string, body: Statement) =>
+      repetition(
+        [
+          guard(
+            greater(counter, integer(0n)),
+            compose(assign([name], [subtract(counter, integer(1n))]), body),
+          ),
+        ],
+        { invariant: less(counter, integer(0n)), variant: counter },
+      );
+
+    const results = await check(
+      countingWith(
+        local(
+          { j: { type: 'integer', value: integer(900n) } },
+          countDown(
+            j,
+            'j',
+            local(
+              { k: { type: 'integer', value: integer(900n) } },
+              countDown(k, 'k', skip()),
+            ),
+          ),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+});
+
+// Follows Claude's recommendation, pending Lars's ruling: such a result keeps the variant before the step and leaves out the after-state and the variant after it.
+describe('pending ruling: a refuted step whose body has no after-state', () => {
+  it('reports the state and the variant before an abort body, with no after-state', async () => {
+    const results = await check(countingWith(abort()), {
+      domain: smallDomain,
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+
+  it('reports the state and the variant before a body whose nested loop passes the step bound, with no after-state', async () => {
+    const results = await check(
+      countingWith(
+        repetition([guard(atLeast(n, integer(0n)), skip())], {
+          invariant: less(i, integer(0n)),
+          variant: n,
+        }),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+
+  it('reports the state and the variant before an alternative body with an undefined guard, with no after-state from its other branch', async () => {
+    const results = await check(
+      countingWith(
+        alternative([
+          guard(equal(div(n, i), integer(0n)), skip()),
+          guard(less(i, n), assign(['i'], [subtract(i, integer(1n))])),
+        ]),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
     });
   });
 });

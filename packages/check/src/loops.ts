@@ -38,12 +38,12 @@ export function loopsIn(statement: Statement): readonly Repetition[] {
 }
 
 export type StepValues = {
-  readonly after: State;
+  readonly after?: State;
   readonly variantBefore: bigint;
-  readonly variantAfter: bigint;
+  readonly variantAfter?: bigint;
 };
 
-// The run of a guarded step from `before` that fails to lower the variant, when one can be run.
+// The run of a guarded step from `before` that fails to lower the variant, or the variant before it alone when no run gives an after-state.
 export function failedStep(
   { commands, variant }: Repetition,
   before: State,
@@ -54,20 +54,19 @@ export function failedStep(
     return undefined;
   }
 
-  return commands
+  const failing = commands
     .filter(({ guard }) => evaluate(guard, before) === true)
-    .flatMap(({ body }) => {
-      const after = run(body, before);
-      const variantAfter =
-        after === undefined ? undefined : evaluate(variant, after);
+    .flatMap(({ body }) => run(body, before))
+    .flatMap((after) => {
+      const variantAfter = evaluate(variant, after);
 
-      return after !== undefined &&
-        typeof variantAfter === 'bigint' &&
-        variantAfter >= variantBefore
+      return typeof variantAfter === 'bigint' && variantAfter >= variantBefore
         ? [{ after, variantBefore, variantAfter }]
         : [];
     })
     .at(0);
+
+  return failing ?? { variantBefore };
 }
 
 function withConstantAsVariable(
