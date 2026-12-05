@@ -64,6 +64,13 @@ where a decision leans on either.
   is refuted only because a nested loop's invariant fails on entry (`calculus` stands a nested loop in by its
   invariant): the result stays `refuted` with `counterexample` and `variantBefore`, and the nested loop's own
   obligations name the cause (Lars, 2026-12-05: "1: OK"; wave 5 cycle 2 review, T045)
+- T018 acceptance 2 and required test 12 — no program has zero obligations, because `obligations` always yields the
+  postcondition obligation; the criterion is met by `check` never returning an empty result list and never reporting
+  a refused result as proved (Lars, 2026-12-05: "1-2: OK"; wave 6 cycle 1 review warning)
+- The flaky nested-loop test in `packages/check/src/loops.test.ts`, the missing `z3-solver` cache input of `check`'s
+  test targets, and the npm audit / `nx migrate` chore go into a plan-only build recovery that adds fix waves only and
+  no success-criterion coverage, before wave 7 (Lars, 2026-12-05: "1-2: OK"; wave 6 cycle 1 review, PLAN.md CI
+  evidence item 3)
 
 ## Decisions
 
