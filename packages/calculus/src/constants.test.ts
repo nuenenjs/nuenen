@@ -149,4 +149,41 @@ describe('substitution for a program variable', () => {
       evaluate(predicate, { ...before, y: before.i }),
     );
   });
+
+  it('renames a dummy named like a logical constant in the assigned value', () => {
+    const range = (dummy: string) =>
+      and(
+        atMost(integer(0n), variable(dummy)),
+        less(variable(dummy), variable('n')),
+      );
+    const predicate = forall(
+      'i',
+      range('i'),
+      atMost(variable('i'), variable('y')),
+    );
+
+    const precondition = wlp(assign(['y'], [constant('i')]), predicate);
+
+    expect(precondition).toStrictEqual(
+      forall('i1', range('i1'), atMost(variable('i1'), constant('i'))),
+    );
+  });
+
+  it('renames a dummy named like a logical constant in the assigned value, so the precondition agrees with the predicate after the assignment', () => {
+    const predicate = forall(
+      'i',
+      and(
+        atMost(integer(0n), variable('i')),
+        less(variable('i'), variable('n')),
+      ),
+      atMost(variable('i'), variable('y')),
+    );
+    const before = { n: 2n, i: -1n };
+
+    const precondition = wlp(assign(['y'], [constant('i')]), predicate);
+
+    expect(evaluate(precondition, before)).toBe(
+      evaluate(predicate, { ...before, y: before.i }),
+    );
+  });
 });
