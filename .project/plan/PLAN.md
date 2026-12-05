@@ -199,6 +199,15 @@ Review depth: full
 | T042 | Fix wave 4 cycle 1 review findings in T010 | T010 | packages/calculus/src, packages/calculus/src/entry.test.ts, packages/calculus/src/loops.test.ts, packages/calculus/src/statements.test.ts |
 | T043 | Fix wave 4 cycle 1 review findings in T011 | T011 | packages/smt/src, packages/smt/src/definedness.test.ts, packages/smt/src/z3-adapter.test.ts |
 
+## Wave 14 — fix wave 5 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 5 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T044 | Fix wave 5 cycle 1 review findings in T014 | T014 | packages/check/src, packages/check/src/loops.test.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
