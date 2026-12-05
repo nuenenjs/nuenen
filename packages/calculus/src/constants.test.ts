@@ -109,7 +109,7 @@ describe('substitution for a program variable', () => {
     expect(result).toStrictEqual(equal(integer(1n), constant(name)));
   });
 
-  it('renames a capturing dummy without counting a logical constant as a variable name', () => {
+  it('renames a capturing dummy to a name no logical constant in the quantifier has', () => {
     const range = (dummy: string) =>
       and(
         atMost(integer(0n), variable(dummy)),
@@ -125,10 +125,28 @@ describe('substitution for a program variable', () => {
 
     expect(precondition).toStrictEqual(
       forall(
-        'i1',
-        range('i1'),
-        atMost(variable('i1'), add(variable('i'), constant('i1'))),
+        'i2',
+        range('i2'),
+        atMost(variable('i2'), add(variable('i'), constant('i1'))),
       ),
+    );
+  });
+
+  it('keeps a renamed dummy off a logical constant’s name, so the precondition agrees with the predicate after the assignment', () => {
+    const predicate = forall(
+      'i',
+      and(
+        atMost(integer(0n), variable('i')),
+        less(variable('i'), variable('n')),
+      ),
+      atMost(variable('i'), add(variable('y'), constant('i1'))),
+    );
+    const before = { n: 2n, i: 0n, i1: -1n };
+
+    const precondition = wlp(assign(['y'], [variable('i')]), predicate);
+
+    expect(evaluate(precondition, before)).toBe(
+      evaluate(predicate, { ...before, y: before.i }),
     );
   });
 });
