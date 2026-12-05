@@ -16,7 +16,13 @@ Mode result on GitHub Actions x64 Linux runners, which is not run on the develop
 
 ## Pushed run
 
-- run: pending
-- result: pending
-- skeleton.test.ts: pending (its result in `check:test` and in `check:test-browser`, quoted from the job log)
-- jobs: pending (the `calculus` and `check` jobs' `typecheck`, `lint`, `test` and `test-browser` targets each)
+- run: https://github.com/nuenenjs/nuenen/actions/runs/47455846808
+- commit: b419d55dbca552164ba5023123a226cb0a431c3e
+- result: success
+- longest job: 0.6 minutes (`Check check`)
+- skeleton.test.ts: `check:test` "✓ node src/skeleton.test.ts (2 tests) 6ms"; `check:test-browser` "✓ browser
+  (chromium) src/skeleton.test.ts (2 tests) 4ms"
+- jobs: `Check calculus` "Successfully ran targets typecheck, lint, test, test-browser for project calculus"
+  (`calculus:test` 36 tests in 4 files passed, `calculus:test-browser` 37 tests in 5 files passed); `Check check`
+  "Successfully ran targets typecheck, lint, test, test-browser for project check" (`check:test` and
+  `check:test-browser` 2 tests in 1 file passed each)
