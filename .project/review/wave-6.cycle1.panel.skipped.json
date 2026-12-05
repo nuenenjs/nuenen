@@ -1,0 +1,9 @@
+{
+  "missing": [],
+  "mode": "detected",
+  "parent_family": "claude",
+  "reason": "no advertised cross-model families",
+  "selected": [],
+  "skipped": [],
+  "status": "skipped"
+}
