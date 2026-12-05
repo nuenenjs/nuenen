@@ -274,8 +274,10 @@ Vitest tests. The function that was proved is the function that ships.
   It refuses a contract call whose argument is not an arrow function written in place, and a second `variant` call in
   one loop. In this slice `variant` takes exactly one arrow; ticket 29, "The variant call for a lexicographic
   variant", lets it take more at step 4.
-- A loop obligation holds in every state the loop reaches, so it assumes only the part of the precondition about names
-  the loop body never assigns; facts about a name the body assigns must come through the invariant. Ticket 32,
+- A loop obligation holds in every state the loop reaches, so it assumes only the part of the program's precondition
+  about names that nothing before the loop or in its body assigns; facts about any other name must come through the
+  invariant. A name assigned before the loop is left out too, because the precondition's fact about it may no longer
+  hold when the loop starts (Lars, 2026-12-05, on that reading: "2b, spec line 277: OK"). Ticket 32,
   "Element assignment", measured the trap: with the whole precondition assumed, an aliased program was proved while
   JavaScript broke its contract. In the subset parameters are never assigned, so every precondition fact about a
   parameter may be assumed everywhere; `check` on a program value applies the rule itself.
