@@ -55,7 +55,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (distinct |y| 0)) (=> true (>= (div |x| |y|) 0)))))',
+        '(assert (not (and (distinct |y| 0) (=> true (>= (div |x| |y|) 0)))))',
       ].join('\n'),
     );
   });
@@ -72,7 +72,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (distinct |y| 0)) (=> true (>= (mod |x| |y|) 0)))))',
+        '(assert (not (and (distinct |y| 0) (=> true (>= (mod |x| |y|) 0)))))',
       ].join('\n'),
     );
   });
@@ -89,7 +89,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (distinct |y| 0)) (=> true (>= (ite (>= |x| 0) (div |x| |y|) (- (div (- |x|) |y|))) 0)))))',
+        '(assert (not (and (distinct |y| 0) (=> true (>= (ite (>= |x| 0) (div |x| |y|) (- (div (- |x|) |y|))) 0)))))',
       ].join('\n'),
     );
   });
@@ -106,7 +106,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (distinct |y| 0)) (=> true (>= (ite (>= |x| 0) (mod |x| |y|) (- (mod (- |x|) |y|))) 0)))))',
+        '(assert (not (and (distinct |y| 0) (=> true (>= (ite (>= |x| 0) (mod |x| |y|) (- (mod (- |x|) |y|))) 0)))))',
       ].join('\n'),
     );
   });
@@ -126,7 +126,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (and (distinct |y| 0) (= (mod |x| |y|) 0))) (=> true (>= (div |x| |y|) 0)))))',
+        '(assert (not (and (and (distinct |y| 0) (= (mod |x| |y|) 0)) (=> true (>= (div |x| |y|) 0)))))',
       ].join('\n'),
     );
   });
@@ -146,7 +146,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (=> (distinct |y| 0) (distinct |y| 0))) (=> true (and (distinct |y| 0) (= (div |x| |y|) 1))))))',
+        '(assert (not (and (=> (distinct |y| 0) (distinct |y| 0)) (=> true (and (distinct |y| 0) (= (div |x| |y|) 1))))))',
       ].join('\n'),
     );
   });
@@ -166,7 +166,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (or (= |y| 0) (distinct |y| 0))) (=> true (or (= |y| 0) (= (div |x| |y|) 1))))))',
+        '(assert (not (and (or (= |y| 0) (distinct |y| 0)) (=> true (or (= |y| 0) (= (div |x| |y|) 1))))))',
       ].join('\n'),
     );
   });
@@ -232,7 +232,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |n| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (forall ((|i| Int)) (=> (and (<= 1 |i|) (< |i| |n|)) (distinct |i| 0)))) (=> true (forall ((|i| Int)) (=> (and (<= 1 |i|) (< |i| |n|)) (>= (div |x| |i|) 0)))))))',
+        '(assert (not (and (forall ((|i| Int)) (=> (and (<= 1 |i|) (< |i| |n|)) (distinct |i| 0))) (=> true (forall ((|i| Int)) (=> (and (<= 1 |i|) (< |i| |n|)) (>= (div |x| |i|) 0)))))))',
       ].join('\n'),
     );
   });
@@ -254,12 +254,12 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |n| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (forall ((|i| Int)) (=> true (distinct |n| 0)))) (=> true (forall ((|i| Int)) (=> (and (<= (div |x| |n|) |i|) (< |i| 3)) (>= |i| 0)))))))',
+        '(assert (not (and (forall ((|i| Int)) (=> true (distinct |n| 0))) (=> true (forall ((|i| Int)) (=> (and (<= (div |x| |n|) |i|) (< |i| 3)) (>= |i| 0)))))))',
       ].join('\n'),
     );
   });
 
-  it('asks for the consequent of an implication to be defined only where its antecedent holds', () => {
+  it('asks for both operands of an implication to be defined, whatever its antecedent', () => {
     const obligation = postconditionOf({
       variables: { x: 'integer', y: 'integer' },
       precondition: greater(variable('y'), integer(0n)),
@@ -271,7 +271,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> (> |y| 0) (=> (distinct |y| 0) (distinct |y| 0))) (=> (> |y| 0) (and (distinct |y| 0) (>= (div |x| |y|) 0))))))',
+        '(assert (not (and (=> (distinct |y| 0) (distinct |y| 0)) (=> (> |y| 0) (and (distinct |y| 0) (>= (div |x| |y|) 0))))))',
       ].join('\n'),
     );
   });
@@ -288,7 +288,7 @@ describe('toSmtLib with partial terms', () => {
       [
         '(declare-const |C| Int)',
         '(declare-const |x| Int)',
-        '(assert (not (and (=> true (distinct |C| 0)) (=> true (>= (div |x| |C|) 0)))))',
+        '(assert (not (and (distinct |C| 0) (=> true (>= (div |x| |C|) 0)))))',
       ].join('\n'),
     );
   });
