@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -63,3 +63,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-04 — plan — plan approved
 - 2026-12-04 — build — build started
 - 2026-12-05 — build — wave 4 cycle 1 blocked: Lars ruled 2026-12-05 "1: OK" then "1: A" to refuse logical constants anywhere in statements (story 46a), which widens SC4 (target and guard only); an intent correction for define
+- 2026-12-05 — define — build intent corrections requested
+- 2026-12-05 — define — build recovery: {"base": "8b2e8e8f4f99a446dc5f0841e3bf05e63761644e", "branch": "gsd-path/M001", "kind": "define", "source": "build"}
