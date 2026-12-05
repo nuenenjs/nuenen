@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: define
+phase: decide
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -66,3 +66,7 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-05 — define — build intent corrections requested
 - 2026-12-05 — define — build recovery: {"base": "8b2e8e8f4f99a446dc5f0841e3bf05e63761644e", "branch": "gsd-path/M001", "kind": "define", "source": "build"}
 - 2026-12-05 — define — milestone intent approved
+- 2026-12-05 — research — research started
+- 2026-12-05 — research — research complete: .project/research/RESEARCH.md reused after the C7 define correction (no new question); dispatched stack; skipped domain, pitfalls, similar; 1 question
+- 2026-12-05 — decide — decision synthesis started
+- 2026-12-05 — decide — decision synthesis complete: .project/research/SYNTHESIS.md revised for C7 (SC4) and the 2026-12-05 rulings, check_handoffs decide passed

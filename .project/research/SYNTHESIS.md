@@ -44,6 +44,14 @@ where a decision leans on either.
 - Proof that the browser-config StrykerJS run used Chromium — its initial test run passes with a test that passes only
   in Chromium, so StrykerJS stops unless Vitest ran there; no launch line is read from the log, and new tasks carry the
   test and the mutation record (INTENT.md, SC10 and C6)
+- Where the builder refuses a logical constant — anywhere in a statement or a guard: an assignment target, an assigned
+  value, a local declaration's value, a guard; a test that assigned a constant names it in a condition instead, in new
+  tasks (INTENT.md, SC4 and C7)
+- Definedness in `wp` — the domain condition joins the rest with `cand` (Gries §9.1, per the oracle), and once it does,
+  `smt` emits an implication's definedness as strictly as `calculus` `definedness`; the `calculus` change lands before
+  the `smt` one (Lars, 2026-12-05: "2: OK"; wave 4 cycle 1 review)
+- Precondition facts a loop obligation assumes — those about names that nothing before the loop or in its body assigns
+  (Lars, 2026-12-05: "2b, spec line 277: OK"; `tracker/first-slice/spec.md`, Implementation Decisions)
 
 ## Decisions
 
