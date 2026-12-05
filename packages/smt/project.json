@@ -1,0 +1,53 @@
+{
+  "name": "smt",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/smt/src",
+  "projectType": "library",
+  "tags": ["pkg:smt"],
+  "targets": {
+    "typecheck": {
+      "command": "node node_modules/@typescript/native/bin/tsc -p packages/smt/tsconfig.json",
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "command": "vitest run --config vitest.node.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
+        }
+      ]
+    },
+    "test-browser": {
+      "command": "vitest run --config vitest.browser.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
+        }
+      ]
+    }
+  }
+}

@@ -3,9 +3,9 @@ id: T009
 title: Stand up smt with its core emitter and the z3 adapter's lifecycle
 wave: 3
 deps: [T007]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T009
+base: 53bd7f34248efad1d3ba3453e0c6eff16f4cbca9
 worktree: null
 task_branch: null
 files:
@@ -63,3 +63,138 @@ Heavy: no
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-12-05 — build_T009: added `packages/smt` by the package recipe (tag `pkg:smt`, `@nuenen/calculus` dependency, `z3-solver` `^5.4.1` optional peer, `z3-solver` in each target's `externalDependencies`); `vitest.browser.config.ts` leaves out `src/z3-adapter.test.ts` with its reason. Public API: `toSmtLib`, `createZ3Adapter`, types `SolverAnswer`, `Z3Adapter`, `SolverSeam`. The adapter follows the spike record's route (high-level API only, SMT-LIB text loaded into one solver per decision), loads `z3-solver` by dynamic import on its first decision, chains decisions one after another, sets z3's timeout from the budget on every call, and runs a watchdog at the budget plus 1 s that stops z3's threads.
+- 2026-12-05 — build_T009: measured finding: z3 work in a process after its threads were stopped mid-check hung the Vitest worker for good (main thread blocked, so Vitest's own test timeout never fired) in 2 of 27 full runs, both in a test that re-loaded z3 after a watchdog stop; a standalone probe showed the same hang reusing one instance after a mid-check stop, and re-loading z3 about 26 times in one process failed with `WebAssembly.Memory(): could not allocate memory`. So after the watchdog fires the adapter stays stopped (every later decision answers `unknown` with reason `watchdog` without starting z3), and the watchdog test runs last in its file. 20 of 20 full runs then exited by themselves. Each adapter owns its own z3 instance; the README says to create one per process or Worker.
+- 2026-12-05 — build_T009 lz-tdd cycle log (test | red | green | refactor):
+  - 1 | declares an integer variable as an Int symbol and asserts the negated obligation | `Tests  1 failed (1)` / Error: not implemented: postcondition | (nil -> constant) | none
+  - 2 | declares a boolean variable as a Bool symbol and writes a negative integer as a negation | `Tests  1 failed | 1 passed (2)` / AssertionError on the emitted text | (constant -> scalar), (expression -> function): a recursive term with an operator table | Combine Functions (one walk writes the term and records each name's sort)
+  - 3 | writes logical and arithmetic negation as SMT-LIB not and unary minus | `Tests  1 failed | 2 passed (3)` / Error: toSmtLib does not emit not yet | (case) | none
+  - 4 | declares a logical constant as an unconstrained symbol and gives each side of an equality the sort of the other | `Tests  1 failed | 3 passed (4)` / Error: toSmtLib does not emit equal yet | (case), (statement -> recursion): emission repeats until the sorts settle | Extract Function (knownSorts)
+  - 5 | writes an inequality as SMT-LIB distinct | `Tests  1 failed | 4 passed (5)` / Error: toSmtLib does not emit notEqual yet | (unconditional -> if) | none
+  - test-after | writes the arithmetic of an assignment obligation with SMT-LIB +, - and * under <= | pins the operator table
+  - 6 | answers unsat for an obligation that holds | `Tests  1 failed | 6 passed (7)` / Error: not implemented: decide | (nil -> constant) | none
+  - 7 | answers sat with a model of bigint and boolean values under the program names | AssertionError: expected { status: 'unsat' } to deeply equal { status: 'sat', ...(1) } | (constant -> scalar), (unconditional -> if): dynamic import, one solver per decision, model read back; dispose stops z3's threads | Extract Function (readModel), Replace Record with Function (killThreads closure)
+  - 8 | answers unknown with reason timeout when z3 runs out of the budget | `Tests  1 failed | 8 passed (9)` / TestTimeoutError | (unconditional -> if), z3 timeout from the budget | none
+  - test-after | settles two decisions requested together, each with its own answer | z3-solver's own lock already ordered the checks
+  - 9 | answers unknown from the watchdog when z3 does not stop by itself | `Tests  1 failed | 10 passed (11)` / TestTimeoutError | (unconditional -> if): race against a timer that stops z3's threads | none
+  - 10 | starts the budget of a decision only when the decision before it has settled | `Tests  1 failed | 11 passed (12)` / Error: Z3 threads were terminated | (variable -> assignment): each decision chained on the one before | Rename Function (decideNow)
+  - test-after | returns without error when dispose is called a second time | E1
+  - test-after | sets the z3 timeout on every call, so each of two decisions in a row times out by itself | AC3
+  - 11 | answers unknown from the watchdog, and for every decision after it | AssertionError: received sat for the decision after the watchdog | (variable -> assignment), (unconditional -> if): a stopped flag | none (replaced the test-after "decides again after the watchdog has stopped z3", which hung)
+- 2026-12-05 — build_T009 Verify: pass, exit 0 (typecheck, lint, test for smt; `nx show project smt` lists lint, typecheck, test, test-browser; tags `pkg:smt` plus the `npm:` tags Nx infers from package.json, as for calculus). `node tools/source-overlap.ts` clean on the README, sources and tests; `node tools/public-paths.ts` exit 0. Left for CI: `smt:test-browser` (runs `emit.test.ts` only) has never run; z3 has never run on Linux x64.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  @nuenen/source@ <gsd-worktree-root>/verify/task-t009-verify
+  +-- @nuenen/smt@0.0.0 -> .\packages\smt
+  | `-- z3-solver@5.4.1 deduped
+  `-- z3-solver@5.4.1
+  
+  31:- unsat: yes
+  32:- sat with a model: yes (x = 7, y = 3)
+  33:- unknown with reason timeout: yes
+  34:- clean exit after killThreads: yes
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-05 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  
+  113 packages are looking for funding
+    run `npm fund` for details
+  
+  14 vulnerabilities (13 moderate, 1 critical)
+  
+  To address issues that do not require attention, run:
+    npm audit fix
+  
+  To address all issues possible, run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      27ms
+    Cache:             6/6 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      32ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T002 retired: superseded by T037

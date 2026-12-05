@@ -1,0 +1,29 @@
+{
+  "name": "@nuenen/smt",
+  "version": "0.0.0",
+  "description": "Edsger W. Dijkstra's proof obligations as SMT-LIB for JavaScript and TypeScript: emit an obligation's negation and decide it with z3.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "dijkstra",
+    "weakest-precondition",
+    "predicate-transformer"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nuenen/calculus": "0.0.0"
+  },
+  "peerDependencies": {
+    "z3-solver": "^5.4.1"
+  },
+  "peerDependenciesMeta": {
+    "z3-solver": {
+      "optional": true
+    }
+  }
+}
