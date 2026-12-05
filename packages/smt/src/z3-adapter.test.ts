@@ -1,11 +1,26 @@
 import {
+  add,
   and,
+  assign,
   atLeast,
+  atMost,
+  bool,
+  constant,
+  div,
   equal,
+  evaluate,
+  exactDivide,
+  exists,
+  greater,
   integer,
+  less,
+  mod,
+  multiply,
   not,
   obligations,
   program,
+  quot,
+  rem,
   skip,
   variable,
   type Obligation,
@@ -130,6 +145,122 @@ describe('the z3 adapter', () => {
     await adapter.dispose();
 
     await expect(adapter.dispose()).resolves.toBeUndefined();
+  });
+
+  const operators = { div, mod, quot, rem, exactDivide };
+  const signCases = [
+    [7n, 2n],
+    [-7n, 2n],
+    [7n, -2n],
+    [-7n, -2n],
+    [6n, 2n],
+    [-6n, 2n],
+    [6n, -2n],
+    [-6n, -2n],
+    [7n, 0n],
+  ] as const;
+  const divisions = Object.entries(operators).flatMap(([name, operator]) =>
+    signCases.map(([a, b]) => ({ name, operator, a, b })),
+  );
+
+  // One adapter for the whole table: each adapter starts a z3 instance of its own, and dozens exhaust Wasm memory.
+  it('agrees with evaluate on div, mod, quot, rem and exact division for the four sign cases and divisor 0', async () => {
+    const { adapter } = setup();
+    const quotientOf = (operator: (typeof operators)[keyof typeof operators]) =>
+      operator(variable('a'), variable('b'));
+    const expected = divisions.map(({ name, operator, a, b }) => ({
+      name,
+      a,
+      b,
+      answer:
+        evaluate(quotientOf(operator), { a, b }) === undefined
+          ? { status: 'sat', model: { a, b } }
+          : { status: 'unsat' },
+    }));
+
+    const decided = await Promise.all(
+      divisions.map(async ({ name, operator, a, b }) => {
+        const quotient = quotientOf(operator);
+        const value = evaluate(quotient, { a, b });
+        const obligation = postconditionOf({
+          variables: { a: 'integer', b: 'integer' },
+          precondition: and(
+            equal(variable('a'), integer(a)),
+            equal(variable('b'), integer(b)),
+          ),
+          body: skip(),
+          postcondition: equal(
+            quotient,
+            typeof value === 'bigint' ? integer(value) : quotient,
+          ),
+        });
+
+        return {
+          name,
+          a,
+          b,
+          answer: await adapter.decide(toSmtLib(obligation), budgetMs),
+        };
+      }),
+    );
+
+    expect(decided).toEqual(expected);
+  });
+
+  it('answers sat with the divisor at 0 for an obligation that holds wherever its division is defined', async () => {
+    const { adapter } = setup();
+    const x = variable('x');
+    const y = variable('y');
+    const obligation = postconditionOf({
+      variables: { x: 'integer', y: 'integer' },
+      precondition: bool(true),
+      body: skip(),
+      postcondition: equal(add(multiply(div(x, y), y), mod(x, y)), x),
+    });
+
+    const answer = await adapter.decide(toSmtLib(obligation), budgetMs);
+
+    expect(answer).toMatchObject({ status: 'sat', model: { y: 0n } });
+  });
+
+  it('decides a quantified obligation over a bounded range', async () => {
+    const { adapter } = setup();
+    const i = variable('i');
+    const n = variable('n');
+    const obligation = postconditionOf({
+      variables: { n: 'integer' },
+      precondition: atLeast(n, integer(1n)),
+      body: skip(),
+      postcondition: exists(
+        'i',
+        and(atMost(integer(0n), i), less(i, n)),
+        equal(multiply(i, i), integer(0n)),
+      ),
+    });
+
+    const answer = await adapter.decide(toSmtLib(obligation), budgetMs);
+
+    expect(answer).toEqual({ status: 'unsat' });
+  });
+
+  it('decides an obligation naming a logical constant, with the constant’s value in the model', async () => {
+    const { adapter } = setup();
+    const obligation = postconditionOf({
+      variables: { x: 'integer' },
+      precondition: equal(variable('x'), constant('X')),
+      body: assign(['x'], [add(variable('x'), integer(1n))]),
+      postcondition: greater(variable('x'), integer(5n)),
+    });
+
+    const answer = await adapter.decide(toSmtLib(obligation), budgetMs);
+
+    expect(answer.status).toBe('sat');
+    expect(
+      answer.status === 'sat' && {
+        hasConstant: typeof answer.model['X'] === 'bigint',
+        holds: evaluate(obligation.predicate, answer.model),
+      },
+    ).toEqual({ hasConstant: true, holds: false });
   });
 
   // Last in the file: z3 work in a process after its threads were stopped mid-check hung the process in about one
