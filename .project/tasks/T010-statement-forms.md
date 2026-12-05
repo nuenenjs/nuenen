@@ -3,9 +3,9 @@ id: T010
 title: Cover every statement form and the loop obligations in calculus
 wave: 4
 deps: [T008]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T010
+base: 57a6c95f2a868726b6917d0cb291b6bf2f592acc
 worktree: null
 task_branch: null
 files:
@@ -60,3 +60,186 @@ Heavy: no
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-12-05T08:30Z — build_T010 implementation (coder, serial round, base 57a6c95). `packages/calculus/src/index.ts`
+  adds `abort`, `guard` (`GuardedCommand`), `alternative`, `repetition`, `local` (`Declarations`), `assertion` and
+  `specificationStatement`; `wlp` and `wp` share one transformer with a correctness argument and cover every form; the
+  five loop obligation names join `ObligationName`, and `obligations` walks the body with what holds on the way in, how
+  a predicate there reads at the start, the names assigned so far and the goal after each statement (this replaces
+  `narrowingAssignments`, so a subrange narrowing inside a guarded command, a local block or a loop body is now stated
+  too). New tests: `statements.test.ts`, `entry.test.ts`, `loops.test.ts`; two narrowing tests added to
+  `subrange.test.ts`. Choices the contract left open, for the reviewer:
+  - A non-empty repetition's `wlp` and `wp` are its invariant, made sufficient by its loop obligations; an empty one is
+    skip, and yields no loop obligations.
+  - The loop obligations, in order: precondition implies the invariant through the statements before the loop; facts
+    and invariant imply every guard defined and each guard implying its step's precondition of the invariant; facts,
+    invariant and every guard false imply the goal after the loop; facts, invariant and some guard imply the variant at
+    least 0 (E9 has a variant of 0 meeting the bound); facts, invariant and variant equal to a fresh logical constant
+    imply each guarded step's `wp` of the variant below that constant. "Facts" are the precondition's conjuncts whose
+    free variables nothing before the loop and nothing in it assigns: stricter than "names the loop body never
+    assigns", because a fact about a name assigned before the loop no longer holds there. Constants are never free
+    names, so facts about them alone are always kept.
+  - An alternative and a loop need every guard defined; a local block needs each declared value defined. An assertion
+    is `P and Q` under `wp` and `P implies Q` under `wlp`; a specification statement's `wlp` is P implying the
+    quantified part. A local block keeps an outer variable it shadows under a fresh name, so the predicate after the
+    block still means the outer one.
+  - `entry(x)` is replaced by a fresh variable before the frame is bound and substituted back by `x` afterwards, so
+    `substitute` renames any frame dummy or inner dummy that would capture it (a swap reads back with dummies `x2` and
+    `y2`). The variant's constant is fresh against every name in the program, constants and dummies included.
+  - The builder refuses a logical constant as an assignment target (existing) and in a guard, but still accepts one in
+    an assigned value: `constants.test.ts` and the capture probe both assign constants, and the criterion names target
+    and guard only. Entry is refused in the program's precondition and postcondition, an invariant, a variant, a guard,
+    an assigned value, a local declaration's value, an assertion and a specification statement's precondition. A
+    constant clashing with a variable (declared, assigned, free in any predicate) or with a quantifier dummy is refused
+    by `program`.
+  - `evaluate` is unchanged. The identity test (AC3) runs over 25 states, so the specification statement there has an
+    empty frame: `evaluate` cannot decide the frame's unbounded quantifier.
+  - Seen, not changed: `wp(x := x div y, Q)` evaluates to `undefined`, not `false`, where `y = 0`, because `conjoin`
+    joins definedness with `and`, not `cand` (behaviour from T008).
+- 2026-12-05T08:30Z — lz-tdd cycle log (34 cycles, 10 test-after; summaries are Vitest's `Tests` line):
+  - 1 | abort wlp true | red: Tests  1 failed (1) / Error: abort: not implemented | green: ({} -> nil) | refactor: none
+  - 2 | abort wp false | red: Tests  1 failed, 1 passed (2) / AssertionError: value true, expected false | green: (unconditional -> if) one transformer with a correctness argument | refactor: none
+  - 3 | alternative wlp | red: Tests  1 failed, 2 passed (3) / Error: guard: not implemented | green: (scalar -> array) | refactor: none
+  - 4 | alternative wp | red: Tests  1 failed, 3 passed (4) / AssertionError on the missing disjunction | green: (unconditional -> if) | refactor: declined merging conjoin and disjoin
+  - test-after | empty alternative aborts (E6)
+  - 5 | alternative needs each guard defined | red: Tests  1 failed, 5 passed (6) / AssertionError | green: (statement -> statements) | refactor: none
+  - 6 | guard refuses a logical constant | red: Tests  1 failed, 6 passed (7) / expected build to throw | green: (unconditional -> if) | refactor: none
+  - 7 | repetition wlp is its invariant | red: Tests  1 failed, 7 passed (8) / Error: repetition: not implemented | green: ({} -> nil) | refactor: none
+  - 8 | empty repetition skips (E6) | red: Tests  1 failed, 8 passed (9) / AssertionError | green: (unconditional -> if) | refactor: none
+  - 9 | local replaces declared names by values | red: Tests  1 failed, 9 passed (10) / Error: local: not implemented | green: (expression -> function) | refactor: none
+  - 10 | local keeps a shadowed outer variable | red: Tests  1 failed, 10 passed (11) / AssertionError | green: (variable -> assignment) fresh saved names | refactor: Substitute Algorithm (constantNames over subexpressions)
+  - 11 | local needs each value defined | red: Tests  1 failed, 11 passed (12) / AssertionError | green: (statement -> statements) | refactor: none
+  - 12 | assertion wlp | red: Tests  1 failed, 12 passed (13) / Error: assertion: not implemented | green: ({} -> nil) | refactor: none
+  - 13 | assertion wp | red: Tests  1 failed, 13 passed (14) / AssertionError | green: (unconditional -> if) | refactor: none
+  - 14 | specification statement wp | red: Tests  1 failed, 14 passed (15) / Error: specificationStatement: not implemented | green: (scalar -> array) | refactor: none
+  - 15 | specification statement wlp | red: Tests  1 failed, 15 passed (16) / AssertionError | green: (unconditional -> if) | refactor: Extract Function (demand)
+  - 16 | entry(x) in a postcondition read back | red: Tests  1 failed (1) / AssertionError: dummy x, expected x2 | green: (expression -> function) | refactor: Extract Function (freshNames)
+  - test-after | swap without capture; E20 entry outside the frame
+  - 17-25 | entry refused in program precondition, program postcondition, invariant, variant, guard, assigned value, local value, assertion, specification precondition | red: one per cycle, Tests  1 failed, k passed / expected build to throw | green: (statement -> statements) one refuseEntry each | refactor: none
+  - 26 | constant and variable share a name (E19) | red: Tests  1 failed, 12 passed (13) / expected build to throw | green: (unconditional -> if) | refactor: Simplify
+  - test-after | names compared case-sensitively (E19)
+  - 27 | constant and quantifier dummy share a name | red: Tests  1 failed, 14 passed (15) / message named the variable, expected the dummy | green: (unconditional -> if) | refactor: none
+  - 28 | five loop obligations by name and number | red: Tests  1 failed (1) / only the postcondition obligation | green: (statement -> statements) obligationsWithin | refactor: none
+  - 29 | partial leaves out the variant obligations | red: Tests  1 failed, 1 passed (2) / AssertionError | green: (unconditional -> if) | refactor: none
+  - 30-34 | the predicates of invariant on entry, step keeps the invariant, goal, variant bound, variant step | red: one per cycle, placeholder true / expected implies | green: (constant -> scalar) | refactor: declined extracting the shared antecedent
+  - test-after | no precondition fact about an assigned name; constant facts kept; loops numbered in order; wp identity per form (9 cases); narrowing under a guard and in a local block
+- 2026-12-05T08:30Z — checks: Verify (as written, from the worktree root in Git Bash, `NX_ISOLATE_PLUGINS=false`)
+  exit 0, `npm ci` then 3 tasks succeeded, 0/3 from cache; Node.js Vitest project 193 tests passed;
+  `<scratchpad>/capture-matrix.ts` reports `cases 608, failing cases 0`; `node tools/source-overlap.ts` OK on
+  `index.ts`, `statements.test.ts`, `loops.test.ts`, `entry.test.ts`; `node tools/public-paths.ts` exit 0; Prettier
+  run on the five changed files. Not run (CI): `test-browser`, `mutate`.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t010-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t010-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      1.6s
+    Cache:             4/6 hit (67%)
+    Critical path:     1.5s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T008 (sidecar gsd-path-verify/task-t010-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      36ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t010-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      25ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-05 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t010-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T002 retired: superseded by T037
