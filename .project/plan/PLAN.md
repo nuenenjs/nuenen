@@ -170,6 +170,15 @@ Review depth: full
 |------|-------|------|-------|
 | T038 | Fix wave 3 cycle 1 review findings in T008 | T008 | packages/calculus/src, packages/calculus/src/conditional.test.ts, packages/calculus/src/constants.test.ts, packages/calculus/src/division.test.ts, packages/calculus/src/evaluate.test.ts, packages/calculus/src/quantifiers.test.ts, packages/calculus/src/subrange.test.ts |
 
+## Wave 11 — fix wave 3 cycle 2 review findings
+
+Goal: Repair the blocking findings of the wave 3 cycle 2 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T039 | Fix wave 3 cycle 2 review findings in T008 | T008, T038 | packages/calculus/src, packages/calculus/src/conditional.test.ts, packages/calculus/src/constants.test.ts, packages/calculus/src/division.test.ts, packages/calculus/src/evaluate.test.ts, packages/calculus/src/quantifiers.test.ts, packages/calculus/src/subrange.test.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
