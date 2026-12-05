@@ -16,6 +16,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@nuenen/calculus": "0.0.0"
+    "@nuenen/calculus": "0.0.0",
+    "fast-check": "^4.11.0"
   }
 }
