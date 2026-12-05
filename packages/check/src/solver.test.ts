@@ -1,0 +1,304 @@
+import {
+  add,
+  and,
+  assign,
+  atLeast,
+  atMost,
+  bool,
+  compose,
+  div,
+  equal,
+  exists,
+  guard,
+  integer,
+  less,
+  program,
+  repetition,
+  skip,
+  subtract,
+  variable,
+  type Expression,
+} from '@nuenen/calculus';
+import { toSmtLib, type SolverAnswer, type SolverSeam } from '@nuenen/smt';
+import { describe, expect, it } from 'vitest';
+import { check, type ObligationResult, type RefusalReason } from './index.ts';
+
+const x = variable('x');
+
+// x >= 1 gives x >= 0: no rule reduces it, so it needs the solver.
+const weakening = program({
+  variables: { x: 'integer' },
+  precondition: atLeast(x, integer(1n)),
+  body: skip(),
+  postcondition: atLeast(x, integer(0n)),
+});
+
+const i = variable('i');
+const n = variable('n');
+
+function countingBy(step: Expression) {
+  return program({
+    variables: { i: 'integer', n: 'integer' },
+    precondition: atLeast(n, integer(0n)),
+    body: compose(
+      assign(['i'], [integer(0n)]),
+      repetition([guard(less(i, n), assign(['i'], [step]))], {
+        invariant: and(atMost(integer(0n), i), atMost(i, n)),
+        variant: subtract(n, i),
+      }),
+    ),
+    postcondition: equal(i, n),
+  });
+}
+
+const counting = countingBy(add(i, integer(1n)));
+
+function setup(answer: SolverAnswer) {
+  const loads: SolverSeam[] = [];
+  const disposals: string[] = [];
+  const seam: SolverSeam = {
+    toSmtLib,
+    createZ3Adapter: () => ({
+      decide: () => Promise.resolve(answer),
+      dispose: () => {
+        disposals.push('disposed');
+
+        return Promise.resolve();
+      },
+    }),
+  };
+  const loadSolver = () => {
+    loads.push(seam);
+
+    return Promise.resolve(seam);
+  };
+
+  return { loadSolver, loads, disposals };
+}
+
+describe('deciding through the solver', () => {
+  it('proves an obligation whose negation the solver finds unsatisfiable, with premises 1 and 2', async () => {
+    const { loadSolver } = setup({ status: 'unsat' });
+
+    const results = await check(weakening, { loadSolver });
+
+    expect(results).toMatchObject([
+      {
+        kind: 'proved by the solver',
+        obligation: 'postcondition',
+        premises: [{ number: 1 }, { number: 2 }],
+      },
+    ]);
+  });
+
+  it('refutes an obligation whose negation the solver satisfies, with the model as the counterexample', async () => {
+    const { loadSolver } = setup({ status: 'sat', model: { x: 7n } });
+
+    const results = await check(weakening, { loadSolver });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refuted',
+        obligation: 'postcondition',
+        counterexample: { x: 7n },
+      },
+    ]);
+  });
+
+  it('keeps an obligation the solver gives up on unknown, with the time budget and the solver’s reason', async () => {
+    const { loadSolver } = setup({ status: 'unknown', reason: 'timeout' });
+
+    const results = await check(weakening, { loadSolver, budgetMs: 250 });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'unknown',
+        obligation: 'postcondition',
+        budgetMs: 250,
+        reason: 'timeout',
+      },
+    ]);
+  });
+
+  it('disposes the solver once the check is done with it', async () => {
+    const { loadSolver, disposals } = setup({ status: 'unsat' });
+
+    await check(weakening, { loadSolver });
+
+    expect(disposals).toStrictEqual(['disposed']);
+  });
+
+  it('reports a step the solver’s model shows not lowering the variant with both states and both variant values', async () => {
+    const { loadSolver } = setup({ status: 'sat', model: { i: 0n, n: 1n } });
+
+    const results = await check(countingBy(add(i, integer(0n))), {
+      loadSolver,
+    });
+
+    expect(results.at(-1)).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+
+  it('refuses, and never proves, an obligation when the solver fails to decide, as when z3-solver is not installed', async () => {
+    const seam: SolverSeam = {
+      toSmtLib,
+      createZ3Adapter: () => ({
+        decide: () => Promise.reject(new Error('z3-solver is not installed')),
+        dispose: () => Promise.resolve(),
+      }),
+    };
+
+    const results = await check(weakening, {
+      loadSolver: () => Promise.resolve(seam),
+    });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'solver not available',
+      },
+    ]);
+  });
+});
+
+describe('refusals', () => {
+  // Typed as a record over RefusalReason, so a reason declared without a program here, or a key that is not a
+  // declared reason, fails the type check.
+  const refusals: Record<
+    RefusalReason,
+    () => Promise<readonly ObligationResult[]>
+  > = {
+    'solver not available': () =>
+      check(weakening, {
+        loadSolver: () => Promise.reject(new Error('no solver here')),
+      }),
+    'empty or inverted domain': () =>
+      check(weakening, { domain: { x: { min: 1n, max: 0n } } }),
+    'name without a finite domain': () =>
+      check(weakening, { domain: { y: { min: 0n, max: 1n } } }),
+    'quantifier range not declared': () =>
+      check(
+        program({
+          ...weakening,
+          postcondition: exists('j', bool(true), equal(variable('j'), x)),
+        }),
+        { domain: { x: { min: 0n, max: 1n } } },
+      ),
+    'undefined in a checked state': () =>
+      check(
+        program({
+          ...weakening,
+          precondition: bool(true),
+          postcondition: equal(div(x, x), integer(1n)),
+        }),
+        { domain: { x: { min: 0n, max: 0n } } },
+      ),
+    'sample budget not a positive integer': () =>
+      check(weakening, { samples: 0 }),
+  };
+
+  it('required test 8: every declared refusal reason is produced by some program, and every produced reason is declared', async () => {
+    const declared = Object.keys(refusals);
+
+    const produced = await Promise.all(
+      Object.values(refusals).map(async (run) =>
+        (await run()).flatMap((result) =>
+          result.kind === 'refused' ? [result.reason] : [],
+        ),
+      ),
+    );
+
+    expect(produced).toStrictEqual(declared.map((reason) => [reason]));
+  });
+});
+
+// The two tests that start z3 through the default loadSolver; the rest stand a seam in for it.
+describe('deciding through z3', () => {
+  it('proves x >= 1 gives x >= 0 by the solver, with premises 1 and 2', async () => {
+    const results = await check(weakening);
+
+    expect(results).toMatchObject([
+      {
+        kind: 'proved by the solver',
+        obligation: 'postcondition',
+        premises: [{ number: 1 }, { number: 2 }],
+      },
+    ]);
+  });
+
+  it('refutes a step that takes one from i as lowering the variant n - i, running the step from z3’s model', async () => {
+    const results = await check(countingBy(subtract(i, integer(1n))));
+    const step = results.at(-1);
+    const { i: before } = step?.kind === 'refuted' ? step.counterexample : {};
+
+    // From whatever state z3 picked, the step lowers i by one and raises the variant by one.
+    expect(step).toMatchObject({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      after: { i: typeof before === 'bigint' ? before - 1n : 'no i' },
+    });
+    expect(
+      step?.kind === 'refuted' &&
+        step.variantBefore !== undefined &&
+        step.variantAfter !== undefined
+        ? step.variantAfter - step.variantBefore
+        : undefined,
+    ).toBe(1n);
+  });
+});
+
+describe('loading the solver', () => {
+  it('never happens for an obligation proved by rule', async () => {
+    const { loadSolver, loads } = setup({ status: 'unsat' });
+    const pinned = program({
+      variables: { x: 'integer' },
+      precondition: equal(x, integer(0n)),
+      body: assign(['x'], [add(x, integer(1n))]),
+      postcondition: equal(x, integer(1n)),
+    });
+
+    const results = await check(pinned, { loadSolver });
+
+    expect([results.map(({ kind }) => kind), loads.length]).toStrictEqual([
+      ['proved by rule'],
+      0,
+    ]);
+  });
+
+  it('never happens for an obligation proved over a domain', async () => {
+    const { loadSolver, loads } = setup({ status: 'unsat' });
+
+    const results = await check(weakening, {
+      loadSolver,
+      domain: { x: { min: -2n, max: 2n } },
+    });
+
+    expect([results.map(({ kind }) => kind), loads.length]).toStrictEqual([
+      ['proved over a domain'],
+      0,
+    ]);
+  });
+
+  it('happens once for a check whose obligations all need the solver', async () => {
+    const { loadSolver, loads, disposals } = setup({ status: 'unsat' });
+
+    const results = await check(counting, { loadSolver });
+
+    expect([
+      results.map(({ kind }) => kind),
+      loads.length,
+      disposals.length,
+    ]).toStrictEqual([
+      Array.from({ length: 6 }, () => 'proved by the solver'),
+      1,
+      1,
+    ]);
+  });
+});

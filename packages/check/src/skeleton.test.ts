@@ -31,7 +31,8 @@ describe('the walking skeleton', () => {
     ]);
   });
 
-  it('refuses, and never proves, an obligation that no rule reduces to true', async () => {
+  // Runs in the browser too, where the z3 adapter is not offered: a solver that fails to load stands in for it.
+  it('refuses, and never proves, an obligation that no rule reduces to true when the solver cannot be loaded', async () => {
     const unspecifiedStart = program({
       variables: { x: 'integer' },
       precondition: bool(true),
@@ -39,13 +40,15 @@ describe('the walking skeleton', () => {
       postcondition: equal(variable('x'), integer(1n)),
     });
 
-    const results = await check(unspecifiedStart);
+    const results = await check(unspecifiedStart, {
+      loadSolver: () => Promise.reject(new Error('no solver here')),
+    });
 
     expect(results).toStrictEqual([
       {
         kind: 'refused',
         obligation: 'postcondition',
-        reason: 'not reducible by rule',
+        reason: 'solver not available',
       },
     ]);
   });
