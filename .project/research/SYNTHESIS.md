@@ -52,6 +52,13 @@ where a decision leans on either.
   the `smt` one (Lars, 2026-12-05: "2: OK"; wave 4 cycle 1 review)
 - Precondition facts a loop obligation assumes — those about names that nothing before the loop or in its body assigns
   (Lars, 2026-12-05: "2b, spec line 277: OK"; `tracker/first-slice/spec.md`, Implementation Decisions)
+- A refuted variant step whose body reaches no state from the counterexample (it aborts, meets an undefined value or a
+  false assertion, reaches a specification statement, or holds a loop that passes `check`'s step bound) stays
+  `refuted` with `counterexample` and, where the variant is defined there, `variantBefore`, and leaves out `after` and
+  `variantAfter`; a body that reaches a state reports all of them. Such a state really refutes the obligation: the
+  bound-decrease condition is a total-correctness `wp` condition, false where the body aborts or is undefined (Gries
+  Ch.8, Ch.9, Ch.11 theorem 11.6, per the oracle, an inference from the definitions). INTENT SC6 holds unchanged
+  (Lars, 2026-12-05: "1-2: OK"; wave 5 cycle 1 review, T044)
 
 ## Decisions
 
