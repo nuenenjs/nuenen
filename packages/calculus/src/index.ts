@@ -270,14 +270,12 @@ export function substitute(
       const { kind, dummy, range, term } = expression;
       const unbound = [...mapping].filter(([name]) => name !== dummy);
       const values = unbound.map(([, value]) => value);
-      const valueNames = values.flatMap((value) => [...freeNames(value)]);
-      const name = valueNames.includes(dummy)
+      const name = values.some((value) => mentionedNames(value).has(dummy))
         ? freshName(
             dummy,
             new Set(
               [range, term, ...values].flatMap((part) => [
-                ...freeNames(part),
-                ...constantNames(part),
+                ...mentionedNames(part),
               ]),
             ),
           )
@@ -450,6 +448,10 @@ function constantNames(expression: Expression): ReadonlySet<string> {
       ]);
     }
   }
+}
+
+function mentionedNames(expression: Expression): ReadonlySet<string> {
+  return new Set([...freeNames(expression), ...constantNames(expression)]);
 }
 
 function freshName(
