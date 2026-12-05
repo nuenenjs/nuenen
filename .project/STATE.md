@@ -5,7 +5,7 @@ milestone: core-calculus-and-check
 phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: blocked
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -62,3 +62,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-01 — plan — build recovery: {"base": "98247d436ed70b6dac974e5819ec7fde99697cc6", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
 - 2026-12-04 — plan — plan approved
 - 2026-12-04 — build — build started
+- 2026-12-05 — build — wave 4 cycle 1 blocked: Lars ruled 2026-12-05 "1: OK" then "1: A" to refuse logical constants anywhere in statements (story 46a), which widens SC4 (target and guard only); an intent correction for define
