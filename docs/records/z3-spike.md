@@ -47,3 +47,28 @@ Three runs, in milliseconds:
 
 The first check of each run includes z3's warm-up. The timeout query returned unknown with reason `timeout` 35 to
 43 ms past its 200 ms budget. The process exited with code 0 about 100 ms after `killThreads`.
+
+## Reuse after a watchdog stop
+
+Run on 2026-12-05 on the same machine and Node.js version. The question: after `killThreads` stops a stuck check,
+can the same loaded module answer the next check, so the smt adapter could carry on instead of staying stopped? The
+adapter stays stopped for now; Lars approved that design on 2026-12-05 ("1: OK") with this spike to follow.
+
+The probe is a git-ignored TypeScript script. Each process calls `init()` once. Each cycle starts the cubes query
+above with no timeout in a new `Context`, waits 1 s, calls `killThreads(em)`, and waits up to 2 s for the stuck check
+to settle. It then checks `x = 4` in another new `Context` under a 2 s timeout and expects sat. Each version ran 30
+one-cycle processes (45 s limit each) and one ten-cycle process (180 s limit).
+
+| `z3-solver`     | One-cycle processes: ok, failed, hung | Ten-cycle process                                         |
+| --------------- | ------------------------------------- | --------------------------------------------------------- |
+| 5.4.1 (pinned)  | 30, 0, 0                              | 10 of 10 next checks sat, about 1.24 s a cycle            |
+| 5.5.0           | 29, 0, 1                              | 10 of 10 next checks sat, about 1.25 s a cycle            |
+
+In every cycle that printed, the stuck check rejected with `Z3 threads were terminated` and the next check answered
+sat. The hung 5.5.0 process printed nothing, so it stopped before its first cycle finished; where it stopped is not
+known.
+
+- On the pinned 5.4.1 the module answers again after `killThreads`, so a restartable adapter needs no version bump.
+- 30 runs cannot tell zero hangs from one apart. The one 5.5.0 hang is no reason to bump for this.
+- z3's README gained a note in 5.4.2 that `killThreads` abandons a hung call so later calls are not blocked. The 5.4.1
+  runs already behave that way here; the note may cover a case this probe does not reach (inferred, not tested).
