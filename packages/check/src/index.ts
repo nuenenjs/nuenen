@@ -1,21 +1,35 @@
 import {
   obligations,
+  type Expression,
   type ObligationName,
   type Program,
 } from '@nuenen/calculus';
+import {
+  decideOverDomain,
+  hasEntry,
+  isEmptyEntry,
+  type DomainEntry,
+  type Verdict,
+} from './domain.ts';
+import { freeNames, hasUndeclaredRange } from './names.ts';
+import { decideBySampling } from './sampling.ts';
 import { provesByRule } from './rule.ts';
 
 export type State = Readonly<Record<string, bigint | boolean>>;
 
 export type Premise = { readonly number: number; readonly statement: string };
 
-export type RefusalReason = 'not reducible by rule';
+export type RefusalReason =
+  | 'not reducible by rule'
+  | 'empty or inverted domain'
+  | 'name without a finite domain'
+  | 'quantifier range not declared'
+  | 'undefined in a checked state'
+  | 'sample budget not a positive integer';
 
 export type CheckOptions = {
   readonly correctness?: 'total' | 'partial';
-  readonly domain?: Readonly<
-    Record<string, { readonly min: bigint; readonly max: bigint } | 'boolean'>
-  >;
+  readonly domain?: Readonly<Record<string, DomainEntry>>;
   readonly samples?: number;
   readonly seed?: number;
   readonly budgetMs?: number;
@@ -86,19 +100,116 @@ export function check(
   options: CheckOptions = {},
 ): Promise<readonly ObligationResult[]> {
   return Promise.resolve(
-    obligations(program, options.correctness).map(
-      ({ name, predicate }): ObligationResult =>
-        provesByRule(predicate)
-          ? {
-              kind: 'proved by rule',
-              obligation: name,
-              premises: provedPremises,
-            }
-          : {
-              kind: 'refused',
-              obligation: name,
-              reason: 'not reducible by rule',
-            },
+    obligations(program, options.correctness).map(({ name, predicate }) =>
+      decide(name, predicate, program.variables, options),
     ),
   );
+}
+
+function decide(
+  obligation: ObligationName,
+  predicate: Expression,
+  variables: Program['variables'],
+  { domain, samples, seed }: CheckOptions,
+): ObligationResult {
+  if (provesByRule(predicate)) {
+    return { kind: 'proved by rule', obligation, premises: provedPremises };
+  }
+
+  if (hasUndeclaredRange(predicate)) {
+    return {
+      kind: 'refused',
+      obligation,
+      reason: 'quantifier range not declared',
+    };
+  }
+
+  if (domain !== undefined) {
+    return enumerate(obligation, predicate, domain);
+  }
+
+  if (samples !== undefined) {
+    return sample(obligation, predicate, variables, samples, seed);
+  }
+
+  return { kind: 'refused', obligation, reason: 'not reducible by rule' };
+}
+
+function enumerate(
+  obligation: ObligationName,
+  predicate: Expression,
+  domain: Readonly<Record<string, DomainEntry>>,
+): ObligationResult {
+  if (Object.values(domain).some(isEmptyEntry)) {
+    return { kind: 'refused', obligation, reason: 'empty or inverted domain' };
+  }
+
+  const declared = new Map(Object.entries(domain));
+  const entries = [...freeNames(predicate)].map(
+    (name) => [name, declared.get(name)] as const,
+  );
+
+  if (!entries.every(hasEntry)) {
+    return {
+      kind: 'refused',
+      obligation,
+      reason: 'name without a finite domain',
+    };
+  }
+
+  return resultOf(obligation, decideOverDomain(predicate, entries), {
+    kind: 'proved over a domain',
+    obligation,
+    premises: provedPremises,
+  });
+}
+
+function sample(
+  obligation: ObligationName,
+  predicate: Expression,
+  variables: Program['variables'],
+  samples: number,
+  seed: number | undefined,
+): ObligationResult {
+  if (!Number.isSafeInteger(samples) || samples < 1) {
+    return {
+      kind: 'refused',
+      obligation,
+      reason: 'sample budget not a positive integer',
+    };
+  }
+
+  const sampled = decideBySampling(
+    predicate,
+    new Map(Object.entries(variables)),
+    samples,
+    seed,
+  );
+
+  return resultOf(obligation, sampled.verdict, {
+    kind: 'checked by sampling',
+    obligation,
+    samples,
+    seed: sampled.seed,
+  });
+}
+
+function resultOf(
+  obligation: ObligationName,
+  verdict: Verdict,
+  holds: ObligationResult,
+): ObligationResult {
+  if (verdict === 'holds') {
+    return holds;
+  }
+
+  if (verdict === 'undefined in a checked state') {
+    return { kind: 'refused', obligation, reason: verdict };
+  }
+
+  return {
+    kind: 'refuted',
+    obligation,
+    counterexample: verdict.counterexample,
+  };
 }
