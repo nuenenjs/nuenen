@@ -1365,6 +1365,150 @@ export function wlp(statement: Statement, predicate: Expression): Expression {
   return weakest(statement, predicate, 'partial');
 }
 
+export function residue(step: Statement, invariant: Expression): Expression {
+  const given = new Set(conjuncts(invariant).map(expressionKey));
+
+  return conjoin(
+    ...conjuncts(wp(step, invariant)).filter(
+      (conjunct) => !given.has(expressionKey(conjunct)),
+    ),
+  );
+}
+
+// Which statements a law is sound for: every statement, or only deterministic ones, or only ones with finite choice.
+export type LawTag = 'general' | 'deterministic only' | 'continuity only';
+
+export type Law = {
+  readonly name: string;
+  readonly tag: LawTag;
+  readonly rewrite: (predicate: Expression) => Expression | undefined;
+};
+
+export const laws: readonly Law[] = Object.freeze([
+  unitLaw('true is the unit of and', 'and', true),
+  unitLaw('false is the unit of or', 'or', false),
+  unitLaw('true is the unit of cand', 'cand', true),
+  unitLaw('false is the unit of cor', 'cor', false),
+  shortCircuitLaw('false cand anything is false', 'cand', false),
+  shortCircuitLaw('true cor anything is true', 'cor', true),
+  generalLaw('true implies P is P', (predicate) =>
+    predicate.kind === 'implies' && isTrue(predicate.left)
+      ? predicate.right
+      : undefined,
+  ),
+  generalLaw('P implies false is not P', (predicate) =>
+    predicate.kind === 'implies' && isBoolean(predicate.right, false)
+      ? not(predicate.left)
+      : undefined,
+  ),
+  generalLaw('not of a truth value is the other one', (predicate) =>
+    predicate.kind === 'not' && predicate.operand.kind === 'boolean'
+      ? bool(!predicate.operand.value)
+      : undefined,
+  ),
+  generalLaw('not not P is P', (predicate) =>
+    predicate.kind === 'not' && predicate.operand.kind === 'not'
+      ? predicate.operand.operand
+      : undefined,
+  ),
+  idempotenceLaw('P and P is P', 'and'),
+  idempotenceLaw('P or P is P', 'or'),
+]);
+
+function idempotenceLaw(name: string, kind: 'and' | 'or'): Law {
+  return generalLaw(name, (predicate) =>
+    predicate.kind === kind &&
+    expressionKey(predicate.left) === expressionKey(predicate.right)
+      ? predicate.left
+      : undefined,
+  );
+}
+
+function generalLaw(name: string, rewrite: Law['rewrite']): Law {
+  return Object.freeze<Law>({ name, tag: 'general', rewrite });
+}
+
+// Only a left operand decides: the right one is never read, and a decisive right operand does not decide where the left is undefined.
+function shortCircuitLaw(
+  name: string,
+  kind: 'cand' | 'cor',
+  decisive: boolean,
+): Law {
+  return generalLaw(name, (predicate) =>
+    predicate.kind === kind && isBoolean(predicate.left, decisive)
+      ? predicate.left
+      : undefined,
+  );
+}
+
+// A unit on either side leaves the other operand, whose value, undefined included, the whole then has.
+function unitLaw(
+  name: string,
+  kind: 'and' | 'or' | 'cand' | 'cor',
+  unit: boolean,
+): Law {
+  return generalLaw(name, (predicate) => {
+    if (predicate.kind !== kind) {
+      return undefined;
+    }
+
+    if (isBoolean(predicate.right, unit)) {
+      return predicate.left;
+    }
+
+    return isBoolean(predicate.left, unit) ? predicate.right : undefined;
+  });
+}
+
+function isBoolean(expression: Expression, value: boolean): boolean {
+  return expression.kind === 'boolean' && expression.value === value;
+}
+
+// Every law makes the predicate smaller, so simplifying again after a rewrite ends.
+export function simplify(predicate: Expression): Expression {
+  const inner = withSimplifiedParts(predicate);
+  const rewritten = laws
+    .map((law) => law.rewrite(inner))
+    .find((result) => result !== undefined);
+
+  return rewritten === undefined ? inner : simplify(rewritten);
+}
+
+function withSimplifiedParts(expression: Expression): Expression {
+  switch (expression.kind) {
+    case 'variable':
+    case 'constant':
+    case 'entry':
+    case 'integer':
+    case 'boolean': {
+      return expression;
+    }
+    case 'negate':
+    case 'not': {
+      return unary(expression.kind, simplify(expression.operand));
+    }
+    case 'forall':
+    case 'exists': {
+      const { kind, dummy, range, term } = expression;
+
+      return quantified(kind, dummy, simplify(range), simplify(term));
+    }
+    default: {
+      return binary(
+        expression.kind,
+        simplify(expression.left),
+        simplify(expression.right),
+      );
+    }
+  }
+}
+
+function expressionKey(expression: Expression): string {
+  return JSON.stringify(expression, (_, value: unknown) =>
+    typeof value === 'bigint' ? `${String(value)}n` : value,
+  );
+}
+
 function weakest(
   statement: Statement,
   predicate: Expression,
