@@ -18,9 +18,9 @@ Project verify: `npm ci && npm exec -- nx run-many -t typecheck lint test -c ci 
 ## How waves run
 
 Within a wave, a task whose `deps` name a task of the same wave starts only after that task lands: the build runs
-same-wave chains in layers. A wave number names a review batch, not a set of tasks that start together. Waves 1, 6, 7
-and 8 hold such chains: T001 → T002 → {T003, T005 → T004}; T016 → T018; {T019, T020, T021, T022} → T006; T023 → T024
-→ T025.
+same-wave chains in layers. A wave number names a review batch, not a set of tasks that start together. Waves 1, 6, 7,
+8 and 12 hold such chains: T001 → T002 → {T003, T005 → T004}; T016 → T018; {T019, T020, T021, T022} → T006; T023 → T024
+→ T025; T040 → T041.
 
 ## CI evidence
 
@@ -103,11 +103,11 @@ Review depth: full
 
 Criteria: SC4, SC5
 Entry: `import { program, assign, wp, wlp, obligations } from '@nuenen/calculus'` in a Vitest test, as the package README's examples do
-States: empty: a program whose body is `skip()` gives back its postcondition as the weakest precondition; loading: none, every builder call and transformer is synchronous; error: the builder throws an error naming the place for a logical constant used as an assignment target or in a guard, `entry(x)` outside a specification statement's postcondition, and a constant and a variable sharing a name; success: `wlp`, `wp`, `obligations`, the residue, the simplifier and `evaluate` return immutable values
+States: empty: a program whose body is `skip()` gives back its postcondition as the weakest precondition; loading: none, every builder call and transformer is synchronous; error: the builder throws an error naming the place for a logical constant anywhere in a statement or a guard (an assignment target, an assigned value, a local declaration's value, a guard), `entry(x)` outside a specification statement's postcondition, and a constant and a variable sharing a name; success: `wlp`, `wp`, `obligations`, the residue, the simplifier and `evaluate` return immutable values
 Walkthrough:
 1. Run `npm exec -- nx run calculus:test` and see every test file pass, including `statements.test.ts`, `entry.test.ts`, `division.test.ts`, `subrange.test.ts`, `simplify.test.ts` and `evaluate.test.ts`.
 2. Follow the README: build each statement form, read back its weakest liberal precondition and weakest precondition, and see an empty alternative abort and an empty repetition skip.
-3. Build a specification statement whose postcondition uses `entry(x)` and read back its weakest precondition; then try a logical constant as an assignment target and in a guard and see both refused.
+3. Build a specification statement whose postcondition uses `entry(x)` and read back its weakest precondition; then try a logical constant as an assignment target, inside an assigned value, inside a local declaration's value and in a guard and see each refused.
 4. Narrow a variable into a subrange and read its obligation, ask for the residue of a candidate step against an invariant, list the simplifier's tagged laws, and evaluate a predicate in a state.
 
 ### `@nuenen/check` API — T020
@@ -181,13 +181,13 @@ Review depth: full
 
 ## Wave 12 — fix wave 4 cycle 1 review findings
 
-Goal: Repair the blocking findings of the wave 4 cycle 1 review without changing source task contracts.
+Goal: Repair the blocking findings of the wave 4 cycle 1 review without changing source task contracts. Build repair at recovery base 8b2e8e8 (INTENT C7): T040 makes `calculus` `wp` join definedness with `cand` and refuses a logical constant anywhere in a statement or a guard, and restates in the same landing every test of `calculus`, `check` and `smt` those changes break (T008's and T012's constant-assigning tests, the panel's F1 `division.test.ts` expectations, one `smt` expectation); T041 then drops the `smt` emitter's special implication rule, carrying the panel's F2 and F3.
 Review depth: full
 
 | Task | Title | Deps | Files |
 |------|-------|------|-------|
-| T040 | Fix wave 4 cycle 1 review findings in T010 | T010 | packages/calculus/src, packages/calculus/src/entry.test.ts, packages/calculus/src/loops.test.ts, packages/calculus/src/statements.test.ts |
-| T041 | Fix wave 4 cycle 1 review findings in T011 | T011 | packages/smt/src, packages/smt/src/definedness.test.ts, packages/smt/src/z3-adapter.test.ts |
+| T040 | Fix wave 4 cycle 1 review findings in T010 | T008, T010, T011, T012 | packages/calculus/src, packages/calculus/src/entry.test.ts, packages/calculus/src/loops.test.ts, packages/calculus/src/statements.test.ts, packages/calculus/src/constants.test.ts, packages/calculus/src/division.test.ts, packages/check/src/domain-and-sampling.test.ts, packages/smt/src/definedness.test.ts |
+| T041 | Fix wave 4 cycle 1 review findings in T011 | T011, T040 | packages/smt/src, packages/smt/src/definedness.test.ts, packages/smt/src/z3-adapter.test.ts |
 
 ## Intent coverage
 
@@ -203,6 +203,8 @@ Review depth: full
 | SC3 | T015 | AC1 |
 | SC4 | T008 | AC2 |
 | SC4 | T010 | AC1 |
+| SC4 | T040 | AC1 |
+| SC4 | T040 | AC2 |
 | SC4 | T019 | AC1 |
 | SC5 | T008 | AC3 |
 | SC5 | T013 | AC2 |
@@ -305,4 +307,7 @@ Landed before Wave 1 dispatch, by Claude and outside the tasks: the reviewed cha
 - T019, T020, T021, T022 → T006: a landed-effect edge: the glossaries define the words the package docs introduce, so the docs must be in the tree; a reviewer sees each glossary term used in its package's README or docs.
 - T005, T019, T020, T021, T022 → T023: T023 changes the job step of T005's `check.yml` and the workflow review record; its pushed run must cover each package's final targets, and T023 may edit the packages' Vitest configs to name Node.js-only files.
 - T023 → T024: a landed-effect edge: `tooling`'s last-checkpoint mutation run must cover `tools/check-replay.ts`; a reviewer sees the file in the run's shard list in `docs/records/mutation/tooling.md`.
+- T008, T010, T011, T012 → T040: T040 changes `calculus` behaviour T010 set (the `wp` join, the statement builders) and restates tests those changes break in the files of T008 (`constants.test.ts`, `division.test.ts`), T012 (`packages/check/src/domain-and-sampling.test.ts`) and T011 (`packages/smt/src/definedness.test.ts`). Its landing reruns T007's Verify (`calculus` and `check`), T009's and T011's (`smt`) and T012's, so the refusal of constants in assigned values and the `cand` join cannot land with any package red.
+- T040 → T041: T041 consumes the definedness join of T040's interface contract (without the `cand` `wp`, a strict implication definedness refutes `pre => wp` at divisor 0), both edit `packages/smt/src/definedness.test.ts`, and SYNTHESIS Settled orders the `calculus` change before the `smt` one.
+- Wave 12 before wave 5: T040 shares `packages/calculus/src` with T013 and `packages/check/src` with T014, and those wave 5 tasks must build on the repaired `calculus`. No dependency edge can say so across waves; the build's review gate does: after this recovery the active review folder is empty, so `ready` lists wave 4 among `unreviewed_waves` and the build reviews it before dispatching; the defects T040 and T041 repair are still in the code, so that review blocks, `ready` selects wave 12 as wave 4's repair wave, and waves 5 and later wait for a passing wave 4 review.
 - T024, T006 → T025: a landed-effect edge: the milestone reviews read the complete milestone diff, and T025's Verify reads every CI record, the last of which is filled after T024 lands; a reviewer sees it in T025's record naming the reviewed range.

@@ -50,7 +50,7 @@ files:
 
 ## Acceptance criteria
 
-1. (SC4) The README's examples build each statement form, quantifier and division operator and read back `wlp` and `wp`, with an empty alternative aborting and an empty repetition skipping, a logical constant refused as an assignment target and in a guard, and the weakest precondition of a specification statement whose postcondition uses `entry(x)`; a test runs each example.
+1. (SC4) The README's examples build each statement form, quantifier and division operator and read back `wlp` and `wp`, with an empty alternative aborting and an empty repetition skipping, a logical constant refused anywhere in a statement or a guard (an assignment target, an assigned value, a local declaration's value, a guard; INTENT C7), and the weakest precondition of a specification statement whose postcondition uses `entry(x)`; a test runs each example.
 2. (SC5) The README and docs show a subrange narrowing yielding its obligation, the residue of a candidate step, the simplifier's laws each with its tag, and `evaluate` giving a predicate's value in a state, each backed by a test.
 3. The README's first line names Edsger W. Dijkstra, ATTRIBUTION.md credits each work the docs draw on once, every claim attributed to a source is cited in the oracles' form and listed in Log for the `oracle-reviewer` gate, and package.json carries the three keywords.
 4. (SC11) `node tools/source-overlap.ts` reports no overlap on the README, ATTRIBUTION.md and the docs folder, run in the primary checkout and recorded in Log.
@@ -71,3 +71,4 @@ Heavy: no
 - 2026-11-30 — revised by planner: the last-checkpoint run goes through the mutation workflow after landing
 - 2026-12-01 — revised by planner (build repair, INTENT C6): the mutation record contract asks for the Chromium-only test line in place of the launch line, and T032 owns the browser-config measurement
 - 2026-12-01 -- revised by planner for plan panel F3 (Lars, 2026-12-01: "1: OK")
+- 2026-12-05 — revised by planner (build repair at recovery base 8b2e8e8, INTENT C7): acceptance 1 names every place in a statement where a logical constant is refused
