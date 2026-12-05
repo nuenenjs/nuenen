@@ -5,6 +5,7 @@ import {
   type ObligationName,
   type Program,
 } from '@nuenen/calculus';
+import type { SolverAnswer } from '@nuenen/smt';
 import {
   decideOverDomain,
   hasEntry,
@@ -22,13 +23,19 @@ import { freeNames, hasUndeclaredRange } from './names.ts';
 import { withOnePointRule } from './one-point.ts';
 import { decideBySampling } from './sampling.ts';
 import { provesByRule } from './rule.ts';
+import {
+  loadSmt,
+  solverSession,
+  type LoadSolver,
+  type SolverSession,
+} from './solver.ts';
 
 export type State = Readonly<Record<string, bigint | boolean>>;
 
 export type Premise = { readonly number: number; readonly statement: string };
 
 export type RefusalReason =
-  | 'not reducible by rule'
+  | 'solver not available'
   | 'empty or inverted domain'
   | 'name without a finite domain'
   | 'quantifier range not declared'
@@ -42,6 +49,7 @@ export type CheckOptions = {
   readonly seed?: number;
   readonly budgetMs?: number;
   readonly workers?: number;
+  readonly loadSolver?: LoadSolver;
 };
 
 type Proved = {
@@ -103,33 +111,41 @@ const provedPremises: readonly [Premise, ...Premise[]] = Object.freeze([
   }),
 ]);
 
-export function check(
+const defaultBudgetMs = 10_000;
+
+export async function check(
   program: Program,
   options: CheckOptions = {},
 ): Promise<readonly ObligationResult[]> {
   const loops = loopsIn(program.body);
+  const solver = solverSession(options.loadSolver ?? loadSmt);
 
-  return Promise.resolve(
-    obligations(program, options.correctness).map(
-      ({ name, predicate, loop }) => {
-        const result = decide(
-          name,
-          withOnePointRule(
-            name === 'step lowers the variant'
-              ? withVariantPinned(predicate)
-              : predicate,
-          ),
-          program.variables,
-          options,
-        );
-        const repetition = loop === undefined ? undefined : loops[loop - 1];
+  try {
+    return await Promise.all(
+      obligations(program, options.correctness).map(
+        async ({ name, predicate, loop }) => {
+          const result = await decide(
+            name,
+            withOnePointRule(
+              name === 'step lowers the variant'
+                ? withVariantPinned(predicate)
+                : predicate,
+            ),
+            program.variables,
+            options,
+            solver,
+          );
+          const repetition = loop === undefined ? undefined : loops[loop - 1];
 
-        return result.kind === 'refuted' && repetition !== undefined
-          ? withLoopValues(result, repetition)
-          : result;
-      },
-    ),
-  );
+          return result.kind === 'refuted' && repetition !== undefined
+            ? withLoopValues(result, repetition)
+            : result;
+        },
+      ),
+    );
+  } finally {
+    await solver.dispose();
+  }
 }
 
 function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
@@ -148,12 +164,13 @@ function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
   }
 }
 
-function decide(
+async function decide(
   obligation: ObligationName,
   predicate: Expression,
   variables: Program['variables'],
-  { domain, samples, seed }: CheckOptions,
-): ObligationResult {
+  { domain, samples, seed, budgetMs = defaultBudgetMs }: CheckOptions,
+  solver: SolverSession,
+): Promise<ObligationResult> {
   if (provesByRule(predicate)) {
     return { kind: 'proved by rule', obligation, premises: provedPremises };
   }
@@ -174,7 +191,36 @@ function decide(
     return sample(obligation, predicate, variables, samples, seed);
   }
 
-  return { kind: 'refused', obligation, reason: 'not reducible by rule' };
+  return resultOfAnswer(
+    obligation,
+    await solver.decide({ name: obligation, predicate }, budgetMs),
+    budgetMs,
+  );
+}
+
+function resultOfAnswer(
+  obligation: ObligationName,
+  answer: SolverAnswer | undefined,
+  budgetMs: number,
+): ObligationResult {
+  switch (answer?.status) {
+    case 'unsat': {
+      return {
+        kind: 'proved by the solver',
+        obligation,
+        premises: provedPremises,
+      };
+    }
+    case 'sat': {
+      return { kind: 'refuted', obligation, counterexample: answer.model };
+    }
+    case 'unknown': {
+      return { kind: 'unknown', obligation, budgetMs, reason: answer.reason };
+    }
+    case undefined: {
+      return { kind: 'refused', obligation, reason: 'solver not available' };
+    }
+  }
 }
 
 function enumerate(
