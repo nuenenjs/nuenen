@@ -48,15 +48,35 @@ export type RunReport = {
 };
 
 export function run(program: Program, options: RunOptions): RunReport {
-  if (options.strategy === 'exhaustive') {
-    throw new Error('run: the exhaustive strategy is not available yet');
-  }
-
   const start = startState(
     program,
     options.start ?? {},
     options.constants ?? {},
   );
+
+  if (options.strategy === 'exhaustive') {
+    const runs = everyRun(program, start, options.maxSteps);
+
+    return {
+      bounded: true,
+      strategy: options.strategy,
+      seeds: [],
+      runs: runs.map(
+        ({ ended: { state, ...ended } }): Run => ({ final: state, ...ended }),
+      ),
+      exhaustive: {
+        reachedStates: new Set(runs.flatMap(({ path }) => path.map(stateKey)))
+          .size,
+        cycles: distinctPaths(runs.flatMap(({ cycles }) => cycles)),
+        aborts: distinctPaths(
+          runs.flatMap(({ ended, path }) =>
+            ended.outcome === 'aborted' ? [path] : [],
+          ),
+        ),
+        longestPath: Math.max(...runs.map(({ ended }) => ended.steps)),
+      },
+    };
+  }
 
   if (options.strategy === 'adversarial') {
     const { state, ...ended } = adversarialRun(
@@ -87,7 +107,7 @@ export function run(program: Program, options: RunOptions): RunReport {
       const { state, ...ended } = runOnce(
         program,
         start,
-        seededPick(seed),
+        { pick: seededPick(seed) },
         options.maxSteps,
       );
 
@@ -262,7 +282,7 @@ function adversarialRun(
     const ended = runOnce(
       program,
       start,
-      scriptedPick(script, record),
+      { pick: scriptedPick(script, record) },
       maxSteps,
     );
     first ??= ended;
@@ -271,28 +291,102 @@ function adversarialRun(
       return ended;
     }
 
-    const deepest = record.findLastIndex(
-      ({ chosen, count }) => chosen + 1 < count,
-    );
-    const choice = record[deepest];
+    const next = nextScript(record);
 
-    if (choice === undefined) {
+    if (next === undefined) {
       break;
     }
 
-    script = [
-      ...record.slice(0, deepest).map(({ chosen }) => chosen),
-      choice.chosen + 1,
-    ];
+    script = next;
   }
 
-  return first ?? runOnce(program, start, scriptedPick([], []), maxSteps);
+  return (
+    first ?? runOnce(program, start, { pick: scriptedPick([], []) }, maxSteps)
+  );
+}
+
+type Explored = {
+  readonly ended: Ended;
+  readonly path: readonly State[];
+  readonly cycles: readonly (readonly State[])[];
+};
+
+// Runs once for every sequence of choices among true guards, depth first, keeping the states each run passed through.
+// shortcut: enumerates every choice path, so a state reached by many paths is run many times; switch to a search that visits each state once when programs with many choices need it.
+function everyRun(
+  program: Program,
+  start: State,
+  maxSteps: number,
+): readonly Explored[] {
+  const runs: Explored[] = [];
+  let script: readonly number[] | undefined = [];
+
+  while (script !== undefined) {
+    const record: Choice[] = [];
+    const path: State[] = [];
+    const cycles: (readonly State[])[] = [];
+    const ended = runOnce(
+      program,
+      start,
+      {
+        pick: scriptedPick(script, record),
+        reach: (state) => {
+          const last = path.at(-1);
+
+          if (last === undefined || stateKey(last) !== stateKey(state)) {
+            path.push(state);
+          }
+        },
+        cycle: (states) => {
+          cycles.push(states);
+        },
+      },
+      maxSteps,
+    );
+    runs.push({ ended, path, cycles });
+    script = nextScript(record);
+  }
+
+  return runs;
+}
+
+function distinctPaths(
+  paths: readonly (readonly State[])[],
+): readonly (readonly State[])[] {
+  return [
+    ...new Map(
+      paths.map((path) => [path.map(stateKey).join(' -> '), path] as const),
+    ).values(),
+  ];
+}
+
+// Names a state by its sorted name=value pairs, so equal states get equal keys.
+function stateKey(state: State): string {
+  return Object.entries(state)
+    .map(([name, value]) => `${name}=${String(value)}`)
+    .toSorted()
+    .join(',');
+}
+
+// The script that changes the deepest choice that has an untried command left, or none when every choice is spent.
+function nextScript(record: readonly Choice[]): readonly number[] | undefined {
+  const deepest = record.findLastIndex(
+    ({ chosen, count }) => chosen + 1 < count,
+  );
+  const choice = record[deepest];
+
+  return choice === undefined
+    ? undefined
+    : [
+        ...record.slice(0, deepest).map(({ chosen }) => chosen),
+        choice.chosen + 1,
+      ];
 }
 
 function runOnce(
   program: Program,
   start: State,
-  pick: Pick,
+  driver: Driver,
   maxSteps: number,
 ): Ended {
   const refused = violation(
@@ -306,7 +400,8 @@ function runOnce(
     return refused;
   }
 
-  const ended = execute(program.body, start, pick, maxSteps);
+  const ended = execute(program.body, start, driver, maxSteps);
+  driver.reach?.(ended.state);
 
   return ended.outcome === 'terminated'
     ? (violation(
@@ -323,6 +418,13 @@ type Reached = { readonly state: State; readonly steps: number };
 type Ended = Omit<Run, 'seed' | 'final'> & Reached;
 
 type Pick = (count: number) => number;
+
+// How a run takes its choices, and who hears of every state it reaches and of a loop that returns to a state.
+type Driver = {
+  readonly pick: Pick;
+  readonly reach?: (state: State) => void;
+  readonly cycle?: (states: readonly State[]) => void;
+};
 
 // mulberry32: a 32-bit generator whose sequence depends only on the seed, so a seed replays on every platform.
 function seededPick(seed: number): Pick {
@@ -351,10 +453,12 @@ function within(place: Place, path: string, loops = 0): Place {
 function execute(
   statement: Statement,
   state: State,
-  pick: Pick,
+  driver: Driver,
   budget: number,
   place: Place = { position: 'body', loopDepth: 0 },
 ): Ended {
+  driver.reach?.(state);
+
   if (statement.kind === 'compose') {
     return statement.statements.reduce<Ended>(
       (sofar, next, index) => {
@@ -365,7 +469,7 @@ function execute(
         const ended = execute(
           next,
           sofar.state,
-          pick,
+          driver,
           budget - sofar.steps,
           within(place, `.statements[${String(index)}]`),
         );
@@ -405,7 +509,7 @@ function execute(
     const ended = execute(
       statement.body,
       { ...state, ...declared },
-      pick,
+      driver,
       budget,
       within(place, '.body'),
     );
@@ -454,6 +558,7 @@ function execute(
   if (statement.kind === 'repetition') {
     const loop = within(place, '', 1);
     let current: Ended = { outcome: 'terminated', state, steps: 0 };
+    const tops: State[] = [];
 
     while (current.outcome === 'terminated') {
       const broken = violation(statement.invariant, current, loop, 'invariant');
@@ -462,13 +567,15 @@ function execute(
         return broken;
       }
 
+      tops.push(current.state);
+
       const open = openCommands(statement.commands, current.state);
 
       if (open === undefined) {
         return undefinedGuard(current, loop);
       }
 
-      const chosen = open[pick(open.length)];
+      const chosen = open[driver.pick(open.length)];
 
       if (chosen === undefined) {
         break;
@@ -497,7 +604,7 @@ function execute(
       const ended = execute(
         chosen.body,
         current.state,
-        pick,
+        driver,
         budget - current.steps,
         within(loop, commandPath(statement.commands, chosen)),
       );
@@ -514,6 +621,14 @@ function execute(
       }
 
       if (after >= before) {
+        const repeated = tops.findIndex(
+          (top) => stateKey(top) === stateKey(current.state),
+        );
+
+        if (repeated !== -1) {
+          driver.cycle?.(tops.slice(repeated));
+        }
+
         return stop(
           'failed',
           current,
@@ -534,7 +649,7 @@ function execute(
       return undefinedGuard({ state, steps: 1 }, place);
     }
 
-    const chosen = open[pick(open.length)];
+    const chosen = open[driver.pick(open.length)];
 
     if (chosen === undefined) {
       return stop(
@@ -549,7 +664,7 @@ function execute(
     return execute(
       chosen.body,
       state,
-      pick,
+      driver,
       budget,
       within(place, commandPath(statement.commands, chosen)),
     );

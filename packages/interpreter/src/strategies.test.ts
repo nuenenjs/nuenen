@@ -168,15 +168,3 @@ describe('the adversarial strategy', () => {
     expect(report.runs[0]).not.toHaveProperty('seed');
   });
 });
-
-describe('the exhaustive strategy', () => {
-  it('throws that it is not available yet, never a partial report', () => {
-    expect(() =>
-      run(eitherOneOrTwo, {
-        strategy: 'exhaustive',
-        maxSteps: 100,
-        start: { x: 0n },
-      }),
-    ).toThrow('the exhaustive strategy is not available yet');
-  });
-});
