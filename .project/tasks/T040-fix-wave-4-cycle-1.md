@@ -3,9 +3,9 @@ id: T040
 title: Fix wave 4 cycle 1 review findings in T010
 wave: 12
 deps: [T008, T010, T011, T012]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T040
+base: 7471b5b003f3ad3255eeacb8f8818ab961d3ab09
 worktree: null
 task_branch: null
 files:
@@ -139,3 +139,244 @@ Criterion: Statement forms (T010 sets them): `abort()`, `guard(condition: Expres
 
 - 2026-12-05 — created by dispatch_driver.py fix-tasks from wave 4 cycle 1
 - 2026-12-05 — revised by planner (build repair at recovery base 8b2e8e8, INTENT C7): adds the refusal of logical constants in assigned and declared values, the panel's F1 (`division.test.ts`), the restated tests of T008, T012 and T011 that the two changes break, deps on those tasks, the definedness-join interface shared with T041, and SC4 ownership
+- 2026-12-05 — build_T040 implementation: in `packages/calculus/src/index.ts`, `assign` and `local` refuse a logical constant anywhere in an assigned or declared value (`refuseConstant`, shared with `guard`; message `<place> uses the logical constant <name>, and a logical constant cannot appear in a statement`); `weakest` joins the definedness of assigned values, guards and declared values through `requireDefined`, which gives `cand(definedness, rest)` under total correctness when the definedness is not `true`, and the previous `conjoin` shape otherwise (so `wlp` and obligations without a partial term are unchanged). Restated tests: `division.test.ts` (`wp` with `cand`, `wlp` with `and`), `statements.test.ts` identity with `cand` plus an `assign with a partial term` form, `constants.test.ts` renaming tests through `substitute`, `check` `logical constants` block with a `skip()` body and postcondition `X = 0`, `smt` implication test's expected text to the present emitter's output.
+- 2026-12-05 — build_T040 lz-tdd cycles (spec `packages/calculus/src/statements.test.ts`):
+  test-after | assign refuses a logical constant as an assignment target, naming the place | pins the existing target refusal in the file the criterion names
+  2 | assign refuses a logical constant in an assigned value, nested or whole | red: `Tests  1 failed | 26 passed (27)` / AssertionError: expected [Function build] to throw an error | green: (unconditional -> if) | refactor: Extract Function `refuseConstant` (removes the duplicated guard check)
+  3 | local refuses a logical constant in the value of a local declaration | red: `Tests  1 failed | 27 passed (28)` / AssertionError: expected [Function build] to throw an error | green: (unconditional -> if) via `refuseConstant` | refactor: none
+  4 | wp joins definedness with cand for an assignment, false where the value is undefined | red: `Tests  1 failed | 28 passed (29)` / AssertionError: expected { kind: 'and', ... } to strictly equal { kind: 'cand', ... } | green: (unconditional -> if) on correctness in new `requireDefined` | refactor: none
+  5 | wp joins definedness with cand for an alternative's guards | red: `Tests  1 failed | 29 passed (30)` / AssertionError: expected { kind: 'and', ... } to strictly equal { kind: 'cand', ... } | green: alternative routed through `requireDefined` | refactor: none
+  6 | wp joins definedness with cand for a local block's declared value | red: `Tests  1 failed | 30 passed (31)` / AssertionError: expected { kind: 'and', ... } to strictly equal { kind: 'cand', ... } | green: local routed through `requireDefined` | refactor: none
+  7 | identity wp(S, Q) = wp(S, true) cand wlp(S, Q), with an assign-with-a-partial-term form | red: `Tests  1 failed | 31 passed (32)` / AssertionError: expected [ { x: -2n, y: 0n }, ...(4) ] to strictly equal [] (the test's own `and` statement of the identity) | green: restated the identity with `cand` (test-side, per acceptance 3) | refactor: none
+- 2026-12-05 — build_T040 Verify (Git Bash, worktree root, `NX_ISOLATE_PLUGINS=false`): exit 0; `nx run-many -t typecheck lint test -p calculus check smt`: 9 tasks succeeded. Also: `node tools/source-overlap.ts` clean on `index.ts`, `statements.test.ts`, `division.test.ts`, `constants.test.ts`; `node tools/public-paths.ts` exit 0; Prettier check clean on the six changed files. Left for the orchestrator: regression Verify of T007, T008, T010, T011, T012, T039 (their Verify commands are covered by the same three-project run, not rerun separately), and `test-browser` in CI.
+- 2026-12-05 — orchestrator Verify (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 9 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             9/9 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  ```
+- 2026-12-05 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             6/6 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T008 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      25ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T010 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T011 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-05 — orchestrator regression Verify of T012 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-05 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-05 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      31ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-05 — orchestrator regression Verify of T038, T039 (sidecar gsd-path-verify/task-t040-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-05 — orchestrator regression Verify of T002 retired: superseded by T037

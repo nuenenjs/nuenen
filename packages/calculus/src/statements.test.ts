@@ -8,6 +8,7 @@ import {
   assign,
   atLeast,
   bool,
+  cand,
   compose,
   constant,
   div,
@@ -21,6 +22,7 @@ import {
   integer,
   less,
   local,
+  multiply,
   negate,
   notEqual,
   or,
@@ -94,6 +96,18 @@ describe('local', () => {
     expect(wlp(block, goal)).toStrictEqual(goal);
   });
 
+  it('refuses a logical constant in the value of a local declaration, naming the place', () => {
+    const build = () =>
+      local(
+        { t: { type: 'integer', value: add(variable('x'), constant('N')) } },
+        skip(),
+      );
+
+    expect(build).toThrow(
+      'local: the value of t uses the logical constant N, and a logical constant cannot appear in a statement',
+    );
+  });
+
   it('needs each declared value defined', () => {
     const block = local(
       { t: { type: 'integer', value: div(variable('x'), variable('y')) } },
@@ -140,6 +154,42 @@ describe('specificationStatement', () => {
   });
 });
 
+describe('wp joins definedness with cand', () => {
+  const x = variable('x');
+  const y = variable('y');
+  const nonzero = notEqual(y, integer(0n));
+
+  it('joins definedness with cand for an assignment, so it is false where the value is undefined', () => {
+    const precondition = wp(assign(['x'], [div(x, y)]), goal);
+
+    expect(precondition).toStrictEqual(
+      cand(nonzero, equal(div(x, y), integer(1n))),
+    );
+    expect(evaluate(precondition, { x: 4n, y: 0n })).toBe(false);
+  });
+
+  it('joins definedness with cand for an alternative’s guards', () => {
+    const condition = equal(div(x, y), integer(0n));
+
+    const precondition = wp(alternative([guard(condition, skip())]), goal);
+
+    expect(precondition).toStrictEqual(
+      cand(nonzero, and(condition, implies(condition, goal))),
+    );
+  });
+
+  it('joins definedness with cand for a local block’s declared value', () => {
+    const block = local(
+      { t: { type: 'integer', value: div(x, y) } },
+      assign(['x'], [variable('t')]),
+    );
+
+    expect(wp(block, goal)).toStrictEqual(
+      cand(nonzero, equal(div(x, y), integer(1n))),
+    );
+  });
+});
+
 describe('wp of every statement form', () => {
   const x = variable('x');
   const y = variable('y');
@@ -147,6 +197,7 @@ describe('wp of every statement form', () => {
     ['skip', () => skip()],
     ['abort', () => abort()],
     ['assign', () => assign(['x'], [add(x, y)])],
+    ['assign with a partial term', () => assign(['x'], [div(x, y)])],
     [
       'compose',
       () =>
@@ -201,10 +252,10 @@ describe('wp of every statement form', () => {
   );
 
   it.each(forms)(
-    'is wp(S, true) conjoined with wlp(S, Q) in every state, for %s',
+    'is wp(S, true) cand wlp(S, Q) in every state, for %s',
     (_, build) => {
       const statement = build();
-      const combined = and(wp(statement, bool(true)), wlp(statement, goal));
+      const combined = cand(wp(statement, bool(true)), wlp(statement, goal));
 
       const disagreeing = states.filter((state) => {
         const value = evaluate(wp(statement, goal), state);
@@ -217,6 +268,30 @@ describe('wp of every statement form', () => {
       expect(disagreeing).toStrictEqual([]);
     },
   );
+});
+
+describe('assign', () => {
+  it('refuses a logical constant as an assignment target, naming the place', () => {
+    const build = () =>
+      // @ts-expect-error -- a logical constant is not a target name, as untyped callers can pass it
+      assign([constant('X')], [integer(1n)]);
+
+    expect(build).toThrow(
+      'assign: target 1 is the logical constant X, and a logical constant cannot be assigned',
+    );
+  });
+
+  it('refuses a logical constant in an assigned value, nested or whole, naming the place', () => {
+    const build = () =>
+      assign(
+        ['x', 'y'],
+        [integer(0n), add(variable('x'), multiply(integer(2n), constant('N')))],
+      );
+
+    expect(build).toThrow(
+      'assign: value 2 uses the logical constant N, and a logical constant cannot appear in a statement',
+    );
+  });
 });
 
 describe('guard', () => {
