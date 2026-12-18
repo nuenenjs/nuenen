@@ -3,9 +3,9 @@ id: T047
 title: Clear the fixable npm audit findings and migrate Nx to latest
 wave: 7
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T047
+base: c33690e7a9640c2e545f71bc8ce2459ba390ecc5
 worktree: null
 task_branch: null
 files:
@@ -108,3 +108,309 @@ Heavy: no
 ## Log
 
 - 2026-12-18 — created by planner (build repair before wave 7, plan-only recovery at base 4269427)
+- 2026-12-18 — coder (build_T047), blocked. `npm audit` before: 15 vulnerabilities (14 moderate, 1 critical).
+  `git show origin/main:package.json` holds `nx`, `@nx/eslint` and `@nx/eslint-plugin` at 24.0.6. Ran
+  `npm exec -- nx migrate latest --from=nx@24.0.6,@nx/eslint@24.0.6,@nx/eslint-plugin@24.0.6`: it set the three to
+  exact 24.1.1, added `"@eslint/js": "10.0.1"`, wrote `migrations.json` with `nx:24-1-0-replace-powerpack-conformance`,
+  `@nx/eslint:update-24-1-0-add-directive-checks-rule` and `@nx/eslint:update-24-1-0-migrate-to-eslint-v10` (with an AI
+  prompt under the untracked `tools/ai-migrations/`). Removed `@eslint/js` (`eslint.config.ts` does not import it) and
+  pinned `eslint` 10.17.0. Then `npm exec -- nx migrate --run-migrations`, run inside Claude Code, started an agentic
+  migrate run (`.nx/migrate-runs/20261218T224208-9a9a8cec/`), ran `npm install --ignore-scripts` and created commit
+  b583ee2 "chore: [nx migration] checkpoint before running migrations" on `gsd-path/M001` (`package.json`,
+  `package-lock.json`, this task file). No migration has run yet. Cause (Nx 24.1.1 source,
+  `packages/nx/src/command-line/migrate/migrate-commits.ts`, `resolveCreateCommits`): an agentic or orchestrated run
+  creates per-migration commits by default; `--no-agentic` (agentic off, no `--create-commits`) creates none.
+- NEEDS-ORCHESTRATOR: the run committed b583ee2 on the branch, which a coder may not undo; how should the commit and the
+  open agentic run be handled? — readings: (a) the orchestrator runs `git reset --soft c33690e` (working tree kept),
+  and the redispatched coder reruns `npm exec -- nx migrate --run-migrations --no-agentic` (adding `--run-id=20261218T224208-9a9a8cec --start-fresh` if Nx refuses an active run) and applies the ESLint v10 prompt by hand; (b) keep b583ee2 and drive the agentic run on, letting Nx commit each migration, and fold the commits at landing.
+- Orchestrator answer (2026-12-18): reading (a). The orchestrator ran `git reset c33690e` (mixed: HEAD back to the
+  task base, working tree kept, b583ee2 left only in the reflog; it was never pushed). Rerun the migrations with
+  `npm exec -- nx migrate --run-migrations --no-agentic --create-commits=false` (add `--run-id=<id> --start-fresh`
+  only if Nx refuses an active run), apply each migration prompt by hand, and make no commit. Before handing back,
+  delete `migrations.json` and the untracked `tools/ai-migrations/` (neither is in `files`), and record in this Log
+  that the install inside the reverted run skipped `postinstall`.
+- 2026-12-18 — coder (build_T047), resumed, ready. The install inside the reverted agentic run was
+  `npm install --ignore-scripts` and skipped `postinstall`; the Verify's `npm ci` later ran it
+  (`node tools/nx-native-cache.ts`) on the final lockfile. Nx refused a new run while the reverted one was active, so the
+  migrations ran with `npm exec -- nx migrate --run-migrations --no-agentic --create-commits=false
+  --run-id=20261218T224208-9a9a8cec --start-fresh`. It created no commit (HEAD stayed at c33690e). Migrations, from
+  `--from=nx@24.0.6,@nx/eslint@24.0.6,@nx/eslint-plugin@24.0.6` to 24.1.1:
+  - `nx:24-1-0-replace-powerpack-conformance`: no change.
+  - `@nx/eslint:update-24-1-0-add-directive-checks-rule`: no change.
+  - `@nx/eslint:update-24-1-0-migrate-to-eslint-v10`: generator pre-pass made no change. Its report gave "none" for
+    every scan (no eslintrc configs, no eslintrc-only lint options, no plugin removed, no `/* eslint-env */` comments,
+    no root dependency whose ESLint peer range excludes 10.17.0, `engines.node` `>=26.12.0` supported). Applied the
+    prompt by hand: no section applied. `eslint --version` is v10.17.0; the root flat `eslint.config.ts` is the only
+    config; no `packages/*/package.json` declares an ESLint plugin or config; `npm ls eslint` shows every plugin on
+    10.17.0; `calculus:lint` passes. No file changed.
+  - Package update `24.1.0-eslint-js` added `@eslint/js` 10.0.1; removed it, because `eslint.config.ts` does not import
+    it, so `nx.json` keeps its `eslintConfig` inputs unchanged.
+  `eslint` pinned exactly at 10.17.0, then `npm audit fix` (no `--force`, no `overrides`, no audit level changed). It
+  moved `cross-spawn` to 7.1.2, `semver` to 7.8.6, `qs` to 6.17.2 (with `typed-rest-client` 2.3.0), and the
+  `@eslint/config-array` and `@typescript-eslint/typescript-estree` copies of `minimatch` out of the affected range.
+  `migrations.json` and `tools/ai-migrations/` deleted.
+- `npm audit` before: 15 vulnerabilities (14 moderate, 1 critical). After: 10 vulnerabilities (6 low, 4 moderate), all
+  from `minimatch` with no fix inside the declared ranges:
+  - `minimatch` 11.0.8 under `nx` and `@nx/devkit`: both pin exactly 11.0.8 at 24.1.1, inside GHSA-3924-r96c-gp9w.
+    This also flags `nx`, `@nx/devkit`, `@nx/js`, `@nx/workspace`, `@nx/eslint` and `@nx/eslint-plugin`. npm's only
+    offered fix is `--force` back to `@nx/eslint` 24.0.6.
+  - `minimatch` 10.2.6 at the root, from `@stryker-mutator/core` 10.1.1 (`~10.2.4`; every 10.2.x is affected). This
+    also flags `@stryker-mutator/core`, `@stryker-mutator/vitest-runner` and `@layzee/stryker-node-test-runner`.
+- Verify: pass (exit 0; `npm ci` ran `postinstall`; `calculus:lint` 1 task succeeded, run fresh).
+  `npm exec -- nx format:check --all` exits 1 on 11 GSD Path review records this task did not touch
+  (`.project/review/PLAN-PANEL.skipped.json` and ten `*.panel.skipped.json` files under `.project/plan/build-recovery-*/review/`).
+  This task's files pass `prettier --check`.
+- 2026-12-18 — orchestrator Verify (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m1 task: 1 succeeded, 1 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      25ms
+    Cache:             1/1 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run calculus:lint
+  ```
+- 2026-12-18 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  @nuenen/source@ <gsd-worktree-root>/verify/task-t047-verify
+  +-- @nuenen/smt@0.0.0 -> .\packages\smt
+  | `-- z3-solver@5.4.1 deduped
+  `-- z3-solver@5.4.1
+  
+  31:- unsat: yes
+  32:- sat with a model: yes (x = 7, y = 3)
+  33:- unknown with reason timeout: yes
+  34:- clean exit after killThreads: yes
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-18 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  packages/calculus/stryker.config.json
+  
+  added 580 packages, and audited 585 packages in 6s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-18 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 472.1068
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      7.3s
+    Cache:             0/6 hit (0%)
+    Critical path:     7.1s (1 task)
+    Recoverable time:  198ms (3% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-18 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 1 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      4.3s
+    Cache:             1/6 hit (17%)
+    Critical path:     4.3s (1 task)
+    Recoverable time:  48ms (1% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      9.1s
+    Cache:             0/3 hit (0%)
+    Critical path:     9.0s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-18 — orchestrator regression Verify of T012 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T015 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      2.5s
+    Cache:             0/3 hit (0%)
+    Critical path:     2.4s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  npm notice run npx
+  npm notice run nx show project interpreter --json
+  ```
+- 2026-12-18 — orchestrator regression Verify of T016 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T030 (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show projects
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-18 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t047-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      45ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-18 — orchestrator regression Verify of T002 retired: superseded by T037
