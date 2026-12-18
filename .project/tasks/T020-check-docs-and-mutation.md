@@ -2,7 +2,7 @@
 id: T020
 title: Document check and record its last-checkpoint mutation run
 wave: 7
-deps: [T018, T004]
+deps: [T018, T004, T046]
 status: pending
 agent: null
 base: null
