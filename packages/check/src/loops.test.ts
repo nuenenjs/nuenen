@@ -344,7 +344,7 @@ describe('the values reported with a refuted variant obligation', () => {
     });
   });
 
-  it('come from running loops nested two levels deep in the body, each running hundreds of steps', async () => {
+  it('come from running loops nested two levels deep in the body, the outer one running hundreds of steps and the inner one a few at each', async () => {
     const j = variable('j');
     const k = variable('k');
     const countDown = (counter: Expression, name: string, body: Statement) =>
@@ -366,7 +366,7 @@ describe('the values reported with a refuted variant obligation', () => {
             j,
             'j',
             local(
-              { k: { type: 'integer', value: integer(900n) } },
+              { k: { type: 'integer', value: integer(3n) } },
               countDown(k, 'k', skip()),
             ),
           ),

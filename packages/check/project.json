@@ -17,7 +17,8 @@
             "vitest",
             "vite",
             "@vitest/browser-playwright",
-            "playwright"
+            "playwright",
+            "z3-solver"
           ]
         }
       ]
@@ -31,7 +32,7 @@
         "default",
         "^default",
         {
-          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
         }
       ]
     },
@@ -44,7 +45,7 @@
         "default",
         "^default",
         {
-          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright"]
+          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
         }
       ]
     }
