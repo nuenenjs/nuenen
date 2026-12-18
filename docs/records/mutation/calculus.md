@@ -153,16 +153,19 @@ The gate on the finished package: the Node.js config over every file its `stryke
 README, the docs and their tests landed. The globs still select one source file, `packages/calculus/src/index.ts`;
 every other file under `src/` is a test.
 
-- date: pending
-- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
-  files=packages/calculus/src/index.ts -f configuration=node`, with the landed commit filled in when dispatched
+- date: 2026-12-18
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=cb3ca7eeeaaddfca4a133084c7ab11be93d3e786`, with no `files` and the default configuration, so the run mutated
+  every package's files; this block reads only its `calculus` shard
 - config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50409765527
+- commit: cb3ca7eeeaaddfca4a133084c7ab11be93d3e786
+- result: success
+- longest job: Mutate calculus packages/calculus/src/index.ts, 2.5 minutes
 - shards: one, `packages/calculus/src/index.ts`
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending; each gets a disposition once the run is read
+- score: 88.64 (covered: 90.15)
+- killed, survived, timed out, no coverage: 1006, 110, 1, 19 (errors: 0)
+- survivors: 110 survived and 19 with no coverage, read from the run's report artifact
+  `mutation-node-calculus-packages-calculus-src-index.ts`; their dispositions are pending, to come from the fix task
+  the orchestrator plans for them (PLAN.md, CI evidence, item 3)
