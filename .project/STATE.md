@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: plan
+phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: done
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -78,3 +78,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-18 — plan — build recovery: {"base": "4269427831ade63c0f1ec94562982fad5735bbb7", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
 - 2026-12-18 — plan — plan review panel skipped: no advertised cross-model families
 - 2026-12-18 — plan — plan approved
+- 2026-12-18 — build — build started
