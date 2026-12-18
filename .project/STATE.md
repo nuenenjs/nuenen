@@ -5,7 +5,7 @@ milestone: core-calculus-and-check
 phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -76,3 +76,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-18 — build — build blocked: plan repair before wave 7 for the flaky nested-loop test in packages/check/src/loops.test.ts, check's missing z3-solver cache input and the npm audit / nx migrate chore; Lars approved a plan-only build recovery (1-2: OK, 2026-12-05)
 - 2026-12-18 — plan — build plan repair requested
 - 2026-12-18 — plan — build recovery: {"base": "4269427831ade63c0f1ec94562982fad5735bbb7", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
+- 2026-12-18 — plan — plan review panel skipped: no advertised cross-model families
+- 2026-12-18 — plan — plan approved
