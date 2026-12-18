@@ -259,6 +259,12 @@ from the root `project.json`) and one project per package under `packages/`, the
   /security-review and /security-audit:security-audit for security review", "For code review, we use thermos but also
   /open-code-review:delegate-review except for files its CLI excludes", and "Generally, we follow the /lars-review
   workflow with these skills and plugins for code review and security review" (Lars, 2026-11-30).
+- Every milestone's work gets a `/lars-review` round before the milestone closes, with `/thermos` and
+  `/open-code-review:delegate-review` for code review and `/security-review` and `/security-audit:security-audit` for
+  security review. Lars, 2026-12-19: "Every milestone's worth of work should receive a /lars-review round with /thermos
+  and /open-code-review:delegate-review for code review as well as /security-review and
+  /security-audit:security-audit for security review". Running it after the milestone's last wave review and before
+  the milestone is archived is Claude's reading.
 - Give every cached target explicit inputs: the named inputs in `nx.json`, an `externalDependencies` entry for each
   package the target loads, and a `runtime` input for a tool outside `node_modules` (`claude --version`). A stale
   replay means an input is missing; add it.
