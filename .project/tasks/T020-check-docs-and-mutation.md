@@ -3,9 +3,9 @@ id: T020
 title: Document check and record its last-checkpoint mutation run
 wave: 7
 deps: [T018, T004, T046]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T020
+base: cb3ca7eeeaaddfca4a133084c7ab11be93d3e786
 worktree: null
 task_branch: null
 files:
@@ -71,3 +71,152 @@ Heavy: no
 - 2026-11-30 — revised by planner: the last-checkpoint run goes through the mutation workflow after landing
 - 2026-12-01 — revised by planner (build repair, INTENT C6): the mutation record contract asks for the Chromium-only test line in place of the launch line
 - 2026-12-01 -- revised by planner for plan panel F3 (Lars, 2026-12-01: "1: OK")
+- 2026-12-19 — coder (build_T020): rewrote `packages/check/README.md` from the current source and tests (the old one described a rule-only package); wrote `packages/check/ATTRIBUTION.md`, `packages/check/docs/results.md` (the seven results, why the four non-proofs are never proofs, the six refusal reasons, Workers and the 2 GB reservation, the required tests 1 to 12 and 16 with their files), `packages/check/src/readme.test.ts`, `packages/check/stryker.config.json` (the calculus pattern: Node.js Vitest config, `src/**/*.ts` minus tests, reports under `reports/mutation/check`), an uncached `mutate` target in `packages/check/project.json` (no `browser` configuration), and `docs/records/mutation/check.md` with one Node.js-config block (`- run: pending`, `- result: pending`). `node tools/mutate-shards.ts ""` lists 16 `check` shards. `package.json` unchanged: it already carries the three keywords. The 2 GB reservation is stated in the README (Workers) and `docs/results.md`. The tddux skills replaced lz-tdd (brief). README examples avoid z3 so the test also runs in the browser project; the solver route is described in prose only.
+- Cycle log (tddux, one test per cycle). Every cycle is a characterization test (PIN): the package was finished at T018, so each README example's test passed on its first run, transformation none, refactoring none. The 9 tests were written from expected values worked out from the source and the existing tests, then run in one Nx batch (`nx run check:test -- readme`: 1 file, 9 passed).
+  - readme 1: the walking skeleton proved by rule with premises 1 and 2. readme 2-4: one program proved over a domain, checked by sampling with samples 100 and seed 42, and refused with `solver not available` when the solver cannot load. readme 5: an off-by-one step refuted with both states and both variant values. readme 6: a variant going to -1 refuted with that value. readme 7: an increment specified with `entry` proved by rule. readme 8: a swap specified with `entry` proved over a domain. readme 9: an unpinned logical constant refuted with `{ X: 1n }`.
+- Required tests (criterion 2): "required test 1" to "required test 12" and "required test 16" exist under `packages/check/src` (`rg "required test"`: tests 1-5, 7, 9 in `domain-and-sampling.test.ts`; 6, 10, 11, 16 in `loops.test.ts`; 8 in `solver.test.ts`; 12 in `workers.test.ts`) and pass in `check:test` (Verify run below).
+- source-overlap (primary checkout, default 8 words): `node tools/source-overlap.ts` on `packages/check/README.md`, `packages/check/ATTRIBUTION.md`, `packages/check/docs/results.md`, `packages/check/src/readme.test.ts` and `docs/records/mutation/check.md` each printed "[OK] no run of 8+ words shared with the store".
+- NEEDS-ORCHESTRATOR: oracle-reviewer gate — `packages/check/README.md`, Loops (and ATTRIBUTION.md's Gries row): the five loop obligations follow _The Science of Programming_ Ch.11. Source: `tracker/composition/spec.md`, `check`.
+- NEEDS-ORCHESTRATOR: oracle-reviewer gate — `packages/check/docs/results.md`, The three proofs (and ATTRIBUTION.md's _A Discipline of Programming_ row): premise 2 reads a proof as one about a machine without limits, so a real run that ends without a capacity error (a `bigint` `RangeError` or running out of memory) meets the postcondition, and termination comes from the proof, never from a run; this reading follows _A Discipline of Programming_ Ch.26. Source: `tracker/composition/spec.md`, the premises under the result table.
+- Verify (as written, Nx daemon stopped before `npm ci`): pass — the four files exist, the README's first line names Edsger W. Dijkstra, `npm ci` completed, and `nx run-many -t typecheck lint test -p check` succeeded (7 test files, 81 tests). Prettier `--check` on `readme.test.ts`, `stryker.config.json` and `project.json`: clean. Criterion 5's run waits for the orchestrator's dispatch after landing. Not mine: `docs/records/mutation/calculus.md` shows as modified in the working tree; this task did not touch it.
+- Oracle-reviewer gate (relayed by the orchestrator): Gries passes the README and ATTRIBUTION.md; _A Discipline of Programming_ returned `revise` on `packages/check/docs/results.md` and ATTRIBUTION.md's row for it, which stated the run reading without the book's condition that termination is proved. Fix: `docs/results.md` now says the reading holds under total correctness once every obligation, the variant ones included, is proved, and not under `{ correctness: 'partial' }`; the ATTRIBUTION.md row now credits the reading from a start state whose termination is proved. The README states only premise 2's text, not the reading, so it is unchanged and the README tests were not rerun. `node tools/source-overlap.ts` on both edited files printed "[OK] no run of 8+ words shared with the store".
+- Second oracle-reviewer gate (relayed by the orchestrator): _A Discipline of Programming_ Ch.26 returned `revise` on both drafts again, because the reading was not limited to runs that start where the precondition holds. Fix: `docs/results.md` now states the full condition once (a program proved totally correct for its precondition and postcondition, variant obligations included; a run starting where the precondition holds; ending without a capacity error), and says that under `{ correctness: 'partial' }` or from a start outside the precondition a run that ends licenses no such conclusion; ATTRIBUTION.md's row carries the same condition. `node tools/source-overlap.ts` on both files printed "[OK] no run of 8+ words shared with the store".
+- Third oracle-reviewer gate (relayed by the orchestrator): _A Discipline of Programming_ Ch.26 returned `blocked` on both drafts because the start condition read "satisfies the precondition" rather than "shown to satisfy it". Fix: `docs/results.md` now requires a start state shown to satisfy the precondition (for example by checking its initial values against it), and its negative case covers a start state not shown to satisfy it; ATTRIBUTION.md's row now reads "starts in a state shown to satisfy the precondition". `node tools/source-overlap.ts` on both files printed "[OK] no run of 8+ words shared with the store".
+- 2026-12-18 — orchestrator Verify (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      7.8s
+    Cache:             0/3 hit (0%)
+    Critical path:     7.8s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             6/6 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T012 (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      31ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T014 (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T016 (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      39ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-18 — orchestrator regression Verify of T018 (sidecar gsd-path-verify/task-t020-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      32ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
