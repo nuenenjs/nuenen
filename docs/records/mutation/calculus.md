@@ -146,3 +146,23 @@ mutated file.
 - chromium-only test: packages/calculus/src/chromium-only.test.ts passed in the initial test run
 - counts for SC10: yes; the log reads "Initial test run succeeded. Ran 11 tests", one more than the Node.js config's
   10, and lists `chromium-only.test.ts` among the test files; it covers no mutant
+
+## Node.js config, last checkpoint (T019)
+
+The gate on the finished package: the Node.js config over every file its `stryker.config.json` selects, after the
+README, the docs and their tests landed. The globs still select one source file, `packages/calculus/src/index.ts`;
+every other file under `src/` is a test.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
+  files=packages/calculus/src/index.ts -f configuration=node`, with the landed commit filled in when dispatched
+- config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: one, `packages/calculus/src/index.ts`
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending; each gets a disposition once the run is read
