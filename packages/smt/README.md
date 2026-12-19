@@ -2,33 +2,102 @@
 
 Give `toSmtLib` a proof obligation from `@nuenen/calculus` and get back SMT-LIB text that asserts the obligation's
 negation. Give that text to the z3 adapter and read its answer: `unsat` means the obligation holds, `sat` means it
-fails and comes with a model, and `unknown` stays unknown.
+fails and comes with a model, and `unknown` stays unknown. `@nuenen/check` uses this package for its solver route;
+use it directly when you want the SMT-LIB text or z3's raw answer.
 
-This package is at its start. `toSmtLib` emits integer and boolean variables, logical constants, integer literals,
-`+`, `-`, `*`, unary minus, the comparisons, equality and inequality, `and`, `or`, `implies` and `not`. Any other
-form throws an error naming it.
+## Requirements
 
-## Use
+Node.js 26.0.0 or later. `toSmtLib` also runs in a current browser. The z3 adapter runs in Node.js only and needs
+`z3-solver` 5.4.1 or later, an optional peer dependency that npm does not install for you: add it when you decide
+obligations with z3. Without it you can still emit SMT-LIB, and you never download z3's WebAssembly. The package ships
+TypeScript sources that Node.js runs by type stripping, and it reads and writes no files.
+
+## Derive first
+
+Write the specification, then the invariant and the variant, and only then the body; the solver then confirms what the
+derivation argued. [`docs/deciding-a-derivation.md`](docs/deciding-a-derivation.md) takes one program through that
+order and decides each of its obligations with z3. The `@nuenen/calculus` derivation guide explains the order itself.
+
+## Emitting an obligation
 
 ```ts
-import {
-  atLeast,
-  integer,
-  obligations,
-  program,
-  skip,
-  variable,
-} from '@nuenen/calculus';
-import { createZ3Adapter, toSmtLib } from '@nuenen/smt';
+import { atLeast, integer, obligations, program, skip, variable } from '@nuenen/calculus';
+import { toSmtLib } from '@nuenen/smt';
+
+const x = variable('x');
 
 const [postcondition] = obligations(
   program({
     variables: { x: 'integer' },
-    precondition: atLeast(variable('x'), integer(1n)),
+    precondition: atLeast(x, integer(1n)),
     body: skip(),
-    postcondition: atLeast(variable('x'), integer(0n)),
+    postcondition: atLeast(x, integer(0n)),
   }),
 );
+
+toSmtLib(postcondition);
+// (declare-const |x| Int)
+// (assert (not (=> (>= |x| 1) (>= |x| 0))))
+```
+
+The text asserts that the obligation is false somewhere. A solver that finds no such state has shown that it is true
+everywhere.
+
+## What the text holds
+
+- Each name the obligation reads is declared once, in the order it first appears, as an `Int` or a `Bool`, its sort
+  read from where it is used. A name compared only with names of unknown sort is declared `Int`.
+- Names are quoted symbols, `|x|`, so a program name never clashes with an SMT-LIB word.
+- A logical constant, `constant('X')`, is declared like a variable and left unconstrained, so the solver reads the
+  obligation for every value of it.
+- Integers are unbounded, as `bigint` is: a negative literal is written `(- 3)`, and there is no machine word to
+  overflow.
+- Arithmetic, comparisons, `and`, `or`, `implies` and `not` map to their SMT-LIB forms; inequality is `distinct`.
+  `cand` and `cor` are written as `and` and `or`, because they differ only in where their operands must be defined.
+- `div` and `mod` are SMT-LIB's Euclidean `div` and `mod`. Truncating `quot` and `rem` are written through them with
+  the dividend's sign, and exact division is `div`, defined only where the divisor divides the dividend.
+- A quantifier's dummy is declared `Int` inside it; `forall` becomes `(forall ((|i| Int)) (=> range term))` and
+  `exists` becomes `(exists ((|i| Int)) (and range term))`.
+- `entry(x)` never reaches an obligation, which reads entry values as the variables that hold them. `toSmtLib` throws
+  a `TypeError` if it meets one.
+
+### Partial terms
+
+A division is undefined when its divisor is 0. `toSmtLib` conjoins the obligation with the condition under which every
+partial term in it is defined, so no answer rests on a value z3 picks for a division by zero:
+
+```ts
+import { atLeast, bool, div, integer, obligations, program, skip, variable } from '@nuenen/calculus';
+import { toSmtLib } from '@nuenen/smt';
+
+const x = variable('x');
+const y = variable('y');
+
+const [postcondition] = obligations(
+  program({
+    variables: { x: 'integer', y: 'integer' },
+    precondition: bool(true),
+    body: skip(),
+    postcondition: atLeast(div(x, y), integer(0n)),
+  }),
+);
+
+toSmtLib(postcondition);
+// (declare-const |y| Int)
+// (declare-const |x| Int)
+// (assert (not (and (distinct |y| 0) (=> true (>= (div |x| |y|) 0)))))
+```
+
+So `sat` answers a state where the obligation is false or where one of its terms is undefined. An obligation that
+holds wherever its division is defined still comes back `sat`, with the divisor at 0, unless its precondition rules
+that out. The right operand of `cand` and `cor` needs to be defined only where the left one lets evaluation reach it.
+
+## Deciding with z3
+
+With `postcondition` from the first example:
+
+```ts
+import { createZ3Adapter, toSmtLib } from '@nuenen/smt';
 
 const adapter = createZ3Adapter();
 
@@ -40,38 +109,50 @@ try {
 }
 ```
 
-## The emitted text
-
-Each name the obligation uses is declared once, in the order it first appears, as an `Int` or a `Bool` symbol, its
-sort read from where it is used. A logical constant is declared like a variable and left unconstrained, so the
-solver reads the obligation for every value of it. A name compared only with other names of unknown sort is
-declared `Int`. Names are written as quoted symbols, `|x|`, so a program name never clashes with an SMT-LIB word.
-
-## The z3 adapter
-
 `createZ3Adapter()` returns `{ decide, dispose }`. `decide(smtLib, budgetMs)` answers one of:
 
-- `{ status: 'unsat' }`
-- `{ status: 'sat', model }`, where `model` maps each name in z3's model to a `bigint` or a `boolean`
-- `{ status: 'unknown', reason }`, where `reason` is z3's own (`'timeout'` when the budget ran out) or `'watchdog'`
+- `{ status: 'unsat' }`: no state makes the assertion true, so the obligation holds and every term in it is defined.
+- `{ status: 'sat', model }`: z3 found a state where it fails. `model` maps each name in z3's model to a `bigint` or a
+  `boolean`, under the program's own names.
+- `{ status: 'unknown', reason }`: z3 decided nothing. `reason` is z3's own (`'timeout'` when the budget ran out) or
+  `'watchdog'`.
+
+Read the three as they are: only `unsat` is a proof, and `unknown` is not a weak proof or a weak refutation. A larger
+budget, a simpler obligation or a finite domain in `@nuenen/check` may settle it.
+
+`budgetMs` sets z3's timeout on every call; a budget of 0 sets none. Decisions run one at a time, in the order they
+were requested, and each one's budget starts when it starts. If z3 has not answered one second past the budget, a
+watchdog stops z3's threads and the decision answers `unknown` with reason `'watchdog'`. The adapter then stays
+stopped, and every later decision answers the same without starting z3, because z3 work in a process whose z3 threads
+were stopped mid-check can block the process. Create a new adapter to decide again.
+
+## One z3 per process or Worker
 
 The adapter loads `z3-solver` on its first decision, with a dynamic import, so importing this package loads no
-WebAssembly. Each adapter keeps one z3 instance, so create one adapter per process or Worker; it creates one solver
-per decision. Decisions run one at a time, in the order
-they were requested, and each one's budget starts when it starts. z3's timeout is set to the budget on every call;
-a budget of 0 sets none. If z3 has not answered one second past the budget, a watchdog stops z3's threads and the
-decision answers `unknown` with reason `'watchdog'`. The adapter then stays stopped, and every later decision answers
-the same without starting z3, because z3 work in a process whose z3 threads were stopped mid-check can block the
-process.
+WebAssembly. From then on the adapter keeps one z3 instance and creates one solver per decision. Each z3 instance
+reserves about 2 GB of address space, so create one adapter per process or Worker and send every decision there,
+rather than one adapter per obligation.
 
-Call `dispose` when you are done. It stops z3's threads so the Node.js process can exit by itself, and a second
-call does nothing. z3 reserves about 2 GB of address space per instance.
+## Call `dispose` before the process exits
 
-## Requirements
+z3 keeps threads running once it has started, and they keep a Node.js process alive. Call `dispose` when you are done,
+in a `finally` as above, so the process can exit by itself. `dispose` stops z3's threads and lets the next decision
+start a new instance; a second call does nothing.
 
-Node.js 26.0.0 or later. `toSmtLib` also runs in a current browser. The z3 adapter runs in Node.js only and needs
-`z3-solver` 5.4.1 or later, an optional peer dependency: install it when you decide obligations with z3. The package
-ships TypeScript sources that Node.js runs by type stripping, and it reads and writes no files.
+## For AI coding agents
+
+- Report z3's answer by its `status`. Only `unsat` means the obligation holds; never round `unknown` up to proved or
+  down to refuted.
+- A `sat` model is a state to read before changing the invariant, the variant, the guard or the body. With a division
+  in the obligation, first check whether the model puts a divisor at 0.
+- Call `dispose` in a `finally` for every adapter you create, and keep one adapter per process or Worker.
+- Prefer deriving (specification, invariant, variant, then body) over checking finished code; see
+  [`docs/deciding-a-derivation.md`](docs/deciding-a-derivation.md).
+- Integers are `bigint` literals (`0n`), and a model's integers come back as `bigint`.
+
+## Sources
+
+[`ATTRIBUTION.md`](ATTRIBUTION.md) says what this package draws on.
 
 ## License
 
