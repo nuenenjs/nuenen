@@ -5,6 +5,7 @@ import {
   atLeast,
   atMost,
   bool,
+  compose,
   constant,
   cor,
   div,
@@ -13,6 +14,7 @@ import {
   exactDivide,
   exists,
   greater,
+  guard,
   integer,
   less,
   mod,
@@ -23,8 +25,12 @@ import {
   program,
   quot,
   rem,
+  repetition,
   skip,
+  specificationStatement,
+  subtract,
   variable,
+  type Expression,
   type Obligation,
 } from '@nuenen/calculus';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -59,6 +65,124 @@ function setup() {
 
   return { adapter };
 }
+
+// The README's and the guide's z3 examples, here because this is the one test file the browser project leaves out.
+describe('the README and docs/deciding-a-derivation.md', () => {
+  const count = variable('count');
+  const total = variable('total');
+  const m = variable('m');
+  const zero = integer(0n);
+  const one = integer(1n);
+  const precondition = atLeast(m, zero);
+  const postcondition = equal(total, multiply(m, m));
+  const invariant = and(
+    and(atLeast(count, zero), atMost(count, m)),
+    equal(total, multiply(count, count)),
+  );
+  const variables = {
+    count: 'integer',
+    total: 'integer',
+    m: 'integer',
+  } as const;
+  const squares = (nextTotal: Expression) =>
+    program({
+      variables,
+      precondition,
+      body: compose(
+        assign(['count', 'total'], [zero, zero]),
+        repetition(
+          [
+            guard(
+              less(count, m),
+              assign(['count', 'total'], [add(count, one), nextTotal]),
+            ),
+          ],
+          { invariant, variant: subtract(m, count) },
+        ),
+      ),
+      postcondition,
+    });
+  const nextOdd = add(multiply(integer(2n), count), one);
+
+  it('decides the README example unsat', async () => {
+    const [holds] = obligations(
+      program({
+        variables: { x: 'integer' },
+        precondition: atLeast(variable('x'), integer(1n)),
+        body: skip(),
+        postcondition: atLeast(variable('x'), integer(0n)),
+      }),
+    );
+    const adapter = createZ3Adapter();
+
+    try {
+      expect(holds && (await adapter.decide(toSmtLib(holds), 2000))).toEqual({
+        status: 'unsat',
+      });
+    } finally {
+      await adapter.dispose();
+    }
+  });
+
+  it('decides the specified sum of odd numbers unsat', async () => {
+    const { adapter } = setup();
+    const specified = program({
+      variables,
+      precondition,
+      body: specificationStatement({
+        frame: ['count', 'total'],
+        precondition,
+        postcondition,
+      }),
+      postcondition,
+    });
+
+    const answers = await Promise.all(
+      obligations(specified).map(async (obligation) => [
+        obligation.name,
+        (await adapter.decide(toSmtLib(obligation), budgetMs)).status,
+      ]),
+    );
+
+    expect(answers).toEqual([['postcondition', 'unsat']]);
+  });
+
+  it('decides every obligation of the derived sum of odd numbers unsat', async () => {
+    const { adapter } = setup();
+
+    const answers = await Promise.all(
+      obligations(squares(add(total, nextOdd))).map(async (obligation) => [
+        obligation.name,
+        (await adapter.decide(toSmtLib(obligation), budgetMs)).status,
+      ]),
+    );
+
+    expect(answers).toEqual([
+      ['postcondition', 'unsat'],
+      ['invariant on entry', 'unsat'],
+      ['step keeps the invariant', 'unsat'],
+      ['invariant and negated guards give the goal', 'unsat'],
+      ['variant positive while a guard holds', 'unsat'],
+      ['step lowers the variant', 'unsat'],
+    ]);
+  });
+
+  it('decides a step that adds 2 * count sat for step keeps the invariant, with a model that breaks it', async () => {
+    const { adapter } = setup();
+    const keeps = obligations(
+      squares(add(total, multiply(integer(2n), count))),
+    ).find(({ name }) => name === 'step keeps the invariant');
+
+    const answer = keeps && (await adapter.decide(toSmtLib(keeps), budgetMs));
+
+    expect(answer?.status).toBe('sat');
+    expect(
+      keeps && answer?.status === 'sat'
+        ? evaluate(keeps.predicate, answer.model)
+        : undefined,
+    ).toBe(false);
+  });
+});
 
 describe('the z3 adapter', () => {
   it('answers unsat for an obligation that holds', async () => {

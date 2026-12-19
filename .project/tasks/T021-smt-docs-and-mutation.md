@@ -3,9 +3,9 @@ id: T021
 title: Document smt and record its last-checkpoint mutation run
 wave: 7
 deps: [T011, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T021
+base: c12a229111f44d1bb8ca303dc1f12af6cd64f04a
 worktree: null
 task_branch: null
 files:
@@ -66,3 +66,117 @@ Heavy: no
 - 2026-11-30 — revised by planner: the last-checkpoint run goes through the mutation workflow after landing
 - 2026-12-01 — revised by planner (build repair, INTENT C6): the mutation record contract asks for the Chromium-only test line in place of the launch line
 - 2026-12-01 -- revised by planner for plan panel F3 (Lars, 2026-12-01: "1: OK")
+- 2026-12-19 -- coder (build_T021): preflight clean. Every Context, Approach and Interface contract path exists or is
+  in `files`; SC10 and SC11 exist in INTENT.md; T004's mutation setup matches `packages/check` and
+  `packages/calculus` as landed. The old `packages/smt/README.md` predated the package (it listed only `+`, `-`, `*`
+  and the logical operators and said any other form throws); the README is rewritten from `src/index.ts`,
+  `src/z3-adapter.ts` and their tests.
+- Cycle log (tddux, one test per cycle). Every cycle is a characterization test (PIN): the package was finished at
+  T011, so each example's test passed on its first run; transformation none, refactoring none.
+  1. `src/readme.test.ts` "emits the negation of an obligation that holds" (README, Emitting an obligation): passed.
+  2. `src/readme.test.ts` "asks for a nonzero divisor alongside an obligation with a division" (README, Partial
+     terms): passed.
+  3. `src/z3-adapter.test.ts` "decides the README example unsat" (README, Deciding with z3): passed.
+  4. `src/z3-adapter.test.ts` "decides the specified remainder unsat" (guide step 1): passed.
+  5. `src/z3-adapter.test.ts` "decides every obligation of the derived remainder unsat" (guide step 4): passed.
+  6. `src/z3-adapter.test.ts` "decides a step of r - 2 sat for step keeps the invariant, with a model that breaks it"
+     (guide step 5; checks the model with `evaluate`, since z3 may pick another state): passed.
+- README examples and the browser project: the two emitting examples run in `src/readme.test.ts`, which the browser
+  project includes and which loads no z3. The z3 examples of the README and `docs/deciding-a-derivation.md` run in a
+  new `describe` at the top of `src/z3-adapter.test.ts`, the one file the browser project leaves out; the watchdog test
+  stays last in that file. Prettier wrote both test files.
+- Mutation setup: `packages/smt/stryker.config.json` as `check`'s, plus `"timeoutMS": 15000` to cover z3's start-up
+  per test (every z3 test starts its own instance); uncached `mutate` target in `project.json` as `check`'s.
+  `node tools/mutate-shards.ts "packages/smt/src/index.ts packages/smt/src/z3-adapter.ts"` lists both as `smt`
+  shards. `docs/records/mutation/smt.md` holds the Node.js-config block with `- run: pending` and
+  `- result: pending`. StrykerJS not run locally. `package.json` already carried the three keywords; unchanged.
+- source-overlap (primary checkout, default 8 words): `node tools/source-overlap.ts` on `packages/smt/README.md`,
+  `packages/smt/ATTRIBUTION.md`, `packages/smt/docs/deciding-a-derivation.md`, `packages/smt/src/readme.test.ts`,
+  `packages/smt/src/z3-adapter.test.ts` and `docs/records/mutation/smt.md` each printed "[OK] no run of 8+ words
+  shared with the store".
+- Source claims: the README and the guide attribute nothing to a work, so ATTRIBUTION.md lists no work and says why.
+- NEEDS-ORCHESTRATOR: oracle-reviewer gate -- `packages/smt/ATTRIBUTION.md` and the README's first line: weakest-precondition reasoning, and the proof obligations it yields, are Dijkstra's (the same credit the gated `calculus` and `check` ATTRIBUTION.md files give); from `tracker/first-slice/spec.md`, Problem Statement (Dijkstra's method, weakest preconditions), whose claims rest on the oracle answers the design spec cites.
+- Verify (as written, Nx daemon stopped before `npm ci`): `ls` of the four files ok, README first line names Edsger W.
+  Dijkstra, `npm ci` ok, `npm exec -- nx run-many -t typecheck lint test -p smt`: typecheck, lint and test passed
+  (4 test files, 40 tests). Exit 0. Nx daemon stopped afterwards.
+- Oracle-reviewer gate (relayed by the orchestrator), _A Discipline of Programming_: README and ATTRIBUTION.md pass;
+  `docs/deciding-a-derivation.md` returned `revise` because its remainder-by-subtraction example ran too close to an
+  example program the book derives. Fix: the guide's example is replaced, not credited, by one of this project's own,
+  `total` set to `m * m` by adding the first `m` odd numbers (invariant: `0 <= count <= m` and `total = count * count`;
+  variant `m - count`; wrong step adds `2 * count`), keeping the four steps. ATTRIBUTION.md unchanged and still true.
+- Cycle 7 (PIN, characterization): the guide's three tests in `src/z3-adapter.test.ts` rewritten to the new program
+  ("decides the specified sum of odd numbers unsat", "decides every obligation of the derived sum of odd numbers
+  unsat", "decides a step that adds 2 * count sat for step keeps the invariant, with a model that breaks it"); passed
+  on the first run; transformation none, refactoring none.
+- Rerun: `npm exec -- nx run smt:test` passed (4 files, 40 tests), and `typecheck lint test -p smt` exit 0;
+  `node tools/source-overlap.ts` on the guide and `src/z3-adapter.test.ts` each printed "[OK] no run of 8+ words
+  shared with the store". Nx daemon stopped.
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t021-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      34ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-19 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t021-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      26ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T011 (sidecar gsd-path-verify/task-t021-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      27ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
