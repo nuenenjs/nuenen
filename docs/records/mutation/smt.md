@@ -92,3 +92,21 @@ README, the docs and their tests landed.
     threads when disposed after a decision")
   - survivor: ConditionalExpression at z3-adapter.ts line 84, column 9 (S): killed by the same test in T048
   - survivor: BlockStatement at z3-adapter.ts line 84, column 32 (S): killed by the same test in T048
+
+## Node.js config, last checkpoint after T048
+
+The gate rerun after T048 gave every survivor of the run above a disposition, dispatched once T048 landed.
+
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce -f
+  files="packages/smt/src/index.ts packages/smt/src/z3-adapter.ts"` (one dispatch for the four packages' shards), with the default configuration
+- config: `packages/smt/stryker.config.json`, Nx configuration: none (`smt:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50437349798
+- commit: 7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce
+- result: success
+- longest job: Mutate smt packages/smt/src/index.ts, 2.0 minutes
+- shards: 2
+- score: 100.00 (covered: 100.00)
+- killed, survived, timed out, no coverage: 259, 0, 1, 0
+- survivors: none; every mutant was killed or timed out

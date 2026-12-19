@@ -358,3 +358,29 @@ every other file under `src/` is a test.
   - survivor: ArrayDeclaration at line 1576, column 12 (S): killed by a test in T048 [K], a variable
   - survivor: ArrowFunction at line 1576, column 61 (S): killed by a test in T048 [K], a variable
   - survivor: ArrayDeclaration at line 1576, column 71 (S): killed by a test in T048 [K], a variable
+
+## Node.js config, last checkpoint after T048
+
+The gate rerun after T048 gave every survivor of the run above a disposition, dispatched once T048 landed.
+
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce -f
+  files="packages/calculus/src/index.ts"` (one dispatch for the four packages' shards), with the default configuration
+- config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50437349798
+- commit: 7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce
+- result: success
+- longest job: Mutate calculus packages/calculus/src/index.ts, 2.4 minutes
+- shards: 1
+- score: 99.29 (covered: 99.38)
+- killed, survived, timed out, no coverage: 1122, 7, 1, 1
+- survivors: 8, read from the shards' report artifacts, each an equivalent mutant already listed under the run above; positions are in this run's sources under `packages/calculus/src/`
+  - survivor: ArrayDeclaration at index.ts line 346, column 34 (N): equivalent: the length check above leaves a value at every index (recorded as 346:34)
+  - survivor: ConditionalExpression at index.ts line 346, column 12 (S): equivalent: as 346:34 (recorded as 346:12)
+  - survivor: ConditionalExpression at index.ts line 578, column 14 (S): equivalent: every caller names a start for each entry value (recorded as 578:14)
+  - survivor: ConditionalExpression at index.ts line 851, column 15 (S): equivalent: `Array.from` reads a length of zero or below as zero (recorded as 848:15)
+  - survivor: EqualityOperator at index.ts line 851, column 15 (S): equivalent: as 851:15 ConditionalExpression (recorded as 848:15)
+  - survivor: EqualityOperator at index.ts line 883, column 40 (S): equivalent: the divisor is never zero there (recorded as 880:40)
+  - survivor: ConditionalExpression at index.ts line 950, column 7 (S): equivalent: it only adds undefined to the set of dummies (recorded as 947:7)
+  - survivor: ConditionalExpression at index.ts line 1467, column 10 (S): equivalent: only a truth value holds a value equal to true or false (recorded as 1464:10)

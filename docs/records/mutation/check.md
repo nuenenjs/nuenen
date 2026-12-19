@@ -10,9 +10,11 @@ Mode config for StrykerJS: in a browser it differs from Node.js only where the s
 - StrykerJS: `@stryker-mutator/core` 10.1.1 and `@stryker-mutator/vitest-runner` 10.1.1, pinned exactly in the root
   `package.json`; default mutators, no TypeScript checker, Vitest's `isolate` at its default.
 - `mutate` globs, in `stryker.config.json`: `src/**/*.ts`, `!src/**/*.test.ts`, relative to `packages/check/`. They
-  select 16 source files, each its own shard (listed by `node tools/mutate-shards.ts`): `decide.ts`, `domain.ts`,
-  `index.ts`, `loops.ts`, `names.ts`, `one-point.ts`, `parts.ts`, `results.ts`, `rule.ts`, `run.ts`, `sampling.ts`,
-  `solver.ts`, `transfer.ts`, `worker-channel.ts`, `worker.ts` and `workers.ts`, all under `packages/check/src/`.
+  select 17 source files, each its own shard (listed by `node tools/mutate-shards.ts`): `answer.ts`, `decide.ts`,
+  `domain.ts`, `index.ts`, `loops.ts`, `names.ts`, `one-point.ts`, `parts.ts`, `results.ts`, `rule.ts`, `run.ts`,
+  `sampling.ts`, `solver.ts`, `transfer.ts`, `worker-channel.ts`, `worker.ts` and `workers.ts`, all under
+  `packages/check/src/` (16 before T048 added `answer.ts`). `worker.ts` opens with a file-level `Stryker disable all`
+  comment: it runs only inside a Worker, where the Vitest runner never turns a mutant on, so its mutants are ignored.
 - Reports and the temporary sandbox: `reports/mutation/check/` at the workspace root (git-ignored).
 - The `mutate` target runs StrykerJS with `packages/check/` as its working directory and passes the shard's repository
   path as `--mutate ../../<file>`.
@@ -517,3 +519,39 @@ README, the docs and their tests landed.
   - survivor: LogicalOperator at workers.ts line 56, column 7 (S): killed by a test in T048 [W58]
   - survivor: ConditionalExpression at workers.ts line 56, column 7 (S): killed by a test in T048 [W54]
   - survivor: ConditionalExpression at workers.ts line 56, column 34 (S): killed by a test in T048 [W54]
+
+## Node.js config, last checkpoint after T048
+
+The gate rerun after T048 gave every survivor of the run above a disposition, dispatched once T048 landed.
+
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce -f
+  files="<the 17 files above>"` (one dispatch for the four packages' shards), with the default configuration
+- config: `packages/check/stryker.config.json`, Nx configuration: none (`check:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50437349798
+- commit: 7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce
+- result: success
+- longest job: Mutate check packages/check/src/loops.ts, 1.0 minutes
+- shards: 17
+- score: 98.39 (covered: 98.39)
+- killed, survived, timed out, no coverage: 1099, 18, 3, 0
+- survivors: 18, read from the shards' report artifacts, each an equivalent mutant already listed under the run above; positions are in this run's sources under `packages/check/src/`
+  - survivor: ConditionalExpression at decide.ts line 62, column 30 (S): equivalent: with no loop, `loops[loop - 1]` reads `loops[NaN]`, which is undefined as well (recorded as 62:30)
+  - survivor: ConditionalExpression at decide.ts line 64, column 47 (S): equivalent: the repetition is undefined only for obligations of no loop, which `withLoopValues` returns unchanged (recorded as 64:47)
+  - survivor: ConditionalExpression at domain.ts line 17, column 10 (S): equivalent: for a boolean entry the comparison reads `undefined > undefined`, which is false (recorded as 16:10)
+  - survivor: ConditionalExpression at loops.ts line 77, column 12 (S): equivalent: evaluate reads a logical constant and a variable of one name from the same state entry (recorded as 77:12)
+  - survivor: ConditionalExpression at loops.ts line 89, column 7 (S): equivalent: calculus states every step obligation as an implication (recorded as 88:7)
+  - survivor: ConditionalExpression at loops.ts line 97, column 7 (S): equivalent: the pin is always the variant equal to a constant (recorded as 95:7)
+  - survivor: ConditionalExpression at loops.ts line 97, column 7 (S): equivalent: as loops.ts:97:7 (recorded as 95:7)
+  - survivor: ConditionalExpression at loops.ts line 97, column 31 (S): equivalent: as loops.ts:97:7 (recorded as 95:31)
+  - survivor: ConditionalExpression at names.ts line 34, column 10 (S): equivalent (inferred): only a variable, a logical constant or an entry value has a name, and none but a variable reaches here with a dummy's name (recorded as 34:10)
+  - survivor: ConditionalExpression at one-point.ts line 28, column 5 (S): equivalent (inferred): a conjunct whose left side is no variable but carries the dummy's name cannot reach here (recorded as 28:5)
+  - survivor: ConditionalExpression at rule.ts line 54, column 41 (S): equivalent: with one side no number neither result is true, and only a reduced true proves anything (recorded as 53:41)
+  - survivor: ConditionalExpression at rule.ts line 54, column 14 (S): equivalent: as rule.ts:54:41 (recorded as 53:14)
+  - survivor: ConditionalExpression at run.ts line 90, column 5 (S): equivalent: once the visited count reaches the reached count the current state is undefined and the loop stops (recorded as 90:5)
+  - survivor: EqualityOperator at run.ts line 90, column 5 (S): equivalent: as run.ts:90:5 ConditionalExpression (recorded as 90:5)
+  - survivor: ConditionalExpression at run.ts line 96, column 9 (S): equivalent: the loop condition keeps the visited count below the reached count, so the current state is never undefined (recorded as 95:9)
+  - survivor: ConditionalExpression at sampling.ts line 20, column 29 (S): equivalent: fast-check draws the same bigints for a min and max of undefined as with none (recorded as 19:29)
+  - survivor: ConditionalExpression at sampling.ts line 54, column 25 (S): equivalent: the property never throws and at least one sample runs, so a failed check always carries a counterexample (recorded as 52:25)
+  - survivor: ConditionalExpression at sampling.ts line 50, column 29 (S): equivalent: fast-check picks its own seed for a seed of undefined as it does with none (recorded as 49:29)

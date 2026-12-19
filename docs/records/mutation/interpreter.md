@@ -137,3 +137,28 @@ README, the docs and their tests landed.
   - survivor: StringLiteral at line 762, column 5 (S): killed by a test made stricter in T048 (`failures.test.ts`, "reports a guard
     that is not defined as a failed run, never as false", now asserting the message)
   - survivor: ConditionalExpression at line 730, column 11 (S): equivalent: as 730:33
+
+## Node.js config, last checkpoint after T048
+
+The gate rerun after T048 gave every survivor of the run above a disposition, dispatched once T048 landed.
+
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce -f
+  files="packages/interpreter/src/index.ts"` (one dispatch for the four packages' shards), with the default configuration
+- config: `packages/interpreter/stryker.config.json`, Nx configuration: none (`interpreter:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50437349798
+- commit: 7defc445b35a4c3bb65cf4cc2eb6b5be8da050ce
+- result: success
+- longest job: Mutate interpreter packages/interpreter/src/index.ts, 1.2 minutes
+- shards: 1
+- score: 98.65 (covered: 98.84)
+- killed, survived, timed out, no coverage: 496, 6, 17, 1
+- survivors: 7, read from the shards' report artifacts, each an equivalent mutant already listed under the run above; positions are in this run's sources under `packages/interpreter/src/`
+  - survivor: ArrayDeclaration at index.ts line 736, column 33 (N): equivalent: that branch runs only when no value is undefined (recorded as 730:33)
+  - survivor: ConditionalExpression at index.ts line 217, column 10 (S): equivalent for every program `program()` builds (recorded as 215:10)
+  - survivor: ArrayDeclaration at index.ts line 217, column 60 (S): equivalent: a string entry never pins a value (recorded as 215:60)
+  - survivor: ConditionalExpression at index.ts line 262, column 9 (S): equivalent: recording a choice among fewer than two commands changes no result (recorded as 260:9)
+  - survivor: BlockStatement at index.ts line 262, column 20 (S): equivalent: as 262:9 (recorded as 260:20)
+  - survivor: ArrayDeclaration at index.ts line 308, column 63 (S): equivalent: the script is empty, so every pick falls back to the first command (recorded as 304:63)
+  - survivor: ConditionalExpression at index.ts line 736, column 11 (S): equivalent: as 736:33 (recorded as 730:11)
