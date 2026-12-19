@@ -26,16 +26,21 @@ Mode config for StrykerJS: in a browser it differs from Node.js only where the s
 The gate on the finished package: the Node.js config over every file its `stryker.config.json` selects, after the
 README, the docs and their tests landed.
 
-- date: pending
-- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
-  files="<the 16 files above>" -f configuration=node`, with the landed commit filled in when dispatched
+- date: 2026-12-18
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=c12a229111f44d1bb8ca303dc1f12af6cd64f04a -f files="<the 16 files above>"`, with the default configuration
 - config: `packages/check/stryker.config.json`, Nx configuration: none (`check:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: 16, one per file above
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending; each gets a disposition once the run is read
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50411767056
+- commit: c12a229111f44d1bb8ca303dc1f12af6cd64f04a
+- result: failure
+- longest job: Mutate check packages/check/src/workers.ts, 1.2 minutes
+- shards: 16, one per file above; 15 succeeded and `packages/check/src/worker.ts` failed. Its initial test run ran no
+  test: the log reads "Vitest failed to find test files related to mutated files" and then "No tests were executed",
+  because no test file imports `worker.ts`, which the package starts as a Worker by its URL
+- score: 63.95 over the 15 shards that ran (covered: 83.29)
+- killed, survived, timed out, no coverage: 710, 143, 3, 259, summed over the 15 shards; 227 of the 259 with no
+  coverage are in `packages/check/src/transfer.ts`
+- survivors: 143 survived and 259 with no coverage, read from the 15 shards' report artifacts; their dispositions,
+  and the failed `worker.ts` shard, are pending, to come from the fix task the orchestrator plans for them (PLAN.md,
+  CI evidence, item 3)
