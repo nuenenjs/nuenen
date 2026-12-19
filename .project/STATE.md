@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -86,3 +86,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-19 — plan — plan approved
 - 2026-12-19 — build — build started
 - 2026-12-19 — build — build blocked: wave 8 cycle 1 blocked on T023 and T024 CI records that T025 (moved to wave 20) and T059/T060 (wave 19) carry; ready holds waves 13, 18, 19, 20; a fix site lies outside the batch files, so a plan repair is needed
+- 2026-12-19 — plan — build plan repair requested
+- 2026-12-19 — plan — build recovery: {"base": "701db9146778c3d976732af4b0d4dd36acfd8aa9", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
