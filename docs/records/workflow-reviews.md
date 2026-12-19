@@ -73,5 +73,15 @@ dispositions, and no non-cosmetic finding stays open.
 
 ### .github/workflows/check.yml — T023
 
-- code review: pending
-- security review: pending
+Scope reviewed: `ab75311..964e4ff`, `.github/workflows/check.yml` and `tools/check-replay.ts` with its test and the
+AGENTS.md bullet. The four reviews completed by 2026-12-19T09:59Z, before check run 50473610930 (created 09:59:27Z)
+ran the change; this entry was written after that push.
+
+- code review: done 2026-12-19, thermos bug and quality reviewers (Opus at medium) and open-code-review
+  delegate-review. No blocker and no security finding. Bug review: nothing above minor. Quality review: three major
+  maintainability findings, no safety finding. open-code-review: no high or medium finding. Open, carried by T056
+  as milestone review findings 27, 28 and 29: the repeated target list and the `Record<string, ...>` lookup; piped
+  output that leaves an empty step log when a pass is stopped; the second pass running after a failed first.
+- security review: done 2026-12-19, /security-review (headless, Opus 5.5, no denials): no finding;
+  /security-audit:security-audit diff review (headless offline reviewer, Opus 5.5, no denials): gate exit 0, 0
+  findings, 0 blocking.

@@ -3,9 +3,9 @@ id: T061
 title: Fill T023's pushed-run record and workflow review entry from the finished run and reviews
 wave: 8
 deps: [T023]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T061
+base: 450bf45255c16e7c5307477f3768eb11393335f7
 worktree: null
 task_branch: null
 files:
@@ -192,6 +192,98 @@ Heavy: no
     Run duration:      723ms
     Cache:             3/6 hit (50%)
     Critical path:     524ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T033 (sidecar gsd-path-verify/task-t061-verify): pass, exit 0; output tail:
+  ```
+  
+  added 580 packages, and audited 585 packages in 7s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling --output-style=static
+  ```
+- 2026-12-19 — coder (build_T061), redispatch at base 450bf45: reapplied the earlier fills of
+  `docs/records/check-replay.md` and `docs/records/workflow-reviews.md` unchanged from the saved product diff
+  (`git apply --check` clean, then `git apply`). Verify as repaired (without `npm ci`): pass; no line of
+  `docs/records/workflow-reviews.md` ends in `: pending`.
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t061-verify): pass, exit 0; output tail:
+  ```
+  
+  added 580 packages, and audited 585 packages in 6s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-19 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t061-verify): pass, exit 0; output tail:
+  ```
+  packages/calculus/stryker.config.json
+  
+  added 580 packages, and audited 585 packages in 11s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t061-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 576.7899
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      705ms
+    Cache:             3/6 hit (50%)
+    Critical path:     519ms (1 task)
     Recoverable time:  <1ms
   npm notice run postinstall
   npm notice run node tools/nx-native-cache.ts

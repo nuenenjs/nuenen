@@ -24,5 +24,20 @@ uncached when `nx show project <project> --json` does not give it `cache: true`.
 
 ## Pushed run
 
-- run: pending
-- result: pending
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50473610930
+- commit: 7ab14092b97f658129a732417d33b47c809427f9
+- result: success
+- longest job: 1.1 minutes (`Check calculus`, 68 s, 10:00:33Z to 10:01:41Z, from the jobs' start and end times in
+  `gh run view 50473610930 --json jobs`)
+- replay: the last line of each project job's `node tools/check-replay.ts ci "--projects=$PROJECT"
+  --output-style=static` step:
+  - "check-replay ci: both passes exited 0; the second replayed calculus:test-browser, calculus:lint, calculus:test, calculus:typecheck and ran none again."
+  - "check-replay ci: both passes exited 0; the second replayed check:lint, check:test, check:test-browser, check:typecheck and ran none again."
+  - "check-replay ci: both passes exited 0; the second replayed smt:test, smt:lint, smt:test-browser, smt:typecheck and ran none again."
+  - "check-replay ci: both passes exited 0; the second replayed interpreter:test-browser, interpreter:lint, interpreter:test, interpreter:typecheck and ran none again."
+  - "check-replay ci: both passes exited 0; the second replayed tooling:lint, tooling:test-mods, tooling:typecheck, tooling:public-paths and ran tooling:overlap:ci, tooling:test:ci again."
+- format: `Check formatting` ran `npm exec -- nx format:check --all`, which printed nothing; the step and the job
+  ended `success` (`gh api repos/nuenenjs/nuenen/actions/jobs/155740030016`)
+- left out: "tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds"; "tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds"
+- claude --version: "claude --version: 2.1.327 (Claude Code)", printed by the `tooling` job's version step, which
+  passed
