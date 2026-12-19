@@ -5,6 +5,7 @@ import {
   assign,
   atMost,
   bool,
+  constant,
   definedness,
   equal,
   notEqual,
@@ -13,6 +14,8 @@ import {
   forall,
   integer,
   less,
+  negate,
+  or,
   quot,
   subtract,
   variable,
@@ -133,6 +136,57 @@ describe('an assignment before a quantifier', () => {
     );
   });
 
+  it('replaces the target under an existential quantifier', () => {
+    const predicate = exists(
+      'i',
+      zeroTo(variable('n'), 'i'),
+      atMost(variable('i'), variable('y')),
+    );
+
+    const precondition = wlp(assign(['y'], [integer(3n)]), predicate);
+
+    expect(precondition).toStrictEqual(
+      exists(
+        'i',
+        zeroTo(variable('n'), 'i'),
+        atMost(variable('i'), integer(3n)),
+      ),
+    );
+  });
+
+  it('leaves a quantifier whose dummy is the target unchanged when the value names the dummy', () => {
+    const predicate = forall(
+      'i',
+      zeroTo(variable('n'), 'i'),
+      atMost(variable('i'), variable('y')),
+    );
+
+    const precondition = wlp(
+      assign(['i'], [add(variable('i'), integer(1n))]),
+      predicate,
+    );
+
+    expect(precondition).toStrictEqual(predicate);
+  });
+
+  it('renames a dummy that would capture a free name under a negation in the value', () => {
+    const predicate = forall(
+      'i',
+      zeroTo(variable('n'), 'i'),
+      atMost(variable('i'), variable('y')),
+    );
+
+    const precondition = wlp(assign(['y'], [negate(variable('i'))]), predicate);
+
+    expect(precondition).toStrictEqual(
+      forall(
+        'i1',
+        zeroTo(variable('n'), 'i1'),
+        atMost(variable('i1'), negate(variable('i'))),
+      ),
+    );
+  });
+
   it('replaces the other targets of a concurrent assignment under a binder of one target', () => {
     const predicate = forall(
       'i',
@@ -239,10 +293,79 @@ describe('evaluating a quantifier', () => {
         equal(quot(integer(1n), variable('i')), integer(1n)),
       ),
     ],
+    [
+      'the range joins its bounds with or',
+      forall(
+        'i',
+        or(
+          atMost(integer(0n), variable('i')),
+          less(variable('i'), integer(3n)),
+        ),
+        bool(true),
+      ),
+    ],
+    [
+      'the lower bound is strict',
+      forall(
+        'i',
+        and(less(integer(0n), variable('i')), less(variable('i'), integer(3n))),
+        bool(true),
+      ),
+    ],
+    [
+      'the upper bound is not strict',
+      forall(
+        'i',
+        and(
+          atMost(integer(0n), variable('i')),
+          atMost(variable('i'), integer(3n)),
+        ),
+        bool(true),
+      ),
+    ],
+    [
+      'the range bounds another variable',
+      forall(
+        'i',
+        and(
+          atMost(integer(0n), variable('j')),
+          less(variable('j'), integer(3n)),
+        ),
+        bool(true),
+      ),
+    ],
+    [
+      'the range bounds a logical constant named like the dummy',
+      forall(
+        'i',
+        and(
+          atMost(integer(0n), constant('i')),
+          less(constant('i'), integer(3n)),
+        ),
+        bool(true),
+      ),
+    ],
+    [
+      'the state holds no upper bound',
+      forall('i', zeroTo(variable('n')), bool(true)),
+    ],
   ])('gives no value when %s', (_, quantifier) => {
     const value = evaluate(quantifier, { i: 2n });
 
     expect(value).toBeUndefined();
+  });
+
+  it('ranges over the values from a nonzero lower bound up to the upper bound', () => {
+    const range = and(
+      atMost(integer(1n), variable('i')),
+      less(variable('i'), integer(3n)),
+    );
+
+    const values = [1n, 2n, 3n].map((target) =>
+      evaluate(exists('i', range, equal(variable('i'), integer(target))), {}),
+    );
+
+    expect(values).toStrictEqual([true, true, false]);
   });
 
   it.each([

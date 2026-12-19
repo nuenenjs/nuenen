@@ -8,18 +8,27 @@ import {
   subtract,
   bool,
   constant,
+  div,
   equal,
+  exactDivide,
+  exists,
+  forall,
   greater,
+  implies,
   integer,
   less,
+  mod,
   negate,
   not,
   notEqual,
   or,
   program,
   obligations,
+  quot,
+  rem,
   skip,
   variable,
+  type Expression,
   type Obligation,
 } from '@nuenen/calculus';
 import { describe, expect, it } from 'vitest';
@@ -141,6 +150,164 @@ describe('toSmtLib', () => {
       [
         '(declare-const |x| Int)',
         '(assert (not (=> (<= |x| 5) (<= (+ (- (* |x| 2) 1) 1) 10))))',
+      ].join('\n'),
+    );
+  });
+});
+
+function obligationOf(predicate: Expression): Obligation {
+  return { name: 'postcondition', predicate };
+}
+
+describe('toSmtLib sorts', () => {
+  it('declares a name compared only with names of unknown sort as an Int', () => {
+    expect(toSmtLib(obligationOf(equal(variable('x'), variable('y'))))).toBe(
+      [
+        '(declare-const |x| Int)',
+        '(declare-const |y| Int)',
+        '(assert (not (= |x| |y|)))',
+      ].join('\n'),
+    );
+  });
+
+  it('declares a name that is the whole obligation as a Bool', () => {
+    expect(toSmtLib(obligationOf(variable('p')))).toBe(
+      ['(declare-const |p| Bool)', '(assert (not |p|))'].join('\n'),
+    );
+  });
+
+  it('declares the operands of an implication and of a negation as Bools', () => {
+    expect(
+      toSmtLib(obligationOf(implies(variable('p'), not(variable('q'))))),
+    ).toBe(
+      [
+        '(declare-const |p| Bool)',
+        '(declare-const |q| Bool)',
+        '(assert (not (=> |p| (not |q|))))',
+      ].join('\n'),
+    );
+  });
+
+  const integerTerms = {
+    add: add(variable('x'), integer(2n)),
+    subtract: subtract(variable('x'), integer(2n)),
+    multiply: multiply(variable('x'), integer(2n)),
+    div: div(variable('x'), integer(2n)),
+    mod: mod(variable('x'), integer(2n)),
+    quot: quot(variable('x'), integer(2n)),
+    rem: rem(variable('x'), integer(2n)),
+    exactDivide: exactDivide(variable('x'), integer(2n)),
+    negate: negate(variable('x')),
+  };
+
+  it.each(Object.entries(integerTerms))(
+    'gives a name compared with a %s term the sort Int',
+    (_kind, integerTerm) => {
+      expect(
+        toSmtLib(obligationOf(equal(integerTerm, variable('y')))),
+      ).toContain('(declare-const |y| Int)');
+    },
+  );
+
+  it('gives a name compared with a comparison the sort Bool', () => {
+    expect(
+      toSmtLib(
+        obligationOf(equal(less(variable('x'), integer(1n)), variable('p'))),
+      ),
+    ).toBe(
+      [
+        '(declare-const |x| Int)',
+        '(declare-const |p| Bool)',
+        '(assert (not (= (< |x| 1) |p|)))',
+      ].join('\n'),
+    );
+  });
+
+  it('passes a sort along a chain of equalities, one link per emission', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          and(
+            equal(variable('a'), variable('b')),
+            and(equal(variable('b'), variable('c')), variable('c')),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |a| Bool)',
+        '(declare-const |b| Bool)',
+        '(declare-const |c| Bool)',
+        '(assert (not (and (= |a| |b|) (and (= |b| |c|) |c|))))',
+      ].join('\n'),
+    );
+  });
+
+  it('keeps the sort of a name’s first use when a later use asks for another', () => {
+    expect(
+      toSmtLib(
+        obligationOf(and(variable('x'), less(variable('x'), integer(1n)))),
+      ),
+    ).toContain('(declare-const |x| Bool)');
+  });
+
+  it('gives a name compared with a quantifier’s dummy the sort Int', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          forall(
+            'i',
+            less(variable('i'), integer(3n)),
+            equal(variable('i'), variable('j')),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |j| Int)',
+        '(assert (not (forall ((|i| Int)) (=> (< |i| 3) (= |i| |j|)))))',
+      ].join('\n'),
+    );
+  });
+
+  it('keeps inside a quantifier the sort a name has outside it', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          and(
+            variable('p'),
+            forall(
+              'i',
+              less(variable('i'), integer(3n)),
+              equal(variable('q'), variable('p')),
+            ),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |p| Bool)',
+        '(declare-const |q| Bool)',
+        '(assert (not (and |p| (forall ((|i| Int)) (=> (< |i| 3) (= |q| |p|))))))',
+      ].join('\n'),
+    );
+  });
+
+  it('declares a name that is a quantifier’s range or term as a Bool', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          and(
+            forall('i', variable('p'), less(variable('i'), integer(3n))),
+            exists('k', less(variable('k'), integer(3n)), variable('q')),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |p| Bool)',
+        '(declare-const |q| Bool)',
+        '(assert (not (and (forall ((|i| Int)) (=> |p| (< |i| 3))) (exists ((|k| Int)) (and (< |k| 3) |q|)))))',
       ].join('\n'),
     );
   });

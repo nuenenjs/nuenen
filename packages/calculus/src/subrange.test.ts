@@ -8,6 +8,7 @@ import {
   assign,
   atMost,
   bool,
+  constant,
   evaluate,
   greater,
   guard,
@@ -68,6 +69,59 @@ describe('an assignment to a subrange variable', () => {
     expect(result[1]).toStrictEqual({
       name: 'subrange narrowing',
       predicate: implies(bool(true), inRange(add(variable('n'), integer(1n)))),
+    });
+  });
+
+  it('before a statement that changes its value states its obligation about the state before that statement', () => {
+    const body = compose(
+      assign(['x'], [variable('n')]),
+      assign(['n'], [integer(50n)]),
+    );
+
+    const result = obligations(narrowing(body));
+
+    expect(result[1]).toStrictEqual({
+      name: 'subrange narrowing',
+      predicate: implies(bool(true), inRange(variable('n'))),
+    });
+  });
+
+  it.each([
+    ['an undeclared variable', variable('u')],
+    ['a logical constant named like a subrange variable', constant('y')],
+  ])('from %s narrows', (_, value) => {
+    const body: Statement = { kind: 'assign', assignments: [['x', value]] };
+
+    const result = obligations({
+      variables: { x: subrange(0n, 100n), y: subrange(0n, 10n) },
+      precondition: bool(true),
+      body,
+      postcondition: bool(true),
+    });
+
+    expect(result.map(({ name }) => name)).toStrictEqual([
+      'postcondition',
+      'subrange narrowing',
+    ]);
+  });
+
+  it('to a local variable of a subrange type yields its obligation', () => {
+    const body = local(
+      { t: { type: subrange(0n, 3n), value: integer(0n) } },
+      assign(['t'], [variable('n')]),
+    );
+
+    const result = obligations(narrowing(body));
+
+    expect(result[1]).toStrictEqual({
+      name: 'subrange narrowing',
+      predicate: implies(
+        bool(true),
+        and(
+          atMost(integer(0n), variable('n')),
+          atMost(variable('n'), integer(3n)),
+        ),
+      ),
     });
   });
 

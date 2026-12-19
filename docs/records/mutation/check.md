@@ -41,6 +41,479 @@ README, the docs and their tests landed.
 - score: 63.95 over the 15 shards that ran (covered: 83.29)
 - killed, survived, timed out, no coverage: 710, 143, 3, 259, summed over the 15 shards; 227 of the 259 with no
   coverage are in `packages/check/src/transfer.ts`
-- survivors: 143 survived and 259 with no coverage, read from the 15 shards' report artifacts; their dispositions,
-  and the failed `worker.ts` shard, are pending, to come from the fix task the orchestrator plans for them (PLAN.md,
-  CI evidence, item 3)
+- survivors: 143 survived and 259 with no coverage, read from the 15 shards' report artifacts; each one's disposition
+  below, by its position in that run's sources under `packages/check/src/` (N = no coverage, S = survived), with the
+  tests that kill them listed once as [W1] to [W58]. Where a `Stryker disable next-line` comment would not also hide a
+  mutant a test kills, an equivalent mutant carries one with its reason; the others stay unmarked and are expected to
+  survive the next run
+- the failed `worker.ts` shard: `packages/check/stryker.config.json` now sets `vitest.related` to false, so a mutated
+  file no test imports still gets the whole suite. What a Worker does with a request moved to `src/answer.ts`, which
+  `answer.test.ts` imports; `worker.ts` keeps only the lines that pick the Worker's message source. The vitest runner
+  activates a mutant in the test thread only, so no test can kill a mutant of code that runs only inside a Worker. In
+  snapshot 1 (commit cc7481a) every shard succeeded and those lines left 11 survivors. Decision (the orchestrator,
+  2026-12-19): `worker.ts` holds only that Worker-side code and starts with one `// Stryker disable all` comment that
+  names the runner limit, so its mutants are reported as ignored. The other dispositions do not fit them: no test can
+  kill them, they are not equivalent, and "runner defect" needs an upstream issue number, and no StrykerJS issue for
+  this limit was found
+- the 227 no-coverage mutants in `transfer.ts` came from that limit too: the checks ran there only inside a Worker.
+  `transfer.test.ts` now calls them in the test thread
+  - [W1] `answer.test.ts`, "decides only the positions it is sent, as the calling thread would"
+  - [W2] `domain-and-sampling.test.ts`, "keeps a constant the precondition pins a variable to, so x := x + 1 is refuted with the values of both"
+  - [W3] `loops.test.ts`, "leave out the variant and every step value when the counterexample gives the variant no value"
+  - [W4] `domain-and-sampling.test.ts`, "is refused as a whole when one name has an inverted range"
+  - [W5] `domain-and-sampling.test.ts`, "is a positive integer, so the obligation is checked by one sample"
+  - [W6] `domain-and-sampling.test.ts`, "enumerates a boolean from false, refuting b at b = false"
+  - [W7] `workers.test.ts`, "deals the obligations round robin to Web Workers of the Worker script, ends each, and gives the sequential results"
+  - [W8] `workers.test.ts`, "keeps a check with a loadSolver of its own in the calling thread, whatever the Worker count"
+  - [W9] `loops.test.ts`, "is the loop with guarded commands, never an earlier loop with none"
+  - [W10] `loops.test.ts`, "is found inside a branch of an alternative"
+  - [W11] `loops.test.ts`, "is found inside a local block"
+  - [W12] `loops.test.ts`, "are only those whose guard holds in the state before the step"
+  - [W13] `loops.test.ts`, "leave out a state after the step whose variant is not an integer, reporting the next guarded command that fails to lower it"
+  - [W14] `loops.test.ts`, "is stated over the program's own names, so a step that adds one to i is proved over a domain"
+  - [W15] `domain-and-sampling.test.ts`, "is refused as not declared when it %s"
+  - [W16] `domain-and-sampling.test.ts`, "is refused as not declared under a negation too"
+  - [W17] `domain-and-sampling.test.ts`, "does not fit a quantifier with %s, which is refused for its range"
+  - [W18] `domain-and-sampling.test.ts`, "removes a quantifier under a negation, so not (for all d, d = 5 implies x = d) is proved over a domain"
+  - [W19] `skeleton.test.ts`, "states the two premises a proof rests on in full"
+  - [W20] `domain-and-sampling.test.ts`, "puts the boolean a precondition gives a variable in its place"
+  - [W21] `domain-and-sampling.test.ts`, "puts nothing in place for %s, leaving the obligation to the domain"
+  - [W22] `domain-and-sampling.test.ts`, "reduces only sums and equations of numbers, so 1 + y = 1 + z is refuted over the domain"
+  - [W23] `domain-and-sampling.test.ts`, "never proves a postcondition that is a number, not a predicate"
+  - [W24] `loops.test.ts`, "reports no state after %s, which ends in no state"
+  - [W25] `loops.test.ts`, "lets the nested loop end after visiting 1000 distinct states, each once, though several paths and a return to the start reach them"
+  - [W26] `loops.test.ts`, "reports the state a nested loop ends in when no guard of it holds at the start"
+  - [W27] `loops.test.ts`, "stops the nested loop before its 1001st state, so a loop that needs 1001 states reports no state after the step"
+  - [W28] `loops.test.ts`, "tells apart two states of a nested loop that hold different names, even when their names and values read the same in a row"
+  - [W29] `transfer.test.ts`, "comes back from a structured clone equal to the request, with every form and every option"
+  - [W30] `transfer.test.ts`, "comes back from a structured clone with no options and no positions"
+  - [W31] `transfer.test.ts`, "refuses an answer for another obligation, naming what it found"
+  - [W32] `transfer.test.ts`, "reads a refutation with every state and variant value it can carry"
+  - [W33] `transfer.test.ts`, "reads unknown"
+  - [W34] `transfer.test.ts`, "refuses a refusal it never declared, naming what it found"
+  - [W35] `transfer.test.ts`, "refuses an unknown result, naming what it found"
+  - [W36] `transfer.test.ts`, "refuses an unknown expression, naming what it found"
+  - [W37] `transfer.test.ts`, "refuses an unknown statement, naming what it found"
+  - [W38] `transfer.test.ts`, "refuses an unknown variable type, naming what it found"
+  - [W39] `transfer.test.ts`, "refuses a domain bound that is no bigint, naming what it found"
+  - [W40] `transfer.test.ts`, "comes back from a structured clone asking for total correctness"
+  - [W41] `transfer.test.ts`, "refuses an unknown correctness, naming what it found"
+  - [W42] `transfer.test.ts`, "refuses variables that are no record, naming what it found"
+  - [W43] `transfer.test.ts`, "refuses positions that are no array, naming what it found"
+  - [W44] `transfer.test.ts`, "refuses a name that is no string, naming what it found"
+  - [W45] `transfer.test.ts`, "refuses a position that is no number, naming what it found"
+  - [W46] `transfer.test.ts`, "refuses an integer that is no bigint, naming what it found"
+  - [W47] `transfer.test.ts`, "refuses a truth value that is no boolean, naming what it found"
+  - [W48] `transfer.test.ts`, "reads proved by rule, with the premises of every proof"
+  - [W49] `transfer.test.ts`, "reads a refutation that carries only its counterexample"
+  - [W50] `transfer.test.ts`, "refuses a value that is no request, naming what it found"
+  - [W51] `workers.test.ts`, "fails a check whose Web Worker fails, and ends the Worker"
+  - [W52] `workers.test.ts`, "fails a check whose Web Worker cannot send its answer, and ends the Worker"
+  - [W53] `workers.test.ts`, "fails a check whose Web Worker answers with the reason it could not decide, and ends the Worker"
+  - [W54] `workers.test.ts`, "fails a check whose Web Worker answers with too few results, and ends the Worker"
+  - [W55] `workers.test.ts`, "starts no more Web Workers than there are obligations"
+  - [W56] `workers.test.ts`, "fails a check whose Web Worker answers with no reply, and ends the Worker"
+  - [W57] `workers.test.ts`, "fails a check whose Web Worker answers with a reply that is no object, and ends the Worker"
+  - [W58] `workers.test.ts`, "fails a check whose Web Worker answers with neither results nor a failure, and ends the Worker"
+  - survivor: MethodExpression at decide.ts line 48, column 7 (S): killed by a test in T048 [W1]
+  - survivor: ConditionalExpression at decide.ts line 54, column 15 (S): killed by a test in T048 [W2]
+  - survivor: ConditionalExpression at decide.ts line 62, column 30 (S): equivalent: with no loop, `loops[loop - 1]` reads `loops[NaN]`, which is undefined as well
+  - survivor: ConditionalExpression at decide.ts line 64, column 47 (S): equivalent: the repetition is undefined only for obligations of no loop, which `withLoopValues` returns unchanged
+  - survivor: ConditionalExpression at decide.ts line 82, column 14 (S): killed by a test in T048 [W3]
+  - survivor: MethodExpression at decide.ts line 154, column 7 (S): killed by a test in T048 [W4]
+  - survivor: EqualityOperator at decide.ts line 185, column 41 (S): killed by a test in T048 [W5]
+  - survivor: ConditionalExpression at domain.ts line 16, column 10 (S): equivalent: for a boolean entry the comparison reads `undefined > undefined`, which is false
+  - survivor: StringLiteral at domain.ts line 16, column 20 (S): equivalent: as domain.ts:16:10
+  - survivor: BooleanLiteral at domain.ts line 21, column 11 (S): killed by a test in T048 [W6]
+  - survivor: EqualityOperator at index.ts line 27, column 24 (S): killed by a test in T048 [W7]
+  - survivor: ConditionalExpression at index.ts line 27, column 7 (S): killed by a test in T048 [W7]
+  - survivor: ConditionalExpression at index.ts line 27, column 24 (S): killed by a test in T048 [W8]
+  - survivor: ArrayDeclaration at loops.ts line 25, column 11 (N): killed by a test in T048 [W9]
+  - survivor: BlockStatement at loops.ts line 53, column 42 (N): killed by a test in T048 [W3]
+  - survivor: BlockStatement at loops.ts line 88, column 37 (N): equivalent: calculus states every step obligation as an implication, so the branch is never taken
+  - survivor: BlockStatement at loops.ts line 95, column 62 (N): equivalent: calculus's conjunction nests to the left, so the antecedent's right part is always the variant equal to a fresh constant
+  - survivor: ConditionalExpression at loops.ts line 20, column 5 (S): killed by a test in T048 [W10]
+  - survivor: BlockStatement at loops.ts line 20, column 25 (S): killed by a test in T048 [W10]
+  - survivor: ArrowFunction at loops.ts line 21, column 41 (S): killed by a test in T048 [W10]
+  - survivor: ConditionalExpression at loops.ts line 31, column 5 (S): killed by a test in T048 [W11]
+  - survivor: ConditionalExpression at loops.ts line 24, column 14 (S): killed by a test in T048 [W9]
+  - survivor: BlockStatement at loops.ts line 31, column 19 (S): killed by a test in T048 [W11]
+  - survivor: StringLiteral at loops.ts line 20, column 10 (S): killed by a test in T048 [W10]
+  - survivor: ConditionalExpression at loops.ts line 53, column 7 (S): killed by a test in T048 [W3]
+  - survivor: MethodExpression at loops.ts line 57, column 19 (S): killed by a test in T048 [W12]
+  - survivor: ConditionalExpression at loops.ts line 58, column 28 (S): killed by a test in T048 [W12]
+  - survivor: StringLiteral at loops.ts line 31, column 10 (S): killed by a test in T048 [W11]
+  - survivor: ConditionalExpression at loops.ts line 63, column 14 (S): killed by a test in T048 [W13]
+  - survivor: ConditionalExpression at loops.ts line 77, column 12 (S): equivalent: evaluate reads a logical constant and a variable of one name from the same state entry, and guards and bodies refuse constants, so no other constant's kind matters there
+  - survivor: ConditionalExpression at loops.ts line 88, column 7 (S): equivalent: as loops.ts:88:37, the predicate is always an implication
+  - survivor: ConditionalExpression at loops.ts line 93, column 15 (S): killed by a test in T048 [W14]
+  - survivor: ConditionalExpression at loops.ts line 95, column 7 (S): equivalent: as loops.ts:95:62, the pin is always the variant equal to a constant
+  - survivor: LogicalOperator at loops.ts line 95, column 7 (S): equivalent: as loops.ts:95:62
+  - survivor: ConditionalExpression at loops.ts line 95, column 7 (S): equivalent: as loops.ts:95:62
+  - survivor: ConditionalExpression at loops.ts line 95, column 31 (S): equivalent: as loops.ts:95:62
+  - survivor: ConditionalExpression at names.ts line 34, column 10 (S): killed by a test in T048 [W15]
+  - survivor: LogicalOperator at names.ts line 34, column 10 (S): killed by a test in T048 [W15]
+  - survivor: ConditionalExpression at names.ts line 34, column 10 (S): equivalent (inferred): only a variable, a logical constant or an entry value has a name; `program()` refuses a constant that shares a dummy's name, and no entry value is left after a specification statement's weakest precondition
+  - survivor: ConditionalExpression at names.ts line 34, column 44 (S): killed by a test in T048 [W15]
+  - survivor: BlockStatement at names.ts line 39, column 32 (S): killed by a test in T048 [W16]
+  - survivor: ConditionalExpression at names.ts line 54, column 7 (S): killed by a test in T048 [W15]
+  - survivor: ConditionalExpression at names.ts line 39, column 7 (S): killed by a test in T048 [W16]
+  - survivor: StringLiteral at names.ts line 39, column 7 (S): killed by a test in T048 [W16]
+  - survivor: ConditionalExpression at names.ts line 55, column 7 (S): killed by a test in T048 [W15]
+  - survivor: ConditionalExpression at one-point.ts line 18, column 10 (S): killed by a test in T048 [W17]
+  - survivor: LogicalOperator at one-point.ts line 18, column 10 (S): killed by a test in T048 [W17]
+  - survivor: ConditionalExpression at one-point.ts line 27, column 5 (S): killed by a test in T048 [W17]
+  - survivor: LogicalOperator at one-point.ts line 27, column 5 (S): killed by a test in T048 [W17]
+  - survivor: ConditionalExpression at one-point.ts line 27, column 5 (S): killed by a test in T048 [W17]
+  - survivor: ConditionalExpression at one-point.ts line 28, column 5 (S): equivalent (inferred): a conjunct whose left side is no variable but carries the dummy's name would be a logical constant, which `program()` refuses, or an entry value, none of which is left after a specification statement's weakest precondition
+  - survivor: ConditionalExpression at one-point.ts line 45, column 5 (S): killed by a test in T048 [W17]
+  - survivor: BlockStatement at parts.ts line 8, column 32 (S): killed by a test in T048 [W18]
+  - survivor: StringLiteral at parts.ts line 8, column 7 (S): killed by a test in T048 [W18]
+  - survivor: ConditionalExpression at parts.ts line 8, column 7 (S): killed by a test in T048 [W18]
+  - survivor: StringLiteral at results.ts line 80, column 7 (S): killed by a test in T048 [W19]
+  - survivor: StringLiteral at results.ts line 85, column 7 (S): killed by a test in T048 [W19]
+  - survivor: ConditionalExpression at rule.ts line 12, column 43 (S): killed by a test in T048 [W20]
+  - survivor: EqualityOperator at rule.ts line 12, column 43 (S): killed by a test in T048 [W20]
+  - survivor: ConditionalExpression at rule.ts line 12, column 10 (S): killed by a test in T048 [W21]
+  - survivor: StringLiteral at rule.ts line 12, column 63 (S): killed by a test in T048 [W20]
+  - survivor: ConditionalExpression at rule.ts line 22, column 5 (S): killed by a test in T048 [W21]
+  - survivor: ConditionalExpression at rule.ts line 45, column 41 (S): killed by a test in T048 [W22]
+  - survivor: ConditionalExpression at rule.ts line 53, column 14 (S): killed by a test in T048 [W22]
+  - survivor: LogicalOperator at rule.ts line 53, column 14 (S): equivalent: with one side no number the mutant gives false where the original keeps the equation; neither is true, and only a reduced true proves anything
+  - survivor: ConditionalExpression at rule.ts line 53, column 41 (S): equivalent: as rule.ts:53:14 LogicalOperator
+  - survivor: ConditionalExpression at rule.ts line 53, column 14 (S): equivalent: as rule.ts:53:14 LogicalOperator
+  - survivor: ConditionalExpression at rule.ts line 66, column 10 (S): killed by a test in T048 [W23]
+  - survivor: ArrayDeclaration at run.ts line 16, column 72 (N): killed by a test in T048 [W24]
+  - survivor: BlockStatement at run.ts line 38, column 38 (N): killed by a test in T048 [W24]
+  - survivor: ArrayDeclaration at run.ts line 39, column 16 (N): killed by a test in T048 [W24]
+  - survivor: ArrayDeclaration at run.ts line 54, column 11 (N): killed by a test in T048 [W24]
+  - survivor: BlockStatement at run.ts line 95, column 32 (N): equivalent: the loop condition keeps the visited count below the reached count, so the current state is never undefined
+  - survivor: BlockStatement at run.ts line 101, column 29 (N): killed by a test in T048 [W24]
+  - survivor: ConditionalExpression at run.ts line 16, column 14 (S): killed by a test in T048 [W24]
+  - survivor: ConditionalExpression at run.ts line 38, column 11 (S): killed by a test in T048 [W24]
+  - survivor: MethodExpression at run.ts line 38, column 12 (S): killed by a test in T048 [W24]
+  - survivor: ArrayDeclaration at run.ts line 58, column 14 (S): killed by a test in T048 [W24]
+  - survivor: MethodExpression at run.ts line 52, column 14 (S): killed by a test in T048 [W24]
+  - survivor: ArrayDeclaration at run.ts line 85, column 24 (S): killed by a test in T048 [W25]
+  - survivor: ArrayDeclaration at run.ts line 86, column 26 (S): killed by a test in T048 [W26]
+  - survivor: ConditionalExpression at run.ts line 90, column 5 (S): equivalent: once the visited count reaches the reached count the current state is undefined and the loop stops, so the first operand adds nothing
+  - survivor: EqualityOperator at run.ts line 90, column 5 (S): equivalent: as run.ts:90:5 ConditionalExpression
+  - survivor: EqualityOperator at run.ts line 90, column 33 (S): killed by a test in T048 [W27]
+  - survivor: ConditionalExpression at run.ts line 95, column 9 (S): equivalent: as run.ts:95:32
+  - survivor: ConditionalExpression at run.ts line 101, column 9 (S): killed by a test in T048 [W24]
+  - survivor: ConditionalExpression at run.ts line 115, column 13 (S): killed by a test in T048 [W25]
+  - survivor: CallExpression at run.ts line 116, column 11 (S): killed by a test in T048 [W25]
+  - survivor: MethodExpression at run.ts line 126, column 10 (S): killed by a test in T048 [W25]
+  - survivor: StringLiteral at run.ts line 129, column 11 (S): killed by a test in T048 [W28]
+  - survivor: ConditionalExpression at run.ts line 152, column 10 (S): killed by a test in T048 [W24]
+  - survivor: ConditionalExpression at sampling.ts line 19, column 29 (S): equivalent: fast-check draws the same bigints for a min and max of undefined as with none (measured over 200 samples with seed 42 on fast-check 4.11.0)
+  - survivor: StringLiteral at sampling.ts line 19, column 38 (S): equivalent: as sampling.ts:19:29
+  - survivor: ConditionalExpression at sampling.ts line 52, column 25 (S): equivalent: the property never throws and at least one sample runs, so a failed check always carries a counterexample
+  - survivor: ConditionalExpression at sampling.ts line 49, column 29 (S): equivalent: fast-check picks its own seed for a seed of undefined as it does with none (measured)
+  - survivor: LogicalOperator at sampling.ts line 52, column 7 (S): equivalent: as sampling.ts:52:25
+  - survivor: BlockStatement at transfer.ts line 29, column 60 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 30, column 32 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 31, column 38 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 32, column 33 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 33, column 34 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 34, column 31 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 35, column 35 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 37, column 10 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 38, column 39 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 39, column 14 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 40, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 40, column 11 (N): killed by a test in T048 [W30]
+  - survivor: EqualityOperator at transfer.ts line 40, column 11 (N): killed by a test in T048 [W30]
+  - survivor: ObjectLiteral at transfer.ts line 42, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 43, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 43, column 11 (N): killed by a test in T048 [W30]
+  - survivor: EqualityOperator at transfer.ts line 43, column 11 (N): killed by a test in T048 [W30]
+  - survivor: ObjectLiteral at transfer.ts line 43, column 39 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 44, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 44, column 11 (N): killed by a test in T048 [W30]
+  - survivor: EqualityOperator at transfer.ts line 44, column 11 (N): killed by a test in T048 [W30]
+  - survivor: ObjectLiteral at transfer.ts line 44, column 40 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 45, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 45, column 11 (N): killed by a test in T048 [W30]
+  - survivor: EqualityOperator at transfer.ts line 45, column 11 (N): killed by a test in T048 [W30]
+  - survivor: ObjectLiteral at transfer.ts line 45, column 37 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 46, column 11 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 46, column 11 (N): killed by a test in T048 [W30]
+  - survivor: EqualityOperator at transfer.ts line 46, column 11 (N): killed by a test in T048 [W30]
+  - survivor: ObjectLiteral at transfer.ts line 46, column 41 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 48, column 39 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 56, column 50 (N): killed by a test in T048 [W31]
+  - survivor: StringLiteral at transfer.ts line 58, column 7 (N): killed by a test in T048 [W31]
+  - survivor: ObjectLiteral at transfer.ts line 87, column 42 (N): killed by a test in T048 [W32]
+  - survivor: ConditionalExpression at transfer.ts line 98, column 5 (N): killed by a test in T048 [W33]
+  - survivor: BlockStatement at transfer.ts line 98, column 21 (N): killed by a test in T048 [W33]
+  - survivor: ObjectLiteral at transfer.ts line 99, column 14 (N): killed by a test in T048 [W33]
+  - survivor: StringLiteral at transfer.ts line 102, column 43 (N): killed by a test in T048 [W33]
+  - survivor: StringLiteral at transfer.ts line 103, column 41 (N): killed by a test in T048 [W33]
+  - survivor: BlockStatement at transfer.ts line 110, column 35 (N): killed by a test in T048 [W34]
+  - survivor: StringLiteral at transfer.ts line 112, column 11 (N): killed by a test in T048 [W34]
+  - survivor: ConditionalExpression at transfer.ts line 118, column 5 (N): killed by a test in T048 [W35]
+  - survivor: BlockStatement at transfer.ts line 118, column 14 (N): killed by a test in T048 [W35]
+  - survivor: StringLiteral at transfer.ts line 119, column 27 (N): killed by a test in T048 [W35]
+  - survivor: BlockStatement at transfer.ts line 124, column 47 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 125, column 24 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 127, column 31 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 129, column 47 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 130, column 38 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 131, column 48 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 157, column 53 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 158, column 29 (N): killed by a test in T048 [W29]
+  - survivor: ArrowFunction at transfer.ts line 159, column 35 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 159, column 45 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 159, column 45 (N): killed by a test in T048 [W29]
+  - survivor: EqualityOperator at transfer.ts line 159, column 45 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 161, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 161, column 7 (N): killed by a test in T048 [W29]
+  - survivor: EqualityOperator at transfer.ts line 161, column 7 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 161, column 29 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 162, column 38 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 164, column 41 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 165, column 42 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 170, column 10 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 171, column 10 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 172, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 172, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 172, column 19 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 173, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 173, column 66 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 175, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 175, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 175, column 21 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 176, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 176, column 67 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 178, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 178, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 178, column 21 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 179, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 179, column 68 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 181, column 10 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 182, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 182, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 182, column 17 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 183, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 185, column 46 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 188, column 10 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 189, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 189, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 189, column 20 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 190, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 192, column 40 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 193, column 44 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 194, column 43 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 197, column 5 (N): killed by a test in T048 [W36]
+  - survivor: BlockStatement at transfer.ts line 197, column 14 (N): killed by a test in T048 [W36]
+  - survivor: StringLiteral at transfer.ts line 198, column 27 (N): killed by a test in T048 [W36]
+  - survivor: BlockStatement at transfer.ts line 203, column 51 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 204, column 29 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 207, column 10 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 208, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 208, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 208, column 19 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 209, column 28 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 211, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 211, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 211, column 20 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 212, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 215, column 34 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 215, column 64 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 226, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 226, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 226, column 21 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 227, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 230, column 34 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 234, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 234, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 234, column 25 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 235, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 237, column 45 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 240, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 240, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 240, column 24 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 241, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 243, column 45 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 244, column 48 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 245, column 46 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 248, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 248, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 248, column 19 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 249, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 251, column 53 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 252, column 42 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 255, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 255, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 255, column 23 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 256, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 258, column 48 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 261, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 261, column 10 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 261, column 27 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 262, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 264, column 53 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 265, column 51 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 266, column 52 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 269, column 5 (N): killed by a test in T048 [W37]
+  - survivor: BlockStatement at transfer.ts line 269, column 14 (N): killed by a test in T048 [W37]
+  - survivor: StringLiteral at transfer.ts line 270, column 27 (N): killed by a test in T048 [W37]
+  - survivor: BlockStatement at transfer.ts line 275, column 66 (N): killed by a test in T048 [W29]
+  - survivor: ArrowFunction at transfer.ts line 277, column 26 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 278, column 21 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 279, column 46 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 280, column 44 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 286, column 57 (N): killed by a test in T048 [W29]
+  - survivor: ArrowFunction at transfer.ts line 288, column 23 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 288, column 41 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 289, column 49 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 290, column 48 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 295, column 57 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 296, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 296, column 7 (N): killed by a test in T048 [W29]
+  - survivor: LogicalOperator at transfer.ts line 296, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 296, column 7 (N): killed by a test in T048 [W29]
+  - survivor: EqualityOperator at transfer.ts line 296, column 7 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 296, column 17 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 296, column 30 (N): killed by a test in T048 [W29]
+  - survivor: EqualityOperator at transfer.ts line 296, column 30 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 296, column 40 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 296, column 51 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 300, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 300, column 7 (N): killed by a test in T048 [W38]
+  - survivor: EqualityOperator at transfer.ts line 300, column 7 (N): killed by a test in T048 [W38]
+  - survivor: StringLiteral at transfer.ts line 300, column 20 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 300, column 32 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 300, column 44 (N): killed by a test in T048 [W38]
+  - survivor: StringLiteral at transfer.ts line 301, column 25 (N): killed by a test in T048 [W38]
+  - survivor: ObjectLiteral at transfer.ts line 304, column 24 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 305, column 11 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 306, column 34 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 307, column 34 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 311, column 76 (N): killed by a test in T048 [W29]
+  - survivor: ArrowFunction at transfer.ts line 312, column 28 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 313, column 5 (N): killed by a test in T048 [W39]
+  - survivor: ConditionalExpression at transfer.ts line 313, column 5 (N): killed by a test in T048 [W29]
+  - survivor: EqualityOperator at transfer.ts line 313, column 5 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 313, column 15 (N): killed by a test in T048 [W29]
+  - survivor: ObjectLiteral at transfer.ts line 315, column 9 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 316, column 40 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 317, column 40 (N): killed by a test in T048 [W29]
+  - survivor: BlockStatement at transfer.ts line 322, column 63 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 323, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 323, column 7 (N): killed by a test in T048 [W40]
+  - survivor: LogicalOperator at transfer.ts line 323, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 323, column 7 (N): killed by a test in T048 [W40]
+  - survivor: EqualityOperator at transfer.ts line 323, column 7 (N): killed by a test in T048 [W40]
+  - survivor: StringLiteral at transfer.ts line 323, column 17 (N): killed by a test in T048 [W40]
+  - survivor: ConditionalExpression at transfer.ts line 323, column 28 (N): killed by a test in T048 [W40]
+  - survivor: EqualityOperator at transfer.ts line 323, column 28 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 323, column 38 (N): killed by a test in T048 [W40]
+  - survivor: BlockStatement at transfer.ts line 323, column 49 (N): killed by a test in T048 [W29]
+  - survivor: StringLiteral at transfer.ts line 327, column 23 (N): killed by a test in T048 [W41]
+  - survivor: BlockStatement at transfer.ts line 348, column 52 (N): killed by a test in T048 [W42]
+  - survivor: StringLiteral at transfer.ts line 349, column 25 (N): killed by a test in T048 [W42]
+  - survivor: BlockStatement at transfer.ts line 357, column 56 (N): killed by a test in T048 [W43]
+  - survivor: BooleanLiteral at transfer.ts line 358, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 358, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 358, column 7 (N): killed by a test in T048 [W43]
+  - survivor: BlockStatement at transfer.ts line 358, column 30 (N): killed by a test in T048 [W43]
+  - survivor: StringLiteral at transfer.ts line 359, column 25 (N): killed by a test in T048 [W43]
+  - survivor: BlockStatement at transfer.ts line 365, column 45 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 366, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 366, column 7 (N): killed by a test in T048 [W44]
+  - survivor: EqualityOperator at transfer.ts line 366, column 7 (N): killed by a test in T048 [W44]
+  - survivor: StringLiteral at transfer.ts line 366, column 24 (N): killed by a test in T048 [W44]
+  - survivor: BlockStatement at transfer.ts line 366, column 34 (N): killed by a test in T048 [W44]
+  - survivor: StringLiteral at transfer.ts line 367, column 25 (N): killed by a test in T048 [W44]
+  - survivor: BlockStatement at transfer.ts line 374, column 34 (N): killed by a test in T048 [W45]
+  - survivor: StringLiteral at transfer.ts line 375, column 25 (N): killed by a test in T048 [W45]
+  - survivor: BlockStatement at transfer.ts line 382, column 34 (N): killed by a test in T048 [W46]
+  - survivor: StringLiteral at transfer.ts line 383, column 25 (N): killed by a test in T048 [W46]
+  - survivor: BlockStatement at transfer.ts line 389, column 47 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 390, column 7 (N): killed by a test in T048 [W29]
+  - survivor: ConditionalExpression at transfer.ts line 390, column 7 (N): killed by a test in T048 [W47]
+  - survivor: EqualityOperator at transfer.ts line 390, column 7 (N): killed by a test in T048 [W47]
+  - survivor: StringLiteral at transfer.ts line 390, column 24 (N): killed by a test in T048 [W47]
+  - survivor: BlockStatement at transfer.ts line 390, column 35 (N): killed by a test in T048 [W47]
+  - survivor: StringLiteral at transfer.ts line 391, column 25 (N): killed by a test in T048 [W47]
+  - survivor: ConditionalExpression at transfer.ts line 56, column 7 (S): killed by a test in T048 [W31]
+  - survivor: StringLiteral at transfer.ts line 65, column 10 (S): killed by a test in T048 [W48]
+  - survivor: StringLiteral at transfer.ts line 74, column 36 (S): killed by a test in T048 [W32]
+  - survivor: ConditionalExpression at transfer.ts line 80, column 13 (S): killed by a test in T048 [W49]
+  - survivor: ConditionalExpression at transfer.ts line 81, column 13 (S): killed by a test in T048 [W49]
+  - survivor: ConditionalExpression at transfer.ts line 84, column 13 (S): killed by a test in T048 [W49]
+  - survivor: ConditionalExpression at transfer.ts line 87, column 13 (S): killed by a test in T048 [W32]
+  - survivor: StringLiteral at transfer.ts line 98, column 10 (S): killed by a test in T048 [W33]
+  - survivor: ConditionalExpression at transfer.ts line 110, column 11 (S): killed by a test in T048 [W34]
+  - survivor: ConditionalExpression at transfer.ts line 332, column 5 (S): killed by a test in T048 [W32]
+  - survivor: ConditionalExpression at transfer.ts line 332, column 5 (S): killed by a test in T048 [W32]
+  - survivor: EqualityOperator at transfer.ts line 332, column 5 (S): killed by a test in T048 [W32]
+  - survivor: StringLiteral at transfer.ts line 332, column 21 (S): killed by a test in T048 [W32]
+  - survivor: ConditionalExpression at transfer.ts line 337, column 10 (S): killed by a test in T048 [W50]
+  - survivor: LogicalOperator at transfer.ts line 337, column 10 (S): killed by a test in T048 [W50]
+  - survivor: ConditionalExpression at transfer.ts line 337, column 10 (S): killed by a test in T048 [W50]
+  - survivor: LogicalOperator at transfer.ts line 337, column 10 (S): killed by a test in T048 [W50]
+  - survivor: ConditionalExpression at transfer.ts line 337, column 10 (S): killed by a test in T048 [W50]
+  - survivor: ConditionalExpression at transfer.ts line 348, column 7 (S): killed by a test in T048 [W42]
+  - survivor: LogicalOperator at transfer.ts line 348, column 7 (S): killed by a test in T048 [W42]
+  - survivor: ConditionalExpression at transfer.ts line 338, column 5 (S): killed by a test in T048 [W50]
+  - survivor: ConditionalExpression at transfer.ts line 348, column 7 (S): killed by a test in T048 [W42]
+  - survivor: ConditionalExpression at transfer.ts line 348, column 36 (S): killed by a test in T048 [W42]
+  - survivor: ConditionalExpression at transfer.ts line 374, column 7 (S): killed by a test in T048 [W45]
+  - survivor: ConditionalExpression at transfer.ts line 382, column 7 (S): killed by a test in T048 [W46]
+  - survivor: BlockStatement at worker-channel.ts line 12, column 78 (N): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 13, column 37 (N): killed by a test in T048 [W7]
+  - survivor: ObjectLiteral at worker-channel.ts line 13, column 70 (N): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 14, column 11 (N): killed by a test in T048 [W7]
+  - survivor: BlockStatement at worker-channel.ts line 17, column 7 (N): killed by a test in T048 [W7]
+  - survivor: BlockStatement at worker-channel.ts line 18, column 60 (N): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 19, column 31 (N): killed by a test in T048 [W7]
+  - survivor: BlockStatement at worker-channel.ts line 19, column 53 (N): killed by a test in T048 [W7]
+  - survivor: CallExpression at worker-channel.ts line 20, column 9 (N): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 22, column 31 (N): killed by a test in T048 [W51]
+  - survivor: BlockStatement at worker-channel.ts line 22, column 51 (N): killed by a test in T048 [W51]
+  - survivor: StringLiteral at worker-channel.ts line 23, column 26 (N): killed by a test in T048 [W51]
+  - survivor: StringLiteral at worker-channel.ts line 25, column 31 (N): killed by a test in T048 [W52]
+  - survivor: BlockStatement at worker-channel.ts line 25, column 53 (N): killed by a test in T048 [W52]
+  - survivor: StringLiteral at worker-channel.ts line 26, column 26 (N): killed by a test in T048 [W52]
+  - survivor: CallExpression at worker-channel.ts line 28, column 7 (N): killed by a test in T048 [W7]
+  - survivor: BlockStatement at worker-channel.ts line 30, column 13 (N): killed by a test in T048 [W7]
+  - survivor: CallExpression at worker-channel.ts line 31, column 5 (N): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 7, column 36 (S): killed by a test in T048 [W7]
+  - survivor: ConditionalExpression at worker-channel.ts line 7, column 10 (S): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 7, column 10 (S): killed by a test in T048 [W7]
+  - survivor: StringLiteral at worker-channel.ts line 44, column 19 (S): equivalent: only a node:worker_threads Worker that crashes fires error, and answer() catches every error a request can cause, so no request reaches it
+  - survivor: StringLiteral at worker-channel.ts line 45, column 19 (S): equivalent: only a node:worker_threads Worker that stops before answering fires exit first, and answer() always answers
+  - survivor: BlockStatement at worker-channel.ts line 45, column 37 (S): equivalent: only a node:worker_threads Worker that stops before answering fires exit first, and answer() always answers
+  - survivor: StringLiteral at worker-channel.ts line 48, column 13 (S): equivalent: the message of the exit path, which no request reaches (answer() always answers)
+  - survivor: BlockStatement at worker-channel.ts line 54, column 13 (S): equivalent: a node:worker_threads Worker that has answered ends by itself, so leaving out terminate() changes no result a caller sees
+  - survivor: BlockStatement at workers.ts line 47, column 36 (N): killed by a test in T048 [W53]
+  - survivor: StringLiteral at workers.ts line 48, column 21 (N): killed by a test in T048 [W53]
+  - survivor: BlockStatement at workers.ts line 56, column 71 (N): killed by a test in T048 [W54]
+  - survivor: StringLiteral at workers.ts line 57, column 21 (N): killed by a test in T048 [W54]
+  - survivor: MethodExpression at workers.ts line 17, column 17 (S): killed by a test in T048 [W55]
+  - survivor: ConditionalExpression at workers.ts line 20, column 7 (S): killed by a test in T048 [W7]
+  - survivor: ConditionalExpression at workers.ts line 43, column 5 (S): killed by a test in T048 [W53]
+  - survivor: ConditionalExpression at workers.ts line 43, column 5 (S): killed by a test in T048 [W56]
+  - survivor: LogicalOperator at workers.ts line 43, column 5 (S): killed by a test in T048 [W57]
+  - survivor: ConditionalExpression at workers.ts line 43, column 5 (S): killed by a test in T048 [W56]
+  - survivor: LogicalOperator at workers.ts line 43, column 5 (S): killed by a test in T048 [W57]
+  - survivor: ConditionalExpression at workers.ts line 43, column 5 (S): killed by a test in T048 [W56]
+  - survivor: EqualityOperator at workers.ts line 43, column 5 (S): killed by a test in T048 [W53]
+  - survivor: StringLiteral at workers.ts line 43, column 22 (S): killed by a test in T048 [W53]
+  - survivor: ConditionalExpression at workers.ts line 43, column 34 (S): killed by a test in T048 [W56]
+  - survivor: EqualityOperator at workers.ts line 43, column 34 (S): killed by a test in T048 [W53]
+  - survivor: StringLiteral at workers.ts line 43, column 52 (S): killed by a test in T048 [W53]
+  - survivor: ConditionalExpression at workers.ts line 47, column 7 (S): killed by a test in T048 [W53]
+  - survivor: StringLiteral at workers.ts line 47, column 26 (S): killed by a test in T048 [W53]
+  - survivor: ConditionalExpression at workers.ts line 52, column 5 (S): killed by a test in T048 [W56]
+  - survivor: LogicalOperator at workers.ts line 52, column 5 (S): killed by a test in T048 [W57]
+  - survivor: ConditionalExpression at workers.ts line 52, column 5 (S): killed by a test in T048 [W56]
+  - survivor: LogicalOperator at workers.ts line 52, column 5 (S): killed by a test in T048 [W57]
+  - survivor: ConditionalExpression at workers.ts line 52, column 5 (S): killed by a test in T048 [W56]
+  - survivor: ConditionalExpression at workers.ts line 52, column 34 (S): killed by a test in T048 [W56]
+  - survivor: LogicalOperator at workers.ts line 56, column 7 (S): killed by a test in T048 [W58]
+  - survivor: ConditionalExpression at workers.ts line 56, column 7 (S): killed by a test in T048 [W54]
+  - survivor: ConditionalExpression at workers.ts line 56, column 34 (S): killed by a test in T048 [W54]

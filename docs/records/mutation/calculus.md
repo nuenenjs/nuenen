@@ -167,5 +167,194 @@ every other file under `src/` is a test.
 - score: 88.64 (covered: 90.15)
 - killed, survived, timed out, no coverage: 1006, 110, 1, 19 (errors: 0)
 - survivors: 110 survived and 19 with no coverage, read from the run's report artifact
-  `mutation-node-calculus-packages-calculus-src-index.ts`; their dispositions are pending, to come from the fix task
-  the orchestrator plans for them (PLAN.md, CI evidence, item 3)
+  `mutation-node-calculus-packages-calculus-src-index.ts`; each one's disposition below, in that run's order and by
+  its position in that run's `packages/calculus/src/index.ts` (N = no coverage, S = survived). An equivalent mutant
+  carries a `Stryker disable next-line` comment with its reason, except where that comment would also hide a mutant a
+  test kills (lines 346, 578, 848, 880, 947 and 1464), which stays a survivor with this disposition. The killing tests
+  are new in T048, named here once by a letter:
+  - [A] `constants.test.ts`, "assign refuses only a logical constant among targets an untyped caller passes"
+  - [B] `quantifiers.test.ts`, "an assignment before a quantifier replaces the target under an existential
+    quantifier"
+  - [C] `quantifiers.test.ts`, "an assignment before a quantifier leaves a quantifier whose dummy is the target
+    unchanged when the value names the dummy"
+  - [D] `assignment.test.ts`, "substitute replaces a free name under an arithmetic negation"
+  - [E] `conditional.test.ts`, "definedness of a negation is its operand's"
+  - [F] `simplify.test.ts`, "simplify leaves %s as it is"
+  - [G] `quantifiers.test.ts`, "an assignment before a quantifier renames a dummy that would capture a free name under
+    a negation in the value"
+  - [H] `entry.test.ts`, "a program in which a logical constant and a variable share a name is refused when the
+    variable is %s, naming both"
+  - [I] `entry.test.ts`, "entry in a specification statement's postcondition for a variable outside the frame is read
+    as that variable inside every kind of subexpression"
+  - [J] `entry.test.ts`, "entry outside a specification statement's postcondition is refused %s, naming the place"
+  - [K] `entry.test.ts`, "entry in a specification statement's postcondition names the starting value apart from %s
+    the goal holds"
+  - [L] `entry.test.ts`, "entry in a specification statement's postcondition names the starting value apart from
+    another entry value in the postcondition"
+  - [M] `entry.test.ts`, "entry in a specification statement's postcondition names the starting value apart from the
+    dummy of %s quantifier around it in the postcondition"
+  - [N] `evaluate.test.ts`, "evaluate is undefined for %s"
+  - [O] `quantifiers.test.ts`, "evaluating a quantifier gives no value when %s"
+  - [P] `quantifiers.test.ts`, "evaluating a quantifier ranges over the values from a nonzero lower bound up to the
+    upper bound"
+  - [Q] `evaluate.test.ts`, "evaluate gives the comparison %s its truth value"
+  - [R] `evaluate.test.ts`, "evaluate gives %s its integer value"
+  - [S] `entry.test.ts`, "a program in which a logical constant and a variable share a name is refused when the
+    variable is an existential quantifier's dummy, naming both"
+  - [T] `entry.test.ts`, "a program in which a logical constant and a variable share a name accepts a logical constant
+    whose name no variable or dummy holds, whatever statements the body holds"
+  - [U] `loops.test.ts`, "the obligations of a loop hold the variant's value before the step in a constant named apart
+    from %s"
+  - [V] `loops.test.ts`, "the obligations of a loop are numbered counting loops only, not the obligations before
+    them"
+  - [W] `subrange.test.ts`, "an assignment to a subrange variable before a statement that changes its value states its
+    obligation about the state before that statement"
+  - [X] `loops.test.ts`, "the obligations of a loop assume no precondition fact about a name %s"
+  - [Y] `loops.test.ts`, "the obligations of a loop are none for a loop with no guarded commands"
+  - [Z] `subrange.test.ts`, "an assignment to a subrange variable to a local variable of a subrange type yields its
+    obligation"
+  - [AA] `program.test.ts`, "obligations gives abort and an assertion no obligation beyond the postcondition"
+  - [AB] `loops.test.ts`, "the obligations of a loop ask a narrowing inside the body under the invariant and the
+    guard"
+  - [AC] `loops.test.ts`, "the obligations of a loop assume only the invariant under a precondition of true"
+  - [AD] `subrange.test.ts`, "an assignment to a subrange variable from %s narrows"
+  - [AE] `statements.test.ts`, "local keeps the shadowed outer variable apart from the other names of the predicate"
+  - [AF] `statements.test.ts`, "local leaves a quantifier over a declared name in the predicate unchanged"
+  - [AG] `simplify.test.ts`, "simplify applies the laws around logical constants, entry values and negations"
+  - survivor: ArrayDeclaration at line 346, column 34 (N): equivalent: the length check above leaves a value at every index
+  - survivor: ConditionalExpression at line 346, column 12 (S): equivalent: as 346:34
+  - survivor: LogicalOperator at line 359, column 5 (S): killed by a test in T048 [A]
+  - survivor: ConditionalExpression at line 359, column 5 (S): killed by a test in T048 [A]
+  - survivor: LogicalOperator at line 359, column 5 (S): killed by a test in T048 [A]
+  - survivor: ConditionalExpression at line 359, column 5 (S): killed by a test in T048 [A]
+  - survivor: ConditionalExpression at line 360, column 5 (S): killed by a test in T048 [A]
+  - survivor: ConditionalExpression at line 362, column 5 (S): killed by a test in T048 [A]
+  - survivor: ConditionalExpression at line 364, column 5 (S): killed by a test in T048 [A]
+  - survivor: StringLiteral at line 390, column 10 (S): killed by a test in T048 [B]
+  - survivor: MethodExpression at line 392, column 23 (S): killed by a test in T048 [C]
+  - survivor: ConditionalExpression at line 392, column 55 (S): killed by a test in T048 [C]
+  - survivor: StringLiteral at line 413, column 10 (S): killed by a test in T048 [D]
+  - survivor: StringLiteral at line 451, column 10 (S): killed by a test in T048 [E]
+  - survivor: ConditionalExpression at line 496, column 10 (S): killed by a test in T048 [F], an integer where a truth value belongs
+  - survivor: StringLiteral at line 528, column 10 (S): killed by a test in T048 [G]
+  - survivor: ConditionalExpression at line 529, column 5 (N): killed by a test in T048 [H], free under a not
+  - survivor: BlockStatement at line 529, column 17 (N): killed by a test in T048 [H], free under a not
+  - survivor: StringLiteral at line 529, column 10 (S): killed by a test in T048 [H], free under a not
+  - survivor: StringLiteral at line 533, column 10 (S): killed by a test in T048 [H], free inside an existential quantifier
+  - survivor: ConditionalExpression at line 578, column 14 (S): equivalent: every caller names a start for each entry value in the
+    expression
+  - survivor: StringLiteral at line 581, column 10 (S): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 583, column 10 (S): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 586, column 10 (S): killed by a test in T048 [I]
+  - survivor: ConditionalExpression at line 587, column 5 (N): killed by a test in T048 [I]
+  - survivor: BlockStatement at line 587, column 17 (N): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 587, column 10 (S): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 590, column 10 (S): killed by a test in T048 [I]
+  - survivor: ConditionalExpression at line 591, column 5 (N): killed by a test in T048 [I]
+  - survivor: BlockStatement at line 591, column 20 (N): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 591, column 10 (S): killed by a test in T048 [I]
+  - survivor: StringLiteral at line 627, column 10 (S): killed by a test in T048 [J], under a not
+  - survivor: ArrayDeclaration at line 628, column 14 (S): killed by a test in T048 [J], under a not
+  - survivor: StringLiteral at line 631, column 10 (S): killed by a test in T048 [J], inside an existential quantifier
+  - survivor: BlockStatement at line 651, column 50 (S): killed by a test in T048 [K], a variable
+  - survivor: StringLiteral at line 653, column 14 (S): killed by a test in T048 [K], a variable
+  - survivor: StringLiteral at line 654, column 14 (S): killed by a test in T048 [K], a logical constant
+  - survivor: ConditionalExpression at line 655, column 9 (S): killed by a test in T048 [L]
+  - survivor: StringLiteral at line 655, column 14 (S): killed by a test in T048 [L]
+  - survivor: BlockStatement at line 655, column 23 (S): killed by a test in T048 [L]
+  - survivor: ArrayDeclaration at line 656, column 18 (S): killed by a test in T048 [K], a variable
+  - survivor: StringLiteral at line 658, column 14 (S): killed by a test in T048 [M], a universal
+  - survivor: ConditionalExpression at line 659, column 9 (N): killed by a test in T048 [M], an existential
+  - survivor: BlockStatement at line 659, column 24 (N): killed by a test in T048 [M], an existential
+  - survivor: StringLiteral at line 659, column 14 (S): killed by a test in T048 [M], an existential
+  - survivor: ArrayDeclaration at line 660, column 18 (N): killed by a test in T048 [M]
+  - survivor: ConditionalExpression at line 662, column 9 (S): equivalent: these names only keep fresh names apart, and a fresh name
+    is never undefined
+  - survivor: BlockStatement at line 662, column 18 (S): equivalent: as 662:9
+  - survivor: ArrayDeclaration at line 663, column 18 (S): equivalent: these names only keep fresh names apart, and a fresh name
+    always ends in a digit
+  - survivor: ArrayDeclaration at line 693, column 40 (S): killed by a test in T048 [K], a variable
+  - survivor: ConditionalExpression at line 717, column 14 (S): killed by a test in T048 [N], negate on a boolean
+  - survivor: ConditionalExpression at line 757, column 14 (S): killed by a test in T048 [N], cand reaching an integer right operand
+  - survivor: ConditionalExpression at line 765, column 40 (S): killed by a test in T048 [N], a connective on an integer right operand
+  - survivor: ConditionalExpression at line 776, column 11 (S): killed by a test in T048 [N], equality of two names the state does
+    not hold
+  - survivor: ConditionalExpression at line 807, column 9 (S): killed by a test in T048 [N], a division of a boolean
+  - survivor: LogicalOperator at line 807, column 9 (S): killed by a test in T048 [N], a division of a boolean
+  - survivor: ConditionalExpression at line 807, column 9 (S): killed by a test in T048 [N], a division of a boolean
+  - survivor: ConditionalExpression at line 808, column 9 (S): killed by a test in T048 [N], a division by a boolean
+  - survivor: ConditionalExpression at line 816, column 5 (N): equivalent: leaving the switch also returns undefined
+  - survivor: BlockStatement at line 816, column 14 (N): equivalent: as 816:5
+  - survivor: LogicalOperator at line 829, column 5 (S): killed by a test in T048 [O], the range joins its bounds with or
+  - survivor: ConditionalExpression at line 829, column 5 (S): killed by a test in T048 [O], the range joins its bounds with or
+  - survivor: LogicalOperator at line 829, column 5 (S): killed by a test in T048 [O], the range joins its bounds with or
+  - survivor: ConditionalExpression at line 829, column 5 (S): killed by a test in T048 [O], the range joins its bounds with or
+  - survivor: ConditionalExpression at line 830, column 5 (S): killed by a test in T048 [O], the lower bound is strict
+  - survivor: ConditionalExpression at line 831, column 5 (S): killed by a test in T048 [O], the upper bound is not strict
+  - survivor: ConditionalExpression at line 843, column 36 (S): killed by a test in T048 [O], the state holds no upper bound
+  - survivor: ConditionalExpression at line 848, column 15 (S): equivalent: `Array.from` reads a length of zero or below as zero
+  - survivor: EqualityOperator at line 848, column 15 (S): equivalent: as 848:15 ConditionalExpression
+  - survivor: ArithmeticOperator at line 848, column 38 (S): killed by a test in T048 [P]
+  - survivor: ConditionalExpression at line 854, column 10 (S): killed by a test in T048 [O], the range bounds a logical constant
+    named like the dummy
+  - survivor: LogicalOperator at line 854, column 10 (S): killed by a test in T048 [O], the range bounds another variable
+  - survivor: ConditionalExpression at line 854, column 10 (S): killed by a test in T048 [O], the range bounds another variable
+  - survivor: ConditionalExpression at line 854, column 44 (S): killed by a test in T048 [O], the range bounds another variable
+  - survivor: ConditionalExpression at line 863, column 45 (S): killed by a test in T048 [Q], greater below
+  - survivor: EqualityOperator at line 863, column 45 (S): killed by a test in T048 [Q], greater at equality
+  - survivor: EqualityOperator at line 864, column 45 (S): killed by a test in T048 [Q], atLeast at equality
+  - survivor: EqualityOperator at line 880, column 10 (S): killed by a test in T048 [R], mod with no remainder
+  - survivor: EqualityOperator at line 880, column 40 (S): equivalent: the divisor is never zero there, because `left % right` on the
+    line above already throws for zero
+  - survivor: ArrayDeclaration at line 943, column 44 (S): killed by a test in T048 [H], free in the precondition only
+  - survivor: ArrowFunction at line 943, column 28 (S): killed by a test in T048 [H], free in the precondition only
+  - survivor: ConditionalExpression at line 947, column 7 (S): equivalent: it only adds undefined to the set of dummies, which is
+    asked only about constant names, and those are strings
+  - survivor: ConditionalExpression at line 947, column 33 (S): killed by a test in T048 [S]
+  - survivor: EqualityOperator at line 947, column 33 (S): killed by a test in T048 [S]
+  - survivor: StringLiteral at line 947, column 47 (S): killed by a test in T048 [S]
+  - survivor: ArrayDeclaration at line 947, column 73 (S): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 985, column 20 (S): killed by a test in T048 [U], a declared variable
+  - survivor: MethodExpression at line 993, column 18 (S): killed by a test in T048 [V]
+  - survivor: MethodExpression at line 1068, column 36 (S): killed by a test in T048 [W]
+  - survivor: ArrayDeclaration at line 1074, column 29 (S): killed by a test in T048 [X], a statement before the loop assigns
+  - survivor: ConditionalExpression at line 1095, column 14 (S): killed by a test in T048 [Y]
+  - survivor: ArrayDeclaration at line 1096, column 11 (N): killed by a test in T048 [Y]
+  - survivor: ArrayDeclaration at line 1105, column 27 (S): killed by a test in T048 [X], a local block around the loop declares
+  - survivor: ArrayDeclaration at line 1113, column 78 (S): killed by a test in T048 [Z]
+  - survivor: StringLiteral at line 1122, column 10 (S): killed by a test in T048 [AA]
+  - survivor: StringLiteral at line 1123, column 10 (S): killed by a test in T048 [AA]
+  - survivor: ArrowFunction at line 1202, column 17 (S): killed by a test in T048 [AB]
+  - survivor: ArrayDeclaration at line 1215, column 31 (N): killed by a test in T048 [AC]
+  - survivor: ConditionalExpression at line 1225, column 18 (S): killed by a test in T048 [AD], a logical constant named like a
+    subrange variable
+  - survivor: ConditionalExpression at line 1227, column 10 (S): killed by a test in T048 [AD], an undeclared variable
+  - survivor: ArrayDeclaration at line 1271, column 25 (S): killed by a test in T048 [AE]
+  - survivor: MethodExpression at line 1273, column 5 (S): killed by a test in T048 [AF]
+  - survivor: StringLiteral at line 1296, column 10 (S): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1297, column 35 (S): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1313, column 18 (S): killed by a test in T048 [H], free in a loop invariant
+  - survivor: ArrayDeclaration at line 1313, column 68 (S): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1320, column 24 (S): killed by a test in T048 [H], declared by a local block
+  - survivor: ArrowFunction at line 1323, column 32 (S): killed by a test in T048 [H], declared by a local block
+  - survivor: ConditionalExpression at line 1328, column 5 (N): killed by a test in T048 [H], free in an assertion
+  - survivor: BlockStatement at line 1328, column 23 (N): killed by a test in T048 [H], free in an assertion
+  - survivor: StringLiteral at line 1328, column 10 (S): killed by a test in T048 [T]
+  - survivor: ObjectLiteral at line 1329, column 14 (N): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1329, column 23 (N): killed by a test in T048 [H], free in an assertion
+  - survivor: ArrayDeclaration at line 1329, column 54 (N): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1333, column 16 (S): killed by a test in T048 [H], free in a specification statement
+  - survivor: ArrayDeclaration at line 1344, column 30 (S): killed by a test in T048 [H], read by a guard
+  - survivor: ArrayDeclaration at line 1344, column 51 (S): killed by a test in T048 [T]
+  - survivor: ArrayDeclaration at line 1357, column 18 (S): killed by a test in T048 [U], a name the loop body reads
+  - survivor: ArrowFunction at line 1357, column 47 (S): killed by a test in T048 [U], a name the loop body reads
+  - survivor: ArrayDeclaration at line 1357, column 57 (S): killed by a test in T048 [U], a name the loop body reads
+  - survivor: ConditionalExpression at line 1410, column 33 (S): killed by a test in T048 [F], not over an arithmetic negation
+  - survivor: ConditionalExpression at line 1464, column 10 (S): equivalent: only a truth value holds a value equal to true or false
+  - survivor: StringLiteral at line 1480, column 10 (S): killed by a test in T048 [AG]
+  - survivor: StringLiteral at line 1481, column 10 (S): killed by a test in T048 [AG]
+  - survivor: StringLiteral at line 1486, column 10 (S): killed by a test in T048 [AG]
+  - survivor: ArrayDeclaration at line 1574, column 29 (S): killed by a test in T048 [K], a variable
+  - survivor: ArrayDeclaration at line 1576, column 12 (S): killed by a test in T048 [K], a variable
+  - survivor: ArrowFunction at line 1576, column 61 (S): killed by a test in T048 [K], a variable
+  - survivor: ArrayDeclaration at line 1576, column 71 (S): killed by a test in T048 [K], a variable

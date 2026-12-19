@@ -21,6 +21,7 @@ async function loadZ3(): Promise<Z3> {
   const api = await init();
 
   return {
+    // Stryker disable next-line StringLiteral: z3-solver keeps the context's name as a label, and the adapter never reads it
     context: api.Context('main'),
     killThreads: () => killThreads(api.em),
   };

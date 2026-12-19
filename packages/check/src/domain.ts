@@ -13,6 +13,7 @@ export function hasEntry(
 }
 
 export function isEmptyEntry(entry: DomainEntry): boolean {
+  // Stryker disable next-line StringLiteral: for 'boolean' the comparison reads undefined > undefined, which is false as well
   return entry !== 'boolean' && entry.min > entry.max;
 }
 

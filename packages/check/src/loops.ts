@@ -85,6 +85,7 @@ function withConstantAsVariable(
 // The step obligation holds its variant's value before the step in a fresh constant that only `variant = constant`
 // pins, so writing the variant in the constant's place states the same obligation over the program's own names.
 export function withVariantPinned(predicate: Expression): Expression {
+  // Stryker disable next-line BlockStatement: calculus states every step obligation as an implication, so this branch is never taken
   if (predicate.kind !== 'implies') {
     return predicate;
   }
@@ -92,6 +93,7 @@ export function withVariantPinned(predicate: Expression): Expression {
   const { left: antecedent } = predicate;
   const pin = antecedent.kind === 'and' ? antecedent.right : antecedent;
 
+  // Stryker disable next-line LogicalOperator,BlockStatement: calculus ends every step antecedent with variant = constant, so both tests are always false
   if (pin.kind !== 'equal' || pin.right.kind !== 'constant') {
     return predicate;
   }

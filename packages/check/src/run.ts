@@ -92,6 +92,7 @@ function repeated(loop: Repetition, state: State): readonly State[] {
   ) {
     const current = reached[visited];
 
+    // Stryker disable next-line BlockStatement: the loop condition keeps visited below reached.length, so current is never undefined here
     if (current === undefined) {
       break;
     }
