@@ -217,6 +217,15 @@ Review depth: full
 |------|-------|------|-------|
 | T045 | Fix wave 5 cycle 2 review findings in T014 | T014, T044 | packages/check/src, packages/check/src/loops.test.ts |
 
+## Wave 16 — fix wave 7 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 7 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T048 | Fix wave 7 cycle 1 review findings in T019, T020, T021, T022 | T019, T020, T021, T022 | docs/records/mutation/calculus.md, docs/records/mutation/check.md, docs/records/mutation/interpreter.md, docs/records/mutation/smt.md, packages/calculus/ATTRIBUTION.md, packages/calculus/README.md, packages/calculus/docs, packages/calculus/package.json, packages/calculus/src, packages/calculus/stryker.config.json, packages/check/ATTRIBUTION.md, packages/check/README.md, packages/check/docs, packages/check/package.json, packages/check/project.json, packages/check/src, packages/check/stryker.config.json, packages/interpreter/ATTRIBUTION.md, packages/interpreter/README.md, packages/interpreter/docs, packages/interpreter/package.json, packages/interpreter/project.json, packages/interpreter/src, packages/interpreter/stryker.config.json, packages/smt/ATTRIBUTION.md, packages/smt/README.md, packages/smt/docs, packages/smt/package.json, packages/smt/project.json, packages/smt/src, packages/smt/stryker.config.json |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
