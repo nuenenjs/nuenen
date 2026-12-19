@@ -3,10 +3,10 @@ id: T048
 title: Fix wave 7 cycle 1 review findings in T019, T020, T021, T022
 wave: 16
 deps: [T019, T020, T021, T022]
-status: pending
-agent: null
-base: null
-worktree: null
+status: in-progress
+agent: build_T048
+base: 8006d9eb9828189d9518c611042044b57c71c5da
+worktree: .
 task_branch: null
 files:
   - docs/records/mutation/calculus.md
@@ -136,3 +136,62 @@ Criterion: Mutation record: `docs/records/mutation/<project>.md` is a CI record 
 ## Log
 
 - 2026-12-19 — created by dispatch_driver.py fix-tasks from wave 7 cycle 1
+- 2026-12-19 -- build_T048, smt (31 mutants of run 50415591556). Test cycles, all `test-after` (characterization;
+  the code existed and no test drove a source change), each green on `nx test smt` (`Tests  60 passed (60)` at the
+  end); kills measured by local StrykerJS runs on `index.ts:60-262` (100.00, 170 killed, 0 survived, 0 no coverage),
+  `z3-adapter.ts:81-121` (100.00, 9 killed) and `z3-adapter.ts:24-27` (100.00, 1 killed):
+  - test-after | toSmtLib sorts > declares a name compared only with names of unknown sort as an Int | 67:67
+  - test-after | toSmtLib sorts > declares a name that is the whole obligation as a Bool | 152:35
+  - test-after | toSmtLib sorts > declares the operands of an implication and of a negation as Bools | 237:118, 250:47
+  - test-after | toSmtLib sorts > gives a name compared with a %s term the sort Int | 172-180 StringLiterals
+  - test-after | toSmtLib sorts > gives a name compared with a comparison the sort Bool | 183:5, 183:14, 184:14
+  - test-after | toSmtLib sorts > passes a sort along a chain of equalities, one link per emission | 158:10
+    (inferred from the mutant's shape; the range run counted it killed before this test existed, by a test it did
+    not name)
+  - test-after | toSmtLib sorts > keeps the sort of a name's first use when a later use asks for another | 198:11
+  - test-after | toSmtLib sorts > gives a name compared with a quantifier's dummy the sort Int | 256:56
+  - test-after | toSmtLib sorts > keeps inside a quantifier the sort a name has outside it | 256:37
+  - test-after | toSmtLib sorts > declares a name that is a quantifier's range or term as a Bool | 257:44, 258:42
+  - test-after | the z3 adapter > stops z3's threads when disposed after a decision | z3-adapter 25:18, 80:40, 84:9,
+    84:32 (a pass-through `vi.mock` of `z3-solver` counts `killThreads` calls: the adapter has no seam for z3's
+    worker threads, and changing its public signature is out of scope)
+  - test-after | the z3 adapter > leaves no timer pending once a decision is answered | z3-adapter 118:13, 119:5
+  - equivalent, with `Stryker disable next-line` and the reason: index 138:10 (two), 227:44; z3-adapter 24:26 (a
+    probe measured that a context named "" decides as one named "main")
+  - refactor: none
+- 2026-12-19 -- build_T048, interpreter (58 mutants of run 50417117078), tests written by a subagent under the
+  coder's brief and reviewed by the coder. All `test-after`, each green (`Tests  82 passed (82)` at the end); its
+  local StrykerJS runs over every range holding a survivor (95-160 through 761-796) each read 100.00 with no Survived
+  and no NoCoverage. New tests in `constants.test.ts` (4), `strategies.test.ts` (3), `failures.test.ts` (7),
+  `exhaustive.test.ts` (2), and five `failures.test.ts` tests made stricter (assertions added, none removed); each is
+  named against its mutants in `docs/records/mutation/interpreter.md`. The coder removed four of its disable comments
+  (lines of 215, 260, 304 and 730) because each also hid a mutant a test kills; those equivalent mutants stay
+  survivors with their disposition in the record. refactor: none. No bug found.
+- 2026-12-19 -- build_T048, calculus (129 mutants of run 50409765527), tests written by a subagent under the coder's
+  brief and reviewed by the coder. All `test-after`, each green (`Tests  311 passed (311)` at the end); its local
+  StrykerJS range runs over 340-1610 read 100.00 except 823-892 (1 survivor, 880:40) and 925-1000 (947:7), both
+  equivalent. New tests in 11 test files, named per mutant (by letter) in `docs/records/mutation/calculus.md`. The
+  coder removed four of its disable comments (lines of 346, 578, 848 and 1464) because each also hid a mutant a test
+  kills. One test (`entry.test.ts`, [T] in the record) uses the logical-constant name `Stryker was here`, the only
+  input that tells StrykerJS's placeholder array mutants apart from the original. refactor: none. No bug found.
+- 2026-12-19 -- build_T048, check (402 mutants of run 50411767056, and the failed `worker.ts` shard), tests written
+  by two subagents (the Worker path, the deciding path) under the coder's briefs and reviewed by the coder. All
+  `test-after`, each green (`nx run-many -t typecheck lint test -p check`: 164 tests at the end).
+  - Mutation setup: `packages/check/stryker.config.json` sets `"related": false` (the IF1 fix), so the `worker.ts`
+    shard's initial test run gets the whole suite.
+  - Restructure, no behaviour change: what a Worker does with a request moved from `worker.ts` to the new
+    `src/answer.ts` (`answer`, `answerFirstEvent`, `answerFirstPortMessage`), so a test thread can import it;
+    `worker.ts` keeps only the lines that pick the message source. Reason: the vitest runner activates a mutant only
+    in the test thread (measured in StrykerJS 10.1.1's source), so code that runs only inside a Worker is never
+    covered. That is also why 227 `transfer.ts` mutants had no coverage.
+  - New tests: `transfer.test.ts` (new file), `answer.test.ts` (new file), a Web Worker block in `workers.test.ts`
+    (stubs the `Worker` global), and further tests in `loops.test.ts`, `domain-and-sampling.test.ts` and
+    `skeleton.test.ts`. Each is named against its mutants ([W1] to [W58]) in `docs/records/mutation/check.md`. The
+    last one, in `loops.test.ts` ("tells apart two states of a nested loop that hold different names, even when their
+    names and values read the same in a row"), kills `run.ts:129:11`; StrykerJS over `run.ts:120-140` read 100.00, 6
+    of 6 killed.
+  - Equivalent mutants carry disable comments in `worker-channel.ts`, `domain.ts`, `loops.ts`, `rule.ts`, `run.ts`
+    and `sampling.ts`, each only where it hides no mutant a test kills; the others are listed in the record.
+  - Open: the mutants of `worker.ts`'s remaining lines are expected to show as no coverage, and their only fitting
+    disposition, a runner defect, needs an upstream issue number that does not exist; a draft issue is with the
+    orchestrator. refactor: none. No bug found.

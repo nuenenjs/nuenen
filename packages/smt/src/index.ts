@@ -135,6 +135,7 @@ function wellDefined(expression: Expression): Expression {
 }
 
 function isTrue(expression: Expression): boolean {
+  // Stryker disable next-line LogicalOperator,ConditionalExpression: isTrue sees only wellDefined's results and their conjuncts, which are never false and never a term with a value
   return expression.kind === 'boolean' && expression.value;
 }
 
@@ -224,6 +225,7 @@ function term(
     case 'quot':
     case 'rem': {
       const left = term(expression.left, 'Int', sorts);
+      // Stryker disable next-line StringLiteral: the definedness conjunct right ≠ 0, emitted before the predicate, has already given the divisor's names their sort
       const right = term(expression.right, 'Int', sorts);
       const euclidean = expression.kind === 'quot' ? 'div' : 'mod';
 

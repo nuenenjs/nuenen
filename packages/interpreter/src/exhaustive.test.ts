@@ -10,6 +10,8 @@ import {
   greater,
   guard,
   integer,
+  less,
+  local,
   program,
   repetition,
   skip,
@@ -168,6 +170,55 @@ describe('the exhaustive strategy', () => {
       aborts: [[{ x: 0n }, { x: 1n }, { x: 2n }]],
       longestPath: 3,
     });
+  });
+
+  it('reports a cycle from the state the loop returns to, leaving out the states before it', () => {
+    // From x = 0 the loop climbs to 2, then falls back to 1.
+    const fallsBack = program({
+      variables: { x: 'integer' },
+      precondition: bool(true),
+      body: repetition(
+        [
+          guard(less(x, integer(2n)), assign(['x'], [add(x, integer(1n))])),
+          guard(equal(x, integer(2n)), assign(['x'], [integer(1n)])),
+        ],
+        { invariant: bool(true), variant: subtract(integer(10n), x) },
+      ),
+      postcondition: bool(true),
+    });
+
+    const report = run(fallsBack, {
+      strategy: 'exhaustive',
+      maxSteps: 10,
+      start: { x: 0n },
+    });
+
+    expect(report.exhaustive?.cycles).toEqual([[{ x: 1n }, { x: 2n }]]);
+  });
+
+  it('counts two states apart even when their names and values would run together', () => {
+    const local12 = local(
+      { '12': { type: 'integer', value: integer(5n) } },
+      skip(),
+    );
+    const local2 = local(
+      { '2': { type: 'integer', value: integer(5n) } },
+      skip(),
+    );
+    const runTogether = program({
+      variables: { '0': 'integer' },
+      precondition: bool(true),
+      body: compose(local12, assign(['0'], [integer(11n)]), local2),
+      postcondition: bool(true),
+    });
+
+    const report = run(runTogether, {
+      strategy: 'exhaustive',
+      maxSteps: 10,
+      start: { '0': 1n },
+    });
+
+    expect(report.exhaustive?.reachedStates).toBe(4);
   });
 
   it('reports a cycle once when several paths reach it', () => {

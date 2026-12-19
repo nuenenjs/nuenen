@@ -42,5 +42,53 @@ README, the docs and their tests landed.
 - score: 88.35 (covered: 88.68)
 - killed, survived, timed out, no coverage: 234, 30, 1, 1, summed over both shards
 - survivors: 30 survived (23 in `index.ts`, 7 in `z3-adapter.ts`) and 1 with no coverage (`index.ts`), read from the
-  shards' report artifacts; their dispositions are pending, to come from the fix task the orchestrator plans for
-  them (PLAN.md, CI evidence, item 3)
+  shards' report artifacts; each one's disposition below, by its position in that run's sources under
+  `packages/smt/src/` (N = no coverage, S = survived). An equivalent mutant carries a `Stryker disable next-line`
+  comment with its reason
+  - survivor: index.ts:67:67 StringLiteral (N): killed by a test in T048 (`emit.test.ts`, "declares a name compared
+    only with names of unknown sort as an Int")
+  - survivor: index.ts:138:10 LogicalOperator (S): equivalent: `isTrue` sees only `wellDefined`'s results and their
+    conjuncts, which are never false and never a term with a value
+  - survivor: index.ts:138:10 ConditionalExpression (S): equivalent: as 138:10 LogicalOperator
+  - survivor: index.ts:152:35 StringLiteral (S): killed by a test in T048 (`emit.test.ts`, "declares a name that is
+    the whole obligation as a Bool")
+  - survivor: index.ts:173:10 StringLiteral (S): killed by a test in T048 (`emit.test.ts`, "gives a name compared
+    with a %s term the sort Int", subtract)
+  - survivor: index.ts:172:10 StringLiteral (S): killed by the same test in T048 (add)
+  - survivor: index.ts:175:10 StringLiteral (S): killed by the same test in T048 (div)
+  - survivor: index.ts:176:10 StringLiteral (S): killed by the same test in T048 (mod)
+  - survivor: index.ts:158:10 MethodExpression (S): killed by a test in T048 (`emit.test.ts`, "passes a sort along a
+    chain of equalities, one link per emission")
+  - survivor: index.ts:177:10 StringLiteral (S): killed by the same test in T048 as 172:10 (quot)
+  - survivor: index.ts:180:10 StringLiteral (S): killed by the same test in T048 as 172:10 (negate)
+  - survivor: index.ts:178:10 StringLiteral (S): killed by the same test in T048 as 172:10 (rem)
+  - survivor: index.ts:183:5 ConditionalExpression (S): killed by a test in T048 (`emit.test.ts`, "gives a name
+    compared with a comparison the sort Bool")
+  - survivor: index.ts:183:14 BlockStatement (S): killed by the same test in T048
+  - survivor: index.ts:184:14 StringLiteral (S): killed by the same test in T048
+  - survivor: index.ts:179:10 StringLiteral (S): killed by the same test in T048 as 172:10 (exactDivide)
+  - survivor: index.ts:198:11 ConditionalExpression (S): killed by a test in T048 (`emit.test.ts`, "keeps the sort of
+    a name's first use when a later use asks for another")
+  - survivor: index.ts:227:44 StringLiteral (S): equivalent: the definedness conjunct `right ≠ 0`, emitted before the
+    predicate, has already given every name of the divisor its sort, and a name keeps its first sort
+  - survivor: index.ts:237:118 StringLiteral (S): killed by a test in T048 (`emit.test.ts`, "declares the operands of
+    an implication and of a negation as Bools")
+  - survivor: index.ts:250:47 StringLiteral (S): killed by the same test in T048
+  - survivor: index.ts:256:37 ArrayDeclaration (S): killed by a test in T048 (`emit.test.ts`, "keeps inside a
+    quantifier the sort a name has outside it")
+  - survivor: index.ts:256:56 StringLiteral (S): killed by a test in T048 (`emit.test.ts`, "gives a name compared
+    with a quantifier's dummy the sort Int")
+  - survivor: index.ts:257:44 StringLiteral (S): killed by a test in T048 (`emit.test.ts`, "declares a name that is a
+    quantifier's range or term as a Bool")
+  - survivor: index.ts:258:42 StringLiteral (S): killed by the same test in T048
+  - survivor: z3-adapter.ts:25:18 ArrowFunction (S): killed by a test in T048 (`z3-adapter.test.ts`, "stops z3's
+    threads when disposed after a decision")
+  - survivor: z3-adapter.ts:24:26 StringLiteral (S): equivalent: z3-solver keeps a context's name as a label, and the
+    adapter never reads it (a context named "" decides as one named "main"; measured in a probe)
+  - survivor: z3-adapter.ts:118:13 BlockStatement (S): killed by a test in T048 (`z3-adapter.test.ts`, "leaves no
+    timer pending once a decision is answered")
+  - survivor: z3-adapter.ts:119:5 CallExpression (S): killed by the same test in T048
+  - survivor: z3-adapter.ts:80:40 BlockStatement (S): killed by a test in T048 (`z3-adapter.test.ts`, "stops z3's
+    threads when disposed after a decision")
+  - survivor: z3-adapter.ts:84:9 ConditionalExpression (S): killed by the same test in T048
+  - survivor: z3-adapter.ts:84:32 BlockStatement (S): killed by the same test in T048

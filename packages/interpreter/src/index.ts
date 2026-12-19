@@ -133,11 +133,13 @@ function startState(program: Program, start: State, caller: State): State {
           equationFor(part.left, part.right),
           equationFor(part.right, part.left),
         ].flat()
-      : [],
+      : // Stryker disable next-line ArrayDeclaration: a string entry reads as a name and an expression that evaluates to nothing, so it never pins a value
+        [],
   );
   let state: State = { ...start, ...caller };
   let missing = names.filter((name) => state[name] === undefined);
 
+  // Stryker disable next-line EqualityOperator: with no name missing the loop finds nothing and stops at once
   while (missing.length > 0) {
     const known = state;
     const found = missing.flatMap((name) =>
@@ -278,6 +280,7 @@ function adversarialRun(
   let first: Ended | undefined;
 
   for (let attempt = 0; attempt < maxSteps; attempt += 1) {
+    // Stryker disable next-line ArrayDeclaration: an extra first entry sits in the record and in every script built from it, so replays stay aligned
     const record: Choice[] = [];
     const ended = runOnce(
       program,
@@ -285,6 +288,7 @@ function adversarialRun(
       { pick: scriptedPick(script, record) },
       maxSteps,
     );
+    // Stryker disable next-line AssignmentOperator: without a first run the fallback below replays the empty script, which gives that same run
     first ??= ended;
 
     if (ended.outcome !== 'terminated') {
@@ -322,6 +326,7 @@ function everyRun(
   let script: readonly number[] | undefined = [];
 
   while (script !== undefined) {
+    // Stryker disable next-line ArrayDeclaration: an extra first entry sits in the record and in every script built from it, so replays stay aligned
     const record: Choice[] = [];
     const path: State[] = [];
     const cycles: (readonly State[])[] = [];
@@ -558,6 +563,7 @@ function execute(
   if (statement.kind === 'repetition') {
     const loop = within(place, '', 1);
     let current: Ended = { outcome: 'terminated', state, steps: 0 };
+    // Stryker disable next-line ArrayDeclaration: an extra first entry never matches a state and only shifts the index the cycle is sliced from
     const tops: State[] = [];
 
     while (current.outcome === 'terminated') {

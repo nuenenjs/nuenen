@@ -33,8 +33,24 @@ import {
   type Expression,
   type Obligation,
 } from '@nuenen/calculus';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createZ3Adapter, toSmtLib } from './index.ts';
+
+const threadStops = vi.hoisted(() => ({ count: 0 }));
+
+// The adapter loads z3-solver itself and has no seam for z3's worker threads, which only killThreads stops.
+vi.mock('z3-solver', async (importOriginal) => {
+  const z3: typeof import('z3-solver') = await importOriginal();
+
+  return {
+    ...z3,
+    killThreads: (em: Parameters<typeof z3.killThreads>[0]) => {
+      threadStops.count += 1;
+
+      return z3.killThreads(em);
+    },
+  };
+});
 
 const budgetMs = 2000;
 
@@ -271,6 +287,32 @@ describe('the z3 adapter', () => {
     await adapter.dispose();
 
     await expect(adapter.dispose()).resolves.toBeUndefined();
+  });
+
+  it('stops z3’s threads when disposed after a decision', async () => {
+    const adapter = createZ3Adapter();
+    await adapter.decide(xIsFour, budgetMs);
+    const before = threadStops.count;
+
+    await adapter.dispose();
+
+    expect(threadStops.count - before).toBe(1);
+  });
+
+  it('leaves no timer pending once a decision is answered', async () => {
+    const { adapter } = setup();
+    const { default: process } = await import('node:process');
+    const timers = () =>
+      process
+        .getActiveResourcesInfo()
+        .filter((resource) => resource === 'Timeout').length;
+    // z3 sets and ends timers of its own while it loads, so the counted decision is the second.
+    await adapter.decide(xIsFour, budgetMs);
+    const before = timers();
+
+    await adapter.decide(xIsFour, budgetMs);
+
+    expect(timers()).toBe(before);
   });
 
   const operators = { div, mod, quot, rem, exactDivide };

@@ -659,7 +659,9 @@ function everyName(expression: Expression): ReadonlySet<string> {
         case 'exists': {
           return [part.dummy];
         }
+        // Stryker disable next-line ConditionalExpression,BlockStatement: the names only keep fresh names apart, and a fresh name is never undefined
         default: {
+          // Stryker disable next-line ArrayDeclaration: the names only keep fresh names apart, and a fresh name ends in a digit
           return [];
         }
       }
@@ -813,6 +815,7 @@ export function evaluate(
 
       return divisionOperations[expression.kind](left, right);
     }
+    // Stryker disable next-line ConditionalExpression,BlockStatement: leaving the switch returns undefined as well
     default: {
       return undefined;
     }
