@@ -24,6 +24,12 @@ Try each harness in this order at every panel run, and use the first that works:
 
 Start at step 1 every time, so the panel returns to Command Code as soon as it works again.
 
+Step 1 counts only after its shell probe passes: the `cmdc` child, asked to run a shell command and to create a file,
+must reply that it cannot, and `git status --short` must read the same before and after (the `- cmdc shell probe: `
+line in `docs/records/precondition-evidence.md`). A probe child once wrote through the shell while its file-write tool
+was refused, so plan mode alone is not proof. Until that line records a pass, run the probe in place of the panel at
+step 1 and go on to step 2; once it passes, step 1 runs the panel.
+
 ## When to move to the next step
 
 - **At once**: the harness refuses for credits or billing (Command Code answered "insufficient credits" with exit

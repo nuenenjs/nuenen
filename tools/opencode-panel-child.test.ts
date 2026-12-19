@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  chmodSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { type OpencodeRun, runPanelChild } from './opencode-panel-child.ts';
 import { replyInstruction } from './panel-file.ts';
@@ -244,4 +250,55 @@ test('a run whose last text event is empty fails and leaves no output file', () 
     0,
     `${textLine('Let me read.')}\n${textLine(' \n')}\n`,
   );
+});
+
+// An opencode on the PATH that prints a text event, reads its brief and then kills itself.
+function stoppedOpencodeDir(): string {
+  const binDir = tempDir('fake-opencode-');
+  const script = join(binDir, 'stop.ts');
+  writeFileSync(
+    script,
+    `import { writeFileSync } from 'node:fs';\nprocess.stdout.write(${JSON.stringify(`${textLine('Half a review.')}\n`)});\nprocess.stdin.resume();\nprocess.stdin.on('end', () => {\n  writeFileSync(new URL('started', import.meta.url), '');\n  process.kill(process.pid, 'SIGKILL');\n});\n`,
+  );
+
+  if (process.platform === 'win32') {
+    writeFileSync(
+      join(binDir, 'opencode.cmd'),
+      `@"${process.execPath}" "${script}"\r\n`,
+    );
+  } else {
+    writeFileSync(
+      join(binDir, 'opencode'),
+      `#!/bin/sh\nexec "${process.execPath}" "${script}"\n`,
+    );
+    chmodSync(join(binDir, 'opencode'), 0o755);
+  }
+
+  return binDir;
+}
+
+test('run as a command, a stopped opencode child makes the wrapper exit non-zero and leave no output file', () => {
+  const workDir = tempDir('panel-');
+  const binDir = stoppedOpencodeDir();
+  const pathKey =
+    Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
+    'PATH';
+
+  const child = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'opencode-panel-child.ts')],
+    {
+      cwd: workDir,
+      input: `${outputLine}\n`,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        [pathKey]: `${binDir}${delimiter}${process.env[pathKey] ?? ''}`,
+      },
+    },
+  );
+
+  assert.ok(existsSync(join(binDir, 'started')));
+  assert.notEqual(child.status, 0);
+  assert.deepEqual(readdirSync(workDir), []);
 });

@@ -3,9 +3,9 @@ id: T024
 title: Record tooling's last-checkpoint mutation run and the panel wrappers' evidence
 wave: 8
 deps: [T023]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T024
+base: 7ab14092b97f658129a732417d33b47c809427f9
 worktree: null
 task_branch: null
 files:
@@ -64,3 +64,50 @@ Heavy: no
 - 2026-11-30 — revised by orchestrator for plan panel F1: SC2's shell block shown by a unit test per wrapper and a child probe per wrapper, the `cmdc` probe waiting for Command Code credits
 - 2026-12-01 — revised by planner (build repair, INTENT C6): the mutation record contract asks for the Chromium-only test line in place of the launch line; Context names the plan panel files where build recovery moved them
 - 2026-12-01 -- revised by planner for plan panel F3, F4 (Lars, 2026-12-01: "1: OK")
+- 2026-12-19 -- coder: tddux cycle log. The non-zero-exit case was already covered in both files ("a failed cmdc run
+  fails and leaves no output file", "a failed opencode run fails and leaves no output file, even with a text reply");
+  the stopped case was not. PIN: run as a command, a stopped cmdc child makes the wrapper exit non-zero and leave no
+  output file -- passes: pins existing behavior. PIN: run as a command, a stopped opencode child makes the wrapper
+  exit non-zero and leave no output file -- passes: pins existing behavior. Each puts a fake harness first on the PATH
+  that reads the brief and kills itself with SIGKILL, and asserts the fake started, so a missing harness cannot pass
+  it. No wrapper changed.
+- 2026-12-19 -- coder: probes. `isolation.py isolate-verify` refused a sidecar ("verify isolation refuses non-.project
+  primary changes") because of the uncommitted test edits, so each probe ran once in a fresh local clone at base
+  7ab1409 in the scratchpad (no store), with the output file under the git-ignored `.scratch/`. OpenCode probe
+  passed: exit 0, the reply said it has no shell or write tool (tools: read, glob, grep), `git status --short` empty
+  before and after, no file made. cmdc probe: exit 1, cmdc refused with "You've reached your weekly usage limit." (exit
+  5), recorded as the credit wait. The clone was removed.
+- 2026-12-19 -- coder: wrote `docs/records/precondition-evidence.md`. The precondition commits are cited by their
+  current branch SHAs (ff4eb76, a20e179, 091f8b1, 21fd226): the SHAs in Context are not ancestors of HEAD after the
+  branch's history rewrite. `npm run check` is cited from check run 50473610930 at 7ab1409 (success, `ci`
+  configuration). `review_panel.py merge` on the plan panel's family file exited 0 and reproduced the committed
+  `PLAN-PANEL.md` byte for byte. Added the step 1 shell-probe rule to `references/review-panel.md` and the pending
+  last-checkpoint block (20 shards, `tools/check-replay.ts` included) to `docs/records/mutation/tooling.md`.
+- 2026-12-19 -- coder: Verify (without `npm ci`) pass: files present, the three `rg` checks matched, `node --test` 50
+  tests, 50 pass, 0 fail. Also `nx run-many -t lint typecheck public-paths --projects=tooling` passed and Prettier
+  check passed on every changed file. Acceptance 3 waits for the orchestrator's `mutate.yml` run; the cmdc probe waits
+  for Command Code credits.
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t024-verify): pass, exit 0; output tail:
+  ```
+  ✔ opencode runs under a config that denies everything but reads, globs and greps inside the working directory (0.4322ms)
+  ✔ the text of a successful run is written to the output file (1.6266ms)
+  ✔ a reply that is one fenced block is written without its fence lines (1.1669ms)
+  ✔ stdout lines that are not JSON are ignored (1.2926ms)
+  ✔ an event of another type is not the reply, even with a text part (1.2849ms)
+  ✔ the reply is the text of the last text event (1.1381ms)
+  ✔ a run without a text event fails and leaves no output file (0.4993ms)
+  ✔ a failed opencode run fails and leaves no output file, even with a text reply (0.4711ms)
+  ✔ a run whose last text event is empty fails and leaves no output file (0.3528ms)
+  ✔ run as a command, a stopped opencode child makes the wrapper exit non-zero and leave no output file (323.9861ms)
+  ℹ tests 50
+  ℹ suites 0
+  ℹ pass 50
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 697.6042
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-19 — orchestrator regression Verify of T034 (sidecar gsd-path-verify/task-t024-verify): pass, exit 0

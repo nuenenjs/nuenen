@@ -32,3 +32,30 @@ here and their dispositions come in T024's last-checkpoint block, which mutates 
   - survivor: ConditionalExpression at 110:14
 - no coverage: 6, being ArrayDeclaration at 29:12, BlockStatement at 38:26, StringLiteral at 45:18, BlockStatement
   at 115:10 and 116:41, and CallExpression at 117:7
+
+## Last checkpoint after T024
+
+The last-checkpoint run of `tooling`, dispatched once T024 lands, after T023's `tools/check-replay.ts`. It mutates every
+file `stryker.config.json` selects, one job each, and gives every survivor a disposition: killed by a test in a named
+fix task, equivalent with the reason, or a runner defect with its upstream issue number. It covers the survivors of
+the `tools/mod-types-hash.ts` block above.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<landed commit> -f
+  files="<the shard list below>" -f configuration=node`
+- config: `stryker.config.json`, Nx configuration: none (`tooling:mutate`)
+- versions: StrykerJS 10.1.1, `@layzee/stryker-node-test-runner` 0.0.0 from lz-node-test at a78a56c (vendored)
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 20, the files `stryker.config.json` selects at T024's base: `.claude/hooks/hook-input.ts`,
+  `.claude/hooks/oracle-guard.ts`, `.claude/hooks/oracle-hand-back.ts`, `.claude/mods/oracle-guard/hooks/decide.ts`,
+  `.claude/mods/oracle-guard/hooks/paths.ts`, `.claude/mods/oracle-scrub/hooks/scrub.ts`,
+  `.commandcode/mods/oracle/decide.ts`, `.commandcode/mods/oracle/scrub.ts`, `tools/check-replay.ts`,
+  `tools/cmdc-panel-child.ts`, `tools/local-paths.ts`, `tools/mod-types-hash.ts`, `tools/mutate-shards.ts`,
+  `tools/nx-native-cache.ts`, `tools/opencode-panel-child.ts`, `tools/panel-file.ts`, `tools/public-paths.ts`,
+  `tools/source-overlap.ts`, `tools/store-check.ts`, `tools/temp-dir.ts`
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending

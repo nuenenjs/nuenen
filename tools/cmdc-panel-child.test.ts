@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  chmodSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
 import { type CmdcRun, runPanelChild } from './cmdc-panel-child.ts';
 import { tempDir } from './temp-dir.ts';
@@ -164,4 +170,55 @@ test('an empty reply fails and leaves no output file', () => {
 
 test('a whitespace-only reply fails and leaves no output file', () => {
   assertFailsWithoutOutputFile(0, ' \r\n\t\n');
+});
+
+// A cmdc on the PATH that reads its brief and then kills itself.
+function stoppedCmdcDir(): string {
+  const binDir = tempDir('fake-cmdc-');
+  const script = join(binDir, 'stop.ts');
+  writeFileSync(
+    script,
+    "import { writeFileSync } from 'node:fs';\nprocess.stdin.resume();\nprocess.stdin.on('end', () => {\n  writeFileSync(new URL('started', import.meta.url), '');\n  process.kill(process.pid, 'SIGKILL');\n});\n",
+  );
+
+  if (process.platform === 'win32') {
+    writeFileSync(
+      join(binDir, 'cmdc.CMD'),
+      `@"${process.execPath}" "${script}"\r\n`,
+    );
+  } else {
+    writeFileSync(
+      join(binDir, 'cmdc'),
+      `#!/bin/sh\nexec "${process.execPath}" "${script}"\n`,
+    );
+    chmodSync(join(binDir, 'cmdc'), 0o755);
+  }
+
+  return binDir;
+}
+
+test('run as a command, a stopped cmdc child makes the wrapper exit non-zero and leave no output file', () => {
+  const workDir = tempDir('panel-');
+  const binDir = stoppedCmdcDir();
+  const pathKey =
+    Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
+    'PATH';
+
+  const child = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'cmdc-panel-child.ts')],
+    {
+      cwd: workDir,
+      input: `${outputLine}\n`,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        [pathKey]: `${binDir}${delimiter}${process.env[pathKey] ?? ''}`,
+      },
+    },
+  );
+
+  assert.ok(existsSync(join(binDir, 'started')));
+  assert.notEqual(child.status, 0);
+  assert.deepEqual(readdirSync(workDir), []);
 });
