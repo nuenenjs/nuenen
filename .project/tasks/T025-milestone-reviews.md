@@ -10,6 +10,10 @@ worktree: null
 task_branch: null
 files:
   - docs/records/reviews.md
+  - docs/records/check-replay.md
+  - docs/records/workflow-reviews.md
+  - docs/records/mutation/tooling.md
+  - docs/records/mutation/check.md
 ---
 
 # T025 — Close the milestone's code and security reviews and check every CI record
@@ -67,3 +71,4 @@ Heavy: no
 - 2026-12-01 — revised by planner (build repair): under INTENT C6 the calculus mutation record is checked for the Chromium-only test line in place of a launch line (acceptance 3, Verify, mutation record contract); the two record checks of the Verify read `docs/records`, where the records moved, since `rg` on the old missing path exits 2 and the negated checks passed whatever the records held
 - 2026-12-01 -- revised by planner for plan panel F1, F3 (Lars, 2026-12-01: "1: OK")
 - 2026-12-01 -- revised by planner for the verification skills (Lars, 2026-12-01: "1-2: OK")
+- 2026-12-19 -- plan defect repaired by orchestrator (`files` only; Lars, 2026-12-19: "1: OK" to adding the CI records T025 checks to its `files`): after the owner-authorized rebase adoption, GSD Path admits a change to a product path only through a proven task landing, so PLAN.md CI evidence steps 2 and 4 (the orchestrator fills a record after a landing) can no longer commit. T025 now fills, from the finished runs, the records its Verify reads that still hold `: pending` or `- result: failure`: `docs/records/check-replay.md` (T023's CI record, check run 50473610930), `docs/records/workflow-reviews.md` (T023's code and security review entry), `docs/records/mutation/tooling.md` (T024's last-checkpoint block, mutate run 50474474576), and `docs/records/mutation/check.md` (the T020 block's `- result: failure`, which the later "after T048" block supersedes; record that, never rewrite the run's outcome). Acceptance criteria and Verify are unchanged.
