@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -80,3 +80,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-18 — plan — plan approved
 - 2026-12-18 — build — build started
 - 2026-12-19 — build — build blocked: T025 milestone review left 46 open non-cosmetic findings (4 blocker, 25 major, 17 minor) that need fix tasks; Lars approved a plan-only build recovery adding them before T025, refactor findings 14-23, 25, 26 deferred with their price, finding 13 by tightening the one-point guard (1-3: OK, 2026-12-19)
+- 2026-12-19 — plan — build plan repair requested
+- 2026-12-19 — plan — build recovery: {"base": "b2027f544e92d9e9841c1d18ce723c058cb85a2f", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
