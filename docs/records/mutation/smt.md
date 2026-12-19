@@ -28,17 +28,19 @@ the one test file that starts z3.
 The gate on the finished package: the Node.js config over every file its `stryker.config.json` selects, after the
 README, the docs and their tests landed.
 
-- date: pending
-- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
-  files="packages/smt/src/index.ts packages/smt/src/z3-adapter.ts" -f configuration=node`, with the landed commit
-  filled in when dispatched
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=44a3ee71c40fa9eb1b7f47b41413f8de7983be48 -f files="packages/smt/src/index.ts packages/smt/src/z3-adapter.ts"`,
+  with the default configuration
 - config: `packages/smt/stryker.config.json`, Nx configuration: none (`smt:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
-- shards: 2, one per file above
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending; each gets a disposition once the run is read
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50415591556
+- commit: 44a3ee71c40fa9eb1b7f47b41413f8de7983be48
+- result: success
+- longest job: Mutate smt packages/smt/src/index.ts, 2.7 minutes
+- shards: 2, one per file above; both succeeded with the 15-second `timeoutMS`
+- score: 88.35 (covered: 88.68)
+- killed, survived, timed out, no coverage: 234, 30, 1, 1, summed over both shards
+- survivors: 30 survived (23 in `index.ts`, 7 in `z3-adapter.ts`) and 1 with no coverage (`index.ts`), read from the
+  shards' report artifacts; their dispositions are pending, to come from the fix task the orchestrator plans for
+  them (PLAN.md, CI evidence, item 3)
