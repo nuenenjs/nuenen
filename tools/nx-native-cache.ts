@@ -64,8 +64,11 @@ export interface Located {
   readonly binding: Binding;
 }
 
-// Restates the entry name of Nx's native loader (nx/src/native/index.js); the test checks it against Nx.
-export async function locateEntry(): Promise<Located | undefined> {
+// Restates the entry name of Nx's native loader (nx/src/native/index.js); the test checks it against Nx. The test
+// names the binding package of the platform it runs on.
+export async function locateEntry(
+  bindingPackage = `@nx/nx-win32-${process.arch}-msvc`,
+): Promise<Located | undefined> {
   if (process.env['NX_SKIP_NATIVE_FILE_CACHE'] === 'true') {
     return undefined;
   }
@@ -81,13 +84,13 @@ export async function locateEntry(): Promise<Located | undefined> {
 
   const require = createRequire(import.meta.url);
   const bindingPath = createRequire(require.resolve('nx/src/native')).resolve(
-    `@nx/nx-win32-${process.arch}-msvc`,
+    bindingPackage,
   );
   const hash = createHash('sha256')
     .update(bindingPath)
     .digest('hex')
     .substring(0, 12);
-  const entryName = `${nxVersion(require)}-${hash}-${basename(bindingPath)}`;
+  const entryName = `${nxVersion(require.resolve('nx/package.json'))}-${hash}-${basename(bindingPath)}`;
 
   return {
     entryPath: join(cacheDir, entryName),
@@ -95,10 +98,8 @@ export async function locateEntry(): Promise<Located | undefined> {
   };
 }
 
-function nxVersion(require: NodeJS.Require): string {
-  const manifest: unknown = JSON.parse(
-    readFileSync(require.resolve('nx/package.json'), 'utf8'),
-  );
+export function nxVersion(manifestPath: string): string {
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
   if (
     typeof manifest !== 'object' ||

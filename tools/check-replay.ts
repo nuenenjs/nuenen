@@ -79,7 +79,10 @@ const modes: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-function npm(args: readonly string[]): Pass {
+export function npm(
+  args: readonly string[],
+  platform: string = process.platform,
+): Pass {
   const options = {
     encoding: 'utf8',
     stdio: 'pipe',
@@ -88,7 +91,7 @@ function npm(args: readonly string[]): Pass {
   // shortcut: Windows starts npm.cmd only through a shell, so the arguments are joined unquoted; fine for the
   // flags and project names this script passes, quote them if one ever holds a space.
   const child =
-    process.platform === 'win32'
+    platform === 'win32'
       ? spawnSync(['npm', ...args].join(' '), { ...options, shell: true })
       : spawnSync('npm', args, options);
 

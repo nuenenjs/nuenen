@@ -327,6 +327,112 @@ test('the CLI treats an empty GSD_PATH_WORKTREE_ROOT as unset', () => {
   );
 });
 
+test('the CLI names every argument and the usage when the arguments are not --clean alone', () => {
+  assert.deepEqual(run(['--clean', '--smudge']), {
+    code: 2,
+    out: [],
+    err: [
+      'local-paths: unknown argument: --clean --smudge; usage: node tools/local-paths.ts --clean',
+    ],
+  });
+});
+
+test('outside a repository the CLI warns with the git command and its trimmed error on one line', () => {
+  const { code, out, err } = run(['--clean'], {
+    cwd: realpathSync.native(tempDir('local-paths-no-repo-')),
+    input: () => 'text',
+  });
+
+  assert.deepEqual(
+    { code, out, errLines: err.length },
+    {
+      code: 1,
+      out: [],
+      errLines: 1,
+    },
+  );
+  assert.match(
+    err[0] ?? '',
+    /^local-paths: git rev-parse --path-format=absolute --git-common-dir --show-toplevel failed: fatal: not a git repository\b.*\S$/,
+  );
+  assert.doesNotMatch(err[0] ?? '', /\s{2}/);
+});
+
+test('a placement receipt that is not JSON gives one warning line with its runs of white space collapsed', () => {
+  const dir = tempRepo();
+
+  writeReceipt(dir, 'cd34.json', 'x\n\n  y');
+
+  const { code, out, err } = run(['--clean'], { cwd: dir, input: () => '' });
+
+  assert.deepEqual(
+    { code, out, errLines: err.length },
+    {
+      code: 1,
+      out: [],
+      errLines: 1,
+    },
+  );
+  assert.match(err[0] ?? '', /"x y" is not valid JSON/);
+});
+
+test('a placement receipt that names no string root is refused, naming the receipt', () => {
+  for (const receipt of ['null', '"x"', '{"root":3}']) {
+    const dir = tempRepo();
+
+    writeReceipt(dir, 'cd34.json', receipt);
+
+    assert.deepEqual(
+      run(['--clean'], { cwd: dir, input: () => '' }),
+      {
+        code: 1,
+        out: [],
+        err: [
+          `local-paths: ${join(dir, '.git', 'gsd-path', 'workspaces', 'cd34.json')} names no root.`,
+        ],
+      },
+      receipt,
+    );
+  }
+});
+
+test('the CLI with no placement receipts localizes no workspace root, whatever the text', () => {
+  assert.deepEqual(
+    run(['--clean'], { cwd: tempRepo(), input: () => 'Stryker was here' }),
+    { code: 0, out: ['Stryker was here'], err: [] },
+  );
+});
+
+test('the CLI reads only the .json files among the placement receipts', () => {
+  const dir = tempRepo();
+
+  writeReceipt(dir, 'notes.txt', 'not JSON');
+  writeReceipt(dir, 'cd34.json', JSON.stringify({ root: workspace }));
+
+  assert.deepEqual(
+    run(['--clean'], { cwd: dir, input: () => `${workspace}\\verify` }),
+    { code: 0, out: ['<gsd-worktree-root>/verify'], err: [] },
+  );
+});
+
+test('run as a command with an unknown argument, it exits 2 with the warning line on stderr', () => {
+  const child = spawnSync(
+    process.execPath,
+    [fileURLToPath(new URL('local-paths.ts', import.meta.url)), '--smudge'],
+    { encoding: 'utf8' },
+  );
+
+  assert.deepEqual(
+    { status: child.status, stdout: child.stdout, stderr: child.stderr },
+    {
+      status: 2,
+      stdout: '',
+      stderr:
+        'local-paths: unknown argument: --smudge; usage: node tools/local-paths.ts --clean\n',
+    },
+  );
+});
+
 test('the CLI makes paths two hex folders below GSD_PATH_WORKTREE_ROOT relative to the marker', () => {
   assert.deepEqual(
     run(['--clean'], {
