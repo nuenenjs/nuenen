@@ -24,16 +24,18 @@ project runs the same test files as its Node.js project.
 The gate on the finished package: the Node.js config over every file its `stryker.config.json` selects, after the
 README, the docs and their tests landed.
 
-- date: pending
-- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
-  files="packages/interpreter/src/index.ts" -f configuration=node`, with the landed commit filled in when dispatched
+- date: 2026-12-19
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f
+  ref=2054897819cce6455663d264ede46ee074a27745 -f files="packages/interpreter/src/index.ts"`, with the default
+  configuration
 - config: `packages/interpreter/stryker.config.json`, Nx configuration: none (`interpreter:mutate`)
 - versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
-- run: pending
-- commit: pending
-- result: pending
-- longest job: pending
+- run: https://github.com/nuenenjs/nuenen/actions/runs/50417117078
+- commit: 2054897819cce6455663d264ede46ee074a27745
+- result: success
+- longest job: Mutate interpreter packages/interpreter/src/index.ts, 1.5 minutes
 - shards: 1, the file above
-- score: pending
-- killed, survived, timed out, no coverage: pending
-- survivors: pending; each gets a disposition once the run is read
+- score: 88.99 (covered: 91.07)
+- killed, survived, timed out, no coverage: 452, 46, 17, 12
+- survivors: 46 survived and 12 with no coverage, read from the shard's report artifact; their dispositions are
+  pending, to come from the fix task the orchestrator plans for them (PLAN.md, CI evidence, item 3)
