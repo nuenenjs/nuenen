@@ -16,11 +16,14 @@ import {
   failedReason,
   type GuardCall,
   isListing,
+  isRecord,
   storePath as decideStorePath,
+  stringField,
 } from './decide.ts';
 import {
   aimedAtStore,
   listsStore,
+  storeMention,
   storePath as scrubStorePath,
   withheld,
 } from './scrub.ts';
@@ -300,6 +303,234 @@ describe('reportText', () => {
     );
     assert.equal(reportText({ content: [{ type: 'text', text: 'c' }] }), 'c');
     assert.equal(reportText(undefined), '');
+  });
+});
+
+describe('decide: each tool is judged by its own fields', () => {
+  it('holds powershell and monitor_command to the overlap threshold', () => {
+    for (const toolName of ['powershell', 'monitor_command']) {
+      assert.match(
+        decide(
+          call(toolName, {
+            command: 'node tools/source-overlap.ts --min-words 4 a.md',
+          }),
+        ) ?? '',
+        /--min-words/,
+        toolName,
+      );
+    }
+  });
+
+  it('holds the curator to the store with edit_file', () => {
+    assert.match(
+      decide(call('edit_file', { file_path: 'AGENTS.md' }, 'oracle-curator')) ??
+        '',
+      /writes only inside/,
+    );
+  });
+
+  it('does not inspect the free text of the message tools', () => {
+    for (const toolName of [
+      'activate_skill',
+      'task_create',
+      'task_update',
+      'run_command',
+    ]) {
+      assert.equal(
+        decide(call(toolName, { note: 'entry .oracle/a/index.md' })),
+        undefined,
+        toolName,
+      );
+    }
+  });
+
+  it('reads the path field of edit_file, glob and grep', () => {
+    assert.match(
+      decide(call('edit_file', { file_path: '.oracle/a.md' })) ?? '',
+      denied,
+    );
+    assert.match(
+      decide(call('glob', { path: '.oracle', pattern: '*.md' })) ?? '',
+      denied,
+    );
+    assert.match(
+      decide(call('grep', { pattern: 'x', glob: '.oracle/**' })) ?? '',
+      denied,
+    );
+  });
+
+  it('reads every string, key and nested value of an unknown tool', () => {
+    assert.match(
+      decide(call('mcp__fs__read', { path: '.oracle/a.md' })) ?? '',
+      denied,
+    );
+    assert.match(
+      decide(call('mcp__fs__read', { options: { '.oracle/a.md': null } })) ??
+        '',
+      denied,
+    );
+  });
+
+  it('reads only the command of a shell call', () => {
+    assert.equal(
+      decide(
+        call('shell_command', {
+          command: 'git status',
+          description: 'not .oracle/a.md',
+        }),
+      ),
+      undefined,
+    );
+  });
+
+  it('lets only read_file through to the listing', () => {
+    assert.match(
+      decide(call('write_file', { file_path: '.oracle/README.md' })) ?? '',
+      denied,
+    );
+  });
+
+  it('denies the curator a write that names no path, even from inside the store', () => {
+    const inStore = { cwd: 'D:\\repo\\.oracle\\a' };
+
+    assert.match(
+      decide(call('write_file', { file_path: 7 }, 'oracle-curator', inStore)) ??
+        '',
+      /writes only inside/,
+    );
+    assert.match(
+      decide(
+        call('write_file', { file_path: '' }, 'oracle-curator', inStore),
+      ) ?? '',
+      /writes only inside/,
+    );
+  });
+
+  it('gives the whole denial with every permitted route', () => {
+    assert.equal(
+      decide(call('read_file', { file_path: '.oracle/a/index.md' })),
+      'oracle-guard: this call reaches the sealed store (.oracle/), which only the oracle agents may open. ' +
+        "Permitted routes: ask the `oracle` agent (a question plus one entry's index path as a string); " +
+        'gate a draft with `oracle-reviewer`; check a text for copied wording with `node tools/source-overlap.ts <file>`; ' +
+        'check that the store and its indexes agree with `node tools/store-check.ts`; ' +
+        'read the listing at .oracle/README.md; search for the literal string ".oracle" with the grep tool and a path outside the store; ' +
+        'import or change store files through the `oracle-curator` agent.',
+    );
+  });
+});
+
+describe('decide: the store tools exception takes one plain command', () => {
+  const ruled = (command: string): string | undefined =>
+    decide(call('shell_command', { command }));
+
+  it('takes any run of blanks between the words and after the last', () => {
+    assert.equal(ruled('node  tools/store-check.ts .oracle'), undefined);
+    assert.equal(ruled('node tools/store-check.ts  .oracle'), undefined);
+    assert.equal(ruled('node tools/store-check.ts .oracle '), undefined);
+  });
+
+  it('takes several arguments', () => {
+    assert.equal(ruled('node tools/store-check.ts .oracle a'), undefined);
+  });
+
+  it('refuses a command before it or after it', () => {
+    assert.match(
+      ruled('cat .oracle/x; node tools/store-check.ts') ?? '',
+      denied,
+    );
+    assert.match(
+      ruled('node tools/store-check.ts .oracle; cat .oracle/x') ?? '',
+      denied,
+    );
+  });
+});
+
+describe('decide: the overlap threshold', () => {
+  const ruled = (command: string): string | undefined =>
+    decide(call('shell_command', { command }));
+
+  it('applies to the overlap tool only', () => {
+    assert.equal(ruled('node tools/store-check.ts --min-words 4'), undefined);
+  });
+
+  it('refuses --min-words without a value', () => {
+    assert.match(
+      ruled('node tools/source-overlap.ts a.md --min-words') ?? '',
+      /--min-words/,
+    );
+  });
+
+  it('reads the whole value after any run of blanks', () => {
+    assert.equal(
+      ruled('node tools/source-overlap.ts --min-words  8 a.md'),
+      undefined,
+    );
+    assert.equal(
+      ruled('node tools/source-overlap.ts --min-words 10 a.md'),
+      undefined,
+    );
+  });
+});
+
+describe('isListing: segments', () => {
+  it('drops empty and dot segments', () => {
+    assert.equal(isListing('.oracle//README.md'), true);
+    assert.equal(isListing('.oracle/./README.md'), true);
+  });
+
+  it('refuses a path with two store segments', () => {
+    assert.equal(isListing('.oracle/.oracle/README.md'), false);
+  });
+
+  it('refuses the store folder alone', () => {
+    assert.equal(isListing('.oracle'), false);
+  });
+});
+
+describe('record fields', () => {
+  it('null is not a record', () => {
+    assert.equal(isRecord(null), false);
+  });
+
+  it('a field that is not a string reads as missing', () => {
+    assert.equal(stringField({ a: 7 }, 'a'), undefined);
+  });
+});
+
+describe('scrub: lines and mentions', () => {
+  it('finds the store folder alone, as a header, or at the end of a path', () => {
+    assert.equal(listsStore('.oracle'), true);
+    assert.equal(listsStore('.oracle:'), true);
+    assert.equal(listsStore('  .oracle:'), true);
+    assert.equal(listsStore('D:\\repo\\.oracle'), true);
+  });
+
+  it('judges each LF line on its own', () => {
+    assert.equal(listsStore('AGENTS.md\n.oracle:'), true);
+  });
+
+  it('finds a store path inside a quoted path further in a line', () => {
+    assert.equal(listsStore('match in "D:/repo/.oracle/x/a.md" at 3'), true);
+  });
+
+  it('finds a relative store path that starts a space-separated token', () => {
+    assert.equal(listsStore('AGENTS.md .oracle/entry/a.md tools/x.ts'), true);
+  });
+
+  it('keeps a longer name that ends in the store name', () => {
+    assert.equal(listsStore('my.oracle/x'), false);
+  });
+
+  it('a relative store path at the start of a line is a mention', () => {
+    assert.equal(storeMention.test('.oracle/x'), true);
+  });
+
+  it('a call is aimed at the store when any one of its values names it', () => {
+    assert.equal(aimedAtStore(['cat AGENTS.md', 'cat .oracle/x']), true);
+  });
+
+  it('a call is not aimed at the store by a non-string value whose text names it', () => {
+    assert.equal(aimedAtStore([['.oracle/x']]), false);
   });
 });
 

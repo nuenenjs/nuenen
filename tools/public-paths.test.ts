@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import {
   findDrivePaths,
   findHomePaths,
@@ -117,6 +118,16 @@ test('a placeholder account is allowed', () => {
   assert.deepEqual(findHomePaths(text), []);
 });
 
+test('each placeholder account is allowed by name', () => {
+  for (const account of ['u', 'Some', '<user>', 'user', 'runner', '...']) {
+    assert.deepEqual(
+      findHomePaths(`${windowsHome('\\', account)}\\x`),
+      [],
+      account,
+    );
+  }
+});
+
 // Lars, 2026-12-01: "no local path should be logged in committed items".
 test('a drive-letter path outside the home folders is a finding with its line and drive', () => {
   const text = `ok\nsee ${['D:', 'projects', 'x'].join('\\')}\\y\n`;
@@ -153,6 +164,23 @@ test('allowed Windows system folders are not findings', () => {
   assert.deepEqual(findDrivePaths(text, { systemFolders: true }), []);
 });
 
+test('a drive path whose first folder only ends in users or home is a finding', () => {
+  assert.deepEqual(findDrivePaths(['D:', 'myusers', 'y'].join('\\')), [
+    { line: 1, prefix: 'D:\\' },
+  ]);
+});
+
+test('a system folder name further down a drive path, or written without its space, is no system folder', () => {
+  const text = [
+    ['C:', 'x', 'windows'].join('\\'),
+    ['C:', 'ProgramFiles', 'x'].join('\\'),
+  ].join('\n');
+
+  assert.deepEqual(findDrivePaths(text, { systemFolders: true }), [
+    { line: 1, prefix: 'C:\\' },
+  ]);
+});
+
 function git(cwd: string, ...args: readonly string[]): void {
   const child = spawnSync(
     'git',
@@ -176,22 +204,34 @@ function repositoryWith(files: Readonly<Record<string, string>>): string {
   return dir;
 }
 
-function run(
-  cwd: string,
-  ...args: readonly string[]
-): {
+interface Outcome {
   readonly code: number;
   readonly lines: readonly string[];
   readonly errors?: readonly string[];
-} {
+}
+
+function run(cwd: string, ...args: readonly string[]): Outcome {
+  return runAt(undefined, cwd, ...args);
+}
+
+// As run, with a home folder of the test's own for the local-paths filter.
+function runAt(
+  home: string | undefined,
+  cwd: string,
+  ...args: readonly string[]
+): Outcome {
   const lines: string[] = [];
   const errors: string[] = [];
-  const code = main(
-    args,
-    cwd,
-    (line) => lines.push(line),
-    (line) => errors.push(line),
-  );
+  const write = (line: string): void => {
+    lines.push(line);
+  };
+  const warn = (line: string): void => {
+    errors.push(line);
+  };
+  const code =
+    home === undefined
+      ? main(args, cwd, write, warn)
+      : main(args, cwd, write, warn, { env: {}, home });
 
   return errors.length === 0 ? { code, lines } : { code, lines, errors };
 }
@@ -302,6 +342,139 @@ test('an unknown argument exits 2 naming it', () => {
   assert.equal(code, 2);
   assert.deepEqual(lines, []);
   assert.match(errors?.join('\n') ?? '', /unknown argument: --bogus/);
+});
+
+const fakeHome = windowsHome('\\', 'alice');
+
+// In git's order the paths `filter` and `local-paths` come one after the other, so in check-attr's output each
+// name sits where an off-by-one reading of the fields would take it for a filtered path or its filter.
+function filteredRepository(): string {
+  return repositoryWith({
+    '.gitattributes': 'notes/ledger.jsonl filter=local-paths\n',
+    'notes/ledger.jsonl': `${fakeHome}\\x\n`,
+    filter: `${fakeHome}\\x\n`,
+    'local-paths': 'ok\n',
+  });
+}
+
+test('only the working files the local-paths filter names are scanned as it stores them, whatever the files are called', () => {
+  assert.deepEqual(runAt(fakeHome, filteredRepository()), {
+    code: 1,
+    lines: [`filter:1: home-folder path ${masked}`],
+  });
+});
+
+test('--staged and --rev scan what git stores, without the local-paths filter', () => {
+  const dir = filteredRepository();
+
+  const both = {
+    code: 1,
+    lines: [
+      `filter:1: home-folder path ${masked}`,
+      `notes/ledger.jsonl:1: home-folder path ${masked}`,
+    ],
+  };
+
+  assert.deepEqual(runAt(fakeHome, dir, '--staged'), both);
+
+  git(dir, 'commit', '--quiet', '--message', 'first');
+
+  assert.deepEqual(runAt(fakeHome, dir, '--rev', 'HEAD'), both);
+});
+
+test('a file named like a test only in its middle, and a .node-test folder at the root, are judged by the test-file rule', () => {
+  const local = ['D:', 'projects', 'x'].join('\\');
+  const dir = repositoryWith({
+    'notes/a.test.ts.md': `cwd ${local}\n`,
+    '.node-test/y.ts': `const fixture = '${local}';\n`,
+  });
+
+  assert.deepEqual(run(dir), {
+    code: 1,
+    lines: ['notes/a.test.ts.md:1: local absolute path D:\\...'],
+  });
+});
+
+test('a staged file larger than a few hundred bytes is read whole', () => {
+  const dir = repositoryWith({
+    'a.md': `${'clean '.repeat(100)}\n${windowsHome('\\', 'alice')}\n`,
+  });
+
+  assert.deepEqual(run(dir, '--staged'), {
+    code: 1,
+    lines: [`a.md:2: home-folder path ${masked}`],
+  });
+});
+
+test("a git failure names git's own trimmed error", () => {
+  const { errors } = run(tempDir('public-paths-'));
+
+  assert.match(
+    errors?.[0] ?? '',
+    /^public-paths: git ls-files -z failed: fatal: not a git repository[^\n]*$/,
+  );
+});
+
+test('an option with the wrong number of values is refused with the whole usage', () => {
+  const dir = repositoryWith({ 'a.md': 'clean' });
+  const usage = 'usage: node tools/public-paths.ts [--staged | --rev <commit>]';
+
+  for (const args of [['--staged', 'x'], ['--rev'], ['--rev', 'a', 'b']]) {
+    assert.deepEqual(
+      run(dir, ...args),
+      {
+        code: 2,
+        lines: [],
+        errors: [`public-paths: unknown argument: ${args.join(' ')}; ${usage}`],
+      },
+      args.join(' '),
+    );
+  }
+});
+
+function runCommand(cwd: string, ...args: readonly string[]) {
+  return spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'public-paths.ts'), ...args],
+    { cwd, encoding: 'utf8' },
+  );
+}
+
+test('run as a command, it prints each finding on stdout and exits 1', () => {
+  const child = runCommand(
+    repositoryWith({ 'a.md': windowsHome('\\', 'alice') }),
+  );
+
+  assert.equal(child.status, 1);
+  assert.equal(child.stdout, `a.md:1: home-folder path ${masked}\n`);
+  assert.equal(child.stderr, '');
+});
+
+test('run as a command with an unknown argument, it prints the refusal on stderr and exits 2', () => {
+  const child = runCommand(repositoryWith({}), '--bogus');
+
+  assert.equal(child.status, 2);
+  assert.equal(child.stdout, '');
+  assert.equal(
+    child.stderr,
+    'public-paths: unknown argument: --bogus; usage: node tools/public-paths.ts [--staged | --rev <commit>]\n',
+  );
+});
+
+test('imported as a module, it runs no scan', () => {
+  const runner = join(tempDir('public-paths-runner-'), 'run.ts');
+  writeFileSync(
+    runner,
+    `import ${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'public-paths.ts')).href)};\n`,
+  );
+
+  const child = spawnSync(process.execPath, [runner, '--bogus'], {
+    encoding: 'utf8',
+  });
+
+  assert.equal(child.status, 0);
+  assert.equal(child.stdout, '');
+  assert.equal(child.stderr, '');
 });
 
 test('a file in the sealed store folder is skipped', () => {

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkModTypes } from './mod-types-hash.ts';
+import { pathToFileURL } from 'node:url';
+import { checkModTypes, snapshotVersion } from './mod-types-hash.ts';
 import { tempDir } from './temp-dir.ts';
 
 const v1 = '// Written by Claude Code 1.0.0.\n';
@@ -90,6 +91,52 @@ test('a mod matching the snapshot passes, and engine files the snapshot leaves o
   assert.deepEqual(checkModTypes(mods), []);
 });
 
+test('an entry of the snapshot that is neither a file nor a folder does not count', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': v1,
+  });
+  symlinkSync(
+    join(mods, 'guard'),
+    join(mods, 'types-snapshot', 'link'),
+    'junction',
+  );
+
+  assert.deepEqual(checkModTypes(mods), []);
+});
+
+test('a mod whose engine-written types lack the version file fails the check as missing it', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code-tools/index.d.ts': v1,
+  });
+
+  assert.throws(
+    () => checkModTypes(mods),
+    /^Error: \.claude\/mods\/guard\/\.claude-plugin\/types\/claude-code\/index\.d\.ts is missing/,
+  );
+});
+
+test('a version line with text before or after it is not well formed', () => {
+  for (const line of [
+    'x// Written by Claude Code 1.0.0.',
+    '// Written by Claude Code 1.0.0.x',
+  ]) {
+    const mods = modsWith({ 'types-snapshot/claude-code/index.d.ts': line });
+
+    assert.throws(() => snapshotVersion(mods), /has no version line/, line);
+  }
+});
+
+test('each part of the version may have several digits', () => {
+  const mods = modsWith({
+    'types-snapshot/claude-code/index.d.ts':
+      '// Written by Claude Code 10.11.12.\n',
+  });
+
+  assert.equal(snapshotVersion(mods), '10.11.12');
+});
+
 function runCommand(argument: string) {
   return spawnSync(
     process.execPath,
@@ -110,4 +157,69 @@ test('run as a command with an unknown argument, it fails naming the argument', 
 
   assert.notEqual(run.status, 0);
   assert.match(run.stderr, /unknown argument: --bogus/);
+});
+
+// A copy of the tool in a repository of its own, so the check runs on mods the test writes.
+function toolIn(files: Readonly<Record<string, string>>): string {
+  const repo = tempDir('mod-types-repo-');
+  const tool = join(repo, 'tools', 'mod-types-hash.ts');
+
+  for (const [path, text] of Object.entries(files)) {
+    const file = join(repo, '.claude', 'mods', ...path.split('/'));
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, text);
+  }
+
+  mkdirSync(join(repo, 'tools'));
+  writeFileSync(
+    tool,
+    readFileSync(join(import.meta.dirname, 'mod-types-hash.ts')),
+  );
+
+  return tool;
+}
+
+test('run as a command without arguments, it checks the mods and prints each note on stdout', () => {
+  const tool = toolIn({
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts':
+      '// Written by Claude Code 0.9.0.\n',
+  });
+
+  const run = spawnSync(process.execPath, [tool], { encoding: 'utf8' });
+
+  assert.equal(run.status, 0);
+  assert.equal(
+    run.stdout,
+    'skipped .claude/mods/guard/.claude-plugin/types: written by Claude Code 0.9.0, the snapshot by 1.0.0\n',
+  );
+  assert.equal(run.stderr, '');
+});
+
+test('imported where Node.js has no script path, it runs no command', () => {
+  const module = new URL('mod-types-hash.ts', import.meta.url).href;
+  const run = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { encoding: 'utf8' },
+  );
+
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, '');
+});
+
+test('imported as a module, it runs no command', () => {
+  const runner = join(tempDir('mod-types-runner-'), 'run.ts');
+  writeFileSync(
+    runner,
+    `import ${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'mod-types-hash.ts')).href)};\n`,
+  );
+
+  const run = spawnSync(process.execPath, [runner, '--bogus'], {
+    encoding: 'utf8',
+  });
+
+  assert.equal(run.status, 0);
+  assert.equal(run.stdout, '');
+  assert.equal(run.stderr, '');
 });

@@ -8,7 +8,6 @@ export const storePath = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
 
 const readers: ReadonlySet<string> = new Set(['oracle', 'oracle-reviewer']);
 const curators: ReadonlySet<string> = new Set(['oracle-curator']);
-const oracleAgents: ReadonlySet<string> = new Set([...readers, ...curators]);
 const readerTools: ReadonlySet<string> = new Set(['read_file', 'glob']);
 const shellTools: ReadonlySet<string> = new Set([
   'shell_command',
@@ -202,8 +201,4 @@ export function decide(call: GuardCall): string | undefined {
   return targets(call).some((value) => storePath.test(value))
     ? deniedReason
     : undefined;
-}
-
-export function isGatedAgent(agentType: string | undefined): boolean {
-  return oracleAgents.has(agentType ?? '');
 }

@@ -17,3 +17,16 @@ test('a folder made by tempDir is gone once the process exits', () => {
   assert.notEqual(dir, '');
   assert.equal(existsSync(dir), false);
 });
+
+test('a folder made by tempDir and removed before the process exits lets it exit cleanly', () => {
+  const module = new URL('temp-dir.ts', import.meta.url).href;
+  const script = `import { rmSync } from 'node:fs'; import { tempDir } from ${JSON.stringify(module)}; rmSync(tempDir('temp-dir-test-'), { recursive: true });`;
+  const child = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', script],
+    { encoding: 'utf8' },
+  );
+
+  assert.equal(child.status, 0);
+  assert.equal(child.stderr, '');
+});

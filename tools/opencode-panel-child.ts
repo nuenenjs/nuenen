@@ -124,12 +124,13 @@ function textOf(event: unknown): string | undefined {
 }
 
 // On Windows opencode is opencode.cmd, which Node.js spawns only through a shell.
-function runOpencodeProcess(
+export function runOpencodeProcess(
   args: readonly string[],
   input: string,
   env: Readonly<Record<string, string>>,
+  platform: NodeJS.Platform = process.platform,
 ): OpencodeOutcome {
-  const onWindows = process.platform === 'win32';
+  const onWindows = platform === 'win32';
   const child = spawnSync(
     onWindows ? 'opencode.cmd' : 'opencode',
     onWindows ? args.map((arg) => `"${arg}"`) : args,

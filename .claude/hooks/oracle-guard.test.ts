@@ -971,3 +971,15 @@ test('run as a command, the hook prints its denial on stdout', () => {
     /^\{"hookSpecificOutput":\{.*"permissionDecision":"deny"/,
   );
 });
+
+test('imported where Node.js has no script path, the hook runs nothing', () => {
+  const module = new URL('oracle-guard.ts', import.meta.url).href;
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { input: '', encoding: 'utf8' },
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+});

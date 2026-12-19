@@ -3,9 +3,9 @@ id: T062
 title: Dispose of the mutation survivors in tooling's guards, panel children and remaining tools
 wave: 8
 deps: [T024, T059]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T062
+base: fca8d66e24760100916d5fe8665d894b28e80b5a
 worktree: null
 task_branch: null
 files:
@@ -128,3 +128,322 @@ Heavy: no
 
 - 2026-12-19 — created by planner (second build repair at recovery base 701db91: the sixteen files' survivor work moves
   from T060 to wave 8, so T024's block is complete before wave 8's review reruns)
+- 2026-12-19 — coder build_T062: read the 232 survivors (198 survived, 34 no coverage) of the sixteen files from run
+  50474474576's report artifacts (`mutation.html` per shard, the report JSON read as data); none of the sixteen files
+  changed between the run's commit 3b999ab and this base, so the record keeps the run's positions. Every test is a pin
+  (`tddux:tddux-red`): it passes on today's code, and each one's kill is reasoned from the mutant's diff, written beside
+  each survivor in `docs/records/mutation/tooling.md` with the legend keys [H1]-[H4], [G1]-[G8], [S1]-[S2], [K1]-[K28],
+  [P1]-[P14], [T1]-[T7], [U1]-[U12] and [O1]-[O8]. The reasons that are not obvious from the test name:
+  - argv guards (`oracle-guard.ts` 53:3, `oracle-hand-back.ts` 187:3, `mod-types-hash.ts` 103:3, `source-overlap.ts`
+    520:3, `store-check.ts` 171:3): a module imported from `--eval` has no `process.argv[1]`, so the mutant
+    `argv[1] !== undefined` to `true` calls `basename(undefined)` and the import throws; the tests expect exit 0.
+  - oracle-guard mod `decide.ts` 237/238/272/277: `resolvePath` turns a missing directory into the text `undefined`, so
+    a cwd or project directory literally named `undefined` compares equal under each mutant and is let through, where
+    today's code denies. 278:19: with cwd and project directory both set, `&&` resolves against the project directory.
+  - `paths.ts`: an unanchored drive pattern roots a path whose drive letter and colon follow a backslash mid-string; a
+    base without a drive (`ab:`) makes the non-optional `exec(...)[0]` throw and the unanchored one find `b:`; an
+    unanchored end pattern adds a separator after such a mid-string drive.
+  - Command Code `decide.ts`: a store-tool command preceded or followed by another command, two blanks, several
+    arguments and a trailing blank each meet one regex mutant at 29:3; a non-string or empty curator path from a cwd
+    inside the store resolves inside it under the 120:12 and 173 mutants; the full denial text pins 41-46.
+  - Command Code `scrub.ts`: the folder alone, `.oracle:` and a drive path ending at the folder match only the line
+    pattern, so each of its four mutants misses one; the mention mutants each miss one of a quoted path, a line-start
+    path, a longer name, or a path that starts a token.
+  - panel children: `runCmdcProcess` and `runOpencodeProcess` are exported and take the platform (shape change, no
+    behaviour change). The tests run them in a process of their own whose PATH holds only a fake under the Windows name,
+    so the mutant that drops the shell finds nothing; the fake echoes its arguments and input as more than 64 bytes,
+    writes one stderr line and exits with FAKE_EXIT 3, which kills the encoding, maxBuffer, stdio and `?? 1` mutants;
+    an empty PATH with platform `linux` gives ENOENT for the error branch on both hosts.
+  - `mod-types-hash.ts`: a junction in the snapshot is neither a file nor a folder entry (measured: Dirent reports
+    neither); the CLI's no-argument branch runs from a copy of the tool in a repository of its own, so its note is
+    printed. 66:25 is equivalent: a file at the top of the mods folder has no `.claude-plugin/types` below it.
+  - `public-paths.ts` 137: the repository holds files named `filter` and `local-paths` next to each other in git's
+    order; a script on a real `git check-attr` output (measured) showed each mutant's set differs from
+    `["notes/ledger.jsonl"]`, so the file `filter` is localized or the ledger is not. The fake home folder makes the
+    filter's effect visible on Linux too.
+  - `store-check.ts` 14: a copy of the tool and `source-overlap.ts` in a temporary repository with a made-up store
+    folder; either mutant points the default store elsewhere.
+  - `temp-dir.ts` 9:43: without `force`, the exit handler's `rmSync` throws on a folder removed earlier (measured).
+  - removed by T062: `isGatedAgent` and its set in `.commandcode/mods/oracle/decide.ts` had no caller (Grep over
+    `.commandcode` and `tools`), so 11:51, 207:70, 208:27 and 208:40 go with the code.
+  - equivalents: 27 lines, each with its one-line reason in the record (empty catch blocks, the empty encoding, fallbacks
+    no match can reach, an empty stdio entry, sets that never hold the mutant's value).
+- 2026-12-19 — coder build_T062 Verify (without the leading `npm ci`): exit 0. 568 survivor lines over 20 files, every
+  one with a disposition (counted per file against the report artifacts: all 20 match); `node --test` 508 tests, 505
+  pass, 3 skipped (the existing skips), 0 fail; `nx run-many -t typecheck lint -p tooling` succeeded. Also
+  `nx format:check` on the changed files, `node tools/public-paths.ts` and `source-overlap.ts` on the record: clean.
+  Not run on Linux: the panel-child, mod-types-hash, store-check and public-paths tests were written for both hosts
+  (shell scripts and `cmdc`/`opencode` names on Linux), but ran on Windows only.
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 503
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 5
+  ℹ todo 0
+  ℹ duration_ms 7317.2581
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m2 tasks: 2 succeeded, 2 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      148ms
+    Cache:             2/2 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint -p tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 943.1287
+    Run duration:      5.3s
+    Cache:             2/5 hit (40%)
+    Critical path:     5.2s (1 task)
+    Recoverable time:  46ms (1% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 2 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/13615545358634370412[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T026 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1037.1732
+    Run duration:      569ms
+    Cache:             3/5 hit (60%)
+    Critical path:     402ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 3 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/13615545358634370412[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T027 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 920.4205
+    Run duration:      676ms
+    Cache:             3/5 hit (60%)
+    Critical path:     524ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 3 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/13615545358634370412[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T034 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 503
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 5
+  ℹ todo 0
+  ℹ duration_ms 8336.6538
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m2 tasks: 2 succeeded, 2 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      154ms
+    Cache:             2/2 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint -p tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 884.2842
+    Run duration:      626ms
+    Cache:             3/5 hit (60%)
+    Critical path:     467ms (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 3 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/10626703279227873895[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T026 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1048.1211
+    Run duration:      998ms
+    Cache:             3/5 hit (60%)
+    Critical path:     737ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 3 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/10626703279227873895[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T027 (sidecar gsd-path-verify/task-t062-verify): fail, exit 1; output tail:
+  ```
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1157.7023
+    Run duration:      836ms
+    Cache:             3/5 hit (60%)
+    Critical path:     575ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  
+  [7m[1m[31m NX [39m[22m[27m  [31m6 tasks: 5 succeeded, 3 cached, 1 failed[39m
+  
+  
+  [31m✖[39m [2mnx run[22m tooling:public-paths
+  [2m  full log: ~/.nx/1456d1a78ccea9ad/cache/terminalOutputs/10626703279227873895[22m
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  ```
+- 2026-12-19 — orchestrator regression Verify of T034 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 503
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 5
+  ℹ todo 0
+  ℹ duration_ms 13990.6417
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m2 tasks: 2 succeeded, 2 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      306ms
+    Cache:             2/2 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint -p tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 15
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1390.6162
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      722ms
+    Cache:             3/6 hit (50%)
+    Critical path:     524ms (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T026 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 15
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1377.8589
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      275ms
+    Cache:             4/6 hit (67%)
+    Critical path:     57ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T027 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 15
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 1160.422
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      239ms
+    Cache:             4/6 hit (67%)
+    Critical path:     46ms (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T034 (sidecar gsd-path-verify/task-t062-verify): pass, exit 0

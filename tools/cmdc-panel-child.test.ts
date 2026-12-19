@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { type CmdcRun, runPanelChild } from './cmdc-panel-child.ts';
 import { tempDir } from './temp-dir.ts';
 
@@ -197,12 +198,135 @@ function stoppedCmdcDir(): string {
   return binDir;
 }
 
+// A cmdc that writes one stderr line, prints its arguments and input as JSON, and exits with FAKE_EXIT.
+// On Windows it is the batch file cmdc.CMD; elsewhere it is a shell script under each name asked for,
+// so the Windows branch, which starts cmdc.CMD through a shell, runs on any host.
+function echoCmdcDir(names: readonly string[] = ['cmdc.CMD']): string {
+  const binDir = tempDir('fake-cmdc-');
+  const script = join(binDir, 'echo.ts');
+  writeFileSync(
+    script,
+    "import { readFileSync } from 'node:fs';\nconst input = readFileSync(0, 'utf8');\nprocess.stderr.write('fake cmdc stderr\\n');\nprocess.stdout.write(JSON.stringify({ args: process.argv.slice(2), input, padding: 'x'.repeat(100) }));\nprocess.exitCode = Number(process.env['FAKE_EXIT'] ?? '0');\n",
+  );
+
+  if (process.platform === 'win32') {
+    writeFileSync(
+      join(binDir, 'cmdc.CMD'),
+      `@"${process.execPath}" "${script}" %*\r\n`,
+    );
+  } else {
+    for (const name of names) {
+      writeFileSync(
+        join(binDir, name),
+        `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`,
+      );
+      chmodSync(join(binDir, name), 0o755);
+    }
+  }
+
+  return binDir;
+}
+
+const pathKey =
+  Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
+  'PATH';
+
+// Calls runCmdcProcess in a process of its own whose PATH holds binDir alone.
+function runCmdcIn(
+  binDir: string,
+  platform: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { readonly result: unknown; readonly stderr: string } {
+  const runner = join(tempDir('cmdc-runner-'), 'run.ts');
+  writeFileSync(
+    runner,
+    `import { runCmdcProcess } from ${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'cmdc-panel-child.ts')).href)};\nconst [platform, ...args] = process.argv.slice(2);\nprocess.stdout.write(JSON.stringify(runCmdcProcess(args, 'the brief', platform)));\n`,
+  );
+  const child = spawnSync(process.execPath, [runner, platform, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, [pathKey]: binDir, ...env },
+  });
+
+  return { result: JSON.parse(child.stdout), stderr: child.stderr };
+}
+
+test('on Windows cmdc starts as cmdc.CMD through a shell, with each argument whole, and its reply comes back as text', () => {
+  const { result } = runCmdcIn(echoCmdcDir(), 'win32', ['-p', 'a b']);
+
+  assert.deepEqual(result, {
+    exitCode: 0,
+    stdout: JSON.stringify({
+      args: ['-p', 'a b'],
+      input: 'the brief',
+      padding: 'x'.repeat(100),
+    }),
+  });
+});
+
+test("cmdc's stderr reaches the wrapper's stderr, and its exit code comes back", () => {
+  const { result, stderr } = runCmdcIn(echoCmdcDir(), 'win32', [], {
+    FAKE_EXIT: '3',
+  });
+
+  assert.equal(stderr, 'fake cmdc stderr\n');
+  assert.ok(typeof result === 'object' && result !== null);
+  assert.equal(
+    Object.entries(result).find(([key]) => key === 'exitCode')?.[1],
+    3,
+  );
+});
+
+test('a cmdc that does not start is named on stderr and counts as exit code 1', () => {
+  const { result, stderr } = runCmdcIn(tempDir('no-cmdc-'), 'linux', []);
+
+  assert.match(stderr, /^cmdc did not start: .*ENOENT.*\n$/);
+  assert.ok(typeof result === 'object' && result !== null);
+  assert.equal(
+    Object.entries(result).find(([key]) => key === 'exitCode')?.[1],
+    1,
+  );
+});
+
+test('run as a command, cmdc gets the fixed and forwarded args, its reply is written, and the wrapper exits 0', () => {
+  const workDir = tempDir('panel-');
+
+  const child = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'cmdc-panel-child.ts'), '-m', 'model'],
+    {
+      cwd: workDir,
+      input: `${outputLine}\n`,
+      encoding: 'utf8',
+      env: { ...process.env, [pathKey]: echoCmdcDir(['cmdc', 'cmdc.CMD']) },
+    },
+  );
+
+  assert.equal(child.status, 0);
+  assert.match(child.stderr, /^fake cmdc stderr\n/);
+  assert.doesNotMatch(child.stderr, /cmdc-panel-child:/);
+  const reply: unknown = JSON.parse(
+    readFileSync(join(workDir, 'panel.md'), 'utf8'),
+  );
+  assert.ok(typeof reply === 'object' && reply !== null);
+  assert.deepEqual(Object.entries(reply).find(([key]) => key === 'args')?.[1], [
+    '-p',
+    '--skip-onboarding',
+    '--no-auto-update',
+    '--max-turns',
+    '40',
+    '--mod',
+    '.commandcode/mods/oracle',
+    '--permission-mode',
+    'plan',
+    '-m',
+    'model',
+  ]);
+});
+
 test('run as a command, a stopped cmdc child makes the wrapper exit non-zero and leave no output file', () => {
   const workDir = tempDir('panel-');
   const binDir = stoppedCmdcDir();
-  const pathKey =
-    Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
-    'PATH';
 
   const child = spawnSync(
     process.execPath,

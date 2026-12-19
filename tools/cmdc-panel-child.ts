@@ -86,8 +86,12 @@ export function runPanelChild(
 }
 
 // On Windows cmdc is cmdc.CMD, which Node.js spawns only through a shell.
-function runCmdcProcess(args: readonly string[], input: string): CmdcOutcome {
-  const onWindows = process.platform === 'win32';
+export function runCmdcProcess(
+  args: readonly string[],
+  input: string,
+  platform: NodeJS.Platform = process.platform,
+): CmdcOutcome {
+  const onWindows = platform === 'win32';
   const child = spawnSync(
     onWindows ? 'cmdc.CMD' : 'cmdc',
     onWindows ? args.map((arg) => `"${arg}"`) : args,

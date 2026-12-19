@@ -195,6 +195,13 @@ test('positions count the words of a permitted phrase before a run', () => {
   assert.deepEqual(describeRuns(runs), ['words 4-9 (6 words, entry book)']);
 });
 
+test('a permitted phrase that ends the text is masked too', () => {
+  assert.deepEqual(
+    findRuns('A letter by Edsger W. Dijkstra', load(6, syntheticStore())),
+    [],
+  );
+});
+
 test("by default only the store's own collections are titled, so another entry's index title is not masked", () => {
   assert.deepEqual([...titledEntries], ['dijkstra-ewd-manuscripts']);
   assert.equal(
@@ -896,6 +903,18 @@ test('the command prints its usage, its verdict and its run count', (t) => {
     '[ERROR] 1 run(s)',
     'usage: node tools/source-overlap.ts [--min-words N>=6] [--corpus <folder>] <file or folder> [more]',
   ]);
+});
+
+test('imported where Node.js has no script path, it runs no command', () => {
+  const module = new URL('source-overlap.ts', import.meta.url).href;
+  const run = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { encoding: 'utf8' },
+  );
+
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, '');
 });
 
 test('run as a command with no arguments, it prints its usage and exits 2', () => {

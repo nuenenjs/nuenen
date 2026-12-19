@@ -395,6 +395,31 @@ test('a copying hand-back is denied through the write callback', () => {
   assert.match(written[0] ?? '', /"permissionDecision":"deny".*verbatim run/);
 });
 
+test('a clean hand-back writes nothing', () => {
+  const written: string[] = [];
+
+  run(
+    () => handback('A fox leaps a sleepy hound.'),
+    (text) => written.push(text),
+    () => undefined,
+    corpus(),
+  );
+
+  assert.deepEqual(written, []);
+});
+
+test('imported where Node.js has no script path, the hook runs nothing', () => {
+  const module = new URL('oracle-hand-back.ts', import.meta.url).href;
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { input: '', encoding: 'utf8' },
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+});
+
 test('run as a command, the hook denies on stdout when its input cannot be read', () => {
   const result = spawnSync(
     process.execPath,

@@ -122,6 +122,27 @@ test('a reply with prose between two fenced blocks is written as it came', () =>
   assert.equal(writtenOutput(reply), reply);
 });
 
+test('an output line that does not start its line is no output line', () => {
+  assertRefused('Note: Write exactly this output file: panel.md\n');
+});
+
+test('a fence with text after its closing line is written as it came', () => {
+  assert.equal(writtenOutput('```\nA\n```\nmore'), '```\nA\n```\nmore');
+});
+
+test('a fence after other text is written as it came', () => {
+  assert.equal(writtenOutput('intro\n```\nA\n```\n'), 'intro\n```\nA\n```\n');
+  assert.equal(writtenOutput('x```\nA\n```\n'), 'x```\nA\n```\n');
+});
+
+test('a fenced reply without a final newline is written without its fence lines', () => {
+  assert.equal(writtenOutput('```\nA\n```'), 'A\n');
+});
+
+test('a fence mark inside a line of the block does not keep the fence lines', () => {
+  assert.equal(writtenOutput('```\nuse ``` here\n```\n'), 'use ``` here\n');
+});
+
 test('missing folders above the output file are created', () => {
   const workDir = tempDir('panel-');
 

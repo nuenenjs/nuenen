@@ -43,6 +43,18 @@ test("a path rooted without a drive takes the base's drive", () => {
   assert.equal(resolvePath('D:\\repo', '\\tmp\\a'), 'D:\\tmp\\a');
 });
 
+test('a drive inside a relative path does not root it', () => {
+  assert.equal(resolvePath('D:\\repo', 'a\\b:\\c'), 'D:\\repo\\a\\b:\\c');
+});
+
+test('a path rooted without a drive stays without one when the base has none', () => {
+  assert.equal(resolvePath('ab:', '\\tmp'), 'tmp');
+});
+
+test('a resolved path that only ends in a drive-like segment gets no trailing separator', () => {
+  assert.equal(resolvePath('D:\\repo', 'b:'), 'D:\\repo\\b:');
+});
+
 const samples = [
   'D:\\repo\\notes\\..\\draft.md',
   'D:/repo/./notes//a.md',

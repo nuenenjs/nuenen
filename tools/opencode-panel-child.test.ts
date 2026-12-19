@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { type OpencodeRun, runPanelChild } from './opencode-panel-child.ts';
 import { replyInstruction } from './panel-file.ts';
 import { tempDir } from './temp-dir.ts';
@@ -223,6 +224,20 @@ test('the reply is the text of the last text event', () => {
   );
 });
 
+test('a JSON null and text events without a text string are not the reply', () => {
+  const malformed = [
+    'null',
+    JSON.stringify({ type: 'text', part: 'Not a part.' }),
+    JSON.stringify({ type: 'text', part: null }),
+    JSON.stringify({ type: 'text', part: { text: 7 } }),
+  ];
+
+  assert.equal(
+    writtenOutput(`${textLine('Final.\n')}\n${malformed.join('\n')}\n`),
+    'Final.\n',
+  );
+});
+
 function assertFailsWithoutOutputFile(exitCode: number, stdout: string): void {
   const workDir = tempDir('panel-');
 
@@ -277,12 +292,141 @@ function stoppedOpencodeDir(): string {
   return binDir;
 }
 
+// An opencode that writes one stderr line, prints a text event whose text is its arguments, input and
+// config as JSON, and exits with FAKE_EXIT. On Windows it is the batch file opencode.cmd; elsewhere it
+// is a shell script under each name asked for, so the Windows branch runs on any host.
+function echoOpencodeDir(names: readonly string[] = ['opencode.cmd']): string {
+  const binDir = tempDir('fake-opencode-');
+  const script = join(binDir, 'echo.ts');
+  writeFileSync(
+    script,
+    "import { readFileSync } from 'node:fs';\nconst input = readFileSync(0, 'utf8');\nprocess.stderr.write('fake opencode stderr\\n');\nconst text = JSON.stringify({ args: process.argv.slice(2), input, config: process.env['OPENCODE_CONFIG_CONTENT'] ?? null, padding: 'x'.repeat(100) });\nprocess.stdout.write(JSON.stringify({ type: 'text', part: { text } }));\nprocess.exitCode = Number(process.env['FAKE_EXIT'] ?? '0');\n",
+  );
+
+  if (process.platform === 'win32') {
+    writeFileSync(
+      join(binDir, 'opencode.cmd'),
+      `@"${process.execPath}" "${script}" %*\r\n`,
+    );
+  } else {
+    for (const name of names) {
+      writeFileSync(
+        join(binDir, name),
+        `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`,
+      );
+      chmodSync(join(binDir, name), 0o755);
+    }
+  }
+
+  return binDir;
+}
+
+const pathKey =
+  Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
+  'PATH';
+
+// Calls runOpencodeProcess in a process of its own whose PATH holds binDir alone.
+function runOpencodeIn(
+  binDir: string,
+  platform: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { readonly result: unknown; readonly stderr: string } {
+  const runner = join(tempDir('opencode-runner-'), 'run.ts');
+  writeFileSync(
+    runner,
+    `import { runOpencodeProcess } from ${JSON.stringify(pathToFileURL(join(import.meta.dirname, 'opencode-panel-child.ts')).href)};\nconst [platform, ...args] = process.argv.slice(2);\nprocess.stdout.write(JSON.stringify(runOpencodeProcess(args, 'the brief', { OPENCODE_CONFIG_CONTENT: 'config' }, platform)));\n`,
+  );
+  const child = spawnSync(process.execPath, [runner, platform, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, [pathKey]: binDir, ...env },
+  });
+
+  return { result: JSON.parse(child.stdout), stderr: child.stderr };
+}
+
+function exitCodeOf(result: unknown): unknown {
+  return typeof result === 'object' && result !== null
+    ? Object.entries(result).find(([key]) => key === 'exitCode')?.[1]
+    : undefined;
+}
+
+test('on Windows opencode starts as opencode.cmd through a shell, with each argument whole, and its events come back as text', () => {
+  const { result } = runOpencodeIn(echoOpencodeDir(), 'win32', ['run', 'a b']);
+
+  assert.deepEqual(result, {
+    exitCode: 0,
+    stdout: JSON.stringify({
+      type: 'text',
+      part: {
+        text: JSON.stringify({
+          args: ['run', 'a b'],
+          input: 'the brief',
+          config: 'config',
+          padding: 'x'.repeat(100),
+        }),
+      },
+    }),
+  });
+});
+
+test("opencode's stderr reaches the wrapper's stderr, and its exit code comes back", () => {
+  const { result, stderr } = runOpencodeIn(echoOpencodeDir(), 'win32', [], {
+    FAKE_EXIT: '3',
+  });
+
+  assert.equal(stderr, 'fake opencode stderr\n');
+  assert.equal(exitCodeOf(result), 3);
+});
+
+test('an opencode that does not start is named on stderr and counts as exit code 1', () => {
+  const { result, stderr } = runOpencodeIn(
+    tempDir('no-opencode-'),
+    'linux',
+    [],
+  );
+
+  assert.match(stderr, /^opencode did not start: .*ENOENT.*\n$/);
+  assert.equal(exitCodeOf(result), 1);
+});
+
+test('run as a command, opencode gets the fixed and forwarded args, its reply is written, and the wrapper exits 0', () => {
+  const workDir = tempDir('panel-');
+
+  const child = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'opencode-panel-child.ts'), '-m', 'model'],
+    {
+      cwd: workDir,
+      input: `${outputLine}\n`,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        [pathKey]: echoOpencodeDir(['opencode', 'opencode.cmd']),
+      },
+    },
+  );
+
+  assert.equal(child.status, 0);
+  assert.match(child.stderr, /^fake opencode stderr\n/);
+  assert.doesNotMatch(child.stderr, /opencode-panel-child:/);
+  const reply: unknown = JSON.parse(
+    readFileSync(join(workDir, 'panel.md'), 'utf8'),
+  );
+  assert.ok(typeof reply === 'object' && reply !== null);
+  assert.deepEqual(Object.entries(reply).find(([key]) => key === 'args')?.[1], [
+    'run',
+    '--standalone',
+    '--format',
+    'json',
+    '-m',
+    'model',
+  ]);
+});
+
 test('run as a command, a stopped opencode child makes the wrapper exit non-zero and leave no output file', () => {
   const workDir = tempDir('panel-');
   const binDir = stoppedOpencodeDir();
-  const pathKey =
-    Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
-    'PATH';
 
   const child = spawnSync(
     process.execPath,
