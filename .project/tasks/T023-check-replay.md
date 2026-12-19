@@ -3,9 +3,9 @@ id: T023
 title: Prove the check replay rule on the runner and record the run with all four packages
 wave: 8
 deps: [T005, T019, T020, T021, T022]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T023
+base: ab753118f2647a579f43f30a7c51fdd3ad8e80a9
 worktree: null
 task_branch: null
 files:
@@ -76,3 +76,353 @@ Heavy: no
 - 2026-11-30 — revised by orchestrator for plan panel F2 (second run): SC9's evidence names the format job and quotes the `check` script, so every part of `npm run check` is shown
 - 2026-12-01 — revised by planner (build repair after the wave 1 review): the replaced Nx step keeps T033's `--output-style=static`, without which Nx prints no passing task's output and acceptance 4's quotes cannot exist
 - 2026-12-01 -- revised by planner for plan panel F1, F5 (Lars, 2026-12-01: "1: OK")
+- 2026-12-19 -- coder (build_T023): tddux cycle log for `tools/check-replay.test.ts` (reader `replayProblems`), fixtures
+  trimmed from the `Check tooling` job log of check run 50471036661 (first pass, escape bytes restored from `^[`) and
+  from local passes of `npm run check:targets -- -c ci --projects=tooling` and of the store command:
+  - RED accepted replay (not implemented) -> GREEN 2 (nil -> constant) -> REFACTOR none
+  - RED pass exiting non-zero rejected -> GREEN 7 (scalar -> array) -> REFACTOR none
+  - RED cached target ran again rejected -> GREEN 12 (expression -> function), the task-header parser -> REFACTOR none
+  - RED uncached target replayed rejected -> GREEN 14 (case) -> REFACTOR none
+  - RED task list differs, and RED no task printed (two tests in one step) -> GREEN 6 (unconditional -> if) ->
+    REFACTOR none
+  - PIN two store passes accepted; the no-task test's input replaced by a real store pass without
+    `--output-style=static`, which Nx prints with no task header outside a terminal
+- 2026-12-19 -- coder: `store` mode passes `--output-style=static` (the first local store run exited 1 with "Neither
+  pass printed a task."); `ci` mode passes the step's arguments, so the step keeps `--output-style=static`. Uncached
+  targets come from `nx show project <project> --json` (`cache` not `true`). Local `node tools/check-replay.ts ci
+  --projects=tooling --output-style=static` caught this change's own typecheck and lint errors before they were fixed.
+- 2026-12-19 -- coder: AGENTS.md check-workflow bullet names the new step and flag, reflowed and without the sentence
+  that repeated the workflow comment (T033's deferred review finding); `node tools/source-overlap.ts AGENTS.md`: [OK].
+  `packages/smt/vitest.config.ts` now names its Node.js-only file with its reason; calculus and interpreter have no
+  Node.js-only file, check already named its two. Workflow review entry and CI record created with pending lines.
+- 2026-12-19 -- coder: final `node tools/check-replay.ts store` in the primary checkout: exit 0, both passes ran
+  `tooling:overlap` ([OK]) and `tooling:test` (396 tests, 395 pass, 0 fail), recorded in `docs/records/check-replay.md`.
+  `nx run-many -t typecheck lint public-paths -p tooling smt`: success; `nx format:check` on the changed files: clean.
+  Verify without `npm ci`: pass (7 of 7 tests). Nx daemon stopped.
+- 2026-12-19 — orchestrator Verify (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  a different dependency.
+  
+  Run `npm audit` for details.
+  ✔ a second pass that exits 0, replays every cached target and runs the uncached ones again is accepted (2.2088ms)
+  ✔ a pass that exits non-zero is rejected (0.2214ms)
+  ✔ a second pass in which a cached target ran again is rejected (0.1387ms)
+  ✔ a second pass in which an uncached target replayed is rejected (0.1149ms)
+  ✔ a second pass whose task list differs from the first is rejected (0.164ms)
+  ✔ two store passes that run tooling:test and tooling:overlap both times are accepted (0.11ms)
+  ✔ passes that print no task header are rejected (0.087ms)
+  ℹ tests 7
+  ℹ suites 0
+  ℹ pass 7
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 211.8878
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-19 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  packages/calculus/stryker.config.json
+  
+  added 580 packages, and audited 585 packages in 7s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 576.4603
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 1 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      16.2s
+    Cache:             1/6 hit (17%)
+    Critical path:     16.0s (1 task)
+    Recoverable time:  189ms (1% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T006 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  GLOSSARY-MAP.md
+  docs/adr/0001-check-results-are-seven-kinds-and-only-three-are-proofs.md
+  ```
+- 2026-12-19 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      3.0s
+    Cache:             4/6 hit (67%)
+    Critical path:     3.0s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-19 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 2 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      12.8s
+    Cache:             2/3 hit (67%)
+    Critical path:     12.7s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T015 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      37ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  npm notice run npx
+  npm notice run nx show project interpreter --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T016 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      39ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-19 — orchestrator regression Verify of T018 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-19 — orchestrator regression Verify of T026, T029 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 647.5715
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      284ms
+    Cache:             4/6 hit (67%)
+    Critical path:     48ms (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T027 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  ℹ pass 8
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 644.6426
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      233ms
+    Cache:             4/6 hit (67%)
+    Critical path:     43ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling
+  ```
+- 2026-12-19 — orchestrator regression Verify of T030 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx show projects
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-19 — orchestrator regression Verify of T033 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  
+  added 580 packages, and audited 585 packages in 7s
+  
+  115 packages are looking for funding
+    run `npm fund` for details
+  
+  10 vulnerabilities (6 low, 4 moderate)
+  
+  To address all issues possible (including breaking changes), run:
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run check:targets
+  npm notice run nx run-many -t typecheck lint test test-browser test-mods overlap public-paths -c ci --projects=tooling --output-style=static
+  ```
+- 2026-12-19 — orchestrator regression Verify of T035 (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  [OK] required-commands
+  [OK] doctor-map-fresh
+  [OK] doctor-ports
+  [OK] ports-os-assigned
+  [OK] proctree-import
+  [OK] up-launcher
+  [OK] fingerprint-copy
+  [OK] proctree-copy
+  [OK] scripts-package
+  [OK] scripts-tsconfig
+  [OK] script-paths
+  [OK] readme-sections
+  [OK] feature-index
+  [OK] full-sweep
+  [OK] feature:run-test-file.md
+  [OK] feature:runner-page.md
+  [OK] links
+  [OK] proven-manifest
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  ```
+- 2026-12-19 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t023-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      41ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-19 — orchestrator regression Verify of T002 retired: superseded by T037

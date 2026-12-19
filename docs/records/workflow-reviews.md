@@ -70,3 +70,8 @@ dispositions, and no non-cosmetic finding stays open.
   `contents: read`, `persist-credentials: false`, no secret or token in any step, so printing every task's output
   exposes nothing; the matrix value still reaches the shell only through `env`; the echoes print constant text);
   /security-audit:security-audit (guidance mode): no concrete exploitable issue.
+
+### .github/workflows/check.yml — T023
+
+- code review: pending
+- security review: pending

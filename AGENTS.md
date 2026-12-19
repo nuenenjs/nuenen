@@ -214,11 +214,13 @@ from the root `project.json`) and one project per package under `packages/`, the
   no CI checkout holds it: under `-c ci` each prints its name and that reason and exits 0, with no stand-in. Every other
   target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
 - `.github/workflows/check.yml` runs on every push on x64 Linux runners: one job per Nx project, listed from the
-  workspace at run time, each running `npm run check:targets -- -c ci --projects=<project> --output-style=static`,
-  plus one job for `nx format:check --all`. The static output style prints every task's output, passing and cached
-  ones included, so the log shows each left-out target's reason. Package jobs install Playwright's headless Chromium shell; the `tooling` job reads the
-  `claude` CLI version from the mod-types snapshot with `node tools/mod-types-hash.ts --version`, installs that
-  version and fails unless `claude --version` prints it.
+  workspace at run time, each running `node tools/check-replay.ts ci --projects=<project> --output-style=static`,
+  plus one job for `nx format:check --all`. `tools/check-replay.ts ci` runs `npm run check:targets -- -c ci` twice
+  and fails unless both passes exit 0, the second replays every cached task and runs every uncached one again;
+  `tools/check-replay.ts store` does the same for `tooling:test` and `tooling:overlap` in a checkout with the store.
+  Package jobs install Playwright's headless Chromium shell; the `tooling` job reads the `claude` CLI version from the
+  mod-types snapshot with `node tools/mod-types-hash.ts --version`, installs that version and fails unless
+  `claude --version` prints it.
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.

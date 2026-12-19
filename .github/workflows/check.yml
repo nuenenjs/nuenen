@@ -98,8 +98,10 @@ jobs:
       - name: Run the check targets
         env:
           PROJECT: ${{ matrix.project }}
-        # static prints every task's output, passing and cached ones included, so the log shows the left-out reasons.
-        run: npm run check:targets -- -c ci "--projects=$PROJECT" --output-style=static
+        # Two passes of `npm run check:targets -- -c ci`; the second must replay every cached task and run the uncached
+        # ones again. static prints every task's output, passing and cached ones included, so the log shows the
+        # left-out reasons.
+        run: node tools/check-replay.ts ci "--projects=$PROJECT" --output-style=static
 
   format:
     name: Check formatting
