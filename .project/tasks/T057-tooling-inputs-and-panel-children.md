@@ -87,6 +87,9 @@ CI in this milestone when/if possible." That supersedes the `tooling:test` part 
 - Update AGENTS.md's `typecheck` paragraph and `references/review-panel.md` where they describe what changed.
 - Finding 44's unification of the process-spawning functions and of the two `nx show project --json` parses is deferred
   to the next milestone.
+- T062 (wave 8) adds tests to the panel children's, `public-paths.ts`'s, `mod-types-hash.ts`'s and the
+  store-dependent tests that pin today's behaviour for their mutation survivors; where this task changes that
+  behaviour on purpose, restate those tests in this diff and say so in the Log.
 - Test-first (`tddux:tddux-red`, `tddux:tddux-tpp`, `tddux:tddux-refactor`). Write test fixtures with path strings
   only; never read, list, glob or search the git-ignored store, and never pass the store folder's name in a shell
   command. Run Nx as `npm exec -- nx`; never `--skip-nx-cache` or `NX_DAEMON=false`. Everything committed is public
@@ -140,3 +143,4 @@ Heavy: no
 - 2026-12-19 — revised by planner: finding 42 added on Lars's ruling of 2026-12-19 ("2: Add tooling tests to CI in this
   milestone when/if possible."), with the store-dependent test files, the check-replay record block and acceptance 5
   and 6
+- 2026-12-19 — revised by planner (second build repair): T062's wave 8 tests named in Approach

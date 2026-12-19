@@ -1,8 +1,8 @@
 ---
 id: T059
 title: Dispose of the mutation survivors in tooling's check, shard, cache and path scripts
-wave: 19
-deps: [T024, T056]
+wave: 8
+deps: [T024]
 status: pending
 agent: null
 base: null
@@ -32,24 +32,28 @@ each, score 81.00 (covered 88.88; 2997 mutants), killed, survived, timed out, no
 errors 8). Each mutant is listed in its shard's report artifact `mutation-node-tooling-<file>` (kept until
 2027-03-19); confirm the facts against the run before writing them. This task takes the four files with the most:
 `tools/check-replay.ts` (28 survived, 112 no coverage), `tools/mutate-shards.ts` (43, 76), `tools/nx-native-cache.ts`
-(7, 37) and `tools/local-paths.ts` (27, 6); T060 takes the other sixteen and appends the block for the next run. T056
-changes `tools/check-replay.ts` first, so this task maps each of its survivors to the code as T056 left it. Lars,
-2026-12-19, "1-3: OK" on fix tasks before T025 for tooling's mutation survivors.
+(7, 37) and `tools/local-paths.ts` (27, 6); T062 takes the other sixteen. Both run in wave 8, on the code as T024
+left it, because wave 8's cycle 1 review (2026-12-19) blocked T024's acceptance 3 on this block's pending lines and no
+later wave runs while wave 8 is blocked; the tooling fixes T056 and T057 come later, keep this task's tests passing,
+and T060 then opens the block of the rerun that measures the final code. Lars, 2026-12-19, "1-3: OK" on fix tasks
+before T025 for tooling's mutation survivors, and on the second repair he typed `/gsd-path-plan` on the orchestrator's
+recommendation to put this work in wave 8.
 
 ## Approach
 
 - Download the four shards' report artifacts with `gh run download 50474474576 --repo nuenenjs/nuenen` (read
   `$HOME/.claude/references/gh-cli-gotchas.md` first; never `gh run watch`), and read each survivor's mutator, position
   and replacement.
-- For each survivor still present in the code: write a test that fails on the mutant (test-first,
-  `tddux:tddux-red`), or record it as equivalent with the reason, or as a runner defect with the upstream issue number.
-  A survivor whose code T056 removed is `removed by T056`; a no-coverage mutant in code nothing reaches may be removed
-  here with its code (`removed by T059`), with no behaviour change.
-- Never run StrykerJS locally (AGENTS.md: heavy runs go to CI); T060's block records the run that measures this work.
+- For each survivor: write a test that fails on the mutant (test-first, `tddux:tddux-red`), or record it as equivalent
+  with the reason, or as a runner defect with the upstream issue number. A no-coverage mutant in code nothing reaches
+  may be removed here with its code (`removed by T059`), with no behaviour change. Leave the behaviour T056's findings
+  name (27, 28, 29, 46) to T056; pin today's behaviour where a survivor needs it.
+- Never run StrykerJS locally (AGENTS.md: heavy runs go to CI); T060's block records the run that measures the final
+  code.
 - Fill the `## Last checkpoint after T024` block of `docs/records/mutation/tooling.md` from run 50474474576: its
   pending lines (date, dispatch as it was run, run, commit, result, longest job, score, counts) and one survivor line
   per mutant or per group of mutants at one position, for this task's four files, in the shape the mutation record
-  contract gives. Leave the block's other files to T060.
+  contract gives. Leave the block's other files to T062.
 - Run Nx as `npm exec -- nx`; never `--skip-nx-cache` or `NX_DAEMON=false`. Everything committed is public
   (AGENTS.md). Oracle firewall: never read, list, glob or search the git-ignored store.
 
@@ -102,3 +106,5 @@ Heavy: no
 ## Log
 
 - 2026-12-19 — created by planner (build repair after T025's first milestone review; tooling mutation survivors, part 1)
+- 2026-12-19 — revised by planner (second build repair at recovery base 701db91): moved to wave 8 with deps [T024],
+  working on the code as T024 left it; T062 takes the other sixteen files

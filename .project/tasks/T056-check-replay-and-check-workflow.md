@@ -59,6 +59,8 @@ three `check-replay.ts` findings and every correctness and security finding.
   named in Context.
 - The cosmetic items above may be fixed here; any left stays open as cosmetic. Finding 44's unification of the
   process-spawning functions across `tools/` is deferred to the next milestone.
+- T059 (wave 8) adds tests to `tools/check-replay.test.ts` that pin today's behaviour for its mutation survivors; where
+  this task changes that behaviour on purpose, restate those tests in this diff and say so in the Log.
 - Test-first (`tddux:tddux-red`, `tddux:tddux-tpp`, `tddux:tddux-refactor`). Run Nx as `npm exec -- nx`; never
   `--skip-nx-cache` or `NX_DAEMON=false`. Everything committed is public (AGENTS.md). Oracle firewall: never read, list,
   glob or search the git-ignored store.
@@ -108,3 +110,5 @@ Heavy: no
 
 - 2026-12-19 — created by planner (build repair after T025's first milestone review; findings 27, 28, 29, 45, 46, the
   `check-replay.ts` and workflow items of finding 47, and the adoption rule row)
+- 2026-12-19 — revised by planner (second build repair): T059's wave 8 tests named in Approach; T061 fills T023's
+  records before this task appends its own block and entry

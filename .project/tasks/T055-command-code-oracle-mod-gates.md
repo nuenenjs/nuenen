@@ -52,6 +52,9 @@ every correctness and security finding.
 - Correct AGENTS.md's Enforcement text for the Command Code mod and `references/review-panel.md`'s claim to what the
   mod then does, no more.
 - The cosmetic items above may be fixed here; any left stays open as cosmetic.
+- T062 (wave 8) adds tests to the mod's and the Claude Code guard's and scrub's tests that pin today's behaviour for
+  their mutation survivors; where this task changes that behaviour on purpose, restate those tests in this diff and say
+  so in the Log.
 - Test-first (`tddux:tddux-red`, `tddux:tddux-tpp`, `tddux:tddux-refactor`). Test with path strings only: never read,
   list, glob or search the git-ignored store, and never pass the store folder's name in a shell command; the tests
   build fixture paths as the existing `firewall.test.ts` does. Run Nx as `npm exec -- nx`; never `--skip-nx-cache` or
@@ -92,3 +95,4 @@ Heavy: no
 
 - 2026-12-19 — created by planner (build repair after T025's first milestone review; findings 4, 9, 10, 11, 40, the
   `run_command` lead and the mod items of finding 47)
+- 2026-12-19 — revised by planner (second build repair): T062's wave 8 tests named in Approach
