@@ -5,13 +5,12 @@ change: [`glossary-and-adrs.md`](glossary-and-adrs.md).
 
 ## Read these before exploring
 
-- `GLOSSARY.md` at the root, or `GLOSSARY-MAP.md` at the root once it exists: it then lists one `GLOSSARY.md` per
-  context. Read each one relevant to the topic.
+- `GLOSSARY-MAP.md` at the root: it lists one `GLOSSARY.md` per context, the workspace's at the root and each
+  package's at `packages/<name>/GLOSSARY.md`, and says how the contexts relate. Read each one relevant to the topic.
 - `docs/adr/`: the ADRs that touch the area of the work.
 
-The repository is single-context for now. It becomes multi-context when the first package under `packages/` brings a
-`GLOSSARY.md` of its own, which is when `GLOSSARY-MAP.md` is added (`AGENTS.md`, Words and decisions). Package-scoped
-decisions then go in `packages/<name>/docs/adr/`.
+The repository is multi-context: the workspace and each package that brings words of its own is a context
+(`AGENTS.md`, Words and decisions). Package-scoped decisions go in `packages/<name>/docs/adr/`.
 
 When a file is missing, proceed without flagging it; the domain-modeling skill creates them when a term or decision is
 resolved.

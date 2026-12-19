@@ -127,8 +127,8 @@ whose history records the failures these layers answer. The hooks, the mods and 
   words only; behaviour belongs in the packages' docs and the references.
 - Each package that brings its own vocabulary gets a `GLOSSARY.md` of its own. When the first one does, add
   `GLOSSARY-MAP.md` at the root listing every context, the workspace's included, and how they relate.
-- `docs/adr/` records the decisions that are hard to reverse, surprising without context and the result of a real
-  trade-off, one numbered file each. Read the ADRs that cover a change before committing it; when the change reverses
+- `docs/adr/` holds the ADRs, starting with ADR 0001: the decisions that are hard to reverse, surprising without
+  context and the result of a real trade-off, one numbered file each. Read the ADRs that cover a change before committing it; when the change reverses
   one, update it or supersede it.
 - [`references/glossary-and-adrs.md`](references/glossary-and-adrs.md) says when each of them changes and how to write
   the change.
@@ -143,7 +143,9 @@ Issues, specs and wayfinder maps are committed Markdown files under `tracker/`. 
 
 ### Domain docs
 
-Single-context for now: `GLOSSARY.md` and `docs/adr/` at the root. See [`references/domain.md`](references/domain.md).
+Multi-context: `GLOSSARY-MAP.md` at the root lists the workspace's `GLOSSARY.md` and each package's
+`packages/<name>/GLOSSARY.md`, and `docs/adr/` at the root holds the ADRs. See
+[`references/domain.md`](references/domain.md).
 
 ### Review panel
 
