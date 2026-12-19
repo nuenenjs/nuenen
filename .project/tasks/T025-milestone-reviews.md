@@ -3,10 +3,10 @@ id: T025
 title: Close the milestone's code and security reviews and check every CI record
 wave: 8
 deps: [T024, T006]
-status: blocked
-agent: build_T025
-base: 4b7a80ce2dce9958ffc85e9b49af24f2f2c77ad0
-worktree: .
+status: pending
+agent: null
+base: null
+worktree: null
 task_branch: null
 files:
   - docs/records/reviews.md
