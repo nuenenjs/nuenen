@@ -5,6 +5,7 @@ import {
   atLeast,
   atMost,
   forall,
+  implies,
   less,
   not,
   bool,
@@ -356,5 +357,295 @@ describe('logical constants', () => {
     expect(constantValues).toHaveLength(1);
     expect(typeof constantValues[0]).toBe('bigint');
     expect(constantValues[0]).not.toBe(0n);
+  });
+
+  it('keeps a constant the precondition pins a variable to, so x := x + 1 is refuted with the values of both', async () => {
+    const x = variable('x');
+    const results = await check(
+      program({
+        variables: { x: 'integer' },
+        precondition: equal(x, constant('X')),
+        body: assign(['x'], [add(x, integer(1n))]),
+        postcondition: equal(x, constant('X')),
+      }),
+      { domain: { x: { min: 0n, max: 1n }, X: { min: 0n, max: 1n } } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refuted',
+        obligation: 'postcondition',
+        counterexample: { x: 0n, X: 0n },
+      },
+    ]);
+  });
+});
+
+describe('a domain of several names', () => {
+  it('is refused as a whole when one name has an inverted range', async () => {
+    const results = await check(
+      postconditionOnly(
+        { x: 'integer', y: 'integer' },
+        atLeast(add(variable('x'), variable('y')), integer(0n)),
+      ),
+      { domain: { x: { min: 1n, max: 0n }, y: { min: 0n, max: 1n } } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'empty or inverted domain',
+      },
+    ]);
+  });
+
+  it('enumerates a boolean from false, refuting b at b = false', async () => {
+    const results = await check(
+      postconditionOnly({ b: 'boolean' }, variable('b')),
+      { domain: { b: 'boolean' } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refuted',
+        obligation: 'postcondition',
+        counterexample: { b: false },
+      },
+    ]);
+  });
+});
+
+describe('a sample budget of one', () => {
+  it('is a positive integer, so the obligation is checked by one sample', async () => {
+    const results = await check(
+      postconditionOnly({ x: 'integer' }, atLeast(xSquared, integer(0n))),
+      { samples: 1, seed: 7 },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'checked by sampling',
+        obligation: 'postcondition',
+        samples: 1,
+        seed: 7,
+      },
+    ]);
+  });
+});
+
+describe('the range of a quantifier', () => {
+  const i = variable('i');
+  const y = variable('y');
+
+  it.each([
+    ['bounds another name', and(atMost(integer(0n), y), less(y, integer(3n)))],
+    [
+      'has a strict lower bound',
+      and(less(integer(0n), i), less(i, integer(3n))),
+    ],
+    [
+      'has an inclusive upper bound',
+      and(atMost(integer(0n), i), atMost(i, integer(3n))),
+    ],
+  ])('is refused as not declared when it %s', async (_, range) => {
+    const results = await check(
+      postconditionOnly(
+        { y: 'integer' },
+        forall('i', range, atLeast(i, integer(-1n))),
+      ),
+      { domain: { y: { min: 0n, max: 1n } } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'quantifier range not declared',
+      },
+    ]);
+  });
+
+  it('is refused as not declared under a negation too', async () => {
+    const results = await check(
+      postconditionOnly(
+        { x: 'integer' },
+        not(exists('i', bool(true), equal(i, variable('x')))),
+      ),
+      { domain: { x: { min: 0n, max: 1n } } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'quantifier range not declared',
+      },
+    ]);
+  });
+});
+
+describe('the one-point rule', () => {
+  const d = variable('d');
+  const x = variable('x');
+  const xIsFive = implies(equal(d, integer(5n)), equal(x, d));
+  const domain = { x: { min: 0n, max: 1n } };
+
+  it('removes a quantifier under a negation, so not (for all d, d = 5 implies x = d) is proved over a domain', async () => {
+    const results = await check(
+      postconditionOnly(
+        { x: 'integer' },
+        not(forall('d', bool(true), xIsFive)),
+      ),
+      { domain },
+    );
+
+    expect(results).toMatchObject([
+      { kind: 'proved over a domain', obligation: 'postcondition' },
+    ]);
+  });
+
+  it('leaves a quantifier with a declared range to enumeration, which proves it when the range leaves out the point', async () => {
+    const results = await check(
+      postconditionOnly(
+        { x: 'integer' },
+        forall('d', and(atMost(integer(0n), d), less(d, integer(3n))), xIsFive),
+      ),
+      { domain },
+    );
+
+    expect(results).toMatchObject([
+      { kind: 'proved over a domain', obligation: 'postcondition' },
+    ]);
+  });
+
+  it.each([
+    ['a false range', forall('d', bool(false), xIsFive)],
+    ['a range that is a number', forall('d', integer(1n), xIsFive)],
+    [
+      'a condition on d that is not an equation',
+      forall('d', bool(true), implies(less(d, integer(5n)), equal(x, d))),
+    ],
+    [
+      'a term that is not an implication',
+      forall('d', bool(true), and(equal(d, integer(5n)), equal(x, d))),
+    ],
+  ])(
+    'does not fit a quantifier with %s, which is refused for its range',
+    async (_, postcondition) => {
+      const results = await check(
+        postconditionOnly({ x: 'integer' }, postcondition),
+        { domain },
+      );
+
+      expect(results).toStrictEqual([
+        {
+          kind: 'refused',
+          obligation: 'postcondition',
+          reason: 'quantifier range not declared',
+        },
+      ]);
+    },
+  );
+});
+
+describe('proving by rule', () => {
+  const x = variable('x');
+
+  function fromPrecondition(
+    variables: Readonly<Record<string, VariableType>>,
+    precondition: Expression,
+    postcondition: Expression,
+  ) {
+    return program({ variables, precondition, body: skip(), postcondition });
+  }
+
+  it('puts the boolean a precondition gives a variable in its place', async () => {
+    const results = await check(
+      fromPrecondition(
+        { b: 'boolean' },
+        equal(variable('b'), bool(true)),
+        variable('b'),
+      ),
+      { loadSolver: () => Promise.reject(new Error('no solver here')) },
+    );
+
+    expect(results).toMatchObject([
+      {
+        kind: 'proved by rule',
+        obligation: 'postcondition',
+        premises: [{ number: 1 }, { number: 2 }],
+      },
+    ]);
+  });
+
+  it.each([
+    [
+      'a value that is a sum, not a number',
+      fromPrecondition(
+        { x: 'integer' },
+        equal(x, add(integer(1n), integer(1n))),
+        equal(x, integer(2n)),
+      ),
+      { x: { min: 0n, max: 3n } },
+    ],
+    [
+      'an equation whose left side is a number, not a variable',
+      fromPrecondition(
+        {},
+        equal(integer(2n), integer(2n)),
+        equal(integer(1n), integer(1n)),
+      ),
+      {},
+    ],
+  ])(
+    'puts nothing in place for %s, leaving the obligation to the domain',
+    async (_, checked, domain) => {
+      const results = await check(checked, { domain });
+
+      expect(results).toMatchObject([
+        { kind: 'proved over a domain', obligation: 'postcondition' },
+      ]);
+    },
+  );
+
+  it('reduces only sums and equations of numbers, so 1 + y = 1 + z is refuted over the domain', async () => {
+    const results = await check(
+      fromPrecondition(
+        { x: 'integer', y: 'integer', z: 'integer' },
+        equal(x, integer(0n)),
+        equal(add(integer(1n), variable('y')), add(integer(1n), variable('z'))),
+      ),
+      {
+        domain: {
+          x: { min: 0n, max: 1n },
+          y: { min: 0n, max: 1n },
+          z: { min: 0n, max: 1n },
+        },
+      },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refuted',
+        obligation: 'postcondition',
+        counterexample: { x: 0n, y: 0n, z: 1n },
+      },
+    ]);
+  });
+
+  it('never proves a postcondition that is a number, not a predicate', async () => {
+    const results = await check(
+      fromPrecondition({ x: 'integer' }, equal(x, integer(0n)), integer(1n)),
+      { domain: { x: { min: 0n, max: 1n } } },
+    );
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'undefined in a checked state',
+      },
+    ]);
   });
 });

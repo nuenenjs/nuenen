@@ -41,7 +41,8 @@ import {
   variable,
 } from '@nuenen/calculus';
 import { toSmtLib, type SolverSeam } from '@nuenen/smt';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { answer } from './answer.ts';
 import { check } from './index.ts';
 
 const x = variable('x');
@@ -248,4 +249,193 @@ describe('checking over Workers', () => {
       ),
     );
   });
+});
+
+type StartedWorker = {
+  readonly url: string;
+  readonly options: unknown;
+  readonly requests: unknown[];
+  terminated: boolean;
+};
+
+// Puts a Web Worker double where the platform's Worker is, for one check; `respond` plays the Worker's side.
+async function withWebWorkerDouble(
+  respond: (worker: EventTarget, request: unknown) => void,
+  run: () => Promise<unknown>,
+): Promise<{
+  readonly outcome: PromiseSettledResult<unknown>;
+  readonly started: readonly StartedWorker[];
+}> {
+  const started: StartedWorker[] = [];
+
+  class WebWorkerDouble extends EventTarget {
+    readonly #started: StartedWorker;
+
+    constructor(url: URL, options: unknown) {
+      super();
+      this.#started = {
+        url: url.href,
+        options,
+        requests: [],
+        terminated: false,
+      };
+      started.push(this.#started);
+    }
+
+    postMessage(request: unknown): void {
+      this.#started.requests.push(request);
+      respond(this, request);
+    }
+
+    terminate(): void {
+      this.#started.terminated = true;
+    }
+  }
+
+  vi.stubGlobal('Worker', WebWorkerDouble);
+
+  try {
+    const [outcome] = await Promise.allSettled([run()] as const);
+
+    return { outcome, started };
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+function answering(worker: EventTarget, request: unknown): void {
+  void answer(structuredClone(request)).then((reply) => {
+    worker.dispatchEvent(new MessageEvent('message', { data: reply }));
+  });
+}
+
+function dispatchingLater(event: () => Event) {
+  return (worker: EventTarget): void => {
+    setTimeout(() => {
+      worker.dispatchEvent(event());
+    }, 0);
+  };
+}
+
+describe('checking over Web Workers', () => {
+  const options = { domain: smallDomain } as const;
+
+  it('deals the obligations round robin to Web Workers of the Worker script, ends each, and gives the sequential results', async () => {
+    const sequential = await check(offByOne, options);
+
+    const { outcome, started } = await withWebWorkerDouble(answering, () =>
+      check(offByOne, { ...options, workers: 2 }),
+    );
+
+    expect(outcome).toStrictEqual({ status: 'fulfilled', value: sequential });
+    expect(
+      started.map(({ url, options: workerOptions, requests, terminated }) => [
+        new URL(url).pathname.endsWith('/src/worker.ts'),
+        workerOptions,
+        requests,
+        terminated,
+      ]),
+    ).toMatchObject([
+      [true, { type: 'module' }, [{ positions: [0, 2, 4] }], true],
+      [true, { type: 'module' }, [{ positions: [1, 3, 5] }], true],
+    ]);
+  });
+
+  it('starts no more Web Workers than there are obligations', async () => {
+    const sequential = await check(offByOne, options);
+
+    const { started } = await withWebWorkerDouble(answering, () =>
+      check(offByOne, { ...options, workers: 8 }),
+    );
+
+    expect(started).toHaveLength(sequential.length);
+  });
+
+  it('keeps a check with a loadSolver of its own in the calling thread, whatever the Worker count', async () => {
+    const { loadSolver, loads } = solverAnsweringUnsat();
+
+    const { outcome, started } = await withWebWorkerDouble(answering, () =>
+      check(weakening, { workers: 2, loadSolver }),
+    );
+
+    expect([outcome, started.length, loads.length]).toMatchObject([
+      {
+        status: 'fulfilled',
+        value: [{ kind: 'proved by the solver', obligation: 'postcondition' }],
+      },
+      0,
+      1,
+    ]);
+  });
+
+  it.each([
+    [
+      'with no reply',
+      null,
+      'a Worker answered with the wrong number of results',
+    ],
+    [
+      'with a reply that is no object',
+      'done',
+      'a Worker answered with the wrong number of results',
+    ],
+    [
+      'with neither results nor a failure',
+      {},
+      'a Worker answered with the wrong number of results',
+    ],
+    [
+      'with too few results',
+      { results: [] },
+      'a Worker answered with the wrong number of results',
+    ],
+    [
+      'with the reason it could not decide',
+      { failure: 'out of memory', results: [] },
+      'a Worker could not decide its obligations: out of memory',
+    ],
+  ])(
+    'fails a check whose Web Worker answers %s, and ends the Worker',
+    async (_, reply, message) => {
+      const { outcome, started } = await withWebWorkerDouble(
+        dispatchingLater(() => new MessageEvent('message', { data: reply })),
+        () => check(offByOne, { ...options, workers: 1 }),
+      );
+
+      expect([outcome, started.length, started[0]?.terminated]).toStrictEqual([
+        { status: 'rejected', reason: new Error(message) },
+        1,
+        true,
+      ]);
+    },
+  );
+
+  it.each([
+    [
+      'fails',
+      () =>
+        Object.assign(new Event('error'), {
+          message: 'the script did not load',
+        }),
+      'a Worker failed: the script did not load',
+    ],
+    [
+      'cannot send its answer',
+      () => new Event('messageerror'),
+      'a Worker answered with a message it could not send',
+    ],
+  ])(
+    'fails a check whose Web Worker %s, and ends the Worker',
+    async (_, event, message) => {
+      const { outcome, started } = await withWebWorkerDouble(
+        dispatchingLater(event),
+        () => check(offByOne, { ...options, workers: 1 }),
+      );
+
+      expect([outcome, started[0]?.terminated]).toStrictEqual([
+        { status: 'rejected', reason: new Error(message) },
+        true,
+      ]);
+    },
+  );
 });

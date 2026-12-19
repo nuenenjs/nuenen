@@ -8,15 +8,18 @@ import {
   atLeast,
   atMost,
   bool,
+  cand,
   div,
   equal,
   evaluate,
   greater,
   integer,
   less,
+  mod,
   multiply,
   negate,
   notEqual,
+  quot,
   subtract,
   variable,
 } from './index.ts';
@@ -34,6 +37,7 @@ describe('evaluate', () => {
     ['subtract', subtract(variable('x'), integer(2n)), 5n],
     ['multiply', multiply(variable('x'), integer(2n)), 14n],
     ['negate', negate(variable('x')), -7n],
+    ['mod with no remainder', mod(variable('x'), integer(7n)), 0n],
   ])('gives %s its integer value', (_, expression, expected) => {
     const value = evaluate(expression, { x: 7n });
 
@@ -44,7 +48,10 @@ describe('evaluate', () => {
     ['less', less(variable('x'), integer(7n)), false],
     ['atMost', atMost(variable('x'), integer(7n)), true],
     ['greater', greater(variable('x'), integer(6n)), true],
+    ['greater at equality', greater(variable('x'), integer(7n)), false],
+    ['greater below', greater(variable('x'), integer(8n)), false],
     ['atLeast', atLeast(variable('x'), integer(8n)), false],
+    ['atLeast at equality', atLeast(variable('x'), integer(7n)), true],
     ['equal on integers', equal(variable('x'), integer(7n)), true],
     ['notEqual on integers', notEqual(variable('x'), integer(7n)), false],
     ['equal on booleans', equal(variable('b'), bool(false)), false],
@@ -91,6 +98,18 @@ describe('evaluate', () => {
     ['an integer operator on a boolean', add(variable('b'), integer(1n))],
     ['a connective on an integer', and(variable('x'), bool(true))],
     ['equality across kinds', equal(variable('x'), variable('b'))],
+    [
+      'equality of two names the state does not hold',
+      equal(variable('u'), variable('v')),
+    ],
+    ['negate on a boolean', negate(variable('b'))],
+    [
+      'a connective on an integer right operand',
+      and(bool(true), variable('x')),
+    ],
+    ['cand reaching an integer right operand', cand(bool(true), variable('x'))],
+    ['a division of a boolean', quot(variable('b'), integer(2n))],
+    ['a division by a boolean', quot(integer(2n), variable('b'))],
   ])('is undefined for %s', (_, expression) => {
     const value = evaluate(expression, { x: 1n, y: 0n, b: true });
 

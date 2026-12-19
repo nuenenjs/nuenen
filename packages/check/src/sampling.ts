@@ -16,6 +16,7 @@ function arbitraryOf(
     return fc.boolean();
   }
 
+  // Stryker disable next-line StringLiteral: fc.bigInt with an undefined min and max draws the same values as fc.bigInt()
   if (type === undefined || type === 'integer') {
     return fc.bigInt();
   }
@@ -49,6 +50,7 @@ export function decideBySampling(
     { numRuns: samples, ...(seed === undefined ? {} : { seed }) },
   );
 
+  // Stryker disable next-line LogicalOperator: the property never throws and runs at least once, so a check fails exactly when it has a counterexample
   if (details.failed && details.counterexample !== null) {
     return {
       verdict: { counterexample: details.counterexample[0] },

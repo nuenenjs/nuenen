@@ -50,6 +50,7 @@ function reduce(expression: Expression): Expression {
       const left = reduce(expression.left);
       const right = reduce(expression.right);
 
+      // Stryker disable next-line LogicalOperator: with one side not a number the comparison gives false, and only true proves anything
       return left.kind === 'integer' && right.kind === 'integer'
         ? bool(left.value === right.value)
         : equal(left, right);

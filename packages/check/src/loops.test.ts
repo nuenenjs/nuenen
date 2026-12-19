@@ -26,9 +26,12 @@ import {
   subtract,
   variable,
   type Expression,
+  type GuardedCommand,
   type ObligationName,
+  type State,
   type Statement,
 } from '@nuenen/calculus';
+import type { SolverSeam } from '@nuenen/smt';
 import { describe, expect, it } from 'vitest';
 import { check, type ObligationResult } from './index.ts';
 
@@ -813,5 +816,388 @@ describe('a postcondition that names a logical constant the precondition does no
         counterexample: { X: 1n },
       },
     ]);
+  });
+});
+
+function solverAnsweringSat(model: State) {
+  const seam: SolverSeam = {
+    toSmtLib: () => '',
+    createZ3Adapter: () => ({
+      decide: () => Promise.resolve({ status: 'sat', model }),
+      dispose: () => Promise.resolve(),
+    }),
+  };
+
+  return () => Promise.resolve(seam);
+}
+
+function loopObligations(results: readonly ObligationResult[]) {
+  return results.filter(
+    ({ obligation }) =>
+      obligation === 'variant positive while a guard holds' ||
+      obligation === 'step lowers the variant',
+  );
+}
+
+describe('the values reported with a loop obligation the solver refutes', () => {
+  it('leave out the variant and every step value when the counterexample gives the variant no value', async () => {
+    const results = await check(counting(add(i, integer(1n)), subtract(n, i)), {
+      loadSolver: solverAnsweringSat({}),
+    });
+
+    expect(loopObligations(results)).toStrictEqual([
+      {
+        kind: 'refuted',
+        obligation: 'variant positive while a guard holds',
+        counterexample: {},
+      },
+      {
+        kind: 'refuted',
+        obligation: 'step lowers the variant',
+        counterexample: {},
+      },
+    ]);
+  });
+
+  it('leave out a state after the step whose variant is not an integer, reporting the next guarded command that fails to lower it', async () => {
+    const settingIToTrue = program({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: bool(true),
+      body: repetition(
+        [
+          guard(less(i, n), assign(['i'], [bool(true)])),
+          guard(less(i, n), skip()),
+        ],
+        { invariant: bool(true), variant: i },
+      ),
+      postcondition: bool(true),
+    });
+
+    const results = await check(settingIToTrue, {
+      loadSolver: solverAnsweringSat({ i: 0n, n: 1n }),
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 0n,
+      variantAfter: 0n,
+    });
+  });
+});
+
+describe('the loop a refuted step obligation reports values from', () => {
+  const offByOne = repetition(
+    [guard(less(i, n), assign(['i'], [add(i, integer(0n))]))],
+    {
+      invariant: and(atMost(integer(0n), i), atMost(i, n)),
+      variant: subtract(n, i),
+    },
+  );
+  const stepValues = {
+    kind: 'refuted',
+    obligation: 'step lowers the variant',
+    counterexample: { i: 0n, n: 1n },
+    after: { i: 0n, n: 1n },
+    variantBefore: 1n,
+    variantAfter: 1n,
+  };
+
+  function startingWith(body: Statement) {
+    return program({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: atLeast(n, integer(0n)),
+      body,
+      postcondition: equal(i, n),
+    });
+  }
+
+  it('is found inside a branch of an alternative', async () => {
+    const results = await check(
+      startingWith(
+        alternative([
+          guard(
+            atLeast(n, integer(0n)),
+            compose(assign(['i'], [integer(0n)]), offByOne),
+          ),
+        ]),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual(
+      stepValues,
+    );
+  });
+
+  it('is found inside a local block', async () => {
+    const results = await check(
+      startingWith(
+        local(
+          { k: { type: 'integer', value: integer(0n) } },
+          compose(assign(['i'], [integer(0n)]), offByOne),
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual(
+      stepValues,
+    );
+  });
+
+  it('is the loop with guarded commands, never an earlier loop with none', async () => {
+    const results = await check(
+      startingWith(
+        compose(
+          assign(['i'], [integer(0n)]),
+          repetition([], { invariant: bool(true), variant: integer(7n) }),
+          offByOne,
+        ),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual(
+      stepValues,
+    );
+  });
+});
+
+describe('the guarded commands a refuted step is run through', () => {
+  it('are only those whose guard holds in the state before the step', async () => {
+    const twoCommands = program({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: atLeast(n, integer(0n)),
+      body: compose(
+        assign(['i'], [integer(0n)]),
+        repetition(
+          [
+            guard(greater(i, n), skip()),
+            guard(less(i, n), assign(['i'], [subtract(i, integer(1n))])),
+          ],
+          {
+            invariant: and(atMost(integer(0n), i), atMost(i, n)),
+            variant: subtract(n, i),
+          },
+        ),
+      ),
+      postcondition: equal(i, n),
+    });
+
+    const results = await check(twoCommands, { domain: smallDomain });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: -1n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 2n,
+    });
+  });
+});
+
+describe('the step obligation of a loop with no invariant to assume', () => {
+  it('is stated over the program’s own names, so a step that adds one to i is proved over a domain', async () => {
+    const unconstrained = program({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: bool(true),
+      body: repetition(
+        [guard(less(i, n), assign(['i'], [add(i, integer(1n))]))],
+        { invariant: bool(true), variant: subtract(n, i) },
+      ),
+      postcondition: atLeast(i, n),
+    });
+
+    const results = await check(unconstrained, { domain: smallDomain });
+
+    expect(resultFor(results, 'step lowers the variant')).toMatchObject({
+      kind: 'proved over a domain',
+    });
+  });
+});
+
+describe('a refuted step under a variant that never changes', () => {
+  function withConstantVariant(body: Statement) {
+    return program({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: atLeast(n, integer(0n)),
+      body: compose(
+        assign(['i'], [integer(0n)]),
+        repetition([guard(less(i, n), body)], {
+          invariant: and(atMost(integer(0n), i), atMost(i, n)),
+          variant: integer(1n),
+        }),
+      ),
+      postcondition: equal(i, n),
+    });
+  }
+
+  const noStateAfter = {
+    kind: 'refuted',
+    obligation: 'step lowers the variant',
+    counterexample: { i: 0n, n: 1n },
+    variantBefore: 1n,
+  };
+
+  it.each([
+    ['an abort', abort()],
+    ['a false assertion', assertion(greater(i, n))],
+    [
+      'an assignment of a value that is undefined there',
+      assign(['i', 'n'], [add(i, integer(1n)), div(n, i)]),
+    ],
+    [
+      'a local block declaring a name whose value is undefined there',
+      local(
+        {
+          j: { type: 'integer', value: i },
+          k: { type: 'integer', value: div(n, i) },
+        },
+        skip(),
+      ),
+    ],
+    [
+      'a nested loop whose guard is undefined there',
+      repetition([guard(equal(div(n, i), integer(0n)), skip())], {
+        invariant: less(i, integer(0n)),
+        variant: n,
+      }),
+    ],
+  ])('reports no state after %s, which ends in no state', async (_, body) => {
+    const results = await check(withConstantVariant(body), {
+      domain: smallDomain,
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual(
+      noStateAfter,
+    );
+  });
+
+  it('reports the state a nested loop ends in when no guard of it holds at the start', async () => {
+    const results = await check(
+      withConstantVariant(
+        repetition([guard(greater(i, n), skip())], {
+          invariant: less(i, integer(0n)),
+          variant: i,
+        }),
+      ),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      ...noStateAfter,
+      after: { i: 0n, n: 1n },
+      variantAfter: 1n,
+    });
+  });
+});
+
+describe('the step bound of a loop nested in a step', () => {
+  const j = variable('j');
+
+  function countingDownFrom(
+    start: bigint,
+    commands: readonly GuardedCommand[],
+  ) {
+    return countingWith(
+      local(
+        { j: { type: 'integer', value: integer(start) } },
+        repetition(commands, { invariant: less(j, integer(0n)), variant: j }),
+      ),
+    );
+  }
+
+  const takingOne = guard(
+    greater(j, integer(0n)),
+    assign(['j'], [subtract(j, integer(1n))]),
+  );
+
+  it('lets the nested loop end after visiting 1000 distinct states, each once, though several paths and a return to the start reach them', async () => {
+    const results = await check(
+      countingDownFrom(999n, [
+        takingOne,
+        guard(
+          greater(j, integer(1n)),
+          assign(['j'], [subtract(j, integer(2n))]),
+        ),
+        guard(
+          equal(j, integer(999n)),
+          local({ i: { type: 'integer', value: i } }, skip()),
+        ),
+      ]),
+      { domain: smallDomain },
+    );
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      after: { i: 0n, n: 1n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
+  });
+
+  it('stops the nested loop before its 1001st state, so a loop that needs 1001 states reports no state after the step', async () => {
+    const results = await check(countingDownFrom(1000n, [takingOne]), {
+      domain: smallDomain,
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { i: 0n, n: 1n },
+      variantBefore: 1n,
+    });
+  });
+
+  it('tells apart two states of a nested loop that hold different names, even when their names and values read the same in a row', async () => {
+    const z = variable('z');
+    const zero = variable('0');
+    const nestedSteps = repetition(
+      [
+        guard(
+          equal(zero, integer(0n)),
+          assign(['0', 'y'], [integer(11n), integer(2n)]),
+        ),
+        guard(
+          equal(zero, integer(0n)),
+          assign(['0', '1y'], [integer(1n), integer(2n)]),
+        ),
+        guard(equal(zero, integer(11n)), skip()),
+      ],
+      { invariant: less(z, integer(0n)), variant: z },
+    );
+    const outer = program({
+      variables: { z: 'integer' },
+      precondition: bool(true),
+      body: repetition(
+        [
+          guard(
+            less(z, integer(1n)),
+            local({ 0: { type: 'integer', value: integer(0n) } }, nestedSteps),
+          ),
+        ],
+        { invariant: bool(true), variant: integer(1n) },
+      ),
+      postcondition: bool(true),
+    });
+
+    const results = await check(outer, {
+      domain: { z: { min: 0n, max: 1n } },
+    });
+
+    expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
+      kind: 'refuted',
+      obligation: 'step lowers the variant',
+      counterexample: { z: 0n },
+      after: { z: 0n, '1y': 2n },
+      variantBefore: 1n,
+      variantAfter: 1n,
+    });
   });
 });

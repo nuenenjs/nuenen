@@ -5,6 +5,7 @@ import {
   assign,
   atLeast,
   atMost,
+  bool,
   compose,
   constant,
   equal,
@@ -12,13 +13,17 @@ import {
   implies,
   integer,
   less,
+  local,
   not,
   obligations,
   program,
   repetition,
+  subrange,
   subtract,
   variable,
+  type Expression,
   type ObligationName,
+  type Program,
 } from './index.ts';
 
 const i = variable('i');
@@ -191,6 +196,156 @@ describe('the obligations of a loop', () => {
     const loops = obligations(twice).map(({ loop: number }) => number);
 
     expect(loops).toStrictEqual([undefined, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+  });
+
+  const counting = (step: Expression) =>
+    repetition([guard(less(i, n), assign(['i'], [add(i, step)]))], {
+      invariant,
+      variant: subtract(n, i),
+    });
+  const stepKeeps = (step: Expression) =>
+    implies(
+      less(i, n),
+      and(atMost(integer(0n), add(i, step)), atMost(add(i, step), n)),
+    );
+
+  function obligationOf(parts: Program, name: ObligationName) {
+    return obligations(parts).find((obligation) => obligation.name === name)
+      ?.predicate;
+  }
+
+  it.each([
+    [
+      'a declared variable',
+      { i: 'integer', n: 'integer', variant1: 'integer' } as const,
+      integer(1n),
+    ],
+    [
+      'a name the loop body reads',
+      { i: 'integer', n: 'integer' } as const,
+      variable('variant1'),
+    ],
+  ])(
+    'hold the variant’s value before the step in a constant named apart from %s',
+    (_, variables, step) => {
+      const before = constant('variant2');
+
+      const predicate = obligationOf(
+        {
+          variables,
+          precondition: atLeast(n, integer(0n)),
+          body: counting(step),
+          postcondition: equal(i, n),
+        },
+        'step lowers the variant',
+      );
+
+      expect(predicate).toStrictEqual(
+        implies(
+          and(
+            and(atLeast(n, integer(0n)), invariant),
+            equal(subtract(n, i), before),
+          ),
+          implies(less(i, n), less(subtract(n, add(i, step)), before)),
+        ),
+      );
+    },
+  );
+
+  it('are numbered counting loops only, not the obligations before them', () => {
+    const result = obligations({
+      variables: { i: 'integer', n: 'integer', s: subrange(0n, 3n) },
+      precondition: bool(true),
+      body: compose(assign(['s'], [n]), counting(integer(1n))),
+      postcondition: equal(i, n),
+    });
+
+    expect(result.map(({ name, loop }) => [name, loop])).toStrictEqual([
+      ['postcondition', undefined],
+      ['subrange narrowing', undefined],
+      ['invariant on entry', 1],
+      ['step keeps the invariant', 1],
+      ['invariant and negated guards give the goal', 1],
+      ['variant positive while a guard holds', 1],
+      ['step lowers the variant', 1],
+    ]);
+  });
+
+  it('assume only the invariant under a precondition of true', () => {
+    const predicate = obligationOf(
+      {
+        variables: { i: 'integer', n: 'integer' },
+        precondition: bool(true),
+        body: counting(integer(1n)),
+        postcondition: equal(i, n),
+      },
+      'step keeps the invariant',
+    );
+
+    expect(predicate).toStrictEqual(implies(invariant, stepKeeps(integer(1n))));
+  });
+
+  const k = variable('k');
+
+  it.each([
+    [
+      'a statement before the loop assigns',
+      compose(assign(['k'], [integer(1n)]), counting(integer(1n))),
+    ],
+    [
+      'a local block around the loop declares',
+      local(
+        { k: { type: 'integer', value: integer(1n) } },
+        counting(integer(1n)),
+      ),
+    ],
+  ])('assume no precondition fact about a name %s', (_, body) => {
+    const predicate = obligationOf(
+      {
+        variables: { i: 'integer', n: 'integer', k: 'integer' },
+        precondition: and(atLeast(n, integer(0n)), equal(k, integer(0n))),
+        body,
+        postcondition: equal(i, n),
+      },
+      'step keeps the invariant',
+    );
+
+    expect(predicate).toStrictEqual(
+      implies(and(atLeast(n, integer(0n)), invariant), stepKeeps(integer(1n))),
+    );
+  });
+
+  it('ask a narrowing inside the body under the invariant and the guard', () => {
+    const predicate = obligationOf(
+      {
+        variables: { i: 'integer', n: 'integer', s: subrange(0n, 3n) },
+        precondition: bool(true),
+        body: repetition(
+          [guard(less(i, n), assign(['i', 's'], [add(i, integer(1n)), i]))],
+          { invariant, variant: subtract(n, i) },
+        ),
+        postcondition: bool(true),
+      },
+      'subrange narrowing',
+    );
+
+    expect(predicate).toStrictEqual(
+      implies(
+        and(invariant, less(i, n)),
+        and(atMost(integer(0n), i), atMost(i, integer(3n))),
+      ),
+    );
+  });
+
+  it('are none for a loop with no guarded commands', () => {
+    const result = obligations({
+      variables: { i: 'integer', n: 'integer' },
+      precondition: bool(true),
+      body: repetition([], { invariant, variant: subtract(n, i) }),
+      postcondition: invariant,
+    });
+
+    expect(result.map(({ name }) => name)).toStrictEqual(['postcondition']);
   });
 
   it('leave out the two variant obligations under partial correctness', () => {

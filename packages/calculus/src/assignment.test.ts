@@ -8,6 +8,7 @@ import {
   equal,
   integer,
   less,
+  negate,
   not,
   substitute,
   variable,
@@ -23,6 +24,14 @@ describe('substitute', () => {
     const result = substitute(expression, new Map([['x', integer(1n)]]));
 
     expect(result).toStrictEqual(not(equal(integer(1n), integer(0n))));
+  });
+
+  it('replaces a free name under an arithmetic negation', () => {
+    const expression = equal(negate(variable('x')), integer(0n));
+
+    const result = substitute(expression, new Map([['x', integer(1n)]]));
+
+    expect(result).toStrictEqual(equal(negate(integer(1n)), integer(0n)));
   });
 
   it('replaces every name of the mapping at once, never inside a value it put in', () => {

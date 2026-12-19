@@ -9,6 +9,7 @@ import {
   exactDivide,
   implies,
   integer,
+  not,
   notEqual,
   quot,
   variable,
@@ -75,6 +76,14 @@ describe('definedness', () => {
         implies(left, notEqual(variable('d'), integer(0n))),
       ),
     );
+  });
+
+  it('of a negation is its operand’s', () => {
+    const operand = equal(quot(variable('a'), variable('b')), integer(0n));
+
+    const condition = definedness(not(operand));
+
+    expect(condition).toStrictEqual(notEqual(variable('b'), integer(0n)));
   });
 
   it('holds for cor with a true left operand and an undefined right operand', () => {

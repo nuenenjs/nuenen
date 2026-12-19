@@ -5,8 +5,10 @@ import {
   assign,
   bool,
   cand,
+  constant,
   cor,
   div,
+  entry,
   equal,
   evaluate,
   exists,
@@ -17,6 +19,7 @@ import {
   laws,
   less,
   atMost,
+  negate,
   not,
   or,
   simplify,
@@ -145,6 +148,23 @@ describe('simplify', () => {
         less(variable('i'), y),
       ),
     );
+  });
+
+  it('applies the laws around logical constants, entry values and negations', () => {
+    const comparison = equal(constant('C'), negate(entry('x')));
+
+    const simplified = simplify(and(comparison, bool(true)));
+
+    expect(simplified).toStrictEqual(comparison);
+  });
+
+  it.each([
+    ['an integer where a truth value belongs', implies(integer(1n), y)],
+    ['not over an arithmetic negation', not(negate(x))],
+  ])('leaves %s as it is', (_, predicate) => {
+    const simplified = simplify(predicate);
+
+    expect(simplified).toStrictEqual(predicate);
   });
 
   it('returns an already simplified predicate unchanged', () => {

@@ -96,6 +96,33 @@ describe('local', () => {
     expect(wlp(block, goal)).toStrictEqual(goal);
   });
 
+  it('keeps the shadowed outer variable apart from the other names of the predicate', () => {
+    const block = local(
+      { t: { type: 'integer', value: integer(0n) } },
+      assign(['t'], [add(variable('t'), integer(1n))]),
+    );
+    const predicate = and(
+      equal(variable('t'), variable('t1')),
+      less(variable('t'), integer(5n)),
+    );
+
+    expect(wp(block, predicate)).toStrictEqual(predicate);
+  });
+
+  it('leaves a quantifier over a declared name in the predicate unchanged', () => {
+    const block = local({ t: { type: 'integer', value: integer(0n) } }, skip());
+    const predicate = forall(
+      't',
+      and(
+        atLeast(variable('t'), integer(0n)),
+        less(variable('t'), variable('n')),
+      ),
+      less(variable('t'), variable('y')),
+    );
+
+    expect(wlp(block, predicate)).toStrictEqual(predicate);
+  });
+
   it('refuses a logical constant in the value of a local declaration, naming the place', () => {
     const build = () =>
       local(

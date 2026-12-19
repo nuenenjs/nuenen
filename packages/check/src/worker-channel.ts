@@ -41,17 +41,21 @@ async function answerFromNodeWorker(request: WorkerRequest): Promise<unknown> {
       worker.once('message', (message: unknown) => {
         resolve(message);
       });
+      // Stryker disable next-line StringLiteral,CallExpression: only a Worker that crashes fires it, and answer() catches every error a request can cause
       worker.once('error', reject);
+      // Stryker disable next-line StringLiteral,BlockStatement,CallExpression: only a Worker that stops before answering fires it, and answer() always answers
       worker.once('exit', (code) => {
+        // Stryker disable next-line CallExpression: only a Worker that stops before answering gets here
         reject(
           new Error(
+            // Stryker disable next-line StringLiteral: only a Worker that stops before answering gets here
             `a Worker exited with code ${String(code)} before answering`,
           ),
         );
       });
       worker.postMessage(request);
     });
-  } finally {
+  } finally /* Stryker disable next-line BlockStatement: ending the Worker frees its thread, and no result a caller sees depends on it */ {
     await worker.terminate();
   }
 }

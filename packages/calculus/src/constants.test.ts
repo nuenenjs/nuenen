@@ -81,6 +81,20 @@ describe('assign', () => {
       'assign: target 2 is the logical constant X, and a logical constant cannot be assigned',
     );
   });
+
+  it('refuses only a logical constant among targets an untyped caller passes', () => {
+    const targets: readonly unknown[] = [
+      variable('x'),
+      null,
+      { kind: 'constant', name: 5 },
+    ];
+    const values = [integer(1n), integer(2n), integer(3n)];
+
+    // @ts-expect-error -- untyped callers can pass targets that are not names
+    const build = () => assign(targets, values);
+
+    expect(build).not.toThrow();
+  });
 });
 
 describe('a logical constant in a predicate', () => {

@@ -9,6 +9,7 @@ import {
   greater,
   guard,
   integer,
+  notEqual,
   program,
   repetition,
   subtract,
@@ -128,6 +129,21 @@ describe('the many-seeds strategy', () => {
   });
 });
 
+describe('the count of seeds', () => {
+  it('is ignored by the uniform strategy, which runs once', () => {
+    const report = run(eitherOneOrTwo, {
+      strategy: 'uniform',
+      seed: 7,
+      seeds: 3,
+      maxSteps: 100,
+      start: { x: 0n },
+    });
+
+    expect(report.seeds).toEqual([7]);
+    expect(report.runs).toHaveLength(1);
+  });
+});
+
 describe('the adversarial strategy', () => {
   it('takes, among the true guards, the command that makes the run fail', () => {
     const oneOfThemFails = program({
@@ -154,6 +170,45 @@ describe('the adversarial strategy', () => {
       strategy: 'adversarial',
       runs: [{ outcome: 'failed', final: { x: 2n } }],
     });
+  });
+
+  it('tries at most as many runs as maxSteps allows before it settles on the first run', () => {
+    const thirdChoiceFails = program({
+      variables: { x: 'integer' },
+      precondition: bool(true),
+      body: compose(
+        alternative([
+          guard(bool(true), assign(['x'], [integer(1n)])),
+          guard(bool(true), assign(['x'], [integer(2n)])),
+          guard(bool(true), assign(['x'], [integer(3n)])),
+        ]),
+        assertion(notEqual(variable('x'), integer(3n))),
+      ),
+      postcondition: bool(true),
+    });
+    const after = (maxSteps: number) =>
+      run(thirdChoiceFails, {
+        strategy: 'adversarial',
+        maxSteps,
+        start: { x: 0n },
+      }).runs;
+
+    expect(after(2)).toMatchObject([
+      { outcome: 'terminated', final: { x: 1n } },
+    ]);
+    expect(after(3)).toMatchObject([{ outcome: 'failed', final: { x: 3n } }]);
+  });
+
+  it('still makes one run, taking the first true guard, when maxSteps allows no tries', () => {
+    const report = run(eitherOneOrTwo, {
+      strategy: 'adversarial',
+      maxSteps: 0,
+      start: { x: 0n },
+    });
+
+    expect(report.runs).toMatchObject([
+      { outcome: 'terminated', final: { x: 1n } },
+    ]);
   });
 
   it('draws no seed, so its report lists none', () => {
