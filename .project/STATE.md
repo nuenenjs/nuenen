@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: active
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -92,3 +92,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-19 — plan — plan approved
 - 2026-12-19 — build — build started
 - 2026-12-19 — build — wave 8 cycle 1 blocked: T023 AC5 and IF4 need a Lars ruling (entry filled after the push)
+- 2026-12-19 — define — build intent corrections requested
+- 2026-12-19 — define — build recovery: {"base": "3d60a73d11527d144b3a0194480090585cf59162", "branch": "gsd-path/M001", "kind": "define", "source": "build"}
