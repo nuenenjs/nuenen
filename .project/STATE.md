@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: define
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -95,3 +95,6 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-19 — define — build intent corrections requested
 - 2026-12-19 — define — build recovery: {"base": "3d60a73d11527d144b3a0194480090585cf59162", "branch": "gsd-path/M001", "kind": "define", "source": "build"}
 - 2026-12-19 — define — milestone intent approved
+- 2026-12-19 — plan — planning started
+- 2026-12-19 — plan — plan review panel skipped: no advertised cross-model families
+- 2026-12-19 — plan — plan approved
