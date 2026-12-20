@@ -278,6 +278,15 @@ Review depth: full
 |------|-------|------|-------|
 | T025 | Close the milestone's code and security reviews and check every CI record | T024, T006, T050, T051, T052, T053, T054, T055, T056, T057, T058, T059, T060, T061, T062 | docs/records/reviews.md, docs/records/check-replay.md, docs/records/workflow-reviews.md, docs/records/mutation/tooling.md, docs/records/mutation/check.md, docs/records/mutation/calculus.md, docs/records/mutation/smt.md, docs/records/mutation/interpreter.md |
 
+## Wave 21 — fix wave 3 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 3 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T063 | Fix wave 3 cycle 1 review findings in T008 | T008, T039 | packages/calculus/src, packages/calculus/src/conditional.test.ts, packages/calculus/src/constants.test.ts, packages/calculus/src/division.test.ts, packages/calculus/src/evaluate.test.ts, packages/calculus/src/quantifiers.test.ts, packages/calculus/src/subrange.test.ts |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
