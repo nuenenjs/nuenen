@@ -1,12 +1,30 @@
 // @ts-check
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import { findRoot } from './fingerprint.ts';
-import { pickPorts, resolveTestFile, slotPorts } from './control.mjs';
+import {
+  doctor,
+  identity,
+  pickPorts,
+  resolveTestFile,
+  slotPorts,
+} from './control.mjs';
 
 const root = findRoot(fileURLToPath(new URL('..', import.meta.url)));
 const noHolder = () => 'held by PID 1';
+const doctorArgs = {
+  command: 'doctor',
+  file: undefined,
+  url: undefined,
+  json: true,
+  help: false,
+  ports: new Map(),
+};
 
 describe('pickPorts', () => {
   it('takes ports from the OS after ten busy slots', async () => {
@@ -50,7 +68,7 @@ describe('pickPorts', () => {
     assert.equal(picked.slot, 1);
     assert.equal(picked.ports[0]?.port, slotPorts(1).api);
     assert.match(
-      picked.ports[0]?.reason ?? '',
+      picked.ports[0].reason ?? '',
       /^fell back from 63315: api 63315: held by PID 1/,
     );
   });
@@ -98,6 +116,93 @@ describe('pickPorts', () => {
 
     assert.ok('slot' in picked);
     assert.equal(picked.slot, 1);
+  });
+});
+
+/**
+ * A throwaway checkout whose recorded instance ran one file, with its state file written from `stateText`
+ * (the given text, or a state that points at the log and the report).
+ * @param {import('node:test').TestContext} t
+ * @param {string} reportText
+ * @param {string} [stateText]
+ */
+function fakeCheckout(t, reportText, stateText) {
+  const checkout = mkdtempSync(join(tmpdir(), 'control-doctor-'));
+  t.after(() => {
+    rmSync(checkout, { recursive: true, force: true });
+  });
+  mkdirSync(join(checkout, '.git'));
+  const stateDir = join(checkout, 'tmp', 'control-calculus-browser', 'state');
+  mkdirSync(stateDir, { recursive: true });
+  const logFile = join(checkout, 'vitest.log');
+  const resultsFile = join(checkout, 'results.json');
+  writeFileSync(logFile, 'Waiting for file changes\n');
+  writeFileSync(resultsFile, reportText);
+  const { flow, session } = identity(checkout);
+  writeFileSync(
+    join(stateDir, `${flow}.json`),
+    stateText ??
+      JSON.stringify({
+        version: 1,
+        flow,
+        session,
+        pid: 0,
+        startedAt: '2026-12-20T00:00:00.000Z',
+        command: [],
+        slot: 0,
+        ports: [],
+        url: 'http://localhost:1/',
+        cdpUrl: 'http://127.0.0.1:1',
+        file: 'src/skip.test.ts',
+        evidenceDir: checkout,
+        logFile,
+        resultsFile,
+        tree: [],
+      }),
+  );
+
+  return checkout;
+}
+
+describe('doctor', () => {
+  it('reports a half-written JSON report as a failing run line, exit 1', async (t) => {
+    const checkout = fakeCheckout(t, '{"numPassedTests": 3, "testRes');
+    const printed = t.mock.method(console, 'log', () => undefined);
+
+    const code = await doctor(doctorArgs, checkout);
+
+    assert.equal(code, 1);
+    const output = String(printed.mock.calls[0]?.arguments[0]);
+    assert.match(
+      output,
+      /"name":"run","status":"fail","detail":"[^"]*not valid JSON/,
+    );
+  });
+
+  it('refuses a half-written state file with a message, exit 2', async (t) => {
+    const checkout = fakeCheckout(t, '{}', '{"version": 1, "flo');
+    const printed = t.mock.method(console, 'log', () => undefined);
+
+    const code = await doctor(doctorArgs, checkout);
+
+    assert.equal(code, 2);
+    assert.match(
+      String(printed.mock.calls[0]?.arguments[0]),
+      /"error":"the state file [^"]* is not valid JSON/,
+    );
+  });
+});
+
+describe('the command line', () => {
+  it('prints the usage with --help and exits 0', () => {
+    const result = spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('control.mjs', import.meta.url)), '--help'],
+      { encoding: 'utf8' },
+    );
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /^usage: node \S+control\.mjs <command>/);
   });
 });
 

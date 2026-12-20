@@ -71,11 +71,13 @@ One line per check, read-only apart from refreshing the recorded process tree:
 - `errors`: the log has no startup error and no `Unhandled Errors` block.
 - `run`: the JSON report holds exactly the one file, the log names the browser it ran in (`chromium`), and no
   file under `packages/calculus` changed after the report; the detail gives the passed, failed and skipped counts.
-  A failing test is a result, not an unhealthy instance: `run` passes and reports the failures.
+  A failing test is a result, not an unhealthy instance: `run` passes and reports the failures. A report that
+  is not valid JSON (Vitest still writing it) fails `run` with `not valid JSON` in the detail, and doctor exits 1.
 - `map-fresh`: whether the feature map still matches its proven sources; never changes the exit code.
 
 With `--url <url>`, `process` and `ports` report skipped and `page` only checks that the URL answers.
-Exit 0 healthy, 1 not healthy (the failing line is named), 2 could not run (no state file).
+Exit 0 healthy, 1 not healthy (the failing line is named), 2 could not run (no state file, or a state file that
+is not valid JSON or not one this script wrote; every command refuses such a file and names it).
 
 ## Drive
 
@@ -141,15 +143,18 @@ or could not run. `--help` prints the same.
   `statePath`, `startedAt`. Exit 2 when nothing runs.
 - `down [--json]`: the steps under Cleanup. Exit 2 on a refused PID or a process that survived; a recorded PID
   that is already gone is not a refusal (exit 0, state removed).
-- `scripts/control.test.mjs`: `node --test .claude/skills/control-calculus-browser/scripts/control.test.mjs`, the
-  port selection (ten busy slots give `os-assigned` ports, fallback, refusals) and the `--file` rule.
+- `scripts/control.test.mjs`: the port selection (ten busy slots give `os-assigned` ports, fallback, refusals),
+  the `--file` rule, doctor on a half-written report or state file, and `--help`.
+- `scripts/project.json`: the Nx project `control-calculus-browser` with `typecheck`, `lint` and `test`;
+  run them with `npm exec -- nx run-many -t typecheck lint test -p control-calculus-browser` (CI runs them too).
 - `scripts/fingerprint.ts` (byte copy, never edited):
   `node .claude/skills/control-calculus-browser/scripts/fingerprint.ts check [--feature <id>] [--json]` (exit 0
   fresh, 1 stale or unproven, 2 could not run) and `record --feature <id> --entries <path>...`, which only
   `/lars-maintain-verification` runs after proving a feature live.
 - `scripts/proctree.ts` (byte copy, never edited): records and stops the process tree; `control.mjs` imports it.
 - `scripts/package.json` and `scripts/tsconfig.json` (byte copies): ES modules for the copies, and
-  `tsc -p .claude/skills/control-calculus-browser/scripts` type-checks the folder.
+  `tsc -p .claude/skills/control-calculus-browser/scripts` type-checks the folder. `scripts/tsconfig.strict.json`
+  adds `noUncheckedIndexedAccess`; the `typecheck` and `lint` targets use it.
 
 ## Gotchas
 

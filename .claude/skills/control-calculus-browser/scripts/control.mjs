@@ -16,7 +16,7 @@ import {
 import { createServer } from 'node:net';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findRoot, mapFresh } from './fingerprint.ts';
+import { asRecord, findRoot, mapFresh } from './fingerprint.ts';
 import { describe, merge, snapshot, stop } from './proctree.ts';
 
 // The launcher: `up` runs this file again as `__serve <vitest> <args>`, detached, with the log as stdout and
@@ -32,11 +32,14 @@ if (process.argv[2] === '__serve') {
   });
   server.on('exit', (code) => process.exit(code ?? 1));
 } else {
-  main().catch((/** @type {unknown} */ error) => {
-    console.error(
-      `[ERROR] ${error instanceof Error ? error.message : String(error)}; rerun with --help for usage`,
-    );
-    process.exitCode = 2;
+  // One event-loop turn later the module has finished evaluating, so the constants below are initialised.
+  setImmediate(() => {
+    main().catch((/** @type {unknown} */ error) => {
+      console.error(
+        `[ERROR] ${error instanceof Error ? error.message : String(error)}; rerun with --help for usage`,
+      );
+      process.exitCode = 2;
+    });
   });
 }
 
@@ -343,7 +346,9 @@ function isFree(port) {
         done(error.code === 'EADDRNOTAVAIL' || error.code === 'EAFNOSUPPORT');
       });
       server.listen({ port, host, exclusive: true }, () => {
-        server.close(() => done(true));
+        server.close(() => {
+          done(true);
+        });
       });
     });
 
@@ -381,7 +386,9 @@ function osPorts(count) {
           })
         ),
     ),
-  ).finally(() => servers.forEach((server) => server.close()));
+  ).finally(() => {
+    servers.forEach((server) => server.close());
+  });
 }
 
 /**
@@ -433,8 +440,14 @@ function listeners(ports) {
     }
 
     const text = result.stdout.trim();
+    const parsed = text === '' ? { value: [] } : parseJson(text);
+
+    if ('error' in parsed) {
+      return null;
+    }
+
     /** @type {unknown[]} */
-    const rows = text === '' ? [] : [JSON.parse(text)].flat();
+    const rows = [parsed.value].flat();
 
     rows.forEach((row) => {
       if (
@@ -549,6 +562,24 @@ export function resolveTestFile(root, file) {
 }
 
 /**
+ * Parses JSON text; a half-written or broken input gives a message instead of a throw.
+ * @param {string} text
+ * @returns {{ value: unknown } | { error: string }}
+ */
+function parseJson(text) {
+  try {
+    /** @type {unknown} */
+    const value = JSON.parse(text);
+
+    return { value };
+  } catch (error) {
+    return {
+      error: `not valid JSON (${error instanceof Error ? error.message : String(error)})`,
+    };
+  }
+}
+
+/**
  * @param {string} root
  */
 function paths(root) {
@@ -566,18 +597,56 @@ function statePath(root, flow) {
 }
 
 /**
+ * Whether a parsed state file has the fields of a State.
+ * shortcut: the entries of ports, tree and command are not checked; check them if a hand-edited state ever matters.
+ * @param {unknown} value
+ * @returns {value is State}
+ */
+function isState(value) {
+  const record = asRecord(value);
+
+  return (
+    record !== null &&
+    record['version'] === 1 &&
+    typeof record['pid'] === 'number' &&
+    [
+      'flow',
+      'session',
+      'startedAt',
+      'url',
+      'cdpUrl',
+      'file',
+      'evidenceDir',
+      'logFile',
+      'resultsFile',
+    ].every((key) => typeof record[key] === 'string') &&
+    ['command', 'ports', 'tree'].every((key) => Array.isArray(record[key]))
+  );
+}
+
+/**
+ * The recorded state, null when there is none, or why the file cannot be used.
  * @param {string} file
- * @returns {State | null}
+ * @returns {State | null | { error: string }}
  */
 function readState(file) {
   if (!existsSync(file)) {
     return null;
   }
 
-  /** @type {State} */
-  const state = JSON.parse(readFileSync(file, 'utf8'));
+  const parsed = parseJson(readFileSync(file, 'utf8'));
 
-  return state;
+  if ('error' in parsed) {
+    return {
+      error: `the state file ${file} is ${parsed.error}; if no instance runs, remove it`,
+    };
+  }
+
+  return isState(parsed.value)
+    ? parsed.value
+    : {
+        error: `the state file ${file} is not a state this script wrote; if no instance runs, remove it`,
+      };
 }
 
 /**
@@ -596,11 +665,16 @@ function sleep(ms) {
 }
 
 /**
- * Whether the recorded root process still runs as recorded: 'match', 'gone', or 'mismatch' with the reason.
- * @param {ProcRecord} root
+ * Whether the recorded root process still runs as recorded: 'match', 'gone' (also when none was recorded), or
+ * 'mismatch' with the reason.
+ * @param {ProcRecord | undefined} root
  * @returns {{ status: 'match' | 'gone' } | { status: 'mismatch', reason: string }}
  */
 function rootStatus(root) {
+  if (root === undefined) {
+    return { status: 'gone' };
+  }
+
   const live = snapshot({ ...root, commandLine: root.commandLine });
 
   if (live.length > 0) {
@@ -652,16 +726,21 @@ function runSessions(session) {
     return null;
   }
 
-  try {
-    /** @type {{ browsers?: { name?: string }[] }} */
-    const listed = JSON.parse(result.stdout);
+  const parsed = parseJson(result.stdout);
+  const browsers =
+    'error' in parsed ? null : (asRecord(parsed.value)?.['browsers'] ?? []);
 
-    return (listed.browsers ?? [])
-      .map((browser) => browser.name ?? '')
-      .filter((name) => name === session || name.startsWith(`${session}-`));
-  } catch {
+  if (!Array.isArray(browsers)) {
     return null;
   }
+
+  return browsers
+    .map((browser) => {
+      const name = asRecord(browser)?.['name'];
+
+      return typeof name === 'string' ? name : '';
+    })
+    .filter((name) => name === session || name.startsWith(`${session}-`));
 }
 
 /**
@@ -683,9 +762,9 @@ function printChecks(checks, json, extra = {}) {
     skip: '[SKIP]',
   };
 
-  checks.forEach((check) =>
-    console.log(`${marks[check.status]} ${check.name}: ${check.detail}`),
-  );
+  checks.forEach((check) => {
+    console.log(`${marks[check.status]} ${check.name}: ${check.detail}`);
+  });
 }
 
 /**
@@ -725,14 +804,31 @@ function runCheck(state) {
     };
   }
 
-  /** @type {{ numPassedTests?: number, numFailedTests?: number, numPendingTests?: number, numTodoTests?: number,
-   *   testResults?: { name?: string, status?: string }[] }} */
-  const report = JSON.parse(readFileSync(state.resultsFile, 'utf8'));
-  const files = (report.testResults ?? []).map((result) =>
-    (result.name ?? '').replaceAll('\\', '/'),
-  );
+  const parsed = parseJson(readFileSync(state.resultsFile, 'utf8'));
+  const report = 'error' in parsed ? null : asRecord(parsed.value);
+
+  if (report === null) {
+    return {
+      name: 'run',
+      status: 'fail',
+      detail: `the JSON report ${state.resultsFile} is ${'error' in parsed ? parsed.error : 'not a JSON object'}; Vitest may still be writing it: wait, then rerun doctor`,
+    };
+  }
+
+  /** @type {(key: string) => number} */
+  const count = (key) => {
+    const value = report[key];
+
+    return typeof value === 'number' ? value : 0;
+  };
+  const results = report['testResults'];
+  const files = (Array.isArray(results) ? results : []).map((result) => {
+    const name = asRecord(result)?.['name'];
+
+    return (typeof name === 'string' ? name : '').replaceAll('\\', '/');
+  });
   const browser = /\|browser \((\w+)\)\|/.exec(log)?.[1] ?? 'unknown';
-  const counts = `${String(report.numPassedTests ?? 0)} passed, ${String(report.numFailedTests ?? 0)} failed, ${String((report.numPendingTests ?? 0) + (report.numTodoTests ?? 0))} skipped`;
+  const counts = `${String(count('numPassedTests'))} passed, ${String(count('numFailedTests'))} failed, ${String(count('numPendingTests') + count('numTodoTests'))} skipped`;
 
   if (
     files.length !== 1 ||
@@ -811,14 +907,28 @@ async function pageCheck(cdpUrl, url) {
     const response = await fetch(`${cdpUrl}/json/list`, {
       signal: AbortSignal.timeout(5_000),
     });
-    /** @type {{ title?: string, url?: string, type?: string }[]} */
-    const pages = JSON.parse(await response.text());
-    const runner = pages.find(
-      (page) =>
-        page.type === 'page' &&
-        page.title === 'Vitest Browser Runner' &&
-        (page.url ?? '').startsWith(url),
-    );
+    const parsed = parseJson(await response.text());
+
+    if ('error' in parsed || !Array.isArray(parsed.value)) {
+      return {
+        name: 'page',
+        status: 'fail',
+        detail: `${cdpUrl}/json/list did not give a list of pages (${'error' in parsed ? parsed.error : 'not a JSON array'}); run down and up`,
+      };
+    }
+
+    /** @type {unknown[]} */
+    const pages = parsed.value;
+    const runner = pages
+      .map((page) => asRecord(page))
+      .find(
+        (page) =>
+          page?.['type'] === 'page' &&
+          page['title'] === 'Vitest Browser Runner' &&
+          typeof page['url'] === 'string' &&
+          page['url'].startsWith(url),
+      );
+    const runnerUrl = runner?.['url'];
 
     return runner === undefined
       ? {
@@ -829,7 +939,7 @@ async function pageCheck(cdpUrl, url) {
       : {
           name: 'page',
           status: 'pass',
-          detail: `Vitest Browser Runner open at ${runner.url ?? url}`,
+          detail: `Vitest Browser Runner open at ${typeof runnerUrl === 'string' ? runnerUrl : url}`,
         };
   } catch (error) {
     return {
@@ -892,11 +1002,12 @@ async function up(args, root) {
   const stateFile = statePath(root, id.flow);
   const existing = readState(stateFile);
 
-  if (existing !== null) {
-    const root0 = existing.tree[0];
-    const status = root0 === undefined ? { status: 'gone' } : rootStatus(root0);
+  if (existing !== null && 'error' in existing) {
+    return refuse(args.json, existing.error);
+  }
 
-    if (status.status === 'match') {
+  if (existing !== null) {
+    if (rootStatus(existing.tree[0]).status === 'match') {
       return refuse(
         args.json,
         `an instance of flow ${id.flow} already runs (PID ${String(existing.pid)}, ${existing.file}); run down first, or work in another worktree`,
@@ -1033,8 +1144,7 @@ async function up(args, root) {
       state.tree = tree;
       writeState(stateFile, state);
       const text = existsSync(logFile) ? readFileSync(logFile, 'utf8') : '';
-      const exited =
-        tree[0] === undefined || rootStatus(tree[0]).status !== 'match';
+      const exited = rootStatus(tree[0]).status !== 'match';
 
       if (
         /(Waiting|Watching) for file changes/.test(text) &&
@@ -1132,9 +1242,17 @@ async function closeBrowser(tree, ports, cdpUrl) {
     const response = await fetch(`${cdpUrl}/json/version`, {
       signal: AbortSignal.timeout(5_000),
     });
-    /** @type {{ webSocketDebuggerUrl?: string }} */
-    const version = JSON.parse(await response.text());
-    const socket = new WebSocket(version.webSocketDebuggerUrl ?? '');
+    const parsed = parseJson(await response.text());
+    const socketUrl =
+      'error' in parsed
+        ? undefined
+        : asRecord(parsed.value)?.['webSocketDebuggerUrl'];
+
+    if (typeof socketUrl !== 'string') {
+      return `[WARN] browser: ${cdpUrl}/json/version gave no webSocketDebuggerUrl${'error' in parsed ? ` (${parsed.error})` : ''}; stopping by PID`;
+    }
+
+    const socket = new WebSocket(socketUrl);
 
     await new Promise((done) => {
       const timer = setTimeout(done, 5_000);
@@ -1217,7 +1335,7 @@ function publicInfo(state, stateFile) {
  * @param {ReturnType<typeof parseArgs>} args
  * @param {string} root
  */
-async function doctor(args, root) {
+export async function doctor(args, root) {
   /** @type {Check[]} */
   const checks = [];
   const fresh = mapFresh(skillDir);
@@ -1273,16 +1391,19 @@ async function doctor(args, root) {
     );
   }
 
+  if ('error' in state) {
+    return refuse(args.json, state.error);
+  }
+
   const root0 = state.tree[0];
-  const status =
-    root0 === undefined ? { status: 'gone', reason: '' } : rootStatus(root0);
+  const status = rootStatus(root0);
 
   if (status.status !== 'match' || root0 === undefined) {
     checks.push({
       name: 'process',
       status: 'fail',
       detail:
-        'reason' in status && status.reason !== ''
+        status.status === 'mismatch'
           ? status.reason
           : `PID ${String(state.pid)} is gone; run down, then up`,
     });
@@ -1338,6 +1459,10 @@ function info(args, root) {
     );
   }
 
+  if ('error' in state) {
+    return refuse(args.json, state.error);
+  }
+
   const result = publicInfo(state, stateFile);
 
   if (args.json) {
@@ -1345,12 +1470,14 @@ function info(args, root) {
   } else {
     Object.entries(result)
       .filter(([key]) => key !== 'tree')
-      .forEach(([key, value]) =>
+      .forEach(([key, value]) => {
         console.log(
           `${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`,
-        ),
-      );
-    state.tree.forEach((record) => console.log(`tree: ${describe(record)}`));
+        );
+      });
+    state.tree.forEach((record) => {
+      console.log(`tree: ${describe(record)}`);
+    });
   }
 
   return 0;
@@ -1372,10 +1499,14 @@ async function down(args, root) {
     );
   }
 
-  const root0 = state.tree[0];
-  const status = root0 === undefined ? { status: 'gone' } : rootStatus(root0);
+  if ('error' in state) {
+    return refuse(args.json, state.error);
+  }
 
-  if (status.status === 'mismatch' && 'reason' in status) {
+  const root0 = state.tree[0];
+  const status = rootStatus(root0);
+
+  if (status.status === 'mismatch') {
     return refuse(args.json, status.reason);
   }
 
@@ -1431,16 +1562,15 @@ async function down(args, root) {
       }),
     );
   } else {
-    lines.forEach((line) => console.log(line));
+    lines.forEach((line) => {
+      console.log(line);
+    });
   }
 
   return code;
 }
 
 async function main() {
-  // Wait until this module has finished evaluating, so the constants above main() are initialised.
-  await import(import.meta.url);
-
   // Imported by the test rather than run: do nothing.
   if (
     process.argv[1] === undefined ||

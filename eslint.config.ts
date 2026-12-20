@@ -22,6 +22,8 @@ export default defineConfig(
       '.claude/mods/*/hooks/**/*.ts',
       '.claude/mods/*/.node-test/*.ts',
       '.commandcode/mods/oracle/*.ts',
+      '.claude/skills/control-calculus-browser/scripts/*.ts',
+      '.claude/skills/control-calculus-browser/scripts/*.mjs',
       '*.ts',
     ],
     extends: [tseslint.configs.strictTypeChecked],
@@ -48,6 +50,20 @@ export default defineConfig(
           ],
         },
       ],
+    },
+  },
+  {
+    // The skill's own tsconfig.json is a byte copy of the generator's; the strict one adds noUncheckedIndexedAccess.
+    files: [
+      '.claude/skills/control-calculus-browser/scripts/*.ts',
+      '.claude/skills/control-calculus-browser/scripts/*.mjs',
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project:
+          './.claude/skills/control-calculus-browser/scripts/tsconfig.strict.json',
+      },
     },
   },
   {

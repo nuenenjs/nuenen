@@ -48,3 +48,6 @@ Finish with `down`.
 - The log holds ANSI-free text because stdout is a file, but the pass mark is a Unicode check mark; match on
   `|browser (chromium)|` and the counts, not on the mark.
 - A file changed after the report makes `run` fail until watch mode reruns; rerun with `down` and `up`.
+- A failing run writes a failure screenshot to `packages/calculus/.vitest/attachments/`, which git does not
+  ignore; delete that folder after the drive (measured 2026-12-20).
+- A refused `--file` is only reached with no instance running: while one runs, `up` refuses on the instance first.
