@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: done
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -108,3 +108,7 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-20 — plan — plan approved
 - 2026-12-20 — build — build started
 - 2026-12-20 — build — plan repair needed: a task before T025 that ends the interpreter mutation shard well inside 15 minutes (run 50638103783 finished Stryker at 98.02% in 14m22s and was cancelled at the cap) and reruns mutate.yml (Lars "1: OK")
+- 2026-12-20 — plan — build plan repair requested
+- 2026-12-20 — plan — build recovery: {"base": "78887004d736f98a512138b590e19f3526104e84", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
+- 2026-12-20 — plan — plan review panel skipped: no advertised cross-model families
+- 2026-12-20 — plan — plan approved
