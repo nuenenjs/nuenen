@@ -22,8 +22,9 @@ import {
   variable,
 } from '@nuenen/calculus';
 import type { Statement } from '@nuenen/calculus';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { run } from './index.ts';
+import type { Failure } from './index.ts';
 
 const x = variable('x');
 
@@ -712,5 +713,21 @@ describe('a run that goes wrong', () => {
         failure: { kind: 'undefined guard', position: 'body', loopDepth: 1 },
       },
     ]);
+  });
+
+  it('types a failure kind as one of the kinds the interpreter reports', () => {
+    type Condition =
+      | 'precondition'
+      | 'postcondition'
+      | 'assertion'
+      | 'invariant'
+      | 'variant';
+
+    expectTypeOf<Failure['kind']>().toEqualTypeOf<
+      | Condition
+      | `undefined ${Condition | 'guard' | 'value'}`
+      | 'abort'
+      | 'specification statement'
+    >();
   });
 });

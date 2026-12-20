@@ -3,9 +3,9 @@ id: T054
 title: Keep the interpreter's run limits honest and its failure types exact
 wave: 18
 deps: [T049]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T054
+base: b5bbb467d21585473d9f059a9a36542370bf0d02
 worktree: null
 task_branch: null
 files:
@@ -107,3 +107,151 @@ Heavy: no
 - 2026-12-19 — created by planner (build repair after T025's first milestone review; findings 38, 39 and the
   interpreter item of finding 47)
 - 2026-12-19 — revised by planner: the pending mutation record block, on Lars's ruling of 2026-12-19 ("3: OK")
+- 2026-12-20 — build_T054 (coder). Measured at HEAD b5bbb46 before editing: all three parts of finding 38 still
+  open (the first red below threw `RangeError: Maximum call stack size exceeded` at `index.ts:76`; the second
+  returned two equal `step limit` runs; `maxSteps` of NaN, -1, 1.5 and Infinity were accepted); finding 39 open
+  (`Failure.kind: string`, internal `Ended.state` renamed to `Run.final` in three places, `evaluateEach` returning
+  `State | string`); `callDepth` always 0. tddux cycles, one test each, all through `npm exec -- nx test interpreter`
+  or `nx typecheck interpreter`:
+  - RED `limits.test.ts` "reports the longest path of an exhaustive search with more than 131072 runs" (6 choice
+    points of 8 true guards, 262144 runs): RangeError at `Math.max(...)`. GREEN: `runs.reduce` with `Math.max`
+    over two values. REFACTOR: none. The test takes about 2 s.
+  - RED "yields one step limit run, not one per open command, at a choice point the limit cuts": AssertionError,
+    two equal runs. GREEN: in the repetition, break on no open command, then check the budget, then pick, so a cut
+    choice point records no choice. REFACTOR: none.
+  - RED `it.each` "refuses a maxSteps of NaN / -1 / 1.5 / Infinity, ... naming the option": expected a throw.
+    GREEN: a guard at `run`'s entry throwing a `RangeError` that starts `run: maxSteps`. REFACTOR: none.
+  - RED `it.each` "refuses %o, which names no run to replay" for `seeds` NaN, 0, 1.5 and `seed` NaN, 1.5,
+    Infinity (Approach: any other numeric option the run reads): expected a throw. GREEN: guards for `seed`
+    (whole number) and `seeds` (whole number, 1 or more). REFACTOR: the three guards moved into
+    `refuseInvalidNumbers` (Extract Function); 94 tests pass.
+  - RED `failures.test.ts` "types a failure kind as one of the kinds the interpreter reports" (`expectTypeOf`):
+    TS2344 in typecheck, `string` is not the union. GREEN: exported `FailureKind` union over an internal
+    `Condition`; `violation` takes a `Condition`, `stop` a `FailureKind`. REFACTOR: the internal `Reached`/`Ended`
+    field is now `final`, so a run's state has one name from execute to the report and `run` no longer renames it;
+    `evaluateEach` returns `{ defined: true, values } | { defined: false, name }`; 95 tests pass.
+  - `callDepth` kept: the composition spec and PLAN's error state ask for it; the README already says it is 0
+    because program values have no calls yet. `Run.final` stays optional in the public type (not changed).
+  - README: the step limit is checked before the choice, the numeric options' ranges and the `RangeError`,
+    `FailureKind` and the `final` state of a failed run. `docs/exploring-a-derivation.md` needed no change.
+    `docs/records/mutation/interpreter.md`: `## After the milestone review fixes` appended with its pending lines.
+  - `node tools/source-overlap.ts`: README.md and docs/records/mutation/interpreter.md both `[OK] no run of 8+
+    words shared with the store`. `nx format:check` on the five changed files: clean after `format:write` on
+    index.ts and limits.test.ts.
+  - Mutants: none run locally (StrykerJS not run); no `killed by T054` claim is made here.
+  - Verify (without the leading `npm ci`): pass; `interpreter` typecheck, lint, test succeeded, 95 tests passed.
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t054-verify): pass, exit 0; output tail:
+  ```
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  packages/interpreter/src/limits.test.ts
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T015 (sidecar gsd-path-verify/task-t054-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  npm notice run npx
+  npm notice run nx show project interpreter --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T017 (sidecar gsd-path-verify/task-t054-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T022 (sidecar gsd-path-verify/task-t054-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      29ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t054-verify): pass, exit 0; output tail:
+  ```
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```

@@ -16,8 +16,21 @@ export type RunOptions = {
   readonly constants?: State;
 };
 
+type Condition =
+  | 'precondition'
+  | 'postcondition'
+  | 'assertion'
+  | 'invariant'
+  | 'variant';
+
+export type FailureKind =
+  | Condition
+  | `undefined ${Condition | 'guard' | 'value'}`
+  | 'abort'
+  | 'specification statement';
+
 export type Failure = {
-  readonly kind: string;
+  readonly kind: FailureKind;
   readonly position: string;
   readonly loopDepth: number;
   readonly callDepth: number;
@@ -48,6 +61,8 @@ export type RunReport = {
 };
 
 export function run(program: Program, options: RunOptions): RunReport {
+  refuseInvalidNumbers(options);
+
   const start = startState(
     program,
     options.start ?? {},
@@ -61,9 +76,7 @@ export function run(program: Program, options: RunOptions): RunReport {
       bounded: true,
       strategy: options.strategy,
       seeds: [],
-      runs: runs.map(
-        ({ ended: { state, ...ended } }): Run => ({ final: state, ...ended }),
-      ),
+      runs: runs.map(({ ended }) => ended),
       exhaustive: {
         reachedStates: new Set(runs.flatMap(({ path }) => path.map(stateKey)))
           .size,
@@ -73,23 +86,20 @@ export function run(program: Program, options: RunOptions): RunReport {
             ended.outcome === 'aborted' ? [path] : [],
           ),
         ),
-        longestPath: Math.max(...runs.map(({ ended }) => ended.steps)),
+        longestPath: runs.reduce(
+          (longest, { ended }) => Math.max(longest, ended.steps),
+          0,
+        ),
       },
     };
   }
 
   if (options.strategy === 'adversarial') {
-    const { state, ...ended } = adversarialRun(
-      program,
-      start,
-      options.maxSteps,
-    );
-
     return {
       bounded: true,
       strategy: options.strategy,
       seeds: [],
-      runs: [{ final: state, ...ended }],
+      runs: [adversarialRun(program, start, options.maxSteps)],
     };
   }
 
@@ -103,17 +113,42 @@ export function run(program: Program, options: RunOptions): RunReport {
     bounded: true,
     strategy: options.strategy,
     seeds,
-    runs: seeds.map((seed): Run => {
-      const { state, ...ended } = runOnce(
-        program,
-        start,
-        { pick: seededPick(seed) },
-        options.maxSteps,
-      );
-
-      return { seed, final: state, ...ended };
-    }),
+    runs: seeds.map(
+      (seed): Run => ({
+        seed,
+        ...runOnce(
+          program,
+          start,
+          { pick: seededPick(seed) },
+          options.maxSteps,
+        ),
+      }),
+    ),
   };
+}
+
+// A numeric option that is not a whole number in its range would remove the step bound or name no run to replay.
+function refuseInvalidNumbers(options: RunOptions): void {
+  if (!Number.isSafeInteger(options.maxSteps) || options.maxSteps < 0) {
+    throw new RangeError(
+      `run: maxSteps must be a whole number of steps, 0 or more, not ${String(options.maxSteps)}`,
+    );
+  }
+
+  if (options.seed !== undefined && !Number.isSafeInteger(options.seed)) {
+    throw new RangeError(
+      `run: seed must be a whole number, not ${String(options.seed)}`,
+    );
+  }
+
+  if (
+    options.seeds !== undefined &&
+    (!Number.isSafeInteger(options.seeds) || options.seeds < 1)
+  ) {
+    throw new RangeError(
+      `run: seeds must be a whole number of runs, 1 or more, not ${String(options.seeds)}`,
+    );
+  }
 }
 
 // The start state with every logical constant the program names: the caller's value, else the precondition's equation.
@@ -396,7 +431,7 @@ function runOnce(
 ): Ended {
   const refused = violation(
     program.precondition,
-    { state: start, steps: 0 },
+    { final: start, steps: 0 },
     { position: 'precondition', loopDepth: 0 },
     'precondition',
   );
@@ -406,7 +441,7 @@ function runOnce(
   }
 
   const ended = execute(program.body, start, driver, maxSteps);
-  driver.reach?.(ended.state);
+  driver.reach?.(ended.final);
 
   return ended.outcome === 'terminated'
     ? (violation(
@@ -418,7 +453,8 @@ function runOnce(
     : ended;
 }
 
-type Reached = { readonly state: State; readonly steps: number };
+// Where a run stands: the state it is in, which becomes its final state when it ends there, and its steps so far.
+type Reached = { readonly final: State; readonly steps: number };
 
 type Ended = Omit<Run, 'seed' | 'final'> & Reached;
 
@@ -473,7 +509,7 @@ function execute(
 
         const ended = execute(
           next,
-          sofar.state,
+          sofar.final,
           driver,
           budget - sofar.steps,
           within(place, `.statements[${String(index)}]`),
@@ -481,20 +517,20 @@ function execute(
 
         return { ...ended, steps: sofar.steps + ended.steps };
       },
-      { outcome: 'terminated', state, steps: 0 },
+      { outcome: 'terminated', final: state, steps: 0 },
     );
   }
 
   if (statement.kind === 'assign') {
     const assigned = evaluateEach(statement.assignments, state);
 
-    if (typeof assigned === 'string') {
-      return undefinedValue({ state, steps: 1 }, place, assigned);
+    if (!assigned.defined) {
+      return undefinedValue({ final: state, steps: 1 }, place, assigned.name);
     }
 
     return {
       outcome: 'terminated',
-      state: { ...state, ...assigned },
+      final: { ...state, ...assigned.values },
       steps: 1,
     };
   }
@@ -507,18 +543,18 @@ function execute(
       state,
     );
 
-    if (typeof declared === 'string') {
-      return undefinedValue({ state, steps: 1 }, place, declared);
+    if (!declared.defined) {
+      return undefinedValue({ final: state, steps: 1 }, place, declared.name);
     }
 
     const ended = execute(
       statement.body,
-      { ...state, ...declared },
+      { ...state, ...declared.values },
       driver,
       budget,
       within(place, '.body'),
     );
-    const outer = Object.entries(ended.state).flatMap(([name, value]) => {
+    const outer = Object.entries(ended.final).flatMap(([name, value]) => {
       if (!Object.hasOwn(statement.declarations, name)) {
         return [[name, value] as const];
       }
@@ -528,17 +564,17 @@ function execute(
       return shadowed === undefined ? [] : [[name, shadowed] as const];
     });
 
-    return { ...ended, state: Object.fromEntries(outer) };
+    return { ...ended, final: Object.fromEntries(outer) };
   }
 
   if (statement.kind === 'skip') {
-    return { outcome: 'terminated', state, steps: 1 };
+    return { outcome: 'terminated', final: state, steps: 1 };
   }
 
   if (statement.kind === 'abort') {
     return stop(
       'aborted',
-      { state, steps: 1 },
+      { final: state, steps: 1 },
       place,
       'abort',
       'abort was executed',
@@ -549,12 +585,12 @@ function execute(
     return (
       violation(
         statement.predicate,
-        { state, steps: 1 },
+        { final: state, steps: 1 },
         place,
         'assertion',
       ) ?? {
         outcome: 'terminated',
-        state,
+        final: state,
         steps: 1,
       }
     );
@@ -562,7 +598,7 @@ function execute(
 
   if (statement.kind === 'repetition') {
     const loop = within(place, '', 1);
-    let current: Ended = { outcome: 'terminated', state, steps: 0 };
+    let current: Ended = { outcome: 'terminated', final: state, steps: 0 };
     // Stryker disable next-line ArrayDeclaration: an extra first entry never matches a state and only shifts the index the cycle is sliced from
     const tops: State[] = [];
 
@@ -573,12 +609,21 @@ function execute(
         return broken;
       }
 
-      tops.push(current.state);
+      tops.push(current.final);
 
-      const open = openCommands(statement.commands, current.state);
+      const open = openCommands(statement.commands, current.final);
 
       if (open === undefined) {
         return undefinedGuard(current, loop);
+      }
+
+      if (open.length === 0) {
+        break;
+      }
+
+      // Checked before the pick, so a cut choice point records no choice and the exhaustive search does not repeat it.
+      if (current.steps >= budget) {
+        return { ...current, outcome: 'step limit' };
       }
 
       const chosen = open[driver.pick(open.length)];
@@ -587,11 +632,7 @@ function execute(
         break;
       }
 
-      if (current.steps >= budget) {
-        return { ...current, outcome: 'step limit' };
-      }
-
-      const before = evaluate(statement.variant, current.state);
+      const before = evaluate(statement.variant, current.final);
 
       if (typeof before !== 'bigint') {
         return undefinedVariant(current, loop);
@@ -609,7 +650,7 @@ function execute(
 
       const ended = execute(
         chosen.body,
-        current.state,
+        current.final,
         driver,
         budget - current.steps,
         within(loop, commandPath(statement.commands, chosen)),
@@ -620,7 +661,7 @@ function execute(
         break;
       }
 
-      const after = evaluate(statement.variant, current.state);
+      const after = evaluate(statement.variant, current.final);
 
       if (typeof after !== 'bigint') {
         return undefinedVariant(current, loop);
@@ -628,7 +669,7 @@ function execute(
 
       if (after >= before) {
         const repeated = tops.findIndex(
-          (top) => stateKey(top) === stateKey(current.state),
+          (top) => stateKey(top) === stateKey(current.final),
         );
 
         if (repeated !== -1) {
@@ -652,7 +693,7 @@ function execute(
     const open = openCommands(statement.commands, state);
 
     if (open === undefined) {
-      return undefinedGuard({ state, steps: 1 }, place);
+      return undefinedGuard({ final: state, steps: 1 }, place);
     }
 
     const chosen = open[driver.pick(open.length)];
@@ -660,7 +701,7 @@ function execute(
     if (chosen === undefined) {
       return stop(
         'aborted',
-        { state, steps: 1 },
+        { final: state, steps: 1 },
         place,
         'abort',
         'no guard of the alternative holds',
@@ -678,7 +719,7 @@ function execute(
 
   return stop(
     'failed',
-    { state, steps: 1 },
+    { final: state, steps: 1 },
     place,
     'specification statement',
     'a specification statement cannot be run; refine it into code first',
@@ -701,9 +742,9 @@ function violation(
   condition: Expression,
   reached: Reached,
   place: Place,
-  kind: string,
+  kind: Condition,
 ): Ended | undefined {
-  const value = evaluate(condition, reached.state);
+  const value = evaluate(condition, reached.final);
 
   if (value === true) {
     return undefined;
@@ -720,23 +761,30 @@ function violation(
       );
 }
 
+type Evaluated =
+  | { readonly defined: true; readonly values: State }
+  | { readonly defined: false; readonly name: string };
+
 // The values of named expressions in a state, or the first name whose value is not defined there.
 function evaluateEach(
   named: readonly (readonly [string, Expression])[],
   state: State,
-): State | string {
+): Evaluated {
   const values = named.map(
     ([name, expression]) => [name, evaluate(expression, state)] as const,
   );
   const missing = values.find(([, value]) => value === undefined);
 
   return missing === undefined
-    ? Object.fromEntries(
-        values.flatMap(([name, value]) =>
-          value === undefined ? [] : [[name, value] as const],
+    ? {
+        defined: true,
+        values: Object.fromEntries(
+          values.flatMap(([name, value]) =>
+            value === undefined ? [] : [[name, value] as const],
+          ),
         ),
-      )
-    : missing[0];
+      }
+    : { defined: false, name: missing[0] };
 }
 
 function undefinedValue(reached: Reached, place: Place, name: string): Ended {
@@ -778,14 +826,14 @@ function commandPath(
 
 function stop(
   outcome: 'aborted' | 'failed',
-  { state, steps }: Reached,
+  { final, steps }: Reached,
   { position, loopDepth }: Place,
-  kind: string,
+  kind: FailureKind,
   message: string,
 ): Ended {
   return {
     outcome,
-    state,
+    final,
     steps,
     failure: { kind, position, loopDepth, callDepth: 0, message },
   };

@@ -158,7 +158,12 @@ Each run has an `outcome`, the number of `steps` it took and its `final` state:
 - `aborted`: an `abort` ran, or no guard of an alternative was true.
 - `failed`: a condition was false or not defined (see below).
 - `step limit`: a loop was about to start another iteration after `maxSteps` steps. The limit is checked before each
-  iteration, so a run without loops always finishes.
+  iteration, so a run without loops always finishes. It is checked before a command is chosen, so the exhaustive
+  search reports one such run where the limit cuts it, not one for each true guard.
+
+`maxSteps` must be a whole number, 0 or more; `seed`, when given, a whole number; and `seeds`, when given, a whole
+number, 1 or more. `run` throws a `RangeError` that names the option for any other value (`NaN`, `Infinity`, a
+fraction, a negative number), so no option lets a run go without a step bound.
 
 A repetition whose guards are all false ends; it does not abort.
 
@@ -167,10 +172,12 @@ from the program (`precondition`, `body`, `body.statements[1]`, `body.commands[0
 `loopDepth` (how many loops enclose it) and its `callDepth` (0, since program values have no calls yet). A failure of
 a loop's own invariant or variant has the loop's position and counts the loop in its `loopDepth`.
 
-The kinds are `precondition`, `postcondition`, `assertion`, `invariant` and `variant` for a condition that is false;
-the same names after `undefined ` for one that is not defined in the state (a division by zero, a missing variable);
-`undefined guard`; `undefined value` for an assigned or declared value that is not defined; `abort`; and
-`specification statement`: the interpreter cannot run a specification statement, so reaching one fails the run.
+The run's `final` state is the state it stopped in; the `failure` holds no state of its own. `failure.kind` has the
+exported type `FailureKind`, a union of exactly these strings: `precondition`, `postcondition`, `assertion`,
+`invariant` and `variant` for a condition that is false; the same names after `undefined ` for one that is not defined
+in the state (a division by zero, a missing variable); `undefined guard`; `undefined value` for an assigned or declared
+value that is not defined; `abort`; and `specification statement`: the interpreter cannot run a specification
+statement, so reaching one fails the run.
 
 A loop's invariant is checked before every iteration and when the loop ends. While a guard is true its variant must be
 at least 0, and each iteration must lower it.

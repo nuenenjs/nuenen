@@ -162,3 +162,24 @@ The gate rerun after T048 gave every survivor of the run above a disposition, di
   - survivor: BlockStatement at index.ts line 262, column 20 (S): equivalent: as 262:9 (recorded as 260:20)
   - survivor: ArrayDeclaration at index.ts line 308, column 63 (S): equivalent: the script is empty, so every pick falls back to the first command (recorded as 304:63)
   - survivor: ConditionalExpression at index.ts line 736, column 11 (S): equivalent: as 736:33 (recorded as 730:11)
+
+## After the milestone review fixes
+
+The run after T054, which validated the numeric options, kept the longest path from spreading the runs, cut a limited
+choice point to one step limit run and typed the failure kinds, dispatched once wave 18 lands; T025 fills in the
+pending lines from the run.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
+  files="packages/interpreter/src/index.ts"` (the one file `packages/interpreter/stryker.config.json` selects; one
+  dispatch for the four packages' shards), with the default configuration
+- config: `packages/interpreter/stryker.config.json`, Nx configuration: none (`interpreter:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 1
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending
