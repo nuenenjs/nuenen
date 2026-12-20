@@ -11,7 +11,7 @@
     ".claude/mods/oracle-guard/hooks/decide.ts",
     ".claude/mods/oracle-guard/hooks/paths.ts",
     ".commandcode/mods/oracle/decide.ts",
-    ".commandcode/mods/oracle/scrub.ts",
+    ".commandcode/mods/oracle/index.ts",
     "tools/*.ts",
     "!tools/*.test.ts"
   ],

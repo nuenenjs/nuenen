@@ -40,18 +40,23 @@ export function fakeHost(projectDir: string) {
       toolName: string,
       input: Readonly<Record<string, unknown>>,
       sessionId?: string,
+      // The session's working directory, as the host reports it in the hook's context.
+      cwd?: string,
     ):
       | BeforeToolCallResult
       | undefined
       | Promise<BeforeToolCallResult | undefined> => {
       assert.ok(before, 'beforeToolCall was not registered');
 
-      return before({
-        toolCallId: 'call-1',
-        toolName,
-        input,
-        state: { sessionId: sessionId ?? 'main' },
-      });
+      return before(
+        {
+          toolCallId: 'call-1',
+          toolName,
+          input,
+          state: { sessionId: sessionId ?? 'main' },
+        },
+        cwd === undefined ? undefined : { emit: () => undefined, cwd },
+      );
     },
     afterToolCall: (
       toolName: string,

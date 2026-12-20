@@ -122,15 +122,14 @@ function register(
   check: (text: string) => string | undefined,
 ): void {
   const projectDir = cmd.cwd;
-  const cwd = cmd.cwd;
 
   cmd.hooks({
-    beforeToolCall({ toolName, input, state }) {
+    beforeToolCall({ toolName, input, state }, ctx) {
       const call: GuardCall = {
         toolName,
         toolInput: isRecord(input) ? input : {},
         agentType: agentTypeOfSession(state.sessionId),
-        cwd,
+        cwd: ctx?.cwd ?? projectDir,
         projectDir,
       };
 
@@ -156,7 +155,8 @@ function register(
         return undefined;
       }
 
-      if (shellTools.has(toolName)) {
+      // shell_output returns a background shell's output; its input names no command.
+      if (shellTools.has(toolName) || toolName === 'shell_output') {
         const command = isRecord(input)
           ? (stringField(input, 'command') ?? '')
           : '';

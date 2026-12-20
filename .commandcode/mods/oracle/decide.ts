@@ -1,17 +1,31 @@
 // What the firewall decides for one tool call, kept apart from the mod so node:test covers it.
+// The rules are the Claude Code guard's; this file maps Command Code's tool names and fields onto them.
 // Rules and permitted routes: AGENTS.md, "Oracle firewall".
 
-import { win32 } from 'node:path';
-import { storePath } from '../../../.claude/mods/oracle-guard/hooks/decide.ts';
+import {
+  curators,
+  curatorWriteReason,
+  deniedReason,
+  isListing,
+  lowThreshold,
+  lowThresholdReason,
+  readers,
+  runsStoreTool,
+  storePath,
+  stringField,
+  strings,
+} from '../../../.claude/mods/oracle-guard/hooks/decide.ts';
+import { resolvePath } from '../../../.claude/mods/oracle-guard/hooks/paths.ts';
 
-export { storePath };
+export {
+  failedReason,
+  isListing,
+  isRecord,
+  oracleAgents,
+  storePath,
+  stringField,
+} from '../../../.claude/mods/oracle-guard/hooks/decide.ts';
 
-const readers: ReadonlySet<string> = new Set(['oracle', 'oracle-reviewer']);
-const curators: ReadonlySet<string> = new Set(['oracle-curator']);
-export const oracleAgents: ReadonlySet<string> = new Set([
-  ...readers,
-  ...curators,
-]);
 const readerTools: ReadonlySet<string> = new Set(['read_file', 'glob']);
 export const shellTools: ReadonlySet<string> = new Set([
   'shell_command',
@@ -26,39 +40,17 @@ const messageTools: ReadonlySet<string> = new Set([
   'task_create',
   'task_update',
 ]);
-// Arguments are separated by spaces or tabs only: a newline or a shell operator would start a second command.
-const storeTools =
-  /^node[ \t]+tools[\\/](?:source-overlap|store-check)\.ts(?:[ \t]+[^\s|;&<>`$()]+)*[ \t]*$/;
 
+// A tool missing here has every string read, keys included: read_file, glob and read_directory hold no free text,
+// and Command Code may rename a field such as `path` after the guard has run.
 const pathFields: Readonly<Record<string, readonly string[]>> = {
-  read_file: ['file_path', 'paths'],
   write_file: ['file_path'],
   edit_file: ['file_path'],
-  glob: ['path', 'pattern'],
+  // The pattern is a search for text, which may name the store on the permitted route.
   grep: ['path', 'glob'],
   // A slash command and its arguments.
   run_command: ['command'],
 };
-
-const deniedReason = [
-  'oracle-guard: this call reaches the sealed store (.oracle/), which only the oracle agents may open.',
-  "Permitted routes: ask the `oracle` agent (a question plus one entry's index path as a string);",
-  'gate a draft with `oracle-reviewer`; check a text for copied wording with `node tools/source-overlap.ts <file>`;',
-  'check that the store and its indexes agree with `node tools/store-check.ts`;',
-  'read the listing at .oracle/README.md; search for the literal string ".oracle" with the grep tool and a path outside the store;',
-  'import or change store files through the `oracle-curator` agent.',
-].join(' ');
-
-const curatorWriteReason =
-  'oracle-guard: the oracle-curator writes only inside the sealed store (.oracle/). A file it wrote anywhere else would carry store text to other agents.';
-
-const lowThresholdReason =
-  "oracle-guard: run `node tools/source-overlap.ts` with `--min-words` 6 or more. A lower threshold turns the tool into a probe of the source's wording.";
-
-// Fails closed: a guard that cannot decide denies the call rather than letting it through.
-export function failedReason(message: string): string {
-  return `oracle-guard: the guard failed (${message}), so the call was denied.`;
-}
 
 // The fields of a tool call the guard reads.
 export interface GuardCall {
@@ -66,24 +58,10 @@ export interface GuardCall {
   readonly toolInput: Readonly<Record<string, unknown>>;
   // The subagent type a run belongs to; undefined in the main session.
   readonly agentType: string | undefined;
+  // The session's working directory.
   readonly cwd: string;
   // The project directory the store and the tools are found under.
   readonly projectDir: string;
-}
-
-export function isRecord(
-  value: unknown,
-): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-export function stringField(
-  record: Readonly<Record<string, unknown>>,
-  key: string,
-): string | undefined {
-  const value = record[key];
-
-  return typeof value === 'string' ? value : undefined;
 }
 
 // A command-code subagent runs with the session id `subagent:<name>`, which names its type.
@@ -97,42 +75,12 @@ export function agentTypeOfSession(sessionId: unknown): string | undefined {
   return name === '' ? undefined : name;
 }
 
-// The listing is readable by anyone: a path whose only store segment is followed by README.md alone.
-export function isListing(path: string): boolean {
-  const segments = path
-    .split(/[\\/]/)
-    .filter((segment) => segment !== '' && segment !== '.');
-
-  return (
-    segments.filter((segment) => segment.toLowerCase() === '.oracle').length ===
-      1 &&
-    segments.at(-2)?.toLowerCase() === '.oracle' &&
-    segments.at(-1)?.toLowerCase() === 'readme.md'
-  );
-}
-
-function strings(value: unknown): readonly string[] {
-  if (typeof value === 'string') {
-    return [value];
-  }
-
-  if (Array.isArray(value)) {
-    return value.flatMap(strings);
-  }
-
-  if (!isRecord(value)) {
-    return [];
-  }
-
-  return Object.entries(value).flatMap(([key, item]) => [
-    key,
-    ...strings(item),
-  ]);
-}
-
 function targets(call: GuardCall): readonly string[] {
+  // A shell call's working folder and arguments (cwd, directory, args) reach files as its command does.
   if (shellTools.has(call.toolName)) {
-    return [stringField(call.toolInput, 'command') ?? ''];
+    return Object.entries(call.toolInput).flatMap(([key, value]) =>
+      key === 'description' ? [] : strings(value),
+    );
   }
 
   const fields = pathFields[call.toolName];
@@ -144,27 +92,25 @@ function targets(call: GuardCall): readonly string[] {
   return messageTools.has(call.toolName) ? [] : strings(call.toolInput);
 }
 
-// Below six words the overlap tool's hit positions let a caller test candidate wording against the source.
-function lowThreshold(command: string): boolean {
-  return (
-    command.includes('source-overlap') &&
-    [...command.matchAll(/--min-words(?:[ \t]+(\S*))?/g)].some(
-      ([, value]) => !(Number(value) >= 6 && Number.isInteger(Number(value))),
-    )
+// Where a shell call runs: the folders its input names, resolved against the session's, or the session's own.
+function workDirs(call: GuardCall): readonly string[] {
+  const named = ['cwd', 'directory'].flatMap(
+    (key) => stringField(call.toolInput, key) ?? [],
   );
-}
 
-// Windows path rules on every host, compared case-insensitively, as the Windows file systems this project runs on are.
-function sameDir(left: string, right: string): boolean {
-  return (
-    win32.resolve(left).toLowerCase() === win32.resolve(right).toLowerCase()
-  );
+  return named.length === 0
+    ? [call.cwd]
+    : named.map((dir) => resolvePath(call.cwd, dir));
 }
 
 // The reason to deny the call, or undefined to let it run.
 export function decide(call: GuardCall): string | undefined {
   const agentType = call.agentType ?? '';
-  const command = stringField(call.toolInput, 'command') ?? '';
+  // monitor_command passes its arguments apart from the command; both rules read them as one line.
+  const command = [
+    stringField(call.toolInput, 'command') ?? '',
+    ...strings(call.toolInput['args']),
+  ].join(' ');
 
   if (shellTools.has(call.toolName) && lowThreshold(command)) {
     return lowThresholdReason;
@@ -172,10 +118,10 @@ export function decide(call: GuardCall): string | undefined {
 
   // Inside means below this project's store folder, compared case-insensitively as Windows paths are.
   if (curators.has(agentType) && writeTools.has(call.toolName)) {
-    const store = `${win32.resolve(call.projectDir, '.oracle').toLowerCase()}\\`;
+    const store = `${resolvePath(call.projectDir, '.oracle').toLowerCase()}\\`;
     const inside = (path: string): boolean =>
       path !== '' &&
-      win32.resolve(call.cwd, path).toLowerCase().startsWith(store);
+      resolvePath(call.cwd, path).toLowerCase().startsWith(store);
 
     return targets(call).every(inside) ? undefined : curatorWriteReason;
   }
@@ -188,22 +134,17 @@ export function decide(call: GuardCall): string | undefined {
   }
 
   if (
-    call.toolName === 'read_file' &&
-    isListing(stringField(call.toolInput, 'file_path') ?? '')
-  ) {
-    return undefined;
-  }
-
-  // The tool paths are relative, so the exception holds only where they resolve to this project's tools.
-  if (
     shellTools.has(call.toolName) &&
-    sameDir(call.cwd, call.projectDir) &&
-    storeTools.test(command)
+    workDirs(call).every((dir) => runsStoreTool(command, dir, call.projectDir))
   ) {
     return undefined;
   }
 
-  return targets(call).some((value) => storePath.test(value))
+  // read_file may open the listing, but only where every path it names is the listing.
+  const listing = (value: string): boolean =>
+    call.toolName === 'read_file' && isListing(value);
+
+  return targets(call).some((value) => storePath.test(value) && !listing(value))
     ? deniedReason
     : undefined;
 }

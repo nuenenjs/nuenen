@@ -367,7 +367,7 @@ describe('decide: each tool is judged by its own fields', () => {
     );
   });
 
-  it('reads only the command of a shell call', () => {
+  it('does not read the description of a shell call', () => {
     assert.equal(
       decide(
         call('shell_command', {
@@ -409,8 +409,8 @@ describe('decide: each tool is judged by its own fields', () => {
         "Permitted routes: ask the `oracle` agent (a question plus one entry's index path as a string); " +
         'gate a draft with `oracle-reviewer`; check a text for copied wording with `node tools/source-overlap.ts <file>`; ' +
         'check that the store and its indexes agree with `node tools/store-check.ts`; ' +
-        'read the listing at .oracle/README.md; search for the literal string ".oracle" with the grep tool and a path outside the store; ' +
-        'import or change store files through the `oracle-curator` agent.',
+        'read the listing at .oracle/README.md; search for the literal string ".oracle" with the Grep tool and a path outside the store; ' +
+        'import or change store files through the `oracle-curator` agent, or ask Lars to run the command with `!`.',
     );
   });
 });
