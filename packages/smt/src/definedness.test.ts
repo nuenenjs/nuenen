@@ -15,6 +15,7 @@ import {
   exists,
   forall,
   greater,
+  implies,
   integer,
   less,
   mod,
@@ -272,6 +273,26 @@ describe('toSmtLib with partial terms', () => {
         '(declare-const |y| Int)',
         '(declare-const |x| Int)',
         '(assert (not (and (=> (distinct |y| 0) (distinct |y| 0)) (=> (> |y| 0) (and (distinct |y| 0) (>= (div |x| |y|) 0))))))',
+      ].join('\n'),
+    );
+  });
+
+  it('asks for a division in the consequent of an implication to have a nonzero divisor even where the antecedent rules zero out', () => {
+    const obligation = postconditionOf({
+      variables: { x: 'integer', y: 'integer' },
+      precondition: bool(true),
+      body: skip(),
+      postcondition: implies(
+        notEqual(variable('y'), integer(0n)),
+        equal(div(variable('x'), variable('y')), integer(1n)),
+      ),
+    });
+
+    expect(toSmtLib(obligation)).toBe(
+      [
+        '(declare-const |y| Int)',
+        '(declare-const |x| Int)',
+        '(assert (not (and (distinct |y| 0) (=> true (=> (distinct |y| 0) (= (div |x| |y|) 1))))))',
       ].join('\n'),
     );
   });

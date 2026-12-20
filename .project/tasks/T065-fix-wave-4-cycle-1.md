@@ -3,9 +3,9 @@ id: T065
 title: Fix wave 4 cycle 1 review findings in T011
 wave: 22
 deps: [T011]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T065
+base: 8e029a13efb3435862e421f51e7b1b0c7e13873b
 worktree: null
 task_branch: null
 files:
@@ -65,3 +65,155 @@ Criterion: `@nuenen/smt` solver seam: `toSmtLib(obligation: Obligation): string`
 ## Log
 
 - 2026-12-20 — created by dispatch_driver.py fix-tasks from wave 4 cycle 1
+- 2026-12-20 — build_T065: t011_ac1 and t011_interface_contract measured at HEAD 8e029a1: the defect is gone.
+  `packages/smt/src/index.ts` `wellDefined` gives only `cand` and `cor` the short-circuit reading (lines 104-111);
+  `implies` falls to the strict default, so both operands must be defined. Already pinned through a `wp`-produced
+  implication by `packages/smt/src/definedness.test.ts` "asks for both operands of an implication to be defined,
+  whatever its antecedent", and the guarded division stays provable by `packages/smt/src/z3-adapter.test.ts`
+  "answers unsat for a division under a precondition that rules out a zero divisor". The finding's exact predicate
+  had no test, so added PIN (passed at once, no product change) in `packages/smt/src/definedness.test.ts`: "asks for
+  a division in the consequent of an implication to have a nonzero divisor even where the antecedent rules zero
+  out", which expects `toSmtLib` of `y != 0 => (x div y) = 1` to assert
+  `(not (and (distinct |y| 0) (=> true (=> (distinct |y| 0) (= (div |x| |y|) 1)))))`; under the old `cand` reading
+  the first conjunct would be `(=> (distinct |y| 0) (distinct |y| 0))`, so the expected string fails there.
+  Interface contract: declarations, unconstrained constants, `createZ3Adapter`, `SolverAnswer` and `SolverSeam`
+  unchanged. Verify (without `npm ci`): `nx run-many -t typecheck lint test -p smt` pass, 4 files, 61 tests;
+  Prettier check of the changed test file clean.
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      37ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T021 (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T040 (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 7 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      2.5s
+    Cache:             7/9 hit (78%)
+    Critical path:     2.4s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T041 (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      35ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t065-verify): pass, exit 0; output tail:
+  ```
+    Run duration:      35ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
