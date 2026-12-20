@@ -2,14 +2,18 @@
 // Rules and permitted routes: AGENTS.md, "Oracle firewall".
 
 import { win32 } from 'node:path';
+import { storePath } from '../../../.claude/mods/oracle-guard/hooks/decide.ts';
 
-// Same pattern as ./scrub.ts; a test guards the copy.
-export const storePath = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
+export { storePath };
 
 const readers: ReadonlySet<string> = new Set(['oracle', 'oracle-reviewer']);
 const curators: ReadonlySet<string> = new Set(['oracle-curator']);
+export const oracleAgents: ReadonlySet<string> = new Set([
+  ...readers,
+  ...curators,
+]);
 const readerTools: ReadonlySet<string> = new Set(['read_file', 'glob']);
-const shellTools: ReadonlySet<string> = new Set([
+export const shellTools: ReadonlySet<string> = new Set([
   'shell_command',
   'powershell',
   'monitor_command',
@@ -21,7 +25,6 @@ const messageTools: ReadonlySet<string> = new Set([
   'activate_skill',
   'task_create',
   'task_update',
-  'run_command',
 ]);
 // Arguments are separated by spaces or tabs only: a newline or a shell operator would start a second command.
 const storeTools =
@@ -33,6 +36,8 @@ const pathFields: Readonly<Record<string, readonly string[]>> = {
   edit_file: ['file_path'],
   glob: ['path', 'pattern'],
   grep: ['path', 'glob'],
+  // A slash command and its arguments.
+  run_command: ['command'],
 };
 
 const deniedReason = [

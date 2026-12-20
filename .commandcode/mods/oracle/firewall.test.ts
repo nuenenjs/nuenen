@@ -4,12 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import type {
-  AfterToolCallResult,
-  BeforeToolCallResult,
-  ModApi,
-  ModHooks,
-} from '@commandcode/harness';
+import { fakeHost as hostIn } from './fake-host.ts';
 import {
   agentTypeOfSession,
   decide,
@@ -31,6 +26,7 @@ import { handBackReason, reportText } from './index.ts';
 
 const projectDir = 'D:\\repo';
 const cwd = projectDir;
+const fakeHost = () => hostIn(projectDir);
 
 function call(
   toolName: string,
@@ -268,8 +264,13 @@ describe('scrub', () => {
   it('recognises a listing line', () => {
     assert.equal(listsStore('D:\\repo\\.oracle\\a\\b.md'), true);
     assert.equal(listsStore('  .oracle/a'), true);
-    assert.equal(listsStore('Directory of D:\\repo\\.oracle'), true);
-    assert.equal(listsStore('Directory: D:\\repo\\.oracle'), true);
+    assert.equal(listsStore('Directory of D:\\repo\\.oracle\\a'), true);
+    assert.equal(listsStore('Directory: D:\\repo\\.oracle\\a'), true);
+  });
+
+  it('keeps a header that names the store folder alone', () => {
+    assert.equal(listsStore('Directory of D:\\repo\\.oracle'), false);
+    assert.equal(listsStore('Directory: D:\\repo\\.oracle'), false);
   });
 
   it('keeps prose that only mentions the store', () => {
@@ -334,7 +335,6 @@ describe('decide: each tool is judged by its own fields', () => {
       'activate_skill',
       'task_create',
       'task_update',
-      'run_command',
     ]) {
       assert.equal(
         decide(call(toolName, { note: 'entry .oracle/a/index.md' })),
@@ -498,11 +498,14 @@ describe('record fields', () => {
 });
 
 describe('scrub: lines and mentions', () => {
-  it('finds the store folder alone, as a header, or at the end of a path', () => {
-    assert.equal(listsStore('.oracle'), true);
+  it('finds the store folder as a listing header', () => {
     assert.equal(listsStore('.oracle:'), true);
     assert.equal(listsStore('  .oracle:'), true);
-    assert.equal(listsStore('D:\\repo\\.oracle'), true);
+  });
+
+  it('keeps the store folder named alone or at the end of a path', () => {
+    assert.equal(listsStore('.oracle'), false);
+    assert.equal(listsStore('D:\\repo\\.oracle'), false);
   });
 
   it('judges each LF line on its own', () => {
@@ -548,75 +551,6 @@ describe('handBackReason', () => {
     );
   });
 });
-
-// The wiring, driven through the real factory with a stand-in host: a hook that is registered but never decides
-// is the failure this catches.
-function fakeHost() {
-  let before: ModHooks['beforeToolCall'];
-  let after: ModHooks['afterToolCall'];
-  const commands: string[] = [];
-
-  const cmd: ModApi = {
-    name: 'oracle',
-    cwd: projectDir,
-    ui: { notify: () => undefined },
-    hooks: (hooks) => {
-      before = hooks.beforeToolCall;
-      after = hooks.afterToolCall;
-
-      return { dispose: () => undefined };
-    },
-    addCommand: ({ name }) => {
-      commands.push(name);
-
-      return { dispose: () => undefined };
-    },
-  };
-
-  return {
-    factory: (mod: (api: ModApi) => void) => {
-      mod(cmd);
-    },
-    beforeToolCall: (
-      toolName: string,
-      input: Readonly<Record<string, unknown>>,
-      sessionId?: string,
-    ):
-      | BeforeToolCallResult
-      | undefined
-      | Promise<BeforeToolCallResult | undefined> => {
-      assert.ok(before, 'beforeToolCall was not registered');
-
-      return before({
-        toolCallId: 'call-1',
-        toolName,
-        input,
-        state: { sessionId: sessionId ?? 'main' },
-      });
-    },
-    afterToolCall: (
-      toolName: string,
-      input: Readonly<Record<string, unknown>>,
-      result: unknown,
-      sessionId?: string,
-    ):
-      | AfterToolCallResult
-      | undefined
-      | Promise<AfterToolCallResult | undefined> => {
-      assert.ok(after, 'afterToolCall was not registered');
-
-      return after({
-        toolCallId: 'call-1',
-        toolName,
-        input,
-        result,
-        isError: false,
-        state: { sessionId: sessionId ?? 'main' },
-      });
-    },
-    commands,
-  };
-}
 
 describe('the mod wiring', () => {
   it('registers both hooks and the report command', async () => {

@@ -64,8 +64,9 @@ slug only. A paid DeepSeek key, through OpenCode or another harness, is not in t
 
 ## The firewall at each step
 
-- **Command Code**: the wrapper loads the oracle mod (`--mod .commandcode/mods/oracle`), which guards, scrubs and
-  gates the child as the Claude Code layers do, and runs in plan permission mode.
+- **Command Code**: the wrapper loads the oracle mod (`--mod .commandcode/mods/oracle`) and runs in plan permission
+  mode. The mod guards the child's tool calls, scrubs its shell, `glob`, `grep` and `read_directory` results, and
+  checks oracle agents' reports, foreground and background, as AGENTS.md, Enforcement, describes.
 - **OpenCode**: OpenCode loads no mod. The wrapper's config denies every tool but read, glob and grep, and denies
   paths outside the working directory. The child runs in a GSD Path verify sidecar, a git worktree that holds no
   store. Run `node tools/source-overlap.ts <family file>` on its family file before `review_panel.py merge`.

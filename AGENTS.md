@@ -106,9 +106,13 @@ Three layers back the prose, and none of them replaces it.
 - The `oracle-scrub` mod (`.claude/mods/`) removes store paths from Glob and Grep results that did not aim at the
   store, and withholds shell output that lists them.
 
-Command Code sessions get the same three layers from one mod, `.commandcode/mods/oracle/`: the review panel's `cmdc`
-child loads it with `--mod .commandcode/mods/oracle`, and the store's guard, scrub and hand-back there make the
-decisions the Claude Code layers make.
+Command Code sessions get the same three layers from one mod, `.commandcode/mods/oracle/`, which the review panel's
+`cmdc` child loads with `--mod .commandcode/mods/oracle`. Its guard applies the Claude Code guard's rules to Command
+Code's tool names, `run_command`'s slash command included. Its scrub imports the `oracle-scrub` module: it removes
+store lines from `glob`, `grep` and `read_directory` results that did not aim at the store, and withholds shell output
+that lists the store, in every session but the oracle agents'. Its hand-back checks an oracle agent's `agent` result
+and every `agent_output` result, and replaces a report that shares a run of six or more words with the store by a
+notice that tells the driver to ask the agent again; the agent itself is not sent back.
 
 What each layer misses, and the detailed reading, writing and citing rules:
 [`references/oracle-firewall.md`](references/oracle-firewall.md). The store's layout, how to admit a source, and the
