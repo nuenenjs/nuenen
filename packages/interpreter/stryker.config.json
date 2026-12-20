@@ -5,6 +5,8 @@
     "configFile": "vitest.node.config.ts"
   },
   "mutate": ["src/**/*.ts", "!src/**/*.test.ts"],
+  "timeoutFactor": 1,
+  "timeoutMS": 2000,
   "tempDirName": "../../reports/mutation/interpreter",
   "htmlReporter": {
     "fileName": "../../reports/mutation/interpreter/mutation.html"
