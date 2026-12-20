@@ -127,6 +127,19 @@ describe('the many-seeds strategy', () => {
       ],
     });
   });
+
+  it('runs once for a count of one seed', () => {
+    const report = run(eitherOneOrTwo, {
+      strategy: 'many seeds',
+      seed: 7,
+      seeds: 1,
+      maxSteps: 100,
+      start: { x: 0n },
+    });
+
+    expect(report.seeds).toEqual([7]);
+    expect(report.runs).toMatchObject([{ seed: 7, outcome: 'terminated' }]);
+  });
 });
 
 describe('the count of seeds', () => {
@@ -141,6 +154,21 @@ describe('the count of seeds', () => {
 
     expect(report.seeds).toEqual([7]);
     expect(report.runs).toHaveLength(1);
+  });
+});
+
+describe('a strategy RunOptions does not list', () => {
+  it('is refused before any run, naming the option', () => {
+    expect(() =>
+      run(eitherOneOrTwo, {
+        // @ts-expect-error -- untyped callers can pass a strategy the type does not list
+        strategy: 'bogus',
+        maxSteps: 100,
+        start: { x: 0n },
+      }),
+    ).toThrow(
+      "run: strategy must be one of 'uniform', 'many seeds', 'adversarial' or 'exhaustive', not bogus",
+    );
   });
 });
 

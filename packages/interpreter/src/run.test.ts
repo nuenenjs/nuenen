@@ -114,4 +114,16 @@ describe('running a program value', () => {
       { outcome: 'step limit', final: { x: 2n }, steps: 2 },
     ]);
   });
+
+  it('ends a loop with no open guard as terminated when the steps reach the limit at that moment', () => {
+    const report = run(countToThree, {
+      strategy: 'adversarial',
+      maxSteps: 3,
+      start: { x: 0n },
+    });
+
+    expect(report.runs).toEqual([
+      { outcome: 'terminated', final: { x: 3n }, steps: 3 },
+    ]);
+  });
 });

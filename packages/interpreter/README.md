@@ -163,7 +163,8 @@ Each run has an `outcome`, the number of `steps` it took and its `final` state:
 
 `maxSteps` must be a whole number, 0 or more; `seed`, when given, a whole number; and `seeds`, when given, a whole
 number, 1 or more. `run` throws a `RangeError` that names the option for any other value (`NaN`, `Infinity`, a
-fraction, a negative number), so no option lets a run go without a step bound.
+fraction, a negative number), so no option lets a run go without a step bound. It throws a `RangeError` too for a
+`strategy` other than the four above, before any run, rather than run it as another strategy.
 
 A repetition whose guards are all false ends; it does not abort.
 
@@ -188,7 +189,9 @@ A logical constant (`constant('C')`) gets its value before the run starts, from 
 else from an equation `C = <expression>` among the precondition's conjuncts, evaluated in the start state. When it has
 neither, `run` throws and names the constant; it never invents a value. A caller's value takes the place of the
 equation, and the precondition is then checked as usual, so a value that contradicts the equation fails the run at
-the start with kind `precondition`. Constants appear in the final state beside the variables.
+the start with kind `precondition`. Constants appear in the final state beside the variables. A name such as
+`toString` or `constructor` is an ordinary name here, for a constant, a variable or a local name alike: the
+interpreter reads only the names a state holds itself.
 
 ## For AI coding agents
 

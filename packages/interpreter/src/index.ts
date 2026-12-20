@@ -16,6 +16,13 @@ export type RunOptions = {
   readonly constants?: State;
 };
 
+const strategies: readonly RunOptions['strategy'][] = [
+  'uniform',
+  'many seeds',
+  'adversarial',
+  'exhaustive',
+];
+
 type Condition =
   | 'precondition'
   | 'postcondition'
@@ -61,7 +68,7 @@ export type RunReport = {
 };
 
 export function run(program: Program, options: RunOptions): RunReport {
-  refuseInvalidNumbers(options);
+  refuseInvalidOptions(options);
 
   const start = startState(
     program,
@@ -127,8 +134,15 @@ export function run(program: Program, options: RunOptions): RunReport {
   };
 }
 
-// A numeric option that is not a whole number in its range would remove the step bound or name no run to replay.
-function refuseInvalidNumbers(options: RunOptions): void {
+// An unknown strategy would run as some other one, and a numeric option that is not a whole number in its range would
+// remove the step bound or name no run to replay.
+function refuseInvalidOptions(options: RunOptions): void {
+  if (!strategies.includes(options.strategy)) {
+    throw new RangeError(
+      `run: strategy must be one of 'uniform', 'many seeds', 'adversarial' or 'exhaustive', not ${options.strategy}`,
+    );
+  }
+
   if (!Number.isSafeInteger(options.maxSteps) || options.maxSteps < 0) {
     throw new RangeError(
       `run: maxSteps must be a whole number of steps, 0 or more, not ${String(options.maxSteps)}`,
@@ -172,7 +186,7 @@ function startState(program: Program, start: State, caller: State): State {
         [],
   );
   let state: State = { ...start, ...caller };
-  let missing = names.filter((name) => state[name] === undefined);
+  let missing = names.filter((name) => ownValue(state, name) === undefined);
 
   // Stryker disable next-line EqualityOperator: with no name missing the loop finds nothing and stops at once
   while (missing.length > 0) {
@@ -190,7 +204,7 @@ function startState(program: Program, start: State, caller: State): State {
     }
 
     state = { ...state, ...Object.fromEntries(found) };
-    missing = names.filter((name) => state[name] === undefined);
+    missing = names.filter((name) => ownValue(state, name) === undefined);
   }
 
   const [unpinned] = missing;
@@ -202,6 +216,11 @@ function startState(program: Program, start: State, caller: State): State {
   }
 
   return state;
+}
+
+// A state's value for a name it holds itself, so a name such as toString never reads an inherited member.
+function ownValue(state: State, name: string): bigint | boolean | undefined {
+  return Object.hasOwn(state, name) ? state[name] : undefined;
 }
 
 function expressionsIn(statement: Statement): readonly Expression[] {
@@ -559,7 +578,7 @@ function execute(
         return [[name, value] as const];
       }
 
-      const shadowed = state[name];
+      const shadowed = ownValue(state, name);
 
       return shadowed === undefined ? [] : [[name, shadowed] as const];
     });
@@ -626,12 +645,7 @@ function execute(
         return { ...current, outcome: 'step limit' };
       }
 
-      const chosen = open[driver.pick(open.length)];
-
-      if (chosen === undefined) {
-        break;
-      }
-
+      const chosen = pickOpen(open, driver.pick);
       const before = evaluate(statement.variant, current.final);
 
       if (typeof before !== 'bigint') {
@@ -696,9 +710,7 @@ function execute(
       return undefinedGuard({ final: state, steps: 1 }, place);
     }
 
-    const chosen = open[driver.pick(open.length)];
-
-    if (chosen === undefined) {
+    if (open.length === 0) {
       return stop(
         'aborted',
         { final: state, steps: 1 },
@@ -707,6 +719,8 @@ function execute(
         'no guard of the alternative holds',
       );
     }
+
+    const chosen = pickOpen(open, driver.pick);
 
     return execute(
       chosen.body,
@@ -735,6 +749,20 @@ function openCommands(
   return values.every((value) => typeof value === 'boolean')
     ? commands.filter((_, index) => values[index] === true)
     : undefined;
+}
+
+// Every pick returns an index below the count it is given, so one outside the open commands is a defect, never an end.
+function pickOpen(open: readonly GuardedCommand[], pick: Pick): GuardedCommand {
+  const index = pick(open.length);
+  const chosen = open[index];
+
+  if (chosen === undefined) {
+    throw new Error(
+      `run: a pick chose command ${String(index)} of ${String(open.length)} open commands`,
+    );
+  }
+
+  return chosen;
 }
 
 // A condition fails when it is false and fails with a kind of its own when it is not defined.
