@@ -1021,7 +1021,7 @@ export function obligations(
       name: 'postcondition',
       predicate: implies(
         precondition,
-        weakest(body, postcondition, correctness),
+        weakest(body, postcondition, correctness, byInvariant),
       ),
     }),
     ...numbered,
@@ -1052,7 +1052,7 @@ function obligationsWithin(
   switch (statement.kind) {
     case 'assign': {
       return statement.assignments.flatMap(([target, value]) =>
-        narrowing(place, value, place.variables[target]),
+        narrowing(place, value, declaredType(place.variables, target)),
       );
     }
     case 'compose': {
@@ -1065,7 +1065,12 @@ function obligationsWithin(
           ...place,
           before: (predicate) =>
             place.before(
-              weakest(earlier, predicate, place.correctness, place.taken),
+              weakest(
+                earlier,
+                predicate,
+                place.correctness,
+                atExitOf(place.taken),
+              ),
             ),
           assigned: new Set([
             ...place.assigned,
@@ -1075,6 +1080,7 @@ function obligationsWithin(
             compose(...steps.slice(index + 1)),
             place.goal,
             place.correctness,
+            byInvariant,
           ),
         });
       });
@@ -1100,6 +1106,20 @@ function obligationsWithin(
         ...starts,
         ...obligationsWithin(statement.body, {
           ...place,
+          // A saved name keeps the outer value, so what the precondition still says of that value holds of it.
+          precondition: conjoin(
+            place.precondition,
+            ...conjuncts(place.precondition)
+              .filter((fact) => {
+                const named = freeNames(fact);
+
+                return (
+                  [...inward.keys()].some((name) => named.has(name)) &&
+                  [...named].every((name) => !place.assigned.has(name))
+                );
+              })
+              .map((fact) => substitute(fact, inward)),
+          ),
           before: (predicate) => place.before(substitute(predicate, outward)),
           assigned: new Set([
             ...place.assigned,
@@ -1141,6 +1161,7 @@ type SpecificationStatement = Extract<
 // Each subrange variable of the frame must lie in its subrange in every state the postcondition allows. The values
 // the statement may leave take fresh names, which the obligation, read for every value of its names, reads for every
 // value; `entry(x)` reads as `x`, the value at the start.
+// That reading is sound only while every case of `weakest` keeps its predicate in a positive position.
 function frameNarrowing(
   { frame, precondition, postcondition }: SpecificationStatement,
   place: Place,
@@ -1166,7 +1187,7 @@ function frameNarrowing(
   );
 
   return [...ended].flatMap(([name, fresh]) => {
-    const type = place.variables[name];
+    const type = declaredType(place.variables, name);
 
     if (typeof type !== 'object') {
       return [];
@@ -1243,7 +1264,10 @@ function loopObligations(
         conjoin(
           ...guards.map(definedness),
           ...commands.map(({ guard: condition, body }) =>
-            implies(condition, weakest(body, invariant, place.correctness)),
+            implies(
+              condition,
+              weakest(body, invariant, place.correctness, byInvariant),
+            ),
           ),
         ),
       ),
@@ -1272,7 +1296,12 @@ function loopObligations(
           ...commands.map(({ guard: condition, body }) =>
             implies(
               condition,
-              weakest(body, less(variant, before), 'total', place.taken),
+              weakest(
+                body,
+                less(variant, before),
+                'total',
+                atExitOf(place.taken),
+              ),
             ),
           ),
         ),
@@ -1301,6 +1330,7 @@ function loopObligations(
 // A predicate that reads nothing the loop writes still holds after it. Otherwise it must follow from the invariant and
 // the negated guards in every state the loop can end in: the written names take fresh names, which an obligation, read
 // for every value of its names, reads for every value they can end with.
+// That reading is sound only while every case of `weakest` keeps its predicate in a positive position.
 function atExit(
   statement: RepetitionStatement,
   predicate: Expression,
@@ -1374,9 +1404,18 @@ function staysInRange(
     return min <= value.value && value.value <= max;
   }
 
-  const source = value.kind === 'variable' ? variables[value.name] : undefined;
+  const source =
+    value.kind === 'variable' ? declaredType(variables, value.name) : undefined;
 
   return typeof source === 'object' && min <= source.min && source.max <= max;
+}
+
+// Only the record's own names are declared, so `__proto__` or `toString` never reads an object prototype.
+function declaredType(
+  variables: Program['variables'],
+  name: string,
+): VariableType | undefined {
+  return Object.hasOwn(variables, name) ? variables[name] : undefined;
 }
 
 export type Correctness = 'total' | 'partial';
@@ -1510,11 +1549,11 @@ function statementNames(statement: Statement): ReadonlySet<string> {
 }
 
 export function wp(statement: Statement, predicate: Expression): Expression {
-  return weakest(statement, predicate, 'total');
+  return weakest(statement, predicate, 'total', byInvariant);
 }
 
 export function wlp(statement: Statement, predicate: Expression): Expression {
-  return weakest(statement, predicate, 'partial');
+  return weakest(statement, predicate, 'partial', byInvariant);
 }
 
 export function residue(step: Statement, invariant: Expression): Expression {
@@ -1693,12 +1732,22 @@ function sameExpression(left: Expression, right: Expression): boolean {
   }
 }
 
-// With `exits`, the names an obligation already holds, a repetition is read at its exit instead of by its invariant.
+// How `weakest` reads a repetition: by its invariant, or at its exit, keeping its fresh names apart from `taken`.
+type LoopReading =
+  | { readonly at: 'invariant' }
+  | { readonly at: 'exit'; readonly taken: ReadonlySet<string> };
+
+const byInvariant: LoopReading = Object.freeze({ at: 'invariant' });
+
+function atExitOf(taken: ReadonlySet<string>): LoopReading {
+  return { at: 'exit', taken };
+}
+
 function weakest(
   statement: Statement,
   predicate: Expression,
   correctness: Correctness,
-  exits?: ReadonlySet<string>,
+  loops: LoopReading,
 ): Expression {
   switch (statement.kind) {
     case 'skip': {
@@ -1716,7 +1765,7 @@ function weakest(
     }
     case 'compose': {
       return statement.statements.reduceRight<Expression>(
-        (after, step) => weakest(step, after, correctness, exits),
+        (after, step) => weakest(step, after, correctness, loops),
         predicate,
       );
     }
@@ -1728,16 +1777,16 @@ function weakest(
       return requireDefined(correctness, guards.map(definedness), [
         correctness === 'total' ? disjoin(...guards) : bool(true),
         ...statement.commands.map(({ guard: condition, body }) =>
-          implies(condition, weakest(body, predicate, correctness, exits)),
+          implies(condition, weakest(body, predicate, correctness, loops)),
         ),
       ]);
     }
     // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient for the
     // loop's goal, and only for that, so an obligation that carries another predicate across reads it at the exit.
     case 'repetition': {
-      return exits === undefined
+      return loops.at === 'invariant'
         ? statement.invariant
-        : atExit(statement, predicate, exits);
+        : atExit(statement, predicate, loops.taken);
     }
     case 'local': {
       const { inward, outward } = localScope(statement, predicate);
@@ -1753,7 +1802,7 @@ function weakest(
               statement.body,
               substitute(predicate, inward),
               correctness,
-              exits,
+              loops,
             ),
             outward,
           ),

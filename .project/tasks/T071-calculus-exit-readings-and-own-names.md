@@ -3,9 +3,9 @@ id: T071
 title: Pin calculus's exit readings, make the loop reading explicit and read only a program's own names
 wave: 20
 deps: [T050]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T071
+base: ead98f1b554d7a9ac0df63ab7ac6a3a82f36d5d5
 worktree: null
 task_branch: null
 files:
@@ -100,3 +100,365 @@ Heavy: no
 
 - 2026-12-20 — created by planner (fifth build repair at recovery base 1c2a070; findings 48, 57, 60, 61, 62 of T025's
   second milestone review)
+- 2026-12-20 — coder build_T071. Measured at HEAD ead98f1 (no `packages/calculus` commit since 1c2a070, so the run's
+  positions hold): the finding 60 probe as a test gives an exit obligation false in some state (RED, AssertionError
+  false vs true); the finding 61 probes as tests give a `subrange narrowing` for an undeclared `__proto__` as an
+  assignment target and as a frame name (RED, 2 of 10 cases); `toString` and `constructor` gave none, and a value
+  named `__proto__` given to a subrange variable already gave a narrowing with both bounds written (the line 1377
+  lookup cannot change a result), so those cases pin. Survivor list read from the run's report
+  (`<scratchpad>/t025-review-2/mut-50624361324`): 66 open, as the Context lists.
+- tddux cycles (functional core, assert by value; one test per cycle):
+  - RED `a loop inside a local block that shadows an outer name > asks an exit obligation that holds in every state
+    ...` fails: AssertionError. GREEN: the local case adds to the block's `precondition` each precondition conjunct
+    that names a shadowed outer name and nothing assigned before the block, written with the saved name (a saved
+    name keeps the outer value, so the fact holds of it). REFACTOR: none. `obligation-coverage.test.ts` passes
+    unchanged, so each of its bad states still makes its obligation false.
+  - RED `a name that only an object prototype holds > reads an assignment to an undeclared __proto__ ...` and
+    `... in a specification statement's frame ...` fail: AssertionError (extra `subrange narrowing`). GREEN:
+    `declaredType` reads a variables record only through `Object.hasOwn`, used at all three name lookups (assignment
+    target, frame name, `staysInRange`'s source). REFACTOR: none. PIN: `toString`, `constructor`, the value case,
+    and a program that declares `__proto__` as an own name still asks its narrowing.
+  - Finding 57, refactor on a green bar: `weakest` takes a required `LoopReading` (`byInvariant` or
+    `atExitOf(taken)`) in place of the optional `exits` set; every caller names it (`wp`, `wlp`, the postcondition
+    obligation, a composition's goal and the step-keeps obligation read by invariant; a composition's `before` and
+    the step-lowers obligation at the exit, as before). The suite stayed green, so no exported result changed.
+  - Finding 62: one line beside `atExit` and `frameNarrowing` states that the reading is sound only while every
+    `weakest` case keeps its predicate in a positive position. PIN `the predicate given to a weakest precondition >
+    stays in a positive position through %s` (wp and wlp over each of the nine statement forms) and `... where an
+    obligation reads it at a loop's exit`: a walker tracks the polarity of the logical constant `marker`; a case
+    that put the predicate under `not`, left of `implies`, in a universal range or in a comparison would yield a
+    negative position and fail the test.
+  - Finding 48, PINs in `exit-readings.test.ts`, each reasoned from its mutants' diffs:
+    - `a narrowing after a loop > reads the value the loop leaves ...` (pre x = 0, loop to 3 writing x and z, then a
+      0..0 narrowing of x; false at x1 = 3): kills 1312:7 (true returns the predicate, read at x = 0: holds),
+      1312:8 ArrayDeclaration and 1312:26 (no name read, same), 1312:8 MethodExpression (`every` is false as z is
+      unread, same), 1321:5 and 1325:5 (no renaming, exit read at x = 0 is false, holds).
+    - `... gives the value the loop leaves a name that no other name of the program holds` (declared x1 pinned to 0):
+      kills 1322:13 (fresh name x1 collides with the precondition's x1, whose exit then cannot hold, so true).
+    - `... leaves a name that a block in the loop declares for itself ...` (loop body compose > alternative > local u;
+      holds in every grid state): kills 1334:5/10/19 (local falls into compose and throws, or to the default, which
+      counts u), 1338:9 both, 1338:50, 1338:60 (u renamed or x not renamed: false at a grid state), 1341:5/10/21 and
+      1343 (compose case lost: throws, or counts u, or no name), 1346:10, 1347:5/10/24 and 1349 (the default counts
+      u, or no name). The outer loop itself takes the repetition case, so 1347 needs no nested loop.
+    - `a specification statement's narrowing > reads the value the statement leaves inside a block ...`: kills
+      1109:26, 1111:16, 1111:45, 1111:56 (saved x1 reused as the fresh name, which `before` writes as the outer x = 9:
+      false).
+    - `... gives the value the statement leaves a name that no program variable holds`: kills 1150:13 (fresh x1 reads
+      the declared x1 = 50: false).
+    - `... reads entry(x) as the value at the start`: kills 1164:7 (entry left unread: evaluates to undefined) and
+      1164:42 (`new Map` of undefined throws).
+    - `the step obligation of a loop whose body may abort > ...`: kills 1275:52 (`''` reads the inner alternative
+      without its guard disjunction, so true at x = 1).
+    - `a whole number given to a subrange variable > %d asks %j` (2..5): 1n kills 1374:12, 5n kills 1374:34.
+    - `a quantifier range too wide to read one by one > ...` (-500001 to 500000): kills 856:5 (the sum is -1, so the
+      mutant reads a million values and gives true).
+    - `P and P is P > collapses ...` and `... keeps ... apart` through `simplify`: kill 1659:7 and 1659:33 (variable
+      and constant x collapse), 1665:10, 1666:10, 1670:10, 1673:10, 1674:5/10/17, 1675:14 false and `''`, 1677:10,
+      1678:5/10/20, 1680:9 false and `''`, 1681:9 EqualityOperator (a part joined with itself no longer collapses),
+      1667:14 both, 1667:33, 1675:14 true and `||` (two names or negations collapse), 1680:9 true and each `||`
+      form, 1681:9 true (quantifiers differing only in dummy, range or term collapse).
+- Checks: `node tools/source-overlap.ts` on `index.ts`, `exit-readings.test.ts` and `prototype-names.test.ts`: [OK]
+  each, exit 0; no README or docs change (no stated rule changed). `node tools/public-paths.ts` with the two new
+  files intent-to-add: exit 0, then reset. `nx format:write --projects=calculus` applied.
+- Verify (without `npm ci`): both `ls` paths exist; `npm exec -- nx run-many -t typecheck lint test -p calculus`
+  exit 0, 20 files, 369 tests passed.
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  packages/calculus/src/exit-readings.test.ts
+  packages/calculus/src/prototype-names.test.ts
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      36ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 4 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      6.2s
+    Cache:             4/6 hit (67%)
+    Critical path:     6.1s (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T008 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T010 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T013 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      43ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T019 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      32ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T032 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      64ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx format:check --all
+  ```
+- 2026-12-20 — orchestrator regression Verify of T037 (supersedes T002) (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run npx
+  npm notice run nx show project calculus --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T038, T039 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      38ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T040 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 7 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      9.4s
+    Cache:             7/9 hit (78%)
+    Critical path:     9.4s (1 task)
+    Recoverable time:  1ms (0% of the run)
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T042 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      46ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+    Run duration:      5.5s
+    Cache:             1/3 hit (33%)
+    Critical path:     5.5s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T050 (sidecar gsd-path-verify/task-t071-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  packages/calculus/src/obligation-coverage.test.ts
+  packages/check/src/obligation-coverage.test.ts
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      54ms
+    Cache:             6/6 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T002 retired: superseded by T037
