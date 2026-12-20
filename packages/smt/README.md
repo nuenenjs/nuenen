@@ -47,6 +47,12 @@ everywhere.
 
 - Each name the obligation reads is declared once, in the order it first appears, as an `Int` or a `Bool`, its sort
   read from where it is used. A name compared only with names of unknown sort is declared `Int`.
+- `toSmtLib(obligation, declared)` takes the program's variable types as an optional second argument, a
+  `ReadonlyMap<string, VariableType>` from `@nuenen/calculus`. A name it maps to `'boolean'` is declared `Bool`, and one
+  it maps to `'integer'` or a subrange is declared `Int`, whatever the name is compared with; a name it leaves out is
+  sorted from its use as above. Pass the types whenever you have them: two booleans compared only with each other would
+  otherwise be declared `Int`, and z3 would refute a law that holds. `toSmtLib` throws a `TypeError` when the obligation
+  uses a declared name as the other sort.
 - Names are quoted symbols, `|x|`, so a program name never clashes with an SMT-LIB word. A quoted symbol has no
   escape for `|` or `\`, so `toSmtLib` throws a `TypeError` naming any variable, constant, `entry` or quantifier dummy
   name that holds either character, rather than emit text a solver would read differently.
@@ -134,15 +140,16 @@ were stopped mid-check can block the process. Create a new adapter to decide aga
 ## One z3 per process or Worker
 
 The adapter loads `z3-solver` on its first decision, with a dynamic import, so importing this package loads no
-WebAssembly. From then on the adapter keeps one z3 instance and creates one solver per decision. Each z3 instance
+WebAssembly. If the load fails, that decision rejects with an `Error` that names `z3-solver` as the optional peer to
+install, with the load's own error as its `cause`, and the next decision tries the load again. From then on the adapter keeps one z3 instance and creates one solver per decision. Each z3 instance
 reserves about 2 GB of address space, so create one adapter per process or Worker and send every decision there,
 rather than one adapter per obligation.
 
 ## Call `dispose` before the process exits
 
 z3 keeps threads running once it has started, and they keep a Node.js process alive. Call `dispose` when you are done,
-in a `finally` as above, so the process can exit by itself. `dispose` stops z3's threads and lets the next decision
-start a new instance; a second call does nothing.
+in a `finally` as above, so the process can exit by itself. `dispose` waits for the decisions requested before it, then
+stops z3's threads and lets the next decision start a new instance; a second call does nothing.
 
 ## For AI coding agents
 

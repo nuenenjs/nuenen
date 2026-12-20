@@ -58,7 +58,20 @@ export function createZ3Adapter(): Z3Adapter {
     }
 
     z3 ??= loadZ3();
-    const { context } = await z3;
+    let context: Context;
+
+    try {
+      ({ context } = await z3);
+    } catch (error) {
+      // Not cached, so the next decision loads again.
+      z3 = undefined;
+
+      throw new Error(
+        'the z3 adapter could not load z3-solver, an optional peer dependency of @nuenen/smt: install z3-solver 5.4.1 or later to decide obligations',
+        { cause: error },
+      );
+    }
+
     const solver = new context.Solver();
     solver.set('timeout', budgetMs);
     solver.fromString(smtLib);
@@ -96,6 +109,13 @@ export function createZ3Adapter(): Z3Adapter {
 
   let settled: Promise<unknown> = Promise.resolve();
 
+  function queue<T>(work: () => Promise<T>): Promise<T> {
+    const done = settled.then(work);
+    settled = done.catch(() => undefined);
+
+    return done;
+  }
+
   return {
     decide: (smtLib, budgetMs) => {
       if (
@@ -110,12 +130,10 @@ export function createZ3Adapter(): Z3Adapter {
         );
       }
 
-      const answer = settled.then(() => decideNow(smtLib, budgetMs));
-      settled = answer.catch(() => undefined);
-
-      return answer;
+      return queue(() => decideNow(smtLib, budgetMs));
     },
-    dispose: stop,
+    // Stopping z3's threads during a check can block the process, so dispose waits for the decisions before it.
+    dispose: () => queue(stop),
   };
 }
 

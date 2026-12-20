@@ -22,6 +22,7 @@ import {
   not,
   notEqual,
   obligations,
+  or,
   program,
   quot,
   rem,
@@ -33,11 +34,12 @@ import {
   type Expression,
   type Obligation,
 } from '@nuenen/calculus';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it as baseIt, onTestFinished, vi } from 'vitest';
 import { createZ3Adapter, toSmtLib, type Z3Adapter } from './index.ts';
 
 const threadStops = vi.hoisted(() => ({ count: 0 }));
 const z3Timeouts = vi.hoisted(() => ({ ignored: false }));
+const loadFailures = vi.hoisted(() => ({ remaining: 0 }));
 
 // The adapter loads z3-solver itself and has no seam for z3's worker threads, which only killThreads stops, or for a
 // z3 that runs on past its timeout, which only the watchdog stops.
@@ -47,6 +49,12 @@ vi.mock('z3-solver', async (importOriginal) => {
   return {
     ...z3,
     init: async () => {
+      if (loadFailures.remaining > 0) {
+        loadFailures.remaining -= 1;
+
+        throw new Error('z3 could not start');
+      }
+
       const api = await z3.init();
 
       return {
@@ -103,6 +111,15 @@ function setup() {
 
   return { adapter };
 }
+
+// Each adapter starts a z3 instance of its own, and about 18 in one process exhaust Wasm memory, so every test that
+// needs no fresh adapter shares this one.
+const it = baseIt.extend('adapter', { scope: 'file' }, ({}, { onCleanup }) => {
+  const adapter = createZ3Adapter();
+  onCleanup(() => adapter.dispose());
+
+  return adapter;
+});
 
 // The README's and the guide's z3 examples, here because this is the one test file the browser project leaves out.
 describe('the README and docs/deciding-a-derivation.md', () => {
@@ -162,8 +179,7 @@ describe('the README and docs/deciding-a-derivation.md', () => {
     }
   });
 
-  it('decides the specified sum of odd numbers unsat', async () => {
-    const { adapter } = setup();
+  it('decides the specified sum of odd numbers unsat', async ({ adapter }) => {
     const specified = program({
       variables,
       precondition,
@@ -185,9 +201,9 @@ describe('the README and docs/deciding-a-derivation.md', () => {
     expect(answers).toEqual([['postcondition', 'unsat']]);
   });
 
-  it('decides every obligation of the derived sum of odd numbers unsat', async () => {
-    const { adapter } = setup();
-
+  it('decides every obligation of the derived sum of odd numbers unsat', async ({
+    adapter,
+  }) => {
     const answers = await Promise.all(
       obligations(squares(add(total, nextOdd))).map(async (obligation) => [
         obligation.name,
@@ -205,8 +221,9 @@ describe('the README and docs/deciding-a-derivation.md', () => {
     ]);
   });
 
-  it('decides a step that adds 2 * count sat for step keeps the invariant, with a model that breaks it', async () => {
-    const { adapter } = setup();
+  it('decides a step that adds 2 * count sat for step keeps the invariant, with a model that breaks it', async ({
+    adapter,
+  }) => {
     const keeps = obligations(
       squares(add(total, multiply(integer(2n), count))),
     ).find(({ name }) => name === 'step keeps the invariant');
@@ -223,8 +240,7 @@ describe('the README and docs/deciding-a-derivation.md', () => {
 });
 
 describe('the z3 adapter', () => {
-  it('answers unsat for an obligation that holds', async () => {
-    const { adapter } = setup();
+  it('answers unsat for an obligation that holds', async ({ adapter }) => {
     const holds = postconditionOf({
       variables: { x: 'integer' },
       precondition: atLeast(variable('x'), integer(1n)),
@@ -237,8 +253,31 @@ describe('the z3 adapter', () => {
     expect(answer).toEqual({ status: 'unsat' });
   });
 
-  it('answers sat with a model of bigint and boolean values under the program names for an obligation that fails', async () => {
-    const { adapter } = setup();
+  it('answers unsat for a law of three names declared boolean, two of which must be equal', async ({
+    adapter,
+  }) => {
+    const [a, b, d] = [variable('a'), variable('b'), variable('d')];
+    const pigeonhole: Obligation = {
+      name: 'postcondition',
+      predicate: or(or(equal(a, b), equal(b, d)), equal(a, d)),
+    };
+    const declared = new Map([
+      ['a', 'boolean'],
+      ['b', 'boolean'],
+      ['d', 'boolean'],
+    ] as const);
+
+    const answer = await adapter.decide(
+      toSmtLib(pigeonhole, declared),
+      budgetMs,
+    );
+
+    expect(answer).toEqual({ status: 'unsat' });
+  });
+
+  it('answers sat with a model of bigint and boolean values under the program names for an obligation that fails', async ({
+    adapter,
+  }) => {
     const fails = postconditionOf({
       variables: { x: 'integer', done: 'boolean' },
       precondition: and(variable('done'), equal(variable('x'), integer(-3n))),
@@ -254,17 +293,17 @@ describe('the z3 adapter', () => {
     });
   });
 
-  it('answers unknown with reason timeout when z3 runs out of the budget', async () => {
-    const { adapter } = setup();
-
+  it('answers unknown with reason timeout when z3 runs out of the budget', async ({
+    adapter,
+  }) => {
     const answer = await adapter.decide(cubesWithoutASum, 200);
 
     expect(answer).toEqual({ status: 'unknown', reason: 'timeout' });
   });
 
-  it('sets the z3 timeout on every call, so each of two decisions in a row times out by itself', async () => {
-    const { adapter } = setup();
-
+  it('sets the z3 timeout on every call, so each of two decisions in a row times out by itself', async ({
+    adapter,
+  }) => {
     const first = await adapter.decide(cubesWithoutASum, 100);
     const second = await adapter.decide(cubesWithoutASum, 300);
 
@@ -274,8 +313,9 @@ describe('the z3 adapter', () => {
     ]);
   });
 
-  it('settles two decisions requested together, each with its own answer', async () => {
-    const { adapter } = setup();
+  it('settles two decisions requested together, each with its own answer', async ({
+    adapter,
+  }) => {
     const holds = '(declare-const x Int)\n(assert (not (>= (* x x) 0)))';
 
     const answers = await Promise.all([
@@ -289,9 +329,9 @@ describe('the z3 adapter', () => {
     ]);
   });
 
-  it('starts the budget of a decision only when the decision before it has settled', async () => {
-    const { adapter } = setup();
-
+  it('starts the budget of a decision only when the decision before it has settled', async ({
+    adapter,
+  }) => {
     const answers = await Promise.all([
       adapter.decide(cubesWithoutASum, 1500),
       adapter.decide(xIsFour, 100),
@@ -316,9 +356,9 @@ describe('the z3 adapter', () => {
     },
   );
 
-  it('answers a decision with the largest budget, 2147482647, after rejecting a budget', async () => {
-    const { adapter } = setup();
-
+  it('answers a decision with the largest budget, 2147482647, after rejecting a budget', async ({
+    adapter,
+  }) => {
     const rejected = adapter.decide(xIsFour, -1).catch(() => 'rejected');
     const after = adapter.decide(xIsFour, 2147482647);
 
@@ -344,9 +384,9 @@ describe('the z3 adapter', () => {
     }
   }
 
-  it('sets a watchdog one second past a budget of 2000, and decides with a budget of 0 setting none', async () => {
-    const { adapter } = setup();
-
+  it('sets a watchdog one second past a budget of 2000, and decides with a budget of 0 setting none', async ({
+    adapter,
+  }) => {
     const timed = await delaysWhileDeciding(adapter, 2000);
     const unlimited = await delaysWhileDeciding(adapter, 0);
 
@@ -376,8 +416,58 @@ describe('the z3 adapter', () => {
     expect(threadStops.count - before).toBe(1);
   });
 
-  it('leaves no timer pending once a decision is answered', async () => {
+  it('disposes only after a pending decision settles, which answers as it would without dispose', async () => {
     const { adapter } = setup();
+    const before = threadStops.count;
+    const order: string[] = [];
+
+    const decided = adapter.decide(xIsFour, budgetMs).then((answer) => {
+      order.push('decided');
+
+      return answer;
+    });
+    const disposed = adapter.dispose().then(() => {
+      order.push('disposed');
+    });
+    const answer = await decided;
+    await disposed;
+
+    expect({ answer, order, stops: threadStops.count - before }).toEqual({
+      answer: { status: 'sat', model: { x: 4n } },
+      order: ['decided', 'disposed'],
+      stops: 1,
+    });
+  });
+
+  it('rejects a decision whose z3 load fails naming z3-solver, and loads z3 again for the next decision', async () => {
+    const { adapter } = setup();
+    loadFailures.remaining = 1;
+    onTestFinished(() => {
+      loadFailures.remaining = 0;
+    });
+
+    const failed = await adapter.decide(xIsFour, budgetMs).then(
+      () => 'answered',
+      (error: unknown) =>
+        error instanceof Error && error.cause instanceof Error
+          ? { message: error.message, cause: error.cause.message }
+          : error,
+    );
+    const next = await adapter.decide(xIsFour, budgetMs);
+
+    expect({ failed, next }).toEqual({
+      failed: {
+        message:
+          'the z3 adapter could not load z3-solver, an optional peer dependency of @nuenen/smt: install z3-solver 5.4.1 or later to decide obligations',
+        cause: 'z3 could not start',
+      },
+      next: { status: 'sat', model: { x: 4n } },
+    });
+  });
+
+  it('leaves no timer pending once a decision is answered', async ({
+    adapter,
+  }) => {
     const { default: process } = await import('node:process');
     const timers = () =>
       process
@@ -409,8 +499,9 @@ describe('the z3 adapter', () => {
   );
 
   // One adapter for the whole table: each adapter starts a z3 instance of its own, and dozens exhaust Wasm memory.
-  it('agrees with evaluate on div, mod, quot, rem and exact division for the four sign cases and divisor 0', async () => {
-    const { adapter } = setup();
+  it('agrees with evaluate on div, mod, quot, rem and exact division for the four sign cases and divisor 0', async ({
+    adapter,
+  }) => {
     const quotientOf = (operator: (typeof operators)[keyof typeof operators]) =>
       operator(variable('a'), variable('b'));
     const expected = divisions.map(({ name, operator, a, b }) => ({
@@ -456,8 +547,9 @@ describe('the z3 adapter', () => {
     expect(decided).toEqual(expected);
   });
 
-  it('answers sat with the divisor at 0 for an obligation that holds wherever its division is defined', async () => {
-    const { adapter } = setup();
+  it('answers sat with the divisor at 0 for an obligation that holds wherever its division is defined', async ({
+    adapter,
+  }) => {
     const x = variable('x');
     const y = variable('y');
     const obligation = postconditionOf({
@@ -472,8 +564,9 @@ describe('the z3 adapter', () => {
     expect(answer).toMatchObject({ status: 'sat', model: { y: 0n } });
   });
 
-  it('answers unsat for a division under a precondition that rules out a zero divisor', async () => {
-    const { adapter } = setup();
+  it('answers unsat for a division under a precondition that rules out a zero divisor', async ({
+    adapter,
+  }) => {
     const x = variable('x');
     const y = variable('y');
     const obligation = postconditionOf({
@@ -488,8 +581,9 @@ describe('the z3 adapter', () => {
     expect(answer).toEqual({ status: 'unsat' });
   });
 
-  it('decides a quantified obligation over a bounded range', async () => {
-    const { adapter } = setup();
+  it('decides a quantified obligation over a bounded range', async ({
+    adapter,
+  }) => {
     const i = variable('i');
     const n = variable('n');
     const obligation = postconditionOf({
@@ -508,8 +602,9 @@ describe('the z3 adapter', () => {
     expect(answer).toEqual({ status: 'unsat' });
   });
 
-  it('keeps the model values of variables named div0 and mod0, which z3 also uses for division by zero', async () => {
-    const { adapter } = setup();
+  it('keeps the model values of variables named div0 and mod0, which z3 also uses for division by zero', async ({
+    adapter,
+  }) => {
     // An unguarded division by a y that may be 0 makes z3 add its own div0 and mod0 functions to the model.
     const divisionByZero = [
       '(declare-const |div0| Int)',
@@ -529,8 +624,9 @@ describe('the z3 adapter', () => {
     });
   });
 
-  it('decides an obligation naming a logical constant, with the constant’s value in the model', async () => {
-    const { adapter } = setup();
+  it('decides an obligation naming a logical constant, with the constant’s value in the model', async ({
+    adapter,
+  }) => {
     const obligation = postconditionOf({
       variables: { x: 'integer' },
       precondition: equal(variable('x'), constant('X')),

@@ -11,6 +11,7 @@ import {
   or,
   type Expression,
   type Obligation,
+  type VariableType,
 } from '@nuenen/calculus';
 import { createZ3Adapter } from './z3-adapter.ts';
 
@@ -52,11 +53,14 @@ const booleanOperators = {
   cor: 'or',
 } as const;
 
-export function toSmtLib(obligation: Obligation): string {
+export function toSmtLib(
+  obligation: Obligation,
+  declared: ReadonlyMap<string, VariableType> = new Map(),
+): string {
   const { predicate } = obligation;
   const defined = wellDefined(predicate);
   const asserted = isTrue(defined) ? predicate : and(defined, predicate);
-  const sorts = sortsOf(asserted);
+  const sorts = sortsOf(asserted, declared);
 
   return [
     ...[...sorts].map(
@@ -147,9 +151,17 @@ function conjoin(...conjuncts: readonly Expression[]): Expression {
 // Works out each free name's sort in one walk, in the order the names first appear. An equality between two names of
 // unknown sort joins them into one group, so a sort learnt later for either one reaches both; a group keeps the sort of
 // its first use.
-function sortsOf(predicate: Expression): Sorts {
+function sortsOf(
+  predicate: Expression,
+  declared: ReadonlyMap<string, VariableType>,
+): Sorts {
   const parents = new Map<string, string>();
-  const groupSorts = new Map<string, Sort>();
+  const groupSorts = new Map<string, Sort>(
+    [...declared].map(([name, type]) => [
+      name,
+      type === 'boolean' ? 'Bool' : 'Int',
+    ]),
+  );
 
   function groupOf(name: string): string {
     const parent = parents.get(name) ?? name;
@@ -188,6 +200,17 @@ function sortsOf(predicate: Expression): Sorts {
         }
 
         const group = groupOf(name);
+        const fixed = declared.has(name) ? groupSorts.get(name) : undefined;
+
+        if (
+          expected !== undefined &&
+          fixed !== undefined &&
+          expected !== fixed
+        ) {
+          throw new TypeError(
+            `toSmtLib cannot declare ${name} as ${fixed}: the obligation uses it as ${expected}`,
+          );
+        }
 
         if (expected !== undefined && !groupSorts.has(group)) {
           groupSorts.set(group, expected);
@@ -231,13 +254,15 @@ function sortsOf(predicate: Expression): Sorts {
       case 'equal':
       case 'notEqual': {
         const { left, right } = expression;
-        const sides = sideSort(left, bound) ?? sideSort(right, bound);
+        const leftSort = sideSort(left, bound);
+        const rightSort = sideSort(right, bound);
 
-        visit(left, sides, bound);
-        visit(right, sides, bound);
+        // Each side is visited with the other's sort, so a declared name meets the sort it is compared with.
+        visit(left, rightSort, bound);
+        visit(right, leftSort, bound);
 
         // Both sides are free names of unknown sort here, since every other side has a sort.
-        if (sides === undefined) {
+        if (leftSort === undefined && rightSort === undefined) {
           join(left, right);
         }
 

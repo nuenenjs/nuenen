@@ -209,6 +209,100 @@ describe('toSmtLib sorts', () => {
     },
   );
 
+  const arithmetic = { add, subtract, multiply };
+
+  it.each(Object.entries(arithmetic))(
+    'declares a name read only as an operand of %s as an Int',
+    (_kind, operator) => {
+      expect(
+        toSmtLib(
+          obligationOf(
+            atMost(operator(variable('x'), integer(2n)), integer(9n)),
+          ),
+        ),
+      ).toContain('(declare-const |x| Int)');
+    },
+  );
+
+  it('declares the operands of a conjunction of two names as Bools', () => {
+    expect(toSmtLib(obligationOf(and(variable('p'), variable('q'))))).toBe(
+      [
+        '(declare-const |p| Bool)',
+        '(declare-const |q| Bool)',
+        '(assert (not (and |p| |q|)))',
+      ].join('\n'),
+    );
+  });
+
+  it('declares no dummy when a name of known sort is compared with a dummy on its right', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          and(
+            less(variable('n'), integer(3n)),
+            forall(
+              'i',
+              less(variable('i'), variable('n')),
+              equal(variable('n'), variable('i')),
+            ),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |n| Int)',
+        '(assert (not (and (< |n| 3) (forall ((|i| Int)) (=> (< |i| |n|) (= |n| |i|))))))',
+      ].join('\n'),
+    );
+  });
+
+  it('declares no dummy when a name of unknown sort is compared with a dummy on its right', () => {
+    expect(
+      toSmtLib(
+        obligationOf(
+          forall(
+            'i',
+            less(variable('i'), integer(3n)),
+            equal(variable('j'), variable('i')),
+          ),
+        ),
+      ),
+    ).toBe(
+      [
+        '(declare-const |j| Int)',
+        '(assert (not (forall ((|i| Int)) (=> (< |i| 3) (= |j| |i|)))))',
+      ].join('\n'),
+    );
+  });
+
+  it('passes a sort learnt later for a logical constant to the name it was compared with', () => {
+    expect(
+      toSmtLib(
+        obligationOf(and(equal(variable('x'), constant('X')), constant('X'))),
+      ),
+    ).toBe(
+      [
+        '(declare-const |x| Bool)',
+        '(declare-const |X| Bool)',
+        '(assert (not (and (= |x| |X|) |X|)))',
+      ].join('\n'),
+    );
+  });
+
+  it('passes a sort learnt later for a name to the logical constant it was compared with', () => {
+    expect(
+      toSmtLib(
+        obligationOf(and(equal(constant('X'), variable('x')), variable('x'))),
+      ),
+    ).toBe(
+      [
+        '(declare-const |X| Bool)',
+        '(declare-const |x| Bool)',
+        '(assert (not (and (= |X| |x|) |x|)))',
+      ].join('\n'),
+    );
+  });
+
   it('gives a name compared with a comparison the sort Bool', () => {
     expect(
       toSmtLib(
