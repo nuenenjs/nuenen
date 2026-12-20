@@ -110,7 +110,7 @@ wlp(alternative([]), goal); // bool(true)
 
 `repetition(commands, { invariant, variant })` repeats while a guard holds. It carries its invariant and its variant,
 so its precondition is the invariant, and `obligations` (see [Loops](#loops)) yields what makes the invariant enough.
-A repetition with no guarded commands does nothing.
+A repetition with no guarded commands does nothing: `repetition([], bounds)` builds `skip()`.
 
 ```ts
 const bounds = { invariant: atMost(x, n), variant: subtract(n, x) };
@@ -236,7 +236,8 @@ evaluate(allAtMostX, { n: 0n, x: -1n }); // true, the range is empty
 evaluate(exists('i', below(n), equal(i, x)), { n: 0n, x: 0n }); // false, the range is empty
 ```
 
-`evaluate` reads a range of the form `lower <= dummy and dummy < upper`.
+`evaluate` reads a range of the form `lower <= dummy and dummy < upper` that holds at most a million values. It gives
+`undefined` for a wider range rather than read each value.
 
 ## Obligations
 
@@ -265,6 +266,11 @@ narrow.predicate;
 evaluate(narrow.predicate, { n: 11n }); // false
 ```
 
+A whole number inside the subrange needs no obligation. A local block's starting value is checked against its declared
+subrange in the same way. A specification statement whose frame holds a subrange variable yields one obligation for
+it: in every state the postcondition allows, the variable lies in its subrange. The value the statement leaves takes a
+fresh name, such as `x1` for `x`, and the obligation holds only if it holds for every value of that name.
+
 ### Loops
 
 Each repetition in a program yields five obligations, numbered by its `loop`: `invariant on entry`, `step keeps the
@@ -272,6 +278,12 @@ invariant`, `invariant and negated guards give the goal`, `variant positive whil
 variant`. The five follow _The Science of Programming_ Ch.11.
 `obligations(program, 'partial')` leaves out the two about the variant. The
 [derivation guide](docs/derivation.md) shows them for a whole program.
+
+The loop obligations make the invariant enough for what must hold after the loop, and for nothing else. So when an
+obligation of a later statement, or the variant step of a loop around this one, needs a predicate across the loop, it
+is read at the loop's exit. A predicate that names nothing the loop changes holds after the loop as it did before.
+Otherwise the obligation asks that the invariant and the negated guards give the predicate, with each name the loop
+changes standing for the value the loop leaves in it: a fresh name such as `i1` for `i`, read for every value.
 
 ## Residue
 
@@ -316,7 +328,8 @@ simplify(and(bool(true), implies(bool(true), goal))); // less(x, n)
 ## Evaluator
 
 `evaluate(predicate, state)` gives a predicate's value in a state, a record of `bigint` and `boolean` values. It
-gives `undefined` where the value is undefined: a division by zero, a missing variable, or a range it cannot read.
+gives `undefined` where the value is undefined: a division by zero, a missing variable, or a range it cannot read. A
+variable counts as missing unless the state holds it as its own property, so `toString` reads as `undefined` in `{}`.
 
 ```ts
 evaluate(and(less(x, n), atLeast(x, integer(0n))), { x: 2n, n: 5n }); // true

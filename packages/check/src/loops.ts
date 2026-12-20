@@ -21,12 +21,10 @@ export function loopsIn(statement: Statement): readonly Repetition[] {
       return statement.commands.flatMap(({ body }) => loopsIn(body));
     }
     case 'repetition': {
-      return statement.commands.length === 0
-        ? []
-        : [
-            statement,
-            ...statement.commands.flatMap(({ body }) => loopsIn(body)),
-          ];
+      return [
+        statement,
+        ...statement.commands.flatMap(({ body }) => loopsIn(body)),
+      ];
     }
     case 'local': {
       return loopsIn(statement.body);

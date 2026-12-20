@@ -384,3 +384,22 @@ The gate rerun after T048 gave every survivor of the run above a disposition, di
   - survivor: EqualityOperator at index.ts line 883, column 40 (S): equivalent: the divisor is never zero there (recorded as 880:40)
   - survivor: ConditionalExpression at index.ts line 950, column 7 (S): equivalent: it only adds undefined to the set of dummies (recorded as 947:7)
   - survivor: ConditionalExpression at index.ts line 1467, column 10 (S): equivalent: only a truth value holds a value equal to true or false (recorded as 1464:10)
+
+## After the milestone review fixes
+
+The run after T050, which closed the obligation gaps and evaluator defects the first milestone review found, dispatched
+once wave 18 lands.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
+  files="packages/calculus/src/index.ts"` (one dispatch for the four packages' shards), with the default configuration
+- config: `packages/calculus/stryker.config.json`, Nx configuration: none (`calculus:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 1
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending

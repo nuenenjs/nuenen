@@ -1,4 +1,4 @@
-type BinaryOperator =
+export type BinaryOperator =
   | 'add'
   | 'subtract'
   | 'multiply'
@@ -15,9 +15,9 @@ type BinaryOperator =
   | 'cor'
   | DivisionOperator;
 
-type DivisionOperator = 'div' | 'mod' | 'quot' | 'rem' | 'exactDivide';
+export type DivisionOperator = 'div' | 'mod' | 'quot' | 'rem' | 'exactDivide';
 
-type UnaryOperator = 'negate' | 'not';
+export type UnaryOperator = 'negate' | 'not';
 
 export type Expression =
   | { readonly kind: 'variable'; readonly name: string }
@@ -38,7 +38,7 @@ export type Expression =
       readonly term: Expression;
     };
 
-type Quantifier = 'forall' | 'exists';
+export type Quantifier = 'forall' | 'exists';
 
 function quantified(
   kind: Quantifier,
@@ -255,6 +255,11 @@ export function repetition(
 ): Statement {
   refuseEntry('repetition: the invariant', invariant);
   refuseEntry('repetition: the variant', variant);
+
+  // With no guard to hold, the loop never runs a step: it is skip, and the one place that reads it so.
+  if (commands.length === 0) {
+    return skip();
+  }
 
   return Object.freeze<Statement>({
     kind: 'repetition',
@@ -707,7 +712,9 @@ export function evaluate(
   switch (expression.kind) {
     case 'variable':
     case 'constant': {
-      return state[expression.name];
+      return Object.hasOwn(state, expression.name)
+        ? state[expression.name]
+        : undefined;
     }
     case 'integer':
     case 'boolean': {
@@ -843,7 +850,11 @@ function rangeValues(
   const lower = evaluate(range.left.left, state);
   const upper = evaluate(range.right.right, state);
 
-  if (typeof lower !== 'bigint' || typeof upper !== 'bigint') {
+  if (
+    typeof lower !== 'bigint' ||
+    typeof upper !== 'bigint' ||
+    upper - lower > largestRange
+  ) {
     return undefined;
   }
 
@@ -852,6 +863,9 @@ function rangeValues(
     (_, offset) => lower + BigInt(offset),
   );
 }
+
+// The most values a quantifier's range may hold for `evaluate` to read them one by one.
+const largestRange = 1_000_000n;
 
 function isVariableNamed(expression: Expression, name: string): boolean {
   return expression.kind === 'variable' && expression.name === name;
@@ -1037,32 +1051,9 @@ function obligationsWithin(
 ): readonly ObligationGroup[] {
   switch (statement.kind) {
     case 'assign': {
-      return statement.assignments.flatMap(([target, value]) => {
-        const type = place.variables[target];
-
-        return typeof type === 'object' &&
-          !staysInRange(place.variables, value, type)
-          ? [
-              {
-                loop: false,
-                obligations: [
-                  {
-                    name: 'subrange narrowing',
-                    predicate: implies(
-                      place.assumption,
-                      place.before(
-                        and(
-                          atMost(integer(type.min), value),
-                          atMost(value, integer(type.max)),
-                        ),
-                      ),
-                    ),
-                  },
-                ],
-              },
-            ]
-          : [];
-      });
+      return statement.assignments.flatMap(([target, value]) =>
+        narrowing(place, value, place.variables[target]),
+      );
     }
     case 'compose': {
       const steps = statement.statements;
@@ -1073,7 +1064,9 @@ function obligationsWithin(
         return obligationsWithin(step, {
           ...place,
           before: (predicate) =>
-            place.before(weakest(earlier, predicate, place.correctness)),
+            place.before(
+              weakest(earlier, predicate, place.correctness, place.taken),
+            ),
           assigned: new Set([
             ...place.assigned,
             ...statementParts(earlier).writes,
@@ -1095,39 +1088,131 @@ function obligationsWithin(
       );
     }
     case 'repetition': {
-      return statement.commands.length === 0
-        ? []
-        : loopObligations(statement, place);
+      return loopObligations(statement, place);
     }
     case 'local': {
       const { inward, outward } = localScope(statement, place.goal);
+      const starts = Object.values(statement.declarations).flatMap(
+        ({ type, value }) => narrowing(place, value, type),
+      );
 
-      return obligationsWithin(statement.body, {
-        ...place,
-        before: (predicate) => place.before(substitute(predicate, outward)),
-        assigned: new Set([
-          ...place.assigned,
-          ...Object.keys(statement.declarations),
-        ]),
-        goal: substitute(place.goal, inward),
-        variables: {
-          ...place.variables,
-          ...Object.fromEntries(
-            Object.entries(statement.declarations).map(([name, { type }]) => [
-              name,
-              type,
-            ]),
-          ),
-        },
-      });
+      return [
+        ...starts,
+        ...obligationsWithin(statement.body, {
+          ...place,
+          before: (predicate) => place.before(substitute(predicate, outward)),
+          assigned: new Set([
+            ...place.assigned,
+            ...Object.keys(statement.declarations),
+          ]),
+          goal: substitute(place.goal, inward),
+          taken: new Set([
+            ...place.taken,
+            ...[...inward.values()].flatMap((saved) => [...everyName(saved)]),
+          ]),
+          variables: {
+            ...place.variables,
+            ...Object.fromEntries(
+              Object.entries(statement.declarations).map(([name, { type }]) => [
+                name,
+                type,
+              ]),
+            ),
+          },
+        }),
+      ];
+    }
+    case 'specification': {
+      return frameNarrowing(statement, place);
     }
     case 'skip':
     case 'abort':
-    case 'assertion':
-    case 'specification': {
+    case 'assertion': {
       return [];
     }
   }
+}
+
+type SpecificationStatement = Extract<
+  Statement,
+  { readonly kind: 'specification' }
+>;
+
+// Each subrange variable of the frame must lie in its subrange in every state the postcondition allows. The values
+// the statement may leave take fresh names, which the obligation, read for every value of its names, reads for every
+// value; `entry(x)` reads as `x`, the value at the start.
+function frameNarrowing(
+  { frame, precondition, postcondition }: SpecificationStatement,
+  place: Place,
+): readonly ObligationGroup[] {
+  const ended = freshNames(
+    [...frame],
+    new Set([
+      ...place.taken,
+      ...everyName(precondition),
+      ...everyName(postcondition),
+    ]),
+  );
+  const after = withEntriesAs(
+    substitute(
+      postcondition,
+      new Map(
+        [...ended].map(([name, fresh]) => [name, variable(fresh)] as const),
+      ),
+    ),
+    new Map(
+      [...entryNames(postcondition)].map((name) => [name, name] as const),
+    ),
+  );
+
+  return [...ended].flatMap(([name, fresh]) => {
+    const type = place.variables[name];
+
+    if (typeof type !== 'object') {
+      return [];
+    }
+
+    return [
+      narrowingAt(
+        place,
+        demand(
+          place.correctness,
+          precondition,
+          implies(after, inSubrange(variable(fresh), type)),
+        ),
+      ),
+    ];
+  });
+}
+
+// The obligation that a value given to a variable of `type` lies in its subrange, unless its own type keeps it there.
+function narrowing(
+  place: Place,
+  value: Expression,
+  type: VariableType | undefined,
+): readonly ObligationGroup[] {
+  if (typeof type !== 'object' || staysInRange(place.variables, value, type)) {
+    return [];
+  }
+
+  return [narrowingAt(place, inSubrange(value, type))];
+}
+
+// A subrange narrowing whose predicate must hold where the statement starts.
+function narrowingAt(place: Place, predicate: Expression): ObligationGroup {
+  return {
+    loop: false,
+    obligations: [
+      {
+        name: 'subrange narrowing',
+        predicate: implies(place.assumption, place.before(predicate)),
+      },
+    ],
+  };
+}
+
+function inSubrange(value: Expression, { min, max }: Subrange): Expression {
+  return and(atMost(integer(min), value), atMost(value, integer(max)));
 }
 
 type RepetitionStatement = Extract<Statement, { readonly kind: 'repetition' }>;
@@ -1185,7 +1270,10 @@ function loopObligations(
         conjoin(...facts, invariant, equal(variant, before)),
         conjoin(
           ...commands.map(({ guard: condition, body }) =>
-            implies(condition, wp(body, less(variant, before))),
+            implies(
+              condition,
+              weakest(body, less(variant, before), 'total', place.taken),
+            ),
           ),
         ),
       ),
@@ -1210,6 +1298,63 @@ function loopObligations(
   ];
 }
 
+// A predicate that reads nothing the loop writes still holds after it. Otherwise it must follow from the invariant and
+// the negated guards in every state the loop can end in: the written names take fresh names, which an obligation, read
+// for every value of its names, reads for every value they can end with.
+function atExit(
+  statement: RepetitionStatement,
+  predicate: Expression,
+  taken: ReadonlySet<string>,
+): Expression {
+  const written = changedNames(statement);
+  const read = freeNames(predicate);
+
+  if (![...written].some((name) => read.has(name))) {
+    return predicate;
+  }
+
+  const exit = conjoin(
+    statement.invariant,
+    ...statement.commands.map(({ guard: condition }) => not(condition)),
+  );
+  const renamed = freshNames(
+    [...written],
+    new Set([...taken, ...everyName(predicate), ...everyName(exit)]),
+  );
+  const ended = new Map(
+    [...renamed].map(([name, fresh]) => [name, variable(fresh)] as const),
+  );
+
+  return implies(substitute(exit, ended), substitute(predicate, ended));
+}
+
+// The names a statement can leave changed: what it writes, less what a local block declares for itself.
+function changedNames(statement: Statement): ReadonlySet<string> {
+  switch (statement.kind) {
+    case 'local': {
+      const declared = new Set(Object.keys(statement.declarations));
+
+      return new Set(
+        [...changedNames(statement.body)].filter((name) => !declared.has(name)),
+      );
+    }
+    case 'compose': {
+      return new Set(
+        statement.statements.flatMap((step) => [...changedNames(step)]),
+      );
+    }
+    case 'alternative':
+    case 'repetition': {
+      return new Set(
+        statement.commands.flatMap(({ body }) => [...changedNames(body)]),
+      );
+    }
+    default: {
+      return new Set(statementParts(statement).writes);
+    }
+  }
+}
+
 function conjuncts(expression: Expression): readonly Expression[] {
   if (expression.kind === 'and') {
     return [...conjuncts(expression.left), ...conjuncts(expression.right)];
@@ -1225,12 +1370,16 @@ function staysInRange(
   value: Expression,
   { min, max }: Subrange,
 ): boolean {
+  if (value.kind === 'integer') {
+    return min <= value.value && value.value <= max;
+  }
+
   const source = value.kind === 'variable' ? variables[value.name] : undefined;
 
   return typeof source === 'object' && min <= source.min && source.max <= max;
 }
 
-type Correctness = 'total' | 'partial';
+export type Correctness = 'total' | 'partial';
 
 // A failed condition aborts: total correctness needs it to hold, partial correctness only assumes it.
 function demand(
@@ -1369,11 +1518,11 @@ export function wlp(statement: Statement, predicate: Expression): Expression {
 }
 
 export function residue(step: Statement, invariant: Expression): Expression {
-  const given = new Set(conjuncts(invariant).map(expressionKey));
+  const given = conjuncts(invariant);
 
   return conjoin(
     ...conjuncts(wp(step, invariant)).filter(
-      (conjunct) => !given.has(expressionKey(conjunct)),
+      (conjunct) => !given.some((fact) => sameExpression(fact, conjunct)),
     ),
   );
 }
@@ -1420,8 +1569,7 @@ export const laws: readonly Law[] = Object.freeze([
 
 function idempotenceLaw(name: string, kind: 'and' | 'or'): Law {
   return generalLaw(name, (predicate) =>
-    predicate.kind === kind &&
-    expressionKey(predicate.left) === expressionKey(predicate.right)
+    predicate.kind === kind && sameExpression(predicate.left, predicate.right)
       ? predicate.left
       : undefined,
   );
@@ -1506,16 +1654,51 @@ function withSimplifiedParts(expression: Expression): Expression {
   }
 }
 
-function expressionKey(expression: Expression): string {
-  return JSON.stringify(expression, (_, value: unknown) =>
-    typeof value === 'bigint' ? `${String(value)}n` : value,
-  );
+// Two expressions are the same when they have the same kind and the same parts, part by part.
+function sameExpression(left: Expression, right: Expression): boolean {
+  if (left.kind !== right.kind) {
+    return false;
+  }
+
+  switch (left.kind) {
+    case 'variable':
+    case 'constant':
+    case 'entry': {
+      return 'name' in right && left.name === right.name;
+    }
+    case 'integer':
+    case 'boolean': {
+      return 'value' in right && left.value === right.value;
+    }
+    case 'negate':
+    case 'not': {
+      return 'operand' in right && sameExpression(left.operand, right.operand);
+    }
+    case 'forall':
+    case 'exists': {
+      return (
+        'dummy' in right &&
+        left.dummy === right.dummy &&
+        sameExpression(left.range, right.range) &&
+        sameExpression(left.term, right.term)
+      );
+    }
+    default: {
+      return (
+        'left' in right &&
+        sameExpression(left.left, right.left) &&
+        sameExpression(left.right, right.right)
+      );
+    }
+  }
 }
 
+// With `exits`, the names an obligation already holds, a repetition is read at its exit instead of by its invariant.
 function weakest(
   statement: Statement,
   predicate: Expression,
   correctness: Correctness,
+  exits?: ReadonlySet<string>,
 ): Expression {
   switch (statement.kind) {
     case 'skip': {
@@ -1533,7 +1716,7 @@ function weakest(
     }
     case 'compose': {
       return statement.statements.reduceRight<Expression>(
-        (after, step) => weakest(step, after, correctness),
+        (after, step) => weakest(step, after, correctness, exits),
         predicate,
       );
     }
@@ -1545,13 +1728,16 @@ function weakest(
       return requireDefined(correctness, guards.map(definedness), [
         correctness === 'total' ? disjoin(...guards) : bool(true),
         ...statement.commands.map(({ guard: condition, body }) =>
-          implies(condition, weakest(body, predicate, correctness)),
+          implies(condition, weakest(body, predicate, correctness, exits)),
         ),
       ]);
     }
-    // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient.
+    // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient for the
+    // loop's goal, and only for that, so an obligation that carries another predicate across reads it at the exit.
     case 'repetition': {
-      return statement.commands.length === 0 ? predicate : statement.invariant;
+      return exits === undefined
+        ? statement.invariant
+        : atExit(statement, predicate, exits);
     }
     case 'local': {
       const { inward, outward } = localScope(statement, predicate);
@@ -1563,7 +1749,12 @@ function weakest(
         ),
         [
           substitute(
-            weakest(statement.body, substitute(predicate, inward), correctness),
+            weakest(
+              statement.body,
+              substitute(predicate, inward),
+              correctness,
+              exits,
+            ),
             outward,
           ),
         ],

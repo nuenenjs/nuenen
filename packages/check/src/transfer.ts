@@ -1,4 +1,5 @@
 import type {
+  Correctness,
   Declarations,
   Expression,
   GuardedCommand,
@@ -319,7 +320,7 @@ function domainFrom(value: unknown): Readonly<Record<string, DomainEntry>> {
   );
 }
 
-function correctnessFrom(value: unknown): 'total' | 'partial' {
+function correctnessFrom(value: unknown): Correctness {
   if (value === 'total' || value === 'partial') {
     return value;
   }

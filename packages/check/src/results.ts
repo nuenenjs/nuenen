@@ -1,4 +1,4 @@
-import type { ObligationName } from '@nuenen/calculus';
+import type { Correctness, ObligationName } from '@nuenen/calculus';
 import type { DomainEntry } from './domain.ts';
 import type { LoadSolver } from './solver.ts';
 
@@ -18,7 +18,7 @@ export const refusalReasons = Object.freeze([
 export type RefusalReason = (typeof refusalReasons)[number];
 
 export type CheckOptions = {
-  readonly correctness?: 'total' | 'partial';
+  readonly correctness?: Correctness;
   readonly domain?: Readonly<Record<string, DomainEntry>>;
   readonly samples?: number;
   readonly seed?: number;

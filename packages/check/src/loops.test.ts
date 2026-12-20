@@ -42,6 +42,9 @@ const smallDomain = {
   n: { min: 0n, max: 3n },
 } as const;
 
+// A step obligation names the value a nested loop that writes i leaves in it i1, read for every value.
+const exitDomain = { ...smallDomain, i1: { min: -1n, max: 3n } } as const;
+
 function counting(step: Expression, variant: Expression) {
   return program({
     variables: { i: 'integer', n: 'integer' },
@@ -334,14 +337,14 @@ describe('the values reported with a refuted variant obligation', () => {
           ),
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
-      after: { i: 0n, n: 1n },
+      counterexample: { i: 0n, n: 1n, i1: -1n },
+      after: { i: 0n, n: 1n, i1: -1n },
       variantBefore: 1n,
       variantAfter: 1n,
     });
@@ -402,14 +405,14 @@ describe('the values reported with a refuted variant obligation', () => {
           },
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
-      after: { i: -1n, n: 1n },
+      counterexample: { i: 0n, n: 1n, i1: -1n },
+      after: { i: -1n, n: 1n, i1: -1n },
       variantBefore: 1n,
       variantAfter: 2n,
     });
@@ -429,14 +432,14 @@ describe('the values reported with a refuted variant obligation', () => {
           },
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
-      after: { i: -1n, n: 1n },
+      counterexample: { i: 0n, n: 1n, i1: -1n },
+      after: { i: -1n, n: 1n, i1: -1n },
       variantBefore: 1n,
       variantAfter: 2n,
     });
@@ -456,14 +459,14 @@ describe('the values reported with a refuted variant obligation', () => {
           { invariant: less(i, integer(0n)), variant: i },
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
-      after: { i: -1n, n: 1n },
+      counterexample: { i: 0n, n: 1n, i1: -1n },
+      after: { i: -1n, n: 1n, i1: -1n },
       variantBefore: 1n,
       variantAfter: 2n,
     });
@@ -516,13 +519,13 @@ describe('a refuted step whose body has no after-state', () => {
           { invariant: less(i, integer(0n)), variant: i },
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
+      counterexample: { i: 0n, n: 1n, i1: -1n },
       variantBefore: 1n,
     });
   });
@@ -547,8 +550,8 @@ describe('a refuted step whose body has no after-state', () => {
   });
 });
 
-describe('a refuted step whose body reaches only states that lower the variant', () => {
-  it('reports the state and the variant before a body whose nested loop’s invariant does not hold on entry, with no after-state', async () => {
+describe('a step whose nested loop’s invariant does not hold on entry', () => {
+  it('is refuted where the body leaves the variant as it was, not where the body lowers it', async () => {
     const results = await check(
       countingWith(
         repetition(
@@ -559,14 +562,16 @@ describe('a refuted step whose body reaches only states that lower the variant',
           },
         ),
       ),
-      { domain: smallDomain },
+      { domain: exitDomain },
     );
 
     expect(resultFor(results, 'step lowers the variant')).toStrictEqual({
       kind: 'refuted',
       obligation: 'step lowers the variant',
-      counterexample: { i: 0n, n: 1n },
+      counterexample: { i: 1n, n: 2n, i1: 1n },
+      after: { i: 1n, n: 2n, i1: 1n },
       variantBefore: 1n,
+      variantAfter: 1n,
     });
   });
 });

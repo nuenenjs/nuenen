@@ -36,7 +36,9 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   zero.
 - `proved over a domain`: the obligation is true in every state of the finite domain you declared, enumerated one by
   one. It is a proof for those states only. A name the obligation reads must have a domain entry, a logical constant
-  included.
+  included. That counts the fresh names `@nuenen/calculus` gives the values a loop or a specification statement may
+  leave, such as `i1` for `i` in a step obligation whose body runs an inner loop that changes `i`: give them an entry,
+  and a counterexample then shows their values too.
 
 ## The four results that are not proofs
 

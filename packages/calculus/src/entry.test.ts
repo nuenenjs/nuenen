@@ -114,7 +114,10 @@ describe('a program in which a logical constant and a variable share a name', ()
       'free in a loop invariant',
       {
         precondition: bool(true),
-        body: repetition([], { invariant: sameName, variant: integer(0n) }),
+        body: repetition([guard(bool(false), skip())], {
+          invariant: sameName,
+          variant: integer(0n),
+        }),
       },
     ],
     [
