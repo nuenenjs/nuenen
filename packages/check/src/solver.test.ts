@@ -15,6 +15,7 @@ import {
   program,
   repetition,
   skip,
+  subrange,
   subtract,
   variable,
   type Expression,
@@ -145,11 +146,11 @@ describe('deciding through the solver', () => {
     });
   });
 
-  it('refuses, and never proves, an obligation when the solver fails to decide, as when z3-solver is not installed', async () => {
+  it('refuses, and never proves, an obligation when the loaded solver fails to decide it, apart from a solver not available', async () => {
     const seam: SolverSeam = {
       toSmtLib,
       createZ3Adapter: () => ({
-        decide: () => Promise.reject(new Error('z3-solver is not installed')),
+        decide: () => Promise.reject(new Error('z3 stopped')),
         dispose: () => Promise.resolve(),
       }),
     };
@@ -162,9 +163,37 @@ describe('deciding through the solver', () => {
       {
         kind: 'refused',
         obligation: 'postcondition',
-        reason: 'solver not available',
+        reason: 'solver failed',
       },
     ]);
+  });
+
+  it('refuses an obligation SMT-LIB cannot name, as a variable holding |, and still decides the others of the check', async () => {
+    const { loadSolver } = setup({ status: 'unsat' });
+    const crafted = variable('a|b');
+    // The postcondition obligation is false and reads the crafted name; the narrowing of x reads x alone.
+    const injected = program({
+      variables: { x: subrange(0n, 5n), 'a|b': 'integer' },
+      precondition: atLeast(x, integer(1n)),
+      body: assign(['x'], [subtract(x, integer(1n))]),
+      postcondition: less(crafted, crafted),
+    });
+
+    const results = await check(injected, { loadSolver });
+
+    expect(results).toMatchObject([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'obligation not expressible in SMT-LIB',
+      },
+      {
+        kind: 'proved by the solver',
+        obligation: 'subrange narrowing',
+        premises: [{ number: 1 }, { number: 2 }],
+      },
+    ]);
+    expect(results).toHaveLength(2);
   });
 });
 
@@ -202,6 +231,27 @@ describe('refusals', () => {
       ),
     'sample budget not a positive integer': () =>
       check(weakening, { samples: 0 }),
+    'solver failed': () =>
+      check(weakening, {
+        loadSolver: () =>
+          Promise.resolve({
+            toSmtLib,
+            createZ3Adapter: () => ({
+              decide: () => Promise.reject(new Error('z3 stopped')),
+              dispose: () => Promise.resolve(),
+            }),
+          }),
+      }),
+    'obligation not expressible in SMT-LIB': () =>
+      check(
+        program({
+          variables: { 'a|b': 'integer' },
+          precondition: atLeast(variable('a|b'), integer(1n)),
+          body: skip(),
+          postcondition: atLeast(variable('a|b'), integer(0n)),
+        }),
+        { loadSolver: setup({ status: 'unsat' }).loadSolver },
+      ),
   };
 
   it('required test 8: every declared refusal reason is produced by some program, and every produced reason is declared', async () => {

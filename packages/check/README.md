@@ -73,17 +73,29 @@ Every proved result carries the two premises its proof rests on:
 
 A `proved over a domain` result is a proof only of the obligation over that domain: say so wherever you report it.
 [`docs/results.md`](docs/results.md) explains each result, why a sampled, unknown or refused result is never a proof,
-and the refusal reasons.
+and the refusal reasons. A `refused` result's `reason` is one of `solver not available`, `solver failed`,
+`obligation not expressible in SMT-LIB`, `empty or inverted domain`, `name without a finite domain`,
+`quantifier range not declared`, `undefined in a checked state` and `sample budget not a positive integer`.
 
 ## Choosing a decider
 
 `check` tries the rules first for every obligation. What it does with an obligation the rules cannot reduce depends on
 the options:
 
-- `domain`: enumerate every state of a finite domain, `{ min, max }` for an integer name or `'boolean'`.
-- `samples` (and an optional `seed`): sample states with fast-check, typed from the program's variables.
-- neither: ask z3 through `@nuenen/smt`, within `budgetMs` (10 000 by default). `smt` is loaded only when an
-  obligation reaches this point.
+| Option        | Values                                                     | What it does                                                                                                    |
+| ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `domain`      | `{ min, max }` for an integer name, or `'boolean'`         | enumerates every state of the finite domain; a subrange name is enumerated only inside its subrange             |
+| `samples`     | a whole number of 1 or more                                | samples that many states with fast-check, each name drawn from its declared type, a local block's included      |
+| `seed`        | a number                                                   | the seed fast-check samples from; read only with `samples`                                                      |
+| neither       |                                                            | asks z3 through `@nuenen/smt`, reading each subrange name inside its subrange; `smt` is loaded only then        |
+| `budgetMs`    | `0` (no time limit) or a whole number from 1 to 2147482647 | the time z3 may take per obligation, 10 000 by default; enumeration and sampling ignore it                      |
+| `correctness` | `'total'` (the default) or `'partial'`                     | `'partial'` leaves out the two variant obligations of each loop                                                 |
+| `workers`     | a whole number of 0 (the default) or more                  | decides in up to that many Workers (see Workers); with `loadSolver` the check stays in the calling thread       |
+| `loadSolver`  | a function that resolves to `@nuenen/smt`'s seam           | replaces the way `check` loads `@nuenen/smt`                                                                    |
+
+`check` rejects, before deciding anything, `domain` together with `samples`, `seed` without `samples`, a `correctness`
+other than the two above, and a `budgetMs` or `workers` outside its values (a `RangeError` for those two). A
+`samples` of 0 or less, or not a whole number, is not rejected: each obligation it reaches comes back `refused`.
 
 Here one program goes through each decider:
 

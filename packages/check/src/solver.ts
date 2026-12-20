@@ -1,5 +1,6 @@
 import type { Obligation } from '@nuenen/calculus';
 import type { SolverAnswer, SolverSeam, Z3Adapter } from '@nuenen/smt';
+import type { RefusalReason } from './results.ts';
 
 export type LoadSolver = () => Promise<SolverSeam>;
 
@@ -9,7 +10,7 @@ export type SolverSession = {
   readonly decide: (
     obligation: Obligation,
     budgetMs: number,
-  ) => Promise<SolverAnswer | undefined>;
+  ) => Promise<SolverAnswer | RefusalReason>;
   readonly dispose: () => Promise<void>;
 };
 
@@ -23,7 +24,8 @@ export function solverSession(loadSolver: LoadSolver): SolverSession {
   let started: Promise<Started | undefined> | undefined;
 
   return {
-    // No answer when the solver cannot be loaded or fails to decide, as when the optional z3-solver is missing.
+    // A refusal reason instead of an answer when the solver cannot be loaded, as when the optional z3-solver is
+    // missing, when the obligation cannot be written as SMT-LIB, or when the loaded solver fails to decide.
     decide: async (obligation, budgetMs) => {
       started ??= loadSolver().then(
         (seam) => ({ seam, adapter: seam.createZ3Adapter() }),
@@ -32,12 +34,20 @@ export function solverSession(loadSolver: LoadSolver): SolverSession {
       const solver = await started;
 
       if (solver === undefined) {
-        return undefined;
+        return 'solver not available';
+      }
+
+      let smtLib: string;
+
+      try {
+        smtLib = solver.seam.toSmtLib(obligation);
+      } catch {
+        return 'obligation not expressible in SMT-LIB';
       }
 
       return solver.adapter
-        .decide(solver.seam.toSmtLib(obligation), budgetMs)
-        .catch(() => undefined);
+        .decide(smtLib, budgetMs)
+        .catch((): RefusalReason => 'solver failed');
     },
     dispose: async () => {
       const solver = await started;

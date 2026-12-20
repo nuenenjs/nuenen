@@ -39,10 +39,13 @@ function pointValue(
 }
 
 function withoutQuantifier(expression: Expression): Expression {
+  // A term undefined for some value of the dummy makes the quantifier undefined as z3 reads it, while the rewrite
+  // reads only the point; rewriting then would prove what z3 refutes as written.
   if (
     expression.kind !== 'forall' ||
     !isTrue(expression.range) ||
-    expression.term.kind !== 'implies'
+    expression.term.kind !== 'implies' ||
+    !isTrue(definedness(expression.term))
   ) {
     return expression;
   }

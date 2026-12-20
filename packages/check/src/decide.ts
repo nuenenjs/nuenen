@@ -4,8 +4,10 @@ import {
   type Expression,
   type ObligationName,
   type Program,
+  type VariableType,
 } from '@nuenen/calculus';
 import type { SolverAnswer } from '@nuenen/smt';
+import { declaredTypes, withinSubranges } from './declared.ts';
 import {
   decideOverDomain,
   hasEntry,
@@ -25,6 +27,7 @@ import {
   provedPremises,
   type CheckOptions,
   type ObligationResult,
+  type RefusalReason,
   type Refuted,
 } from './results.ts';
 import { decideBySampling } from './sampling.ts';
@@ -41,6 +44,7 @@ export async function decideObligations(
   chosen: (position: number) => boolean = () => true,
 ): Promise<readonly ObligationResult[]> {
   const loops = loopsIn(program.body);
+  const types = declaredTypes(program);
   const solver = solverSession(options.loadSolver ?? loadSmt);
 
   try {
@@ -55,7 +59,7 @@ export async function decideObligations(
                 ? withVariantPinned(predicate)
                 : predicate,
             ),
-            program.variables,
+            types,
             options,
             solver,
           );
@@ -90,7 +94,7 @@ function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
 async function decide(
   obligation: ObligationName,
   predicate: Expression,
-  variables: Program['variables'],
+  types: ReadonlyMap<string, VariableType>,
   { domain, samples, seed, budgetMs = defaultBudgetMs }: CheckOptions,
   solver: SolverSession,
 ): Promise<ObligationResult> {
@@ -107,26 +111,33 @@ async function decide(
   }
 
   if (domain !== undefined) {
-    return enumerate(obligation, predicate, domain);
+    return enumerate(obligation, predicate, domain, types);
   }
 
   if (samples !== undefined) {
-    return sample(obligation, predicate, variables, samples, seed);
+    return sample(obligation, predicate, types, samples, seed);
   }
 
   return resultOfAnswer(
     obligation,
-    await solver.decide({ name: obligation, predicate }, budgetMs),
+    await solver.decide(
+      { name: obligation, predicate: withinSubranges(predicate, types) },
+      budgetMs,
+    ),
     budgetMs,
   );
 }
 
 function resultOfAnswer(
   obligation: ObligationName,
-  answer: SolverAnswer | undefined,
+  answer: SolverAnswer | RefusalReason,
   budgetMs: number,
 ): ObligationResult {
-  switch (answer?.status) {
+  if (typeof answer === 'string') {
+    return { kind: 'refused', obligation, reason: answer };
+  }
+
+  switch (answer.status) {
     case 'unsat': {
       return {
         kind: 'proved by the solver',
@@ -140,9 +151,6 @@ function resultOfAnswer(
     case 'unknown': {
       return { kind: 'unknown', obligation, budgetMs, reason: answer.reason };
     }
-    case undefined: {
-      return { kind: 'refused', obligation, reason: 'solver not available' };
-    }
   }
 }
 
@@ -150,6 +158,7 @@ function enumerate(
   obligation: ObligationName,
   predicate: Expression,
   domain: Readonly<Record<string, DomainEntry>>,
+  types: ReadonlyMap<string, VariableType>,
 ): ObligationResult {
   if (Object.values(domain).some(isEmptyEntry)) {
     return { kind: 'refused', obligation, reason: 'empty or inverted domain' };
@@ -157,7 +166,7 @@ function enumerate(
 
   const declared = new Map(Object.entries(domain));
   const entries = [...freeNames(predicate)].map(
-    (name) => [name, declared.get(name)] as const,
+    (name) => [name, withinType(declared.get(name), types.get(name))] as const,
   );
 
   if (!entries.every(hasEntry)) {
@@ -168,6 +177,10 @@ function enumerate(
     };
   }
 
+  if (entries.some(([, entry]) => isEmptyEntry(entry))) {
+    return { kind: 'refused', obligation, reason: 'empty or inverted domain' };
+  }
+
   return resultOf(obligation, decideOverDomain(predicate, entries), {
     kind: 'proved over a domain',
     obligation,
@@ -175,10 +188,25 @@ function enumerate(
   });
 }
 
+// A domain entry cut down to the subrange its name is declared with, so no enumerated state lies outside it.
+function withinType(
+  entry: DomainEntry | undefined,
+  type: VariableType | undefined,
+): DomainEntry | undefined {
+  if (entry === undefined || entry === 'boolean' || typeof type !== 'object') {
+    return entry;
+  }
+
+  return {
+    min: entry.min > type.min ? entry.min : type.min,
+    max: entry.max < type.max ? entry.max : type.max,
+  };
+}
+
 function sample(
   obligation: ObligationName,
   predicate: Expression,
-  variables: Program['variables'],
+  types: ReadonlyMap<string, VariableType>,
   samples: number,
   seed: number | undefined,
 ): ObligationResult {
@@ -190,12 +218,7 @@ function sample(
     };
   }
 
-  const sampled = decideBySampling(
-    predicate,
-    new Map(Object.entries(variables)),
-    samples,
-    seed,
-  );
+  const sampled = decideBySampling(predicate, types, samples, seed);
 
   return resultOf(obligation, sampled.verdict, {
     kind: 'checked by sampling',

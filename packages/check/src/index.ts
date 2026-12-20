@@ -1,5 +1,6 @@
 import type { Program } from '@nuenen/calculus';
 import { decideObligations } from './decide.ts';
+import { refuseInvalidOptions } from './options.ts';
 import type { CheckOptions, ObligationResult } from './results.ts';
 import { decideInWorkers } from './workers.ts';
 
@@ -15,13 +16,9 @@ export async function check(
   program: Program,
   options: CheckOptions = {},
 ): Promise<readonly ObligationResult[]> {
-  const { workers = 0 } = options;
+  refuseInvalidOptions(options);
 
-  if (!Number.isSafeInteger(workers) || workers < 0) {
-    throw new RangeError(
-      `check: workers must be a whole number of zero or more, got ${String(workers)}`,
-    );
-  }
+  const { workers = 0 } = options;
 
   // A caller's loadSolver is a function, which no Worker can receive, so such a check stays in this thread.
   if (workers === 0 || options.loadSolver !== undefined) {

@@ -33,7 +33,8 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   solver is loaded for this result.
 - `proved by the solver`: the obligation's negation, written as SMT-LIB by `@nuenen/smt`, is unsatisfiable according to
   z3. Every partial term carries its definedness condition, so the proof never rests on a value for a division by
-  zero.
+  zero. A name declared with a subrange, in the program or in a local block, is read only inside its subrange, here
+  and by the other deciders, so no counterexample or sample lies outside it.
 - `proved over a domain`: the obligation is true in every state of the finite domain you declared, enumerated one by
   one. It is a proof for those states only. A name the obligation reads must have a domain entry, a logical constant
   included. That counts the fresh names `@nuenen/calculus` gives the values a loop or a specification statement may
@@ -55,9 +56,13 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   `watchdog` when the adapter had to stop z3. Nothing was decided; a larger budget, a simpler obligation or a domain
   may settle it.
 - `refused`: the obligation needs something the chosen decider does not support, so it was not decided. The `reason`
-  says what, and is one of six:
+  says what, and is one of eight:
   - `solver not available`: the solver route was needed, but `@nuenen/smt` or `z3-solver` could not be loaded, as in a
-    browser, or z3 failed to decide.
+    browser.
+  - `solver failed`: the solver loaded, but z3 failed to decide this obligation; the other obligations of the check
+    are still decided.
+  - `obligation not expressible in SMT-LIB`: `@nuenen/smt` cannot write the obligation as SMT-LIB, as for a name that
+    holds `|` or `\`; it is never sent to z3, and the other obligations of the check are still decided.
   - `empty or inverted domain`: a domain entry has `min` above `max`, so there would be no state to check.
   - `name without a finite domain`: the obligation reads a name the domain leaves out.
   - `quantifier range not declared`: a quantifier's range is not of the form `lower <= dummy and dummy < upper`. This is

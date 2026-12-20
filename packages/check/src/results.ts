@@ -8,6 +8,8 @@ export type Premise = { readonly number: number; readonly statement: string };
 
 export const refusalReasons = Object.freeze([
   'solver not available',
+  'solver failed',
+  'obligation not expressible in SMT-LIB',
   'empty or inverted domain',
   'name without a finite domain',
   'quantifier range not declared',
