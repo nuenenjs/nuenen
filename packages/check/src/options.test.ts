@@ -108,6 +108,46 @@ describe('the time budget', () => {
   );
 });
 
+describe('the sample budget', () => {
+  it.each([0, -1, 1.5, Number.NaN])(
+    'rejects %d samples with a RangeError naming samples, as budgetMs is rejected',
+    async (samples) => {
+      const rejected = check(weakening, { samples });
+
+      await expect(rejected).rejects.toThrow(RangeError);
+      await expect(rejected).rejects.toThrow(/samples/v);
+    },
+  );
+});
+
+describe('the seed', () => {
+  it.each([Number.NaN, 1.5, 2 ** 40, 2 ** 31, -(2 ** 31) - 1])(
+    'rejects seed %d with a RangeError naming seed',
+    async (seed) => {
+      const rejected = check(weakening, { samples: 10, seed });
+
+      await expect(rejected).rejects.toThrow(RangeError);
+      await expect(rejected).rejects.toThrow(/seed/v);
+    },
+  );
+
+  it.each([-(2 ** 31), 0, 2 ** 31 - 1])(
+    'reports seed %d as given',
+    async (seed) => {
+      const results = await check(weakening, { samples: 10, seed });
+
+      expect(results).toStrictEqual([
+        {
+          kind: 'checked by sampling',
+          obligation: 'postcondition',
+          samples: 10,
+          seed,
+        },
+      ]);
+    },
+  );
+});
+
 describe('options that pick a decider', () => {
   it('rejects a domain together with samples, naming both options', async () => {
     await expect(

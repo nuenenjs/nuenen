@@ -3,7 +3,30 @@ import type { CheckOptions } from './results.ts';
 // The largest budget z3's timeout and the watchdog's timer, set at the budget plus 1000 ms, both accept.
 const maxBudgetMs = 2_147_482_647;
 
-// Throws for options that `check` would otherwise read by a silent precedence or not at all.
+// fast-check reads a seed as a 32-bit integer, so a seed outside that range would be reported as another one.
+const minSeed = -(2 ** 31);
+const maxSeed = 2 ** 31 - 1;
+
+// A numeric option that is not a whole number from min to max, inclusive, throws a RangeError naming the option.
+function refuseOutOfRange(
+  name: string,
+  value: number | undefined,
+  min: number,
+  max: number,
+  allowed: string,
+): void {
+  if (
+    value !== undefined &&
+    !(Number.isSafeInteger(value) && value >= min && value <= max)
+  ) {
+    throw new RangeError(
+      `check: ${name} must be ${allowed}, got ${String(value)}`,
+    );
+  }
+}
+
+// Throws, before anything is decided, for a numeric option outside its range, an unknown correctness, a domain entry
+// that is not 'boolean' or two bigint bounds, a domain together with samples, and a seed without samples.
 export function refuseInvalidOptions({
   correctness,
   domain,
@@ -12,23 +35,34 @@ export function refuseInvalidOptions({
   budgetMs,
   workers,
 }: CheckOptions): void {
-  if (
-    budgetMs !== undefined &&
-    !(Number.isInteger(budgetMs) && budgetMs >= 0 && budgetMs <= maxBudgetMs)
-  ) {
-    throw new RangeError(
-      `check: budgetMs must be 0 (no time limit) or a whole number from 1 to ${String(maxBudgetMs)}, got ${String(budgetMs)}`,
-    );
-  }
-
-  if (
-    workers !== undefined &&
-    !(Number.isSafeInteger(workers) && workers >= 0)
-  ) {
-    throw new RangeError(
-      `check: workers must be a whole number of zero or more, got ${String(workers)}`,
-    );
-  }
+  refuseOutOfRange(
+    'budgetMs',
+    budgetMs,
+    0,
+    maxBudgetMs,
+    `0 (no time limit) or a whole number from 1 to ${String(maxBudgetMs)}`,
+  );
+  refuseOutOfRange(
+    'workers',
+    workers,
+    0,
+    Number.MAX_SAFE_INTEGER,
+    'a whole number of zero or more',
+  );
+  refuseOutOfRange(
+    'samples',
+    samples,
+    1,
+    Number.MAX_SAFE_INTEGER,
+    'a whole number of 1 or more',
+  );
+  refuseOutOfRange(
+    'seed',
+    seed,
+    minSeed,
+    maxSeed,
+    `a whole number from ${String(minSeed)} to ${String(maxSeed)}`,
+  );
 
   // A caller without TypeScript can pass any value, so the known ones are read as unknown.
   const knownCorrectness: readonly unknown[] = [undefined, 'total', 'partial'];

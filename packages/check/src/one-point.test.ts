@@ -6,8 +6,11 @@ import {
   div,
   entry,
   equal,
+  forall,
+  implies,
   integer,
   program,
+  skip,
   specificationStatement,
   variable,
   type Expression,
@@ -71,4 +74,41 @@ describe('the one-point rule', () => {
       },
     ]);
   });
+
+  const d = variable('d');
+
+  // Each postcondition below is a quantifier over all d that the one-point rule may not rewrite, so check refuses it
+  // for its undeclared range; a rewrite would hand the domain a quantifier-free obligation instead.
+  function quantifiedOver(value: Expression) {
+    return program({
+      variables: { x: 'integer' },
+      precondition: bool(true),
+      body: skip(),
+      postcondition: forall(
+        'd',
+        bool(true),
+        implies(equal(d, value), equal(d, integer(0n))),
+      ),
+    });
+  }
+
+  it.each([
+    ['names the dummy', add(d, integer(1n))],
+    ['is not defined everywhere', div(integer(10n), x)],
+  ])(
+    'leaves a point value that %s as written, so the quantifier is refused',
+    async (_, value) => {
+      const results = await check(quantifiedOver(value), {
+        domain: { d: { min: -1n, max: 1n }, x: { min: -1n, max: 1n } },
+      });
+
+      expect(results).toStrictEqual([
+        {
+          kind: 'refused',
+          obligation: 'postcondition',
+          reason: 'quantifier range not declared',
+        },
+      ]);
+    },
+  );
 });

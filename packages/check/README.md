@@ -89,7 +89,8 @@ subrange where it has one.
 [`docs/results.md`](docs/results.md) explains each result, why a sampled, unknown or refused result is never a proof,
 and the refusal reasons. A `refused` result's `reason` is one of `solver not available`, `solver failed`,
 `obligation not expressible in SMT-LIB`, `empty or inverted domain`, `name without a finite domain`,
-`domain entry of another kind than its name`, `quantifier range not declared`, `undefined in a checked state` and `sample budget not a positive integer`.
+`domain entry of another kind than its name`, `domain entry outside its subrange`, `quantifier range not declared` and
+`undefined in a checked state`.
 
 ## Choosing a decider
 
@@ -100,19 +101,19 @@ the options:
 | ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `domain`      | `{ min, max }` for an integer name, or `'boolean'`         | enumerates every state of the finite domain; a subrange name is enumerated only inside its subrange             |
 | `samples`     | a whole number of 1 or more                                | samples that many states with fast-check, each name drawn from its declared type (see Declared types)           |
-| `seed`        | a number                                                   | the seed fast-check samples from; read only with `samples`                                                      |
+| `seed`        | a whole number from -2147483648 to 2147483647              | the seed fast-check samples from, reported as given; read only with `samples`                                   |
 | neither       |                                                            | asks z3 through `@nuenen/smt` with each name's declared sort, a subrange name read inside its subrange          |
 | `budgetMs`    | `0` (no time limit) or a whole number from 1 to 2147482647 | the time z3 may take per obligation, 10 000 by default; enumeration and sampling ignore it                      |
 | `correctness` | `'total'` (the default) or `'partial'`                     | `'partial'` leaves out the two variant obligations of each loop                                                 |
 | `workers`     | a whole number of 0 (the default) or more                  | decides in up to that many Workers (see Workers); with `loadSolver` the check stays in the calling thread       |
 | `loadSolver`  | a function that resolves to `@nuenen/smt`'s seam           | replaces the way `check` loads `@nuenen/smt`                                                                    |
 
-`check` rejects, before deciding anything, `domain` together with `samples`, `seed` without `samples`, a `domain`
-entry that is neither `'boolean'` nor `{ min, max }` with two `bigint` bounds, a `correctness` other than the two
-above, and a `budgetMs` or `workers` outside its values (a `RangeError` for those two, a `TypeError` for the rest). A
-`samples` of 0 or less, or not a whole number, is not rejected: each obligation it reaches comes back `refused`, and so
-does each obligation whose name has a domain entry of the other kind than its declared type, such as a range for a
-boolean.
+`check` rejects, before deciding anything, each numeric option (`samples`, `seed`, `budgetMs` and `workers`) that is
+not a whole number within the values above, with a `RangeError` naming the option; and, with a `TypeError`, `domain`
+together with `samples`, `seed` without `samples`, a `domain` entry that is neither `'boolean'` nor `{ min, max }`
+with two `bigint` bounds, and a `correctness` other than the two above. A domain entry that fits the option's shape
+but not the program comes back `refused` for each obligation that reads its name: an entry of the other kind than the
+name's declared type, such as a range for a boolean, or a range that lies wholly outside the name's subrange.
 
 ### Declared types
 

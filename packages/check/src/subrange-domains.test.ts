@@ -1,5 +1,6 @@
 import {
   add,
+  and,
   assign,
   atLeast,
   atMost,
@@ -51,6 +52,57 @@ describe('a subrange over a domain wider than it', () => {
 
     expect(results.map(({ kind }) => kind)).toStrictEqual([
       'proved over a domain',
+    ]);
+  });
+});
+
+describe('a domain entry and its subrange', () => {
+  it('is refused with a reason of its own when the two are disjoint, never proved over no state', async () => {
+    const results = await check(aboutY(atMost(y, integer(1n))), {
+      domain: { y: { min: 5n, max: 7n } },
+    });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'domain entry outside its subrange',
+      },
+    ]);
+  });
+
+  it('enumerates only an entry narrower than its subrange, so y >= 1 and y <= 2 is proved over 1..2', async () => {
+    const narrow = program({
+      variables: { y: subrange(0n, 5n) },
+      precondition: bool(true),
+      body: skip(),
+      postcondition: and(atLeast(y, integer(1n)), atMost(y, integer(2n))),
+    });
+
+    const results = await check(narrow, {
+      domain: { y: { min: 1n, max: 2n } },
+    });
+
+    expect(results).toMatchObject([
+      {
+        kind: 'proved over a domain',
+        obligation: 'postcondition',
+        domain: { y: { min: 1n, max: 2n } },
+      },
+    ]);
+  });
+
+  it('refuses a subrange name the domain leaves out as a name without a finite domain', async () => {
+    const results = await check(aboutY(atMost(y, integer(1n))), {
+      domain: { z: { min: 0n, max: 1n } },
+    });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'name without a finite domain',
+      },
     ]);
   });
 });

@@ -224,8 +224,13 @@ function enumerate(
     };
   }
 
+  // Every entry is non-empty by now, so one left empty by its subrange lies wholly outside it.
   if (entries.some(([, entry]) => isEmptyEntry(entry))) {
-    return { kind: 'refused', obligation, reason: 'empty or inverted domain' };
+    return {
+      kind: 'refused',
+      obligation,
+      reason: 'domain entry outside its subrange',
+    };
   }
 
   return resultOf(obligation, decideOverDomain(predicate, entries), {
@@ -270,14 +275,6 @@ function sample(
   samples: number,
   seed: number | undefined,
 ): ObligationResult {
-  if (!Number.isSafeInteger(samples) || samples < 1) {
-    return {
-      kind: 'refused',
-      obligation,
-      reason: 'sample budget not a positive integer',
-    };
-  }
-
   const sampled = decideBySampling(predicate, types, samples, seed);
 
   return resultOf(obligation, sampled.verdict, {

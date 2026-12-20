@@ -72,6 +72,22 @@ describe('a domain that is not an object', () => {
   );
 });
 
+describe('an empty domain entry for a name the obligation does not read', () => {
+  it('still refuses the obligation as an empty or inverted domain', async () => {
+    const results = await check(negative, {
+      domain: { x: { min: -1n, max: 1n }, y: { min: 1n, max: 0n } },
+    });
+
+    expect(results).toStrictEqual([
+      {
+        kind: 'refused',
+        obligation: 'postcondition',
+        reason: 'empty or inverted domain',
+      },
+    ]);
+  });
+});
+
 describe('a domain entry of another kind than its name', () => {
   const b = variable('b');
   const c = variable('c');

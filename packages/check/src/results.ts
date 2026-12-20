@@ -13,9 +13,9 @@ export const refusalReasons = Object.freeze([
   'empty or inverted domain',
   'name without a finite domain',
   'domain entry of another kind than its name',
+  'domain entry outside its subrange',
   'quantifier range not declared',
   'undefined in a checked state',
-  'sample budget not a positive integer',
 ] as const);
 
 export type RefusalReason = (typeof refusalReasons)[number];

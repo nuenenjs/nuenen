@@ -68,7 +68,8 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
 - `refused`: the obligation needs something the chosen decider does not support, so it was not decided. The `reason`
   says what, and is one of nine:
   - `solver not available`: the solver route was needed, but `@nuenen/smt` or `z3-solver` could not be loaded, as in a
-    browser.
+    browser, or the loaded seam failed to create its adapter. A failure while disposing of the adapter after the last
+    obligation changes no result.
   - `solver failed`: the solver loaded, but z3 failed to decide this obligation; the other obligations of the check
     are still decided.
   - `obligation not expressible in SMT-LIB`: `@nuenen/smt` cannot write the obligation as SMT-LIB, as for a name that
@@ -77,11 +78,12 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   - `name without a finite domain`: the obligation reads a name the domain leaves out.
   - `domain entry of another kind than its name`: a name the obligation reads is declared boolean and its entry is a
     range, or declared an integer and its entry is `'boolean'`, so the enumerated states would not be the program's.
+  - `domain entry outside its subrange`: a name the obligation reads is declared with a subrange and its entry shares
+    no value with it, so cutting the entry down to the subrange would leave no state to check.
   - `quantifier range not declared`: a quantifier's range is not of the form `lower <= dummy and dummy < upper`. This is
     checked before any decider, so no decider invents a range.
   - `undefined in a checked state`: in some enumerated or sampled state the obligation has no value, as at a division
     by zero, and no state made it false.
-  - `sample budget not a positive integer`: `samples` is zero, negative or not a whole number.
 
 No code path turns one of these four into a proof, and an empty result list is never a verdict: every program has at
 least its `postcondition` obligation. A bounded run, such as the interpreter's exhaustive mode over a few start states,

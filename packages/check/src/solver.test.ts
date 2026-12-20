@@ -215,6 +215,10 @@ describe('refusals', () => {
       check(weakening, { domain: { y: { min: 0n, max: 1n } } }),
     'domain entry of another kind than its name': () =>
       check(weakening, { domain: { x: 'boolean' } }),
+    'domain entry outside its subrange': () =>
+      check(program({ ...weakening, variables: { x: subrange(0n, 1n) } }), {
+        domain: { x: { min: 5n, max: 7n } },
+      }),
     'quantifier range not declared': () =>
       check(
         program({
@@ -232,8 +236,6 @@ describe('refusals', () => {
         }),
         { domain: { x: { min: 0n, max: 0n } } },
       ),
-    'sample budget not a positive integer': () =>
-      check(weakening, { samples: 0 }),
     'solver failed': () =>
       check(weakening, {
         loadSolver: () =>

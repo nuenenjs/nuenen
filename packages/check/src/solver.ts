@@ -26,12 +26,11 @@ export function solverSession(loadSolver: LoadSolver): SolverSession {
 
   return {
     // A refusal reason instead of an answer when the solver cannot be loaded, as when the optional z3-solver is
-    // missing, when the obligation cannot be written as SMT-LIB, or when the loaded solver fails to decide.
+    // missing or the seam fails to create its adapter, when the obligation cannot be written as SMT-LIB, or when the loaded solver fails to decide.
     decide: async (obligation, budgetMs, declared) => {
-      started ??= loadSolver().then(
-        (seam) => ({ seam, adapter: seam.createZ3Adapter() }),
-        () => undefined,
-      );
+      started ??= loadSolver()
+        .then((seam) => ({ seam, adapter: seam.createZ3Adapter() }))
+        .catch(() => undefined);
       const solver = await started;
 
       if (solver === undefined) {
@@ -52,7 +51,8 @@ export function solverSession(loadSolver: LoadSolver): SolverSession {
     },
     dispose: async () => {
       const solver = await started;
-      await solver?.adapter.dispose();
+      // Every obligation is decided by now, so a failed disposal changes no result.
+      await solver?.adapter.dispose().catch(() => undefined);
     },
   };
 }

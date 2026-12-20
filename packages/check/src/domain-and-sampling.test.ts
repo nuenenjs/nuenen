@@ -287,19 +287,17 @@ describe('deciding by sampling', () => {
     expect(Number.isSafeInteger(seeds[0])).toBe(true);
   });
 
-  it('required test 7: refuses a sample budget of zero, never reporting it as checked by sampling', async () => {
-    const results = await check(
+  it('required test 7: refuses a sample budget of zero with a RangeError, never reporting it as checked by sampling', async () => {
+    const checked = check(
       postconditionOnly({ x: 'integer' }, atLeast(xSquared, integer(0n))),
       { samples: 0, seed: 7 },
     );
 
-    expect(results).toStrictEqual([
-      {
-        kind: 'refused',
-        obligation: 'postcondition',
-        reason: 'sample budget not a positive integer',
-      },
-    ]);
+    await expect(checked).rejects.toThrow(
+      new RangeError(
+        'check: samples must be a whole number of 1 or more, got 0',
+      ),
+    );
   });
 
   it('refuses, and never reports as checked, an obligation that is not defined in some sampled state', async () => {
