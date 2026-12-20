@@ -27,16 +27,20 @@ async function loadZ3(): Promise<Z3> {
   };
 }
 
+// Only the constants the text declared: z3 adds functions of its own, such as div0 and mod0 for division by zero.
 function readModel(context: Context, model: Model): State {
   return Object.fromEntries(
-    model.decls().map((declaration) => {
-      const value = model.get(declaration);
+    model
+      .decls()
+      .filter((declaration) => declaration.arity() === 0)
+      .map((declaration) => {
+        const value = model.get(declaration);
 
-      return [
-        String(declaration.name()),
-        context.isIntVal(value) ? value.value() : context.isTrue(value),
-      ];
-    }),
+        return [
+          String(declaration.name()),
+          context.isIntVal(value) ? value.value() : context.isTrue(value),
+        ];
+      }),
   );
 }
 
@@ -58,7 +62,10 @@ export function createZ3Adapter(): Z3Adapter {
     const solver = new context.Solver();
     solver.set('timeout', budgetMs);
     solver.fromString(smtLib);
-    const status = await withWatchdog(solver.check(), budgetMs);
+    // A budget of 0 asks for no time limit, so nothing may stop z3.
+    const status = await (budgetMs === 0
+      ? solver.check()
+      : withWatchdog(solver.check(), budgetMs));
 
     if (status === 'watchdog') {
       stoppedByWatchdog = true;
@@ -91,6 +98,18 @@ export function createZ3Adapter(): Z3Adapter {
 
   return {
     decide: (smtLib, budgetMs) => {
+      if (
+        !Number.isInteger(budgetMs) ||
+        budgetMs < 0 ||
+        budgetMs > largestBudgetMs
+      ) {
+        return Promise.reject(
+          new RangeError(
+            `budgetMs must be a whole number from 0 to ${String(largestBudgetMs)}, got ${String(budgetMs)}`,
+          ),
+        );
+      }
+
       const answer = settled.then(() => decideNow(smtLib, budgetMs));
       settled = answer.catch(() => undefined);
 
@@ -102,6 +121,9 @@ export function createZ3Adapter(): Z3Adapter {
 
 // z3 reports its own timeout a few tens of milliseconds late; past this margin it is taken to be stuck.
 const watchdogMarginMs = 1000;
+
+// setTimeout runs a longer delay at once, so the largest budget leaves the watchdog's margin under its limit.
+const largestBudgetMs = 2 ** 31 - 1 - watchdogMarginMs;
 
 async function withWatchdog<T>(
   check: Promise<T>,

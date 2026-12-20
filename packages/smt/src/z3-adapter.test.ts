@@ -34,16 +34,38 @@ import {
   type Obligation,
 } from '@nuenen/calculus';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { createZ3Adapter, toSmtLib } from './index.ts';
+import { createZ3Adapter, toSmtLib, type Z3Adapter } from './index.ts';
 
 const threadStops = vi.hoisted(() => ({ count: 0 }));
+const z3Timeouts = vi.hoisted(() => ({ ignored: false }));
 
-// The adapter loads z3-solver itself and has no seam for z3's worker threads, which only killThreads stops.
+// The adapter loads z3-solver itself and has no seam for z3's worker threads, which only killThreads stops, or for a
+// z3 that runs on past its timeout, which only the watchdog stops.
 vi.mock('z3-solver', async (importOriginal) => {
   const z3: typeof import('z3-solver') = await importOriginal();
 
   return {
     ...z3,
+    init: async () => {
+      const api = await z3.init();
+
+      return {
+        ...api,
+        Context: (name: string) => {
+          const context = api.Context(name);
+
+          class Solver extends context.Solver {
+            override set(key: string, value: unknown): void {
+              if (key !== 'timeout' || !z3Timeouts.ignored) {
+                super.set(key, value);
+              }
+            }
+          }
+
+          return { ...context, Solver };
+        },
+      };
+    },
     killThreads: (em: Parameters<typeof z3.killThreads>[0]) => {
       threadStops.count += 1;
 
@@ -281,6 +303,61 @@ describe('the z3 adapter', () => {
     ]);
   });
 
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2147482648])(
+    'rejects a budget of %s with a RangeError naming budgetMs',
+    async (invalid) => {
+      const { adapter } = setup();
+
+      await expect(adapter.decide(xIsFour, invalid)).rejects.toThrow(
+        new RangeError(
+          `budgetMs must be a whole number from 0 to 2147482647, got ${String(invalid)}`,
+        ),
+      );
+    },
+  );
+
+  it('answers a decision with the largest budget, 2147482647, after rejecting a budget', async () => {
+    const { adapter } = setup();
+
+    const rejected = adapter.decide(xIsFour, -1).catch(() => 'rejected');
+    const after = adapter.decide(xIsFour, 2147482647);
+
+    expect([await rejected, await after]).toEqual([
+      'rejected',
+      { status: 'sat', model: { x: 4n } },
+    ]);
+  });
+
+  // Timer delays set during one decision; vitest and z3 set timers of their own, so the tests look for one delay.
+  async function delaysWhileDeciding(adapter: Z3Adapter, budget: number) {
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+
+    try {
+      const answer = await adapter.decide(xIsFour, budget);
+
+      return {
+        answer,
+        delays: setTimeoutSpy.mock.calls.map(([, delay]) => delay),
+      };
+    } finally {
+      setTimeoutSpy.mockRestore();
+    }
+  }
+
+  it('sets a watchdog one second past a budget of 2000, and decides with a budget of 0 setting none', async () => {
+    const { adapter } = setup();
+
+    const timed = await delaysWhileDeciding(adapter, 2000);
+    const unlimited = await delaysWhileDeciding(adapter, 0);
+
+    expect([timed.answer, unlimited.answer]).toEqual([
+      { status: 'sat', model: { x: 4n } },
+      { status: 'sat', model: { x: 4n } },
+    ]);
+    expect(timed.delays).toContain(3000);
+    expect(unlimited.delays).not.toContain(1000);
+  });
+
   it('returns without error when dispose is called a second time', async () => {
     const adapter = createZ3Adapter();
     await adapter.decide('(declare-const x Int)\n(assert (> x 0))', budgetMs);
@@ -431,6 +508,27 @@ describe('the z3 adapter', () => {
     expect(answer).toEqual({ status: 'unsat' });
   });
 
+  it('keeps the model values of variables named div0 and mod0, which z3 also uses for division by zero', async () => {
+    const { adapter } = setup();
+    // An unguarded division by a y that may be 0 makes z3 add its own div0 and mod0 functions to the model.
+    const divisionByZero = [
+      '(declare-const |div0| Int)',
+      '(declare-const |mod0| Int)',
+      '(declare-const |y| Int)',
+      '(assert (= |div0| 7))',
+      '(assert (= |mod0| 9))',
+      '(assert (= |y| 0))',
+      '(assert (= (div |div0| |y|) (mod |mod0| |y|)))',
+    ].join('\n');
+
+    const answer = await adapter.decide(divisionByZero, budgetMs);
+
+    expect(answer).toEqual({
+      status: 'sat',
+      model: { div0: 7n, mod0: 9n, y: 0n },
+    });
+  });
+
   it('decides an obligation naming a logical constant, with the constant’s value in the model', async () => {
     const { adapter } = setup();
     const obligation = postconditionOf({
@@ -452,11 +550,15 @@ describe('the z3 adapter', () => {
   });
 
   // Last in the file: z3 work in a process after its threads were stopped mid-check hung the process in about one
-  // run in ten. A budget of 0 sets no z3 timeout, which leaves the watchdog as the only stop.
+  // run in ten.
   it('answers unknown from the watchdog when z3 does not stop by itself, and for every decision after it', async () => {
     const { adapter } = setup();
+    z3Timeouts.ignored = true;
+    onTestFinished(() => {
+      z3Timeouts.ignored = false;
+    });
 
-    const stuck = await adapter.decide(cubesWithoutASum, 0);
+    const stuck = await adapter.decide(cubesWithoutASum, 100);
     const after = await adapter.decide(xIsFour, budgetMs);
 
     expect([stuck, after]).toEqual([

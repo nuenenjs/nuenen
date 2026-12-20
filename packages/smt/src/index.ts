@@ -27,7 +27,7 @@ export type SolverSeam = {
 
 type Sort = 'Int' | 'Bool';
 
-type Sorts = Map<string, Sort | undefined>;
+type Sorts = ReadonlyMap<string, Sort | undefined>;
 
 const integerOperators = {
   add: '+',
@@ -53,20 +53,17 @@ const booleanOperators = {
 } as const;
 
 export function toSmtLib(obligation: Obligation): string {
-  const sorts: Sorts = new Map();
   const { predicate } = obligation;
   const defined = wellDefined(predicate);
-  const negated = settle(
-    isTrue(defined) ? predicate : and(defined, predicate),
-    sorts,
-  );
+  const asserted = isTrue(defined) ? predicate : and(defined, predicate);
+  const sorts = sortsOf(asserted);
 
   return [
     ...[...sorts].map(
       // A name only ever compared with names of unknown sort is read as an integer.
       ([name, sort]) => `(declare-const ${symbol(name)} ${sort ?? 'Int'})`,
     ),
-    `(assert (not ${negated}))`,
+    `(assert (not ${term(asserted)}))`,
   ].join('\n');
 }
 
@@ -147,28 +144,159 @@ function conjoin(...conjuncts: readonly Expression[]): Expression {
     : rest.reduce<Expression>((all, conjunct) => and(all, conjunct), first);
 }
 
-// An equality learns its sides' sort from uses elsewhere, so emission repeats until no name gains a sort.
-function settle(predicate: Expression, sorts: Sorts): string {
-  const known = knownSorts(sorts);
-  const emitted = term(predicate, 'Bool', sorts);
+// Works out each free name's sort in one walk, in the order the names first appear. An equality between two names of
+// unknown sort joins them into one group, so a sort learnt later for either one reaches both; a group keeps the sort of
+// its first use.
+function sortsOf(predicate: Expression): Sorts {
+  const parents = new Map<string, string>();
+  const groupSorts = new Map<string, Sort>();
 
-  return knownSorts(sorts) === known ? emitted : settle(predicate, sorts);
+  function groupOf(name: string): string {
+    const parent = parents.get(name) ?? name;
+
+    return parent === name ? name : groupOf(parent);
+  }
+
+  function sideSort(
+    side: Expression,
+    bound: ReadonlySet<string>,
+  ): Sort | undefined {
+    if (side.kind !== 'variable' && side.kind !== 'constant') {
+      return sortOf(side);
+    }
+
+    // shortcut: every dummy is an Int; infer its sort when a quantifier over booleans is needed.
+    return bound.has(side.name) ? 'Int' : groupSorts.get(groupOf(side.name));
+  }
+
+  function visit(
+    expression: Expression,
+    expected: Sort | undefined,
+    bound: ReadonlySet<string>,
+  ): void {
+    switch (expression.kind) {
+      case 'variable':
+      case 'constant': {
+        const { name } = expression;
+
+        if (bound.has(name)) {
+          return;
+        }
+
+        if (!parents.has(name)) {
+          parents.set(name, name);
+        }
+
+        const group = groupOf(name);
+
+        if (expected !== undefined && !groupSorts.has(group)) {
+          groupSorts.set(group, expected);
+        }
+
+        return;
+      }
+      case 'integer':
+      case 'boolean':
+      // term refuses entry once the sorts are known.
+      case 'entry': {
+        return;
+      }
+      case 'add':
+      case 'subtract':
+      case 'multiply':
+      case 'div':
+      case 'mod':
+      case 'quot':
+      case 'rem':
+      case 'exactDivide':
+      case 'less':
+      case 'atMost':
+      case 'greater':
+      case 'atLeast': {
+        visit(expression.left, 'Int', bound);
+        visit(expression.right, 'Int', bound);
+
+        return;
+      }
+      case 'and':
+      case 'or':
+      case 'implies':
+      case 'cand':
+      case 'cor': {
+        visit(expression.left, 'Bool', bound);
+        visit(expression.right, 'Bool', bound);
+
+        return;
+      }
+      case 'equal':
+      case 'notEqual': {
+        const { left, right } = expression;
+        const sides = sideSort(left, bound) ?? sideSort(right, bound);
+
+        visit(left, sides, bound);
+        visit(right, sides, bound);
+
+        // Both sides are free names of unknown sort here, since every other side has a sort.
+        if (sides === undefined) {
+          join(left, right);
+        }
+
+        return;
+      }
+      case 'negate': {
+        visit(expression.operand, 'Int', bound);
+
+        return;
+      }
+      case 'not': {
+        visit(expression.operand, 'Bool', bound);
+
+        return;
+      }
+      case 'forall':
+      case 'exists': {
+        const scoped = new Set([...bound, expression.dummy]);
+
+        visit(expression.range, 'Bool', scoped);
+        visit(expression.term, 'Bool', scoped);
+
+        return;
+      }
+    }
+  }
+
+  function join(left: Expression, right: Expression): void {
+    // Stryker disable ConditionalExpression,LogicalOperator: join is called only when neither side has a sort, and then both are free names
+    if (
+      (left.kind === 'variable' || left.kind === 'constant') &&
+      (right.kind === 'variable' || right.kind === 'constant')
+    ) {
+      // Stryker restore ConditionalExpression,LogicalOperator
+      parents.set(groupOf(right.name), groupOf(left.name));
+    }
+  }
+
+  visit(predicate, 'Bool', new Set());
+
+  return new Map(
+    [...parents.keys()].map((name) => [name, groupSorts.get(groupOf(name))]),
+  );
 }
 
-function knownSorts(sorts: Sorts): number {
-  return [...sorts.values()].filter(Boolean).length;
-}
-
+// SMT-LIB gives a quoted symbol no escape, so a name holding | or \ is refused rather than escaped.
 function symbol(name: string): string {
+  if (/[\|\\]/v.test(name)) {
+    throw new TypeError(
+      `toSmtLib cannot emit the name ${name}: an SMT-LIB quoted symbol cannot hold | or \\`,
+    );
+  }
+
   return `|${name}|`;
 }
 
-function sortOf(expression: Expression, sorts: Sorts): Sort | undefined {
+// The sort of a term that is not a name.
+function sortOf(expression: Expression): Sort {
   switch (expression.kind) {
-    case 'variable':
-    case 'constant': {
-      return sorts.get(expression.name);
-    }
     case 'integer':
     case 'add':
     case 'subtract':
@@ -187,19 +315,11 @@ function sortOf(expression: Expression, sorts: Sorts): Sort | undefined {
   }
 }
 
-// Writes the expression as an SMT-LIB term and records the sort each name is used at.
-function term(
-  expression: Expression,
-  expected: Sort | undefined,
-  sorts: Sorts,
-): string {
+// Writes the expression as an SMT-LIB term.
+function term(expression: Expression): string {
   switch (expression.kind) {
     case 'variable':
     case 'constant': {
-      if (sorts.get(expression.name) === undefined) {
-        sorts.set(expression.name, expected);
-      }
-
       return symbol(expression.name);
     }
     case 'integer': {
@@ -220,13 +340,12 @@ function term(
     case 'atMost':
     case 'greater':
     case 'atLeast': {
-      return `(${integerOperators[expression.kind]} ${term(expression.left, 'Int', sorts)} ${term(expression.right, 'Int', sorts)})`;
+      return `(${integerOperators[expression.kind]} ${term(expression.left)} ${term(expression.right)})`;
     }
     case 'quot':
     case 'rem': {
-      const left = term(expression.left, 'Int', sorts);
-      // Stryker disable next-line StringLiteral: the definedness conjunct right ≠ 0, emitted before the predicate, has already given the divisor's names their sort
-      const right = term(expression.right, 'Int', sorts);
+      const left = term(expression.left);
+      const right = term(expression.right);
       const euclidean = expression.kind === 'quot' ? 'div' : 'mod';
 
       return `(ite (>= ${left} 0) (${euclidean} ${left} ${right}) (- (${euclidean} (- ${left}) ${right})))`;
@@ -236,34 +355,25 @@ function term(
     case 'implies':
     case 'cand':
     case 'cor': {
-      return `(${booleanOperators[expression.kind]} ${term(expression.left, 'Bool', sorts)} ${term(expression.right, 'Bool', sorts)})`;
+      return `(${booleanOperators[expression.kind]} ${term(expression.left)} ${term(expression.right)})`;
     }
     case 'equal':
     case 'notEqual': {
       const { kind, left, right } = expression;
-      const sides = sortOf(left, sorts) ?? sortOf(right, sorts);
 
-      return `(${kind === 'equal' ? '=' : 'distinct'} ${term(left, sides, sorts)} ${term(right, sides, sorts)})`;
+      return `(${kind === 'equal' ? '=' : 'distinct'} ${term(left)} ${term(right)})`;
     }
     case 'negate': {
-      return `(- ${term(expression.operand, 'Int', sorts)})`;
+      return `(- ${term(expression.operand)})`;
     }
     case 'not': {
-      return `(not ${term(expression.operand, 'Bool', sorts)})`;
+      return `(not ${term(expression.operand)})`;
     }
     case 'forall':
     case 'exists': {
       const { kind, dummy } = expression;
-      // shortcut: every dummy is an Int; infer its sort when a quantifier over booleans is needed.
-      const scoped: Sorts = new Map([...sorts, [dummy, 'Int']]);
-      const range = term(expression.range, 'Bool', scoped);
-      const body = term(expression.term, 'Bool', scoped);
-
-      scoped.forEach((sort, name) => {
-        if (name !== dummy) {
-          sorts.set(name, sort);
-        }
-      });
+      const range = term(expression.range);
+      const body = term(expression.term);
 
       return kind === 'forall'
         ? `(forall ((${symbol(dummy)} Int)) (=> ${range} ${body}))`

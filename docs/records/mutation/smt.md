@@ -110,3 +110,23 @@ The gate rerun after T048 gave every survivor of the run above a disposition, di
 - score: 100.00 (covered: 100.00)
 - killed, survived, timed out, no coverage: 259, 0, 1, 0
 - survivors: none; every mutant was killed or timed out
+
+## After the milestone review fixes
+
+The gate rerun after T053 refused names that break quoting, bounded the adapter's budget, kept z3's own functions out
+of the model and worked out sorts before printing, dispatched once wave 18 lands.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
+  files="packages/smt/src/index.ts packages/smt/src/z3-adapter.ts"` (one dispatch for the four packages' shards), with
+  the default configuration
+- config: `packages/smt/stryker.config.json`, Nx configuration: none (`smt:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 2
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending

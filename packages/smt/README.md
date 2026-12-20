@@ -47,7 +47,9 @@ everywhere.
 
 - Each name the obligation reads is declared once, in the order it first appears, as an `Int` or a `Bool`, its sort
   read from where it is used. A name compared only with names of unknown sort is declared `Int`.
-- Names are quoted symbols, `|x|`, so a program name never clashes with an SMT-LIB word.
+- Names are quoted symbols, `|x|`, so a program name never clashes with an SMT-LIB word. A quoted symbol has no
+  escape for `|` or `\`, so `toSmtLib` throws a `TypeError` naming any variable, constant, `entry` or quantifier dummy
+  name that holds either character, rather than emit text a solver would read differently.
 - A logical constant, `constant('X')`, is declared like a variable and left unconstrained, so the solver reads the
   obligation for every value of it.
 - Integers are unbounded, as `bigint` is: a negative literal is written `(- 3)`, and there is no machine word to
@@ -113,16 +115,19 @@ try {
 
 - `{ status: 'unsat' }`: no state makes the assertion true, so the obligation holds and every term in it is defined.
 - `{ status: 'sat', model }`: z3 found a state where it fails. `model` maps each name in z3's model to a `bigint` or a
-  `boolean`, under the program's own names.
+  `boolean`, under the program's own names. It holds only the names the text declared, never the functions z3 adds
+  for itself, such as `div0` and `mod0`.
 - `{ status: 'unknown', reason }`: z3 decided nothing. `reason` is z3's own (`'timeout'` when the budget ran out) or
   `'watchdog'`.
 
 Read the three as they are: only `unsat` is a proof, and `unknown` is not a weak proof or a weak refutation. A larger
 budget, a simpler obligation or a finite domain in `@nuenen/check` may settle it.
 
-`budgetMs` sets z3's timeout on every call; a budget of 0 sets none. Decisions run one at a time, in the order they
-were requested, and each one's budget starts when it starts. If z3 has not answered one second past the budget, a
-watchdog stops z3's threads and the decision answers `unknown` with reason `'watchdog'`. The adapter then stays
+`budgetMs` sets z3's timeout on every call. It is a whole number from 0 to 2147482647: 0 means no time limit, so z3
+runs until it answers, and any other value outside that range, negative, fractional or `NaN`, rejects the call with a
+`RangeError` naming `budgetMs` and leaves the adapter ready for the next one. Decisions run one at a time, in the order
+they were requested, and each one's budget starts when it starts. If z3 has not answered one second past a budget
+above 0, a watchdog stops z3's threads and the decision answers `unknown` with reason `'watchdog'`. The adapter then stays
 stopped, and every later decision answers the same without starting z3, because z3 work in a process whose z3 threads
 were stopped mid-check can block the process. Create a new adapter to decide again.
 

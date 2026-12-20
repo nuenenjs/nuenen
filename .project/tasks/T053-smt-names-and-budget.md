@@ -3,9 +3,9 @@ id: T053
 title: Refuse SMT-LIB names that break quoting and bound the z3 adapter's budget
 wave: 18
 deps: [T049]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T053
+base: b5ba9186be30184a82b73fdbeb3b5a24aeecb626
 worktree: null
 task_branch: null
 files:
@@ -114,3 +114,220 @@ Heavy: no
 - 2026-12-19 — created by planner (build repair after T025's first milestone review and the security audit; findings
   6, 8 (adapter side), 36, 37)
 - 2026-12-19 — revised by planner: the pending mutation record block, on Lars's ruling of 2026-12-19 ("3: OK")
+- 2026-12-20 — build_T053 (coder). Measured at HEAD b5ba918 first: all four findings still open (`symbol` wrapped any
+  name in `|...|`; `withWatchdog` armed for a budget of 0; a z3 probe of `(declare-const |div0| Int)` with an unguarded
+  `div` by a `y` of 0 listed z3's own `div0`/`mod0` (arity 2) after the constants, and `readModel` read them as
+  `false`; `settle` reprinted until no sort changed).
+  - tddux cycles (names.test.ts): RED "refuses a variable whose name holds |, naming the name" (AssertionError, did
+    not throw) -> GREEN: `symbol` throws a `TypeError` naming the name for `|` or `\`, the one place every variable,
+    constant and quantifier dummy becomes an SMT-LIB symbol -> REFACTOR none. PIN: constant with `|`, quantifier dummy
+    with `|`, variable with `\`, `entry` of a name with `|` (the existing entry `TypeError`, which names it), the audit's
+    injection probe (`x| Int)\n(assert false)\n(declare-const |y` throws, so no text for z3 exists), and a name with
+    other punctuation and spaces emitted as before.
+  - Finding 37 (refactor, existing tests as the pin): `sortsOf` works out every free name's sort in one walk before
+    `term` prints; an equality between two names of unknown sort joins them into one group (union-find), so a sort
+    learnt later reaches both; `settle`, `knownSorts` and the reprint loop are gone. `emit.test.ts` and
+    `definedness.test.ts` unchanged and passing. The old StringLiteral disable on the quot/rem divisor went with the
+    code it covered; a `Stryker disable ConditionalExpression,LogicalOperator` range covers `join`'s name check, which
+    holds whenever `join` is called (both sides have no sort only when both are free names).
+  - tddux cycles (z3-adapter.test.ts): RED "rejects a budget of -1/1.5/NaN/Infinity/2147482648 with a RangeError naming
+    budgetMs" (resolved, or z3's own Error) -> GREEN: `decide` rejects before queueing, with
+    `largestBudgetMs = 2 ** 31 - 1 - watchdogMarginMs` -> REFACTOR none. PIN "answers a decision with the largest budget,
+    2147482647, after rejecting a budget". RED "decides with a budget of 0 and sets no watchdog" (setTimeout delays
+    included 1000), with a budget-2000 control that showed 3000 -> GREEN: budget 0 awaits `solver.check()` with no
+    watchdog -> REFACTOR none; the two were merged into one test to save a z3 instance (below). The watchdog test, which
+    relied on a budget of 0, now sets a test-only flag in the existing `z3-solver` mock whose Solver subclass drops the
+    `timeout` parameter, so real z3 runs on past a budget of 100 and the watchdog stops it (asserted reason
+    `watchdog`, not `timeout`). RED "keeps the model values of variables named div0 and mod0" (model had `div0: false`,
+    `mod0: false`; a first version through `toSmtLib` was a false green, since the definedness guard keeps z3 from
+    needing its own functions, so the test sends raw SMT-LIB) -> GREEN: `readModel` keeps arity-0 declarations only ->
+    REFACTOR none.
+  - Measured: with 20 z3 instances in `z3-adapter.test.ts` the last test failed with `WebAssembly.Memory(): could not
+    allocate memory`; merged to 18 instances, 4 real full runs and 8 real runs of the file alone passed (Nx replays
+    excluded by varying the arguments). One Verify run had vitest still running after about 4 minutes while lint and
+    typecheck ran beside it; stopped by hand, it did not recur in 10 later runs. Inferred: the known
+    process hang after the watchdog stops z3 mid-check (the test file's own note, about one run in ten), not new.
+  - Docs: README states the name rule, the `budgetMs` range (0 no limit and no watchdog; 1 to 2147482647; otherwise a
+    `RangeError` naming `budgetMs`, adapter still usable) and that the model holds only declared names.
+    `docs/records/mutation/smt.md` ends with `## After the milestone review fixes` and its pending lines.
+    `node tools/source-overlap.ts`: README `[OK]`, record `[OK]`. No mutant is claimed killed by T053.
+  - Verify (without `npm ci`): pass, exit 0; `smt:test` ran (76 passed), `typecheck` and `lint` replayed cache entries
+    of an earlier run on the same inputs, which passed.
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      25ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      31ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T011 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      26ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T021 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      25ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T040 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 7 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      2.1s
+    Cache:             7/9 hit (78%)
+    Critical path:     2.1s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T041 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T043 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t053-verify): pass, exit 0; output tail:
+  ```
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
