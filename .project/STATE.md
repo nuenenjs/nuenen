@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: dijkstra-js
 milestone: core-calculus-and-check
-phase: build
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: done
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -102,3 +102,7 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-20 — build — waves 3, 4, 5, 7 re-reviews blocked on defects landed repairs fixed; no repair receipt possible for landings before the history rewrite; needs a Lars ruling
 - 2026-12-20 — build — resumed: build-native step 7 fallback (no receipt possible; next review cycle in full at current HEAD), per Lars "1: Consult GSD Path"
 - 2026-12-20 — build — plan repair needed: T056 supersedes T033 (T033 Verify greps the --output-style=static flag T056 removes by design), and a task fixing the interpreter mutation shard timeout before T025 (Lars "1: OK")
+- 2026-12-20 — plan — build plan repair requested
+- 2026-12-20 — plan — build recovery: {"base": "a284c642d2efcdc6a08e78f3fd10c493881af854", "branch": "gsd-path/M001", "kind": "plan", "source": "build"}
+- 2026-12-20 — plan — plan review panel skipped: no advertised cross-model families
+- 2026-12-20 — plan — plan approved

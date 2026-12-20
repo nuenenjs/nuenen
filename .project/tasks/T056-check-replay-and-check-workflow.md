@@ -3,6 +3,7 @@ id: T056
 title: Stream check-replay's passes and pin the check workflow's CLI install
 wave: 19
 deps: [T023, T055]
+supersedes: [T033]
 status: pending
 agent: null
 base: null
@@ -48,6 +49,12 @@ three `check-replay.ts` findings and every correctness and security finding.
   `node tools/mod-types-hash.ts --version` prints and verified by a checksum or a registry integrity hash, and the
   existing `claude --version` comparison stays. Group the `tooling`-only steps so the condition is written once.
   Drop `--output-style=static` from the workflow's call. Every job keeps `timeout-minutes` at 15 or less.
+- This task supersedes T033 (`supersedes: [T033]`): T033's Verify greps `check.yml` for `--output-style=static`, which
+  this task removes on purpose (finding 28), so that Verify is retired and this task's Verify carries the rest of what
+  it proved, which stays true: the local `tooling` share of `check:targets` under `-c ci` with static output prints
+  `tooling:overlap`'s left-out line and `claude plugin test .claude/mods/oracle-guard: exit 0`,
+  `docs/records/ci/first-run.md` names run 46516031867, and `docs/records/workflow-reviews.md` keeps T033's entry.
+  Change none of those (T057 later makes `tooling:test` run under `-c ci`, so its left-out line is not checked).
 - Workflow change rule (AGENTS.md; Lars, 2026-11-30: "GitHub Actions workflows must be code reviewed and security
   reviewed"): the orchestrator runs a code review and a security review of this task's `check.yml` diff before the
   change runs or lands. Create the entry `### .github/workflows/check.yml — T056` in `docs/records/workflow-reviews.md`
@@ -97,11 +104,16 @@ three `check-replay.ts` findings and every correctness and security finding.
    T056` block, each with its pending lines.
 5. AGENTS.md describes the check workflow as it now runs and lists the adoption rule with its enforcement in "Rules and
    what enforces them".
+6. (Replaces T033's Verify, which this task retires) `check.yml` relies on `tools/check-replay.ts` for static output
+   instead of passing `--output-style=static`; `npm run check:targets -- -c ci --projects=tooling --output-style=static`
+   still exits 0 and prints the `tooling:overlap left out under the ci configuration` line and
+   `claude plugin test .claude/mods/oracle-guard: exit 0`; `docs/records/ci/first-run.md` still names run 46516031867
+   and `docs/records/workflow-reviews.md` still holds T033's entry.
 
 ## Verify
 
 ```bash
-npm ci && node --test tools/check-replay.test.ts && rg -q '^### \.github/workflows/check\.yml — T056$' docs/records/workflow-reviews.md && rg -q '^## Pushed run after T056$' docs/records/check-replay.md && ! rg -q 'curl .*\| *(bash|sh)\b' .github/workflows/check.yml && ! rg -q -- '--output-style=static' .github/workflows/check.yml && rg -q 'rebase-adoption\.json' AGENTS.md
+npm ci && node --test tools/check-replay.test.ts && rg -q '^### \.github/workflows/check\.yml — T056$' docs/records/workflow-reviews.md && rg -q '^## Pushed run after T056$' docs/records/check-replay.md && ! rg -q 'curl .*\| *(bash|sh)\b' .github/workflows/check.yml && ! rg -q -- '--output-style=static' .github/workflows/check.yml && rg -q 'rebase-adoption\.json' AGENTS.md && rg -q 'https:[/][/]github\.com[/]nuenenjs[/]nuenen[/]actions[/]runs[/]46516031867' docs/records/ci/first-run.md && rg -q '^### \.github[/]workflows[/]check\.yml .+ T033$' docs/records/workflow-reviews.md && out="$(npm run check:targets -- -c ci --projects=tooling --output-style=static)" && printf '%s\n' "$out" | rg -q 'tooling:overlap left out under the ci configuration' && printf '%s\n' "$out" | rg -q 'claude plugin test \.claude[/]mods[/]oracle-guard: exit 0'
 ```
 
 Heavy: no
@@ -112,3 +124,6 @@ Heavy: no
   `check-replay.ts` and workflow items of finding 47, and the adoption rule row)
 - 2026-12-19 — revised by planner (second build repair): T059's wave 8 tests named in Approach; T061 fills T023's
   records before this task appends its own block and entry
+- 2026-12-20 — revised by planner (third build repair, recovery base a284c64): `supersedes: [T033]`, acceptance 6 and
+  the Verify clauses that carry what T033's Verify proved, without its `check.yml` grep (Lars typed `/gsd-path-plan` on
+  2026-12-20 after the recommendation "add `supersedes: [T033]` to T056")
