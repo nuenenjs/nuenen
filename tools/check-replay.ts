@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { stripVTControlCharacters } from 'node:util';
 
 export interface Pass {
@@ -44,7 +45,7 @@ export function replayProblems(
       ? ['Neither pass printed a task.']
       : [];
   const wrongReplays = [...secondTasks].flatMap(([task, replayed]) => {
-    const cached = !uncached.includes(task.split(':').slice(0, 2).join(':'));
+    const cached = !uncached.includes(task);
 
     if (cached && !replayed) {
       return [`The cached task ${task} ran again in the second pass.`];
@@ -62,43 +63,65 @@ export function replayProblems(
   return [...exits, ...none, ...unmatched, ...wrongReplays];
 }
 
-const modes: Readonly<Record<string, readonly string[]>> = {
-  ci: ['run', 'check:targets', '--', '-c', 'ci'],
-  // Without static, Nx prints no task header outside a terminal, so there is nothing to read.
-  store: [
-    'exec',
-    '--',
-    'nx',
-    'run-many',
-    '-t',
-    'test',
-    'overlap',
-    '-p',
-    'tooling',
-    '--output-style=static',
-  ],
-};
+// Without static, Nx prints no task header outside a terminal, so there is nothing to read.
+const modes: ReadonlyMap<string, readonly string[]> = new Map([
+  ['ci', ['-c', 'ci', '--output-style=static']],
+  ['store', ['-p', 'tooling', '--output-style=static']],
+]);
 
-export function npm(
-  args: readonly string[],
-  platform: string = process.platform,
-): Pass {
-  const options = {
-    encoding: 'utf8',
-    stdio: 'pipe',
-    maxBuffer: 256 * 1024 * 1024,
-  } as const;
-  // shortcut: Windows starts npm.cmd only through a shell, so the arguments are joined unquoted; fine for the
-  // flags and project names this script passes, quote them if one ever holds a space.
-  const child =
-    platform === 'win32'
-      ? spawnSync(['npm', ...args].join(' '), { ...options, shell: true })
-      : spawnSync('npm', args, options);
+const nxBin = 'node_modules/nx/dist/bin/nx.js';
 
-  process.stdout.write(child.stdout);
-  process.stderr.write(child.stderr);
+// package.json's `check:targets` script owns the target list: `nx run-many -t <target>...`.
+function checkTargets(): readonly string[] {
+  const manifest: unknown = JSON.parse(readFileSync('package.json', 'utf8'));
+  const script =
+    typeof manifest === 'object' &&
+    manifest !== null &&
+    'scripts' in manifest &&
+    typeof manifest.scripts === 'object' &&
+    manifest.scripts !== null &&
+    'check:targets' in manifest.scripts &&
+    typeof manifest.scripts['check:targets'] === 'string'
+      ? manifest.scripts['check:targets']
+      : '';
+  const [nx, runMany, t, ...targets] = script.trim().split(/\s+/);
 
-  return { status: child.status, output: `${child.stdout}\n${child.stderr}` };
+  if (
+    nx !== 'nx' ||
+    runMany !== 'run-many' ||
+    t !== '-t' ||
+    targets.length === 0 ||
+    targets.some((target) => target.startsWith('-'))
+  ) {
+    throw new Error(
+      `package.json's check:targets script is not "nx run-many -t <target>...": ${JSON.stringify(script)}`,
+    );
+  }
+
+  return targets;
+}
+
+// Each chunk reaches the step log as it arrives, so a pass the job's time limit stops still leaves its output.
+async function nxPass(args: readonly string[]): Promise<Pass> {
+  const child = spawn(process.execPath, [nxBin, ...args]);
+  let stdout = '';
+  let stderr = '';
+
+  child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+    stdout += chunk;
+    process.stdout.write(chunk);
+  });
+  child.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+    stderr += chunk;
+    process.stderr.write(chunk);
+  });
+
+  const status = await new Promise<number | null>((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', resolve);
+  });
+
+  return { status, output: `${stdout}\n${stderr}` };
 }
 
 function uncachedTargets(output: string): readonly string[] {
@@ -110,13 +133,7 @@ function uncachedTargets(output: string): readonly string[] {
     const shown: unknown = JSON.parse(
       execFileSync(
         process.execPath,
-        [
-          'node_modules/nx/dist/bin/nx.js',
-          'show',
-          'project',
-          project,
-          '--json',
-        ],
+        [nxBin, 'show', 'project', project, '--json'],
         { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
       ),
     );
@@ -131,37 +148,54 @@ function uncachedTargets(output: string): readonly string[] {
       throw new Error(`nx show project ${project} printed no targets.`);
     }
 
-    return Object.entries(shown.targets)
-      .filter(
-        ([, target]: [string, unknown]) =>
-          typeof target !== 'object' ||
-          target === null ||
-          !('cache' in target) ||
-          target.cache !== true,
-      )
-      .map(([name]) => `${project}:${name}`);
+    return Object.entries(shown.targets).flatMap(
+      ([name, target]: [string, unknown]) => {
+        if (
+          typeof target === 'object' &&
+          target !== null &&
+          'cache' in target &&
+          target.cache === true
+        ) {
+          return [];
+        }
+
+        const configurations =
+          typeof target === 'object' &&
+          target !== null &&
+          'configurations' in target &&
+          typeof target.configurations === 'object' &&
+          target.configurations !== null
+            ? Object.keys(target.configurations)
+            : [];
+
+        return [name, ...configurations.map((key) => `${name}:${key}`)].map(
+          (task) => `${project}:${task}`,
+        );
+      },
+    );
   });
 }
 
 if (import.meta.main) {
   const [mode = '', ...args] = process.argv.slice(2);
-  const command = modes[mode];
+  const options = modes.get(mode);
 
-  if (command === undefined) {
+  if (options === undefined) {
     process.stderr.write(
       'usage: node tools/check-replay.ts ci --projects=<project> [nx options] | store [nx options]\n',
     );
     process.exitCode = 1;
   } else {
-    const first = npm([...command, ...args]);
-    const second = npm([...command, ...args]);
-    const problems = replayProblems(
-      first,
-      second,
-      uncachedTargets(first.output),
-    );
+    const command = ['run-many', '-t', ...checkTargets(), ...options, ...args];
+    const first = await nxPass(command);
+    // A failed first pass ends the run: a second one would only spend the job's time limit.
+    const second = first.status === 0 ? await nxPass(command) : undefined;
+    const problems =
+      second === undefined
+        ? [`The first pass exited ${String(first.status)}.`]
+        : replayProblems(first, second, uncachedTargets(first.output));
 
-    if (problems.length === 0) {
+    if (second !== undefined && problems.length === 0) {
       const tasks = [...tasksOf(second.output)];
       const list = (replayed: boolean): string =>
         tasks

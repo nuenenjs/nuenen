@@ -41,3 +41,15 @@ uncached when `nx show project <project> --json` does not give it `cache: true`.
 - left out: "tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds"; "tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds"
 - claude --version: "claude --version: 2.1.327 (Claude Code)", printed by the `tooling` job's version step, which
   passed
+
+## Pushed run after T056
+
+- Known locally: the project jobs run `node tools/check-replay.ts ci "--projects=$PROJECT"`; the script reads the
+  target list from package.json's `check:targets` script, adds `-c ci --output-style=static`, starts Nx with
+  `node node_modules/nx/dist/bin/nx.js`, prints each pass's output as it arrives and runs no second pass after a
+  failed first. The `tooling` job installs `@anthropic-ai/claude-code` at the version
+  `node tools/mod-types-hash.ts --version` prints (2.1.327 at T056's base) with `npm install --global`.
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending

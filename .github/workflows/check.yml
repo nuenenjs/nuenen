@@ -70,38 +70,29 @@ jobs:
       - name: Install Chromium
         if: ${{ matrix.project != 'tooling' }}
         run: npm exec -- playwright install --with-deps --only-shell chromium
-      - name: Read the claude CLI version from the mod-types snapshot
+      - name: Install the claude CLI version the mod-types snapshot names
         if: ${{ matrix.project == 'tooling' }}
-        id: cli
         run: |
           version=$(node tools/mod-types-hash.ts --version)
           echo "claude CLI version: $version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Install the claude CLI
-        if: ${{ matrix.project == 'tooling' }}
-        env:
-          CLI_VERSION: ${{ steps.cli.outputs.version }}
-        run: |
-          curl -fsSL https://claude.ai/install.sh | bash -s "$CLI_VERSION"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Require the pinned claude CLI
-        if: ${{ matrix.project == 'tooling' }}
-        env:
-          CLI_VERSION: ${{ steps.cli.outputs.version }}
-        run: |
-          version=$(claude --version)
-          echo "claude --version: $version"
-          if [ "$version" != "$CLI_VERSION (Claude Code)" ]; then
-            echo "expected $CLI_VERSION (Claude Code)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::the mod-types snapshot names no exact version"
+            exit 1
+          fi
+          # npm checks every tarball it installs against the registry's sha512 integrity hash and stops on a mismatch.
+          npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$version"
+          installed=$(claude --version)
+          echo "claude --version: $installed"
+          if [ "$installed" != "$version (Claude Code)" ]; then
+            echo "expected $version (Claude Code)"
             exit 1
           fi
       - name: Run the check targets
         env:
           PROJECT: ${{ matrix.project }}
-        # Two passes of `npm run check:targets -- -c ci`; the second must replay every cached task and run the uncached
-        # ones again. static prints every task's output, passing and cached ones included, so the log shows the
-        # left-out reasons.
-        run: node tools/check-replay.ts ci "--projects=$PROJECT" --output-style=static
+        # Two passes of the check:targets list under -c ci; the second must replay every cached task and run the
+        # uncached ones again.
+        run: node tools/check-replay.ts ci "--projects=$PROJECT"
 
   format:
     name: Check formatting

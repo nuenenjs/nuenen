@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { npm, replayProblems, type Pass } from './check-replay.ts';
+import { replayProblems, type Pass } from './check-replay.ts';
 import { tempDir } from './temp-dir.ts';
 
 // The `Run the check targets` step of `Check tooling` in check run 50471036661, the first pass on a fresh runner,
@@ -44,7 +44,13 @@ const localSecondPass = [
   '  Cache:             4/6 hit (67%)',
 ].join('\n');
 
-const uncached = ['tooling:test', 'tooling:overlap'];
+// The uncached task identities as Nx prints them: each target alone and with each of its configurations.
+const uncached = [
+  'tooling:test',
+  'tooling:test:ci',
+  'tooling:overlap',
+  'tooling:overlap:ci',
+];
 
 const passed = (output: string): Pass => ({ status: 0, output });
 
@@ -90,6 +96,12 @@ test('a second pass in which an uncached target replayed is rejected', () => {
       'The uncached task tooling:test:ci replayed in the second pass instead of running again.',
     ],
   );
+});
+
+test('an uncached target whose name holds a colon is not counted as cached when its task ran again', () => {
+  const pass = passed('> nx run tooling:check:targets\n');
+
+  assert.deepEqual(replayProblems(pass, pass, ['tooling:check:targets']), []);
 });
 
 test('a second pass whose task list differs from the first is rejected', () => {
@@ -182,32 +194,52 @@ test('a pass with no task beside a pass with tasks reports those tasks, not a pa
   );
 });
 
-// A folder to run the command in: a stand-in for Nx at the path the command starts, which prints the JSON answer
-// recorded for its arguments, and a stand-in for npm in its own folder, which prints its arguments to stderr, then
-// the pass output recorded in `pass.txt` to stdout, and exits with the status in `status.txt`.
+const checkTargets = 'nx run-many -t lint typecheck test overlap';
+
+// A folder to run the command in: a `package.json` whose `check:targets` script is the given one, and a stand-in for
+// Nx at the path the command starts. For `run-many` the stand-in prints its arguments to stderr, then the pass output
+// recorded in `pass.txt` to stdout; when a `hold` file exists it then waits for a `release` file, at most five
+// seconds, and writes `ended`; it exits with the status in `status.txt`. For other arguments it prints the JSON answer
+// recorded for them.
 function commandFolder(
   passOutput: string,
   status: number,
   answers: Readonly<Record<string, unknown>>,
-): { readonly cwd: string; readonly bin: string } {
+  script: string = checkTargets,
+): { readonly cwd: string } {
   const cwd = realpathSync.native(tempDir('check-replay-'));
   const nx = join(cwd, 'node_modules', 'nx', 'dist', 'bin');
-  const bin = join(cwd, 'bin');
-  const npm = join(bin, 'npm.cjs');
 
   mkdirSync(nx, { recursive: true });
-  mkdirSync(bin);
+  writeFileSync(
+    join(cwd, 'package.json'),
+    JSON.stringify({ scripts: { 'check:targets': script } }),
+  );
   writeFileSync(
     join(nx, 'nx.js'),
     [
-      "const { readFileSync } = require('node:fs');",
-      "const key = process.argv.slice(2).join(' ');",
-      "const answers = JSON.parse(readFileSync('nx-answers.json', 'utf8'));",
-      'if (Object.hasOwn(answers, key)) {',
-      '  process.stdout.write(JSON.stringify(answers[key]));',
+      "const { existsSync, readFileSync, writeFileSync } = require('node:fs');",
+      'const args = process.argv.slice(2);',
+      "if (args[0] === 'run-many') {",
+      '  process.stderr.write(`nx ${JSON.stringify(args)}\\n`);',
+      "  process.stdout.write(readFileSync('pass.txt', 'utf8'));",
+      "  if (existsSync('hold')) {",
+      '    const end = Date.now() + 5000;',
+      "    while (!existsSync('release') && Date.now() < end) {",
+      '      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);',
+      '    }',
+      "    writeFileSync('ended', '');",
+      '  }',
+      "  process.exitCode = Number(readFileSync('status.txt', 'utf8'));",
       '} else {',
-      '  process.stderr.write(`no answer for ${key}\\n`);',
-      '  process.exitCode = 1;',
+      "  const key = args.join(' ');",
+      "  const answers = JSON.parse(readFileSync('nx-answers.json', 'utf8'));",
+      '  if (Object.hasOwn(answers, key)) {',
+      '    process.stdout.write(JSON.stringify(answers[key]));',
+      '  } else {',
+      '    process.stderr.write(`no answer for ${key}\\n`);',
+      '    process.exitCode = 1;',
+      '  }',
       '}',
       '',
     ].join('\n'),
@@ -215,66 +247,25 @@ function commandFolder(
   writeFileSync(join(cwd, 'nx-answers.json'), JSON.stringify(answers));
   writeFileSync(join(cwd, 'pass.txt'), passOutput);
   writeFileSync(join(cwd, 'status.txt'), String(status));
-  writeFileSync(
-    npm,
-    [
-      "const { readFileSync } = require('node:fs');",
-      "const { join } = require('node:path');",
-      'process.stderr.write(`npm ${JSON.stringify(process.argv.slice(2))}\\n`);',
-      "process.stdout.write(readFileSync(join(__dirname, '..', 'pass.txt'), 'utf8'));",
-      "process.exitCode = Number(readFileSync(join(__dirname, '..', 'status.txt'), 'utf8'));",
-      '',
-    ].join('\n'),
-  );
-  writeFileSync(join(bin, 'npm.cmd'), `@"${process.execPath}" "${npm}" %*\r\n`);
-  writeFileSync(
-    join(bin, 'npm'),
-    `#!/bin/sh\nexec "${process.execPath}" "${npm}" "$@"\n`,
-    { mode: 0o755 },
-  );
 
-  return { cwd, bin };
+  return { cwd };
 }
 
-const pathKey =
-  Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ??
-  'PATH';
-
-function pathWith(bin: string): string {
-  return `${bin}${delimiter}${process.env[pathKey] ?? ''}`;
-}
-
-// Starts the command with the stand-in npm first on its PATH.
 function runCommand(
-  folder: { readonly cwd: string; readonly bin: string },
+  folder: { readonly cwd: string },
   args: readonly string[],
 ): { status: number | null; stdout: string; stderr: string } {
   const child = spawnSync(
     process.execPath,
     [join(import.meta.dirname, 'check-replay.ts'), ...args],
-    {
-      cwd: folder.cwd,
-      env: { ...process.env, [pathKey]: pathWith(folder.bin) },
-      encoding: 'utf8',
-    },
+    { cwd: folder.cwd, encoding: 'utf8' },
   );
 
   return { status: child.status, stdout: child.stdout, stderr: child.stderr };
 }
 
-// Runs npm with the stand-in npm first on this process's PATH, as the given platform would start it.
-function npmAs(platform: string, args: readonly string[]): Pass {
-  const { bin } = commandFolder('', 0, {});
-  const before = process.env[pathKey] ?? '';
-
-  process.env[pathKey] = pathWith(bin);
-
-  try {
-    return npm(args, platform);
-  } finally {
-    process.env[pathKey] = before;
-  }
-}
+const nxArgs = (args: readonly string[]): string =>
+  `nx ${JSON.stringify(args)}\n`;
 
 const ciPass = [
   '> nx run tooling:lint  [local cache]',
@@ -298,74 +289,139 @@ const toolingTargets = {
   },
 };
 
-test('run as a command in ci mode, it runs the check targets twice and names what the second pass replayed and ran', () => {
+test('run as a command in ci mode, it runs the check targets of package.json twice under ci with static output and names what the second pass replayed and ran', () => {
   const { status, stdout, stderr } = runCommand(
     commandFolder(ciPass, 0, toolingTargets),
     ['ci', '--projects=tooling'],
   );
-  const npmArgs = `npm ${JSON.stringify(['run', 'check:targets', '--', '-c', 'ci', '--projects=tooling'])}\n`;
+  const args = nxArgs([
+    'run-many',
+    '-t',
+    'lint',
+    'typecheck',
+    'test',
+    'overlap',
+    '-c',
+    'ci',
+    '--output-style=static',
+    '--projects=tooling',
+  ]);
 
   assert.deepEqual(
     { status, stdout, stderr },
     {
       status: 0,
       stdout: `${ciPass}${ciPass}check-replay ci: both passes exited 0; the second replayed tooling:lint, tooling:typecheck and ran tooling:test, tooling:overlap again.\n`,
-      stderr: `${npmArgs}${npmArgs}`,
+      stderr: `${args}${args}`,
     },
   );
 });
 
-test('run as a command in store mode, it runs test and overlap twice and names none replayed', () => {
-  const pass = '> nx run tooling:overlap\n> nx run tooling:test\n';
+test('run as a command, an uncached task that runs under a configuration is expected to run again', () => {
+  const pass =
+    '> nx run tooling:lint  [local cache]\n> nx run tooling:test:ci\n';
+  const { status, stdout } = runCommand(
+    commandFolder(pass, 0, {
+      'show project tooling --json': {
+        targets: {
+          lint: { cache: true },
+          test: { configurations: { ci: {} } },
+        },
+      },
+    }),
+    ['ci'],
+  );
+
+  assert.deepEqual(
+    { status, last: stdout.split('\n').at(-2) },
+    {
+      status: 0,
+      last: 'check-replay ci: both passes exited 0; the second replayed tooling:lint and ran tooling:test:ci again.',
+    },
+  );
+});
+
+test('run as a command in store mode, it runs the check targets of package.json on tooling twice with static output', () => {
   const { status, stdout, stderr } = runCommand(
-    commandFolder(pass, 0, toolingTargets),
+    commandFolder(ciPass, 0, toolingTargets, 'nx run-many -t lint test'),
     ['store'],
   );
-  const npmArgs = `npm ${JSON.stringify(['exec', '--', 'nx', 'run-many', '-t', 'test', 'overlap', '-p', 'tooling', '--output-style=static'])}\n`;
+  const args = nxArgs([
+    'run-many',
+    '-t',
+    'lint',
+    'test',
+    '-p',
+    'tooling',
+    '--output-style=static',
+  ]);
 
   assert.deepEqual(
     { status, stdout, stderr },
     {
       status: 0,
-      stdout: `${pass}${pass}check-replay store: both passes exited 0; the second replayed none and ran tooling:overlap, tooling:test again.\n`,
-      stderr: `${npmArgs}${npmArgs}`,
+      stdout: `${ciPass}${ciPass}check-replay store: both passes exited 0; the second replayed tooling:lint, tooling:typecheck and ran tooling:test, tooling:overlap again.\n`,
+      stderr: `${args}${args}`,
     },
   );
 });
 
-test('run as a command, failed passes give one problem line each on stderr and exit 1', () => {
+test('run as a command, a pass prints its output while the pass is still running', async () => {
+  const folder = commandFolder(ciPass, 0, toolingTargets);
+
+  writeFileSync(join(folder.cwd, 'hold'), '');
+
+  const child = spawn(
+    process.execPath,
+    [join(import.meta.dirname, 'check-replay.ts'), 'ci'],
+    { cwd: folder.cwd },
+  );
+  let stdout = '';
+  let passRunning: boolean | undefined;
+
+  child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+    stdout += chunk;
+
+    if (passRunning === undefined && stdout.includes('tooling:overlap')) {
+      passRunning = !existsSync(join(folder.cwd, 'ended'));
+      writeFileSync(join(folder.cwd, 'release'), '');
+    }
+  });
+
+  const status = await new Promise<number | null>((resolve) => {
+    child.once('close', resolve);
+  });
+
+  assert.deepEqual({ status, passRunning }, { status: 0, passRunning: true });
+});
+
+test('run as a command, a check:targets script of another shape stops it', () => {
   const { status, stderr } = runCommand(
-    commandFolder(ciPass, 1, toolingTargets),
+    commandFolder(ciPass, 0, toolingTargets, 'nx affected -t lint'),
     ['ci'],
   );
 
   assert.equal(status, 1);
   assert.match(
     stderr,
-    /\ncheck-replay ci: The first pass exited 1\.\ncheck-replay ci: The second pass exited 1\.\n$/,
+    /Error: package\.json's check:targets script is not "nx run-many -t <target>\.\.\.": "nx affected -t lint"/,
   );
 });
 
-test('on Windows, npm starts through a shell, so an argument splits at its space', () => {
-  assert.deepEqual(npmAs('win32', ['run', 'a b']), {
-    status: 0,
-    output: `\nnpm ${JSON.stringify(['run', 'a', 'b'])}\n`,
-  });
-});
+test('run as a command, a failed first pass is reported on stderr with no second pass, and it exits 1', () => {
+  const { status, stderr } = runCommand(
+    commandFolder(ciPass, 1, toolingTargets),
+    ['ci'],
+  );
 
-test(
-  'off Windows, each argument reaches npm whole',
-  {
-    skip:
-      process.platform === 'win32' && 'npm starts only through a shell here',
-  },
-  () => {
-    assert.deepEqual(npmAs('linux', ['run', 'a b']), {
-      status: 0,
-      output: `\nnpm ${JSON.stringify(['run', 'a b'])}\n`,
-    });
-  },
-);
+  assert.deepEqual(
+    { status, stderr },
+    {
+      status: 1,
+      stderr: `${nxArgs(['run-many', '-t', 'lint', 'typecheck', 'test', 'overlap', '-c', 'ci', '--output-style=static'])}check-replay ci: The first pass exited 1.\n`,
+    },
+  );
+});
 
 test('run as a command, a project from Nx without a targets object stops it', () => {
   for (const shown of [null, 'x', {}, { targets: 3 }, { targets: null }]) {
@@ -387,6 +443,17 @@ test('run as a command without a known mode, it prints the usage and exits 1', (
   const folder = commandFolder('', 0, {});
 
   assert.deepEqual(runCommand(folder, ['check']), {
+    status: 1,
+    stdout: '',
+    stderr:
+      'usage: node tools/check-replay.ts ci --projects=<project> [nx options] | store [nx options]\n',
+  });
+});
+
+test('run as a command with a mode named after an inherited property, it prints the usage and exits 1', () => {
+  const folder = commandFolder('', 0, {});
+
+  assert.deepEqual(runCommand(folder, ['toString']), {
     status: 1,
     stdout: '',
     stderr:

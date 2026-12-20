@@ -218,13 +218,14 @@ from the root `project.json`) and one project per package under `packages/`, the
   no CI checkout holds it: under `-c ci` each prints its name and that reason and exits 0, with no stand-in. Every other
   target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
 - `.github/workflows/check.yml` runs on every push on x64 Linux runners: one job per Nx project, listed from the
-  workspace at run time, each running `node tools/check-replay.ts ci --projects=<project> --output-style=static`,
-  plus one job for `nx format:check --all`. `tools/check-replay.ts ci` runs `npm run check:targets -- -c ci` twice
-  and fails unless both passes exit 0, the second replays every cached task and runs every uncached one again;
-  `tools/check-replay.ts store` does the same for `tooling:test` and `tooling:overlap` in a checkout with the store.
-  Package jobs install Playwright's headless Chromium shell; the `tooling` job reads the `claude` CLI version from the
-  mod-types snapshot with `node tools/mod-types-hash.ts --version`, installs that version and fails unless
-  `claude --version` prints it.
+  workspace at run time, each running `node tools/check-replay.ts ci --projects=<project>`, plus one job for
+  `nx format:check --all`. `tools/check-replay.ts` reads the target list from `check:targets` and runs it twice with
+  static output, streaming each pass to the log, and fails unless both passes exit 0, the second replays every cached
+  task and runs every uncached one again; it skips the second pass after a failed first. Its `ci` mode runs the list
+  under `-c ci`, its `store` mode on `tooling` alone in a checkout with the store. Package jobs install Playwright's
+  headless Chromium shell; the `tooling` job reads the `claude` CLI version from the mod-types snapshot with
+  `node tools/mod-types-hash.ts --version`, installs that exact version of `@anthropic-ai/claude-code` from the npm
+  registry, which checks each tarball's integrity hash, and fails unless `claude --version` prints it.
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
 - `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
@@ -298,4 +299,5 @@ again, make its enforcement stronger in the same change; drop a row once its mis
 | The store's text never enters an agent's context or the repository                                           | The layers under Oracle firewall, Enforcement, and `tooling:overlap`                                                                 |
 | A done GSD Path task file is never edited; evidence gathered after landing goes in its record and the commit | GSD Path's `isolation.py recover` and `build_state.py ready`, which refuse a done task file that differs from its landing commit     |
 | A GSD Path finish or round call sets `NX_ISOLATE_PLUGINS=false`, and no pending task's Verify holds a bare `//` | Lars's user-scope `lars-gsd-path-guard` mod (outside this repository), which denies such a call with the fix in its message |
+| After a rebase adoption (`.project/build/rebase-adoption.json`), no commit outside a GSD Path task landing changes a product path | The adoption-commit hook of Lars's user-scope `lars-gsd-path-guard` mod (outside this repository) |
 | Every GitHub Actions workflow change gets a code review and a security review before it runs                 | Nothing yet: each review is recorded in `docs/records/workflow-reviews.md`                                                           |

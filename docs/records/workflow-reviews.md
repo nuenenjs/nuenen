@@ -85,3 +85,12 @@ ran the change; this entry was written after that push.
 - security review: done 2026-12-19, /security-review (headless, Opus 5.5, no denials): no finding;
   /security-audit:security-audit diff review (headless offline reviewer, Opus 5.5, no denials): gate exit 0, 0
   findings, 0 blocking.
+
+### .github/workflows/check.yml — T056
+
+Scope: the `tooling`-only steps merged into one that installs the snapshot's exact `@anthropic-ai/claude-code`
+version from the npm registry in place of piping `install.sh` into bash, and `--output-style=static` moved from the
+workflow's call into `tools/check-replay.ts`.
+
+- code review: pending
+- security review: pending
