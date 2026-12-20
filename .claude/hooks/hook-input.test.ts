@@ -41,6 +41,13 @@ test('input that is not an object is refused', () => {
   assert.throws(() => parseHookInput([]), TypeError);
 });
 
+test('the refusal names what the input is not', () => {
+  assert.throws(() => parseHookInput('text'), {
+    name: 'TypeError',
+    message: 'hook input is not a JSON object',
+  });
+});
+
 test('a deny is written in the PreToolUse decision shape', () => {
   assert.deepEqual(JSON.parse(denyOutput('no')), {
     hookSpecificOutput: {

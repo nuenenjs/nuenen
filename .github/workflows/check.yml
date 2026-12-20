@@ -1,0 +1,113 @@
+name: Check
+
+on:
+  push:
+
+# A later push to the same branch cancels the run still in progress.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Every run step gets bash -eo pipefail, so a failing command in a pipeline fails the step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  list-projects:
+    name: List the projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      projects: ${{ steps.list.outputs.projects }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: List the Nx projects
+        id: list
+        run: |
+          if ! projects=$(npm exec --silent -- nx show projects --json | jq -c -e 'select(length > 0)'); then
+            echo "::error::nx show projects failed or listed no project"
+            exit 1
+          fi
+          echo "$projects"
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Check ${{ matrix.project }}
+    needs: list-projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The claude CLI must not update itself between the version check and the test-mods commands.
+      DISABLE_AUTOUPDATER: 1
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.list-projects.outputs.projects) }}
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        if: ${{ matrix.project != 'tooling' }}
+        run: npm exec -- playwright install --with-deps --only-shell chromium
+      - name: Install the claude CLI version the mod-types snapshot names
+        if: ${{ matrix.project == 'tooling' }}
+        run: |
+          version=$(node tools/mod-types-hash.ts --version)
+          echo "claude CLI version: $version"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::the mod-types snapshot names no exact version"
+            exit 1
+          fi
+          # npm checks every tarball it installs against the registry's sha512 integrity hash and stops on a mismatch.
+          npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$version"
+          installed=$(claude --version)
+          echo "claude --version: $installed"
+          if [ "$installed" != "$version (Claude Code)" ]; then
+            echo "expected $version (Claude Code)"
+            exit 1
+          fi
+      - name: Run the check targets
+        env:
+          PROJECT: ${{ matrix.project }}
+        # Two passes of the check:targets list under -c ci; the second must replay every cached task and run the
+        # uncached ones again.
+        run: node tools/check-replay.ts ci "--projects=$PROJECT"
+
+  format:
+    name: Check formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Install
+        run: npm ci
+      - name: Check formatting
+        run: npm exec -- nx format:check --all

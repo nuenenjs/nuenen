@@ -1,5 +1,6 @@
 // What the oracle guard decides for one tool call: the one copy that the classic hook
-// (.claude/hooks/oracle-guard.ts) and this mod both import. A hooks module cannot import a
+// (.claude/hooks/oracle-guard.ts) and this mod both import, and the source of the rules the
+// Command Code guard (.commandcode/mods/oracle/decide.ts) imports. A hooks module cannot import a
 // Node.js built-in or a file outside its plugin folder, so this file uses neither.
 // Rules and permitted routes: AGENTS.md, "Oracle firewall".
 
@@ -8,9 +9,15 @@ import { pathSegments, resolvePath } from './paths.ts';
 // Same pattern as .claude/mods/oracle-scrub/hooks/scrub.ts; oracle-guard.test.ts guards the copy.
 export const storePath = /(?<![A-Za-z0-9_-])\.oracle(?![A-Za-z0-9_-])/i;
 
-const readers: ReadonlySet<string> = new Set(['oracle', 'oracle-reviewer']);
-const curators: ReadonlySet<string> = new Set(['oracle-curator']);
-const oracleAgents: ReadonlySet<string> = new Set([...readers, ...curators]);
+export const readers: ReadonlySet<string> = new Set([
+  'oracle',
+  'oracle-reviewer',
+]);
+export const curators: ReadonlySet<string> = new Set(['oracle-curator']);
+export const oracleAgents: ReadonlySet<string> = new Set([
+  ...readers,
+  ...curators,
+]);
 const readerTools: ReadonlySet<string> = new Set(['Read', 'Glob']);
 const shellTools: ReadonlySet<string> = new Set([
   'Bash',
@@ -36,7 +43,8 @@ const messageTools: ReadonlySet<string> = new Set([
 // Arguments are separated by spaces or tabs only: a newline or a shell operator would start a second command.
 const storeTools =
   /^node[ \t]+tools[\\/](?:source-overlap|store-check)\.ts(?:[ \t]+[^\s|;&<>`$()]+)*[ \t]*$/;
-// An oracle agent's transcript holds the store text it read.
+// An oracle agent's transcript holds the store text it read. Only Claude Code writes these transcripts, so the
+// Command Code guard does not import this check.
 const subagentsFolder =
   /[\\/]\.claude[\\/]projects[\\/](?:[^\\/]+[\\/])*subagents(?:[\\/]|$)/i;
 const transcripts =
@@ -53,7 +61,7 @@ const pathFields: Readonly<Record<string, readonly string[]>> = {
   LSP: ['filePath'],
 };
 
-const deniedReason = [
+export const deniedReason = [
   'oracle-guard: this call reaches the sealed store (.oracle/), which only the oracle agents may open.',
   "Permitted routes: ask the `oracle` agent (a question plus one entry's index path as a string);",
   'gate a draft with `oracle-reviewer`; check a text for copied wording with `node tools/source-overlap.ts <file>`;',
@@ -69,10 +77,10 @@ const writeTools: ReadonlySet<string> = new Set([
   'NotebookEdit',
 ]);
 
-const curatorWriteReason =
+export const curatorWriteReason =
   'oracle-guard: the oracle-curator writes only inside the sealed store (.oracle/). A file it wrote anywhere else would carry store text to other agents.';
 
-const lowThresholdReason =
+export const lowThresholdReason =
   "oracle-guard: run `node tools/source-overlap.ts` with `--min-words` 6 or more. A lower threshold turns the tool into a probe of the source's wording.";
 
 // Fails closed: a guard that cannot decide denies the call rather than letting it through.
@@ -121,7 +129,7 @@ export function stringField(
 }
 
 // The listing is readable by anyone: a path whose only store segment is followed by README.md alone.
-function isListing(path: string): boolean {
+export function isListing(path: string): boolean {
   const segments = pathSegments(path);
   const storeSegments = segments.filter(
     (segment) => segment.toLowerCase() === '.oracle',
@@ -160,7 +168,8 @@ function targets(call: GuardCall): readonly string[] {
   return messageTools.has(toolName) ? [] : strings(call.toolInput);
 }
 
-function strings(value: unknown): readonly string[] {
+// Every string in a value, the keys of its records included.
+export function strings(value: unknown): readonly string[] {
   if (typeof value === 'string') {
     return [value];
   }
@@ -219,7 +228,7 @@ function readsOracleTranscript(
 }
 
 // Below six words the overlap tool's hit positions let a caller test candidate wording against the source.
-function lowThreshold(command: string): boolean {
+export function lowThreshold(command: string): boolean {
   return (
     command.includes('source-overlap') &&
     [...command.matchAll(/--min-words(?:[ \t]+(\S*))?/g)].some(
@@ -239,6 +248,16 @@ function isProjectDir(
     resolvePath(cwd, '').toLowerCase() ===
       resolvePath(projectDir, '').toLowerCase()
   );
+}
+
+// A store tool may name the store when it is one plain command run from the project directory: its tool paths are
+// relative, so only there do they resolve to this project's tools.
+export function runsStoreTool(
+  command: string,
+  cwd: string | undefined,
+  projectDir: string | undefined,
+): boolean {
+  return isProjectDir(cwd, projectDir) && storeTools.test(command);
 }
 
 export interface DecideOptions {
@@ -294,11 +313,9 @@ export function decide(
     return undefined;
   }
 
-  // The tool paths are relative, so the exception holds only where they resolve to this project's tools.
   if (
     shellTools.has(toolName) &&
-    isProjectDir(call.cwd, projectDir) &&
-    storeTools.test(inputText(call, 'command'))
+    runsStoreTool(inputText(call, 'command'), call.cwd, projectDir)
   ) {
     return undefined;
   }

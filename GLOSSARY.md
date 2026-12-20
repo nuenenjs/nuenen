@@ -1,4 +1,4 @@
-# dijkstra-js workspace
+# Nuenen workspace
 
 The workspace that builds the JavaScript and TypeScript packages, and the tooling that keeps the sources they are
 researched from sealed. The concepts the packages take from those sources (weakest precondition, predicate transformer,
@@ -45,3 +45,26 @@ _Avoid_: copy, match
 
 **Permitted phrase**:
 A title or an author's name that the overlap check treats as a name, so a run made of it is not overlap.
+
+## Programs
+
+**Logical constant**:
+A name in a program value or specification that keeps one value through a run, that no statement or guard reads or
+assigns, and that an obligation reads as holding for every value of it.
+_Avoid_: ghost variable, free variable (an unbound name in logic), constant alone (a TypeScript `const` local is a
+program variable here)
+
+**Entry value**:
+The value a variable or parameter has when a function or a specification statement starts.
+_Avoid_: old value (`old` is not in the contract vocabulary), initial variable (except when citing Morgan)
+
+## Standing
+
+**Proved**:
+Said of a function whose every obligation the solver discharged, relative to the contracts of the functions it calls.
+_Avoid_: correct, verified (for this weaker standing)
+
+**Verified**:
+Said of a function that is proved and whose every callee is verified, with a current proof for each; the word holds
+for everything a function rests on, or not at all.
+_Avoid_: proved (for this stronger standing), safe, correct

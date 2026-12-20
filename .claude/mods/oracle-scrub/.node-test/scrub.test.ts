@@ -105,6 +105,14 @@ test('shell output joins the text with stdout and stderr, and ignores a result t
   assert.equal(shellOutput('t', 'raw'), 't\n\n');
 });
 
+test('shell output ignores a missing result', () => {
+  assert.equal(shellOutput('t', undefined), 't\n\n');
+});
+
+test('a call is not aimed at the store by a non-string value whose text names it', () => {
+  assert.equal(aimedAtStore([['.oracle/x']]), false);
+});
+
 test('a call is aimed at the store when any of its string fields names it', () => {
   assert.ok(aimedAtStore([undefined, '.oracle/talks']));
   assert.ok(aimedAtStore(['cat ".oracle/x"']));

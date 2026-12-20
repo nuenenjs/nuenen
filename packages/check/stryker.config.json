@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.node.config.ts",
+    "related": false
+  },
+  "mutate": ["src/**/*.ts", "!src/**/*.test.ts"],
+  "tempDirName": "../../reports/mutation/check",
+  "htmlReporter": {
+    "fileName": "../../reports/mutation/check/mutation.html"
+  },
+  "reporters": ["clear-text", "progress", "html"]
+}

@@ -15,9 +15,11 @@ typescript-eslint or SonarJS, and which does this repository write?
 ## Answer (proposed, 2026-11-22; Lars confirms)
 
 Prepared by Claude with the oracle as advisor. A shareable ESLint config, strict by default, with each relaxation an
-explicit, named opt-in (the lesson the research draws from JSLint). Upstream rule names were checked on 2026-11-22
-(measured): every ESLint and typescript-eslint rule named below exists in the installed ESLint 10.13.0 and
-typescript-eslint 8.72.1. SonarJS 4.2.2's README lists no rule against assigning a `for` loop's counter in its body
+explicit, named opt-in (the lesson the research draws from JSLint). Upstream rule names were re-checked on 2026-11-30
+by loading the installed packages (measured): every ESLint and typescript-eslint rule named on this page (`no-labels`,
+`no-continue`, `no-fallthrough`, `eqeqeq`, `no-implicit-coercion`, `guard-for-in`, `no-cond-assign`, `no-sequences`,
+`switch-exhaustiveness-check`, `strict-boolean-expressions`) exists in the installed ESLint 10.13.0 and
+typescript-eslint 8.73.0. SonarJS 4.2.2's README lists no rule against assigning a `for` loop's counter in its body
 (it has `misplaced-loop-counter`, for the update clause only), so that rule is ours to write.
 
 **The sourced core: one entry and one exit per construct.** Stated in Notes on Structured Programming §7: programs

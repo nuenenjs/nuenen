@@ -1,0 +1,73 @@
+{
+  "name": "check",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/check/src",
+  "projectType": "library",
+  "tags": ["pkg:check"],
+  "targets": {
+    "typecheck": {
+      "command": "node node_modules/@typescript/native/bin/tsc -p packages/check/tsconfig.json",
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver",
+            "fast-check"
+          ]
+        }
+      ]
+    },
+    "test": {
+      "command": "vitest run --config vitest.node.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": [
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver",
+            "fast-check"
+          ]
+        }
+      ]
+    },
+    "test-browser": {
+      "command": "vitest run --config vitest.browser.config.ts",
+      "options": { "cwd": "{projectRoot}" },
+      "cache": true,
+      "outputs": [],
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": [
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver",
+            "fast-check"
+          ]
+        }
+      ]
+    },
+    "mutate": {
+      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate ?? packages/check/src/**/*.ts,!src/**/*.test.ts}",
+      "options": { "cwd": "{projectRoot}", "config": "stryker.config.json" },
+      "cache": false
+    }
+  }
+}

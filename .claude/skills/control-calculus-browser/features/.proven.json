@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "features": {
+    "run-test-file": {
+      "provenAt": "2026-12-20T22:58:41.768Z",
+      "commit": "9b42b253849089854bbb56c642bcf1c9e4c2d275",
+      "method": "typescript",
+      "entries": [
+        ".claude/skills/control-calculus-browser/scripts/control.mjs",
+        "packages/calculus/vitest.browser.config.ts"
+      ],
+      "files": {
+        ".claude/skills/control-calculus-browser/scripts/control.mjs": "5e328571a2b17c05056e2a9bdab1e6deab18bbd5",
+        ".claude/skills/control-calculus-browser/scripts/fingerprint.ts": "4bfaab9380ce943ea7993d9f9bb9c1d48bbe0266",
+        ".claude/skills/control-calculus-browser/scripts/proctree.ts": "2c430e186287d32bc2e964552bfd072b64ac6425",
+        ".claude/skills/control-calculus-browser/scripts/tsconfig.json": "5d0a95800b9f27baf0e01bd8a23082899d29808c",
+        "packages/calculus/tsconfig.json": "e8140be12d9de61c6cf60e9f2f73bee016180fad",
+        "packages/calculus/vitest.browser.config.ts": "d022e28288715c8089a5703d864cb3312b1923ab",
+        "tsconfig.json": "c34aec5a2be75c2c9c135954b95b0db2476cc410"
+      }
+    },
+    "runner-page": {
+      "provenAt": "2026-12-20T22:58:42.407Z",
+      "commit": "9b42b253849089854bbb56c642bcf1c9e4c2d275",
+      "method": "typescript",
+      "entries": [
+        ".claude/skills/control-calculus-browser/scripts/control.mjs",
+        "packages/calculus/vitest.browser.config.ts"
+      ],
+      "files": {
+        ".claude/skills/control-calculus-browser/scripts/control.mjs": "5e328571a2b17c05056e2a9bdab1e6deab18bbd5",
+        ".claude/skills/control-calculus-browser/scripts/fingerprint.ts": "4bfaab9380ce943ea7993d9f9bb9c1d48bbe0266",
+        ".claude/skills/control-calculus-browser/scripts/proctree.ts": "2c430e186287d32bc2e964552bfd072b64ac6425",
+        ".claude/skills/control-calculus-browser/scripts/tsconfig.json": "5d0a95800b9f27baf0e01bd8a23082899d29808c",
+        "packages/calculus/tsconfig.json": "e8140be12d9de61c6cf60e9f2f73bee016180fad",
+        "packages/calculus/vitest.browser.config.ts": "d022e28288715c8089a5703d864cb3312b1923ab",
+        "tsconfig.json": "c34aec5a2be75c2c9c135954b95b0db2476cc410"
+      }
+    }
+  }
+}

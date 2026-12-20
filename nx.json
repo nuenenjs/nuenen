@@ -12,7 +12,8 @@
           "typescript-eslint",
           "typescript",
           "@typescript/native",
-          "jiti"
+          "jiti",
+          "@nx/eslint-plugin"
         ]
       }
     ]
@@ -28,11 +29,7 @@
       "inputs": [
         "default",
         {
-          "externalDependencies": [
-            "@typescript/native",
-            "typescript",
-            "@types/node"
-          ]
+          "externalDependencies": ["@typescript/native", "typescript", "@types/node"]
         }
       ],
       "outputs": []

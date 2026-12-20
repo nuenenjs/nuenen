@@ -4,7 +4,9 @@ Label: `ready-for-agent`
 
 Written on 2026-11-23 by Claude from the composition map (`tracker/composition/map.md`), its resolved tickets and
 the design spec (`tracker/composition/spec.md`), which this spec does not replace. It covers steps 1 to 3 of the
-design spec's order of work. Where the two differ, the design spec wins and this spec gets corrected.
+design spec's order of work. Where the two differ, the design spec wins and this spec gets corrected. Refreshed on
+2026-11-30 against the map's tickets 28 to 41: their step 1 to 3 parts are folded in below, and their later parts are
+listed under Out of Scope with their step.
 
 ## Problem Statement
 
@@ -63,7 +65,9 @@ Vitest tests. The function that was proved is the function that ships.
     work on it.
 13. As a TypeScript developer, I want each obligation reported by its loop obligation name (invariant on entry, each
     step keeps the invariant, invariant and negated guards give the goal, variant positive while a guard holds, each
-    step lowers the variant), so that I know which part of the argument fails.
+    step lowers the variant), with a refuted step of the variant showing the states before and after it and the
+    variant's value in both, and a refuted bound showing the value that went negative, so that I know which part of
+    the argument fails (ticket 29, "The variant call for a lexicographic variant", in its one-component form).
 14. As a TypeScript developer, I want each result to be one of proved by rule, proved by the solver, proved over a
     domain, refuted, checked by sampling, unknown or refused, so that I never mistake a sample for a proof.
 15. As a TypeScript developer, I want every proved result to list its premises, so that I know what the proof trusts:
@@ -90,16 +94,20 @@ Vitest tests. The function that was proved is the function that ships.
 
 24. As a TypeScript developer, I want every construct outside the subset refused with its position and reason, so
     that I know what to change and the checker never crashes on my code.
-25. As a TypeScript developer, I want a `return` before the end refused, including one inside an `if`, so that the
-    lowering never misreads control flow.
+25. As a TypeScript developer, I want a `return` before the end refused in this slice, including one inside an `if`,
+    so that the lowering never misreads control flow until the step that admits ticket 41, "Loop exits", lowers its
+    forms.
 26. As a TypeScript developer, I want a shadowing block-scoped name, assignment to a `const` and assignment to a member
     refused, so that names in the proof mean what they mean in JavaScript.
 27. As a TypeScript developer, I want a `number` or `string` parameter refused, so that the proof never reasons about
     floating point it does not model.
-28. As a TypeScript developer, I want a loop `break`, a `number` literal, compound assignment, `async`, `else if` and
-    an `if` without braces refused in the first slice, so that the subset stays small enough to trust.
-29. As a TypeScript developer, I want a contract call with the wrong number of arguments refused, so that a typo never
-    silently drops a condition.
+28. As a TypeScript developer, I want a loop `break`, a `number` literal, compound assignment, `async`, `else if`, an
+    `if` without braces and a conditional expression `c ? a : b` refused in the first slice, each at its position, so
+    that the subset stays small enough to trust. Ticket 40, "The conditional expression", admits `?:` at step 4, and
+    ticket 41, "Loop exits", admits one exit per loop at the step the roadmap sets.
+29. As a TypeScript developer, I want a contract call with the wrong number of arguments, an argument that is not an
+    arrow function written in place, or a second `variant` call in one loop refused, so that a typo never silently
+    drops a condition (ticket 29, "The variant call for a lexicographic variant").
 30. As a TypeScript developer, I want the subset to be an allowlist inside the checker, so that switching off a lint
     rule can never widen what is proved.
 
@@ -146,6 +154,12 @@ Vitest tests. The function that was proved is the function that ships.
     cases follow the calculus.
 46. As a library developer, I want quantifiers with a dummy, range and term, and the conditional operators `cand` and
     `cor`, so that predicates with partial terms stay defined.
+46a. As a library developer, I want logical constants built with `constant('X')` as a kind of their own, refused as an
+    assignment target and anywhere in statements and guards, and allowed in predicates, invariants and
+    specifications, so that a name fixed for a run cannot slip into code (ticket 43, rows 1 and 3).
+46b. As a library developer, I want `entry(x)` in a specification statement's postcondition to name `x`'s value when
+    the statement starts, so that a swap, an increment or a loop body's variant clause can be specified (ticket 43,
+    rows 2 and 3).
 47. As a library developer, I want Euclidean `div` and `mod`, truncating `quot` and `rem`, and exact division under
     distinct names, each emitting its definedness condition, so that no proof rests on an undefined division.
 48. As a library developer, I want subrange types over the unbounded integer that widen freely and narrow with an
@@ -165,6 +179,10 @@ Vitest tests. The function that was proved is the function that ships.
     as the command, so that I can check programs I build directly.
 56. As a library developer, I want "proved over a domain" for a declared finite domain, so that small state spaces are
     proved by enumeration without a solver.
+56a. As a library developer, I want every decider to read an obligation that names a logical constant as holding for
+    every value of it (the rule decider keeping a free symbol, the solver an unconstrained one, domain checks and
+    sampling generating its values), and the interpreter to take its value from the precondition's equations or from
+    the caller, so that a counterexample includes the constants' values (ticket 43, row 4).
 57. As a library developer, I want a partly refined program checked against its specification statements, so that I
     can verify a derivation one step at a time.
 58. As a library developer, I want `check` to load the solver package only when an obligation needs it, so that rule
@@ -224,6 +242,9 @@ Vitest tests. The function that was proved is the function that ships.
     that the credit is visible and the family is findable.
 79. As a maintainer, I want every package released at one fixed version while 0.x, driven by Conventional Commits, so
     that versions never drift apart.
+80. As a maintainer, I want the slice's packages linted with `@nuenen/lint` from the milestone that builds it, with
+    every report fixed or covered by a named opt-out, so that the packages follow the structure rules they ship
+    beside (ticket 36, "Real code bases for the lint run").
 
 ## Implementation Decisions
 
@@ -246,9 +267,36 @@ Vitest tests. The function that was proved is the function that ships.
 - The first slice of the subset: `bigint` and `boolean` parameters and `const` and `let` locals with annotated
   parameters and results; `+`, binary and unary `-`, `*`, `<`, `<=`, `>`, `>=`, `===`, `!==`, `&&`, `||`, `!`; plain
   assignment and the destructuring swap; braced `if` with or without `else`; `while`; one `return` at the end; the
-  boundary check.
+  boundary check. Ticket 41, "Loop exits", admits a `return` outside loops and one exit per loop later, at the step
+  the roadmap sets; until then `lower` refuses both, and from then on it refuses what those forms leave out.
 - `lower` generates fresh names for the variant's constant, the result and the entry values of parameters, so no user
   name is captured. It recognises contract calls by resolving their import in the module tree and checks their arity.
+  It refuses a contract call whose argument is not an arrow function written in place, and a second `variant` call in
+  one loop. In this slice `variant` takes exactly one arrow; ticket 29, "The variant call for a lexicographic
+  variant", lets it take more at step 4.
+- A loop obligation holds in every state the loop reaches, so it assumes only the part of the program's precondition
+  about names that nothing before the loop or in its body assigns; facts about any other name must come through the
+  invariant. A name assigned before the loop is left out too, because the precondition's fact about it may no longer
+  hold when the loop starts (Lars, 2026-12-05, on that reading: "2b, spec line 277: OK"). Ticket 32,
+  "Element assignment", measured the trap: with the whole precondition assumed, an aliased program was proved while
+  JavaScript broke its contract. In the subset parameters are never assigned, so every precondition fact about a
+  parameter may be assumed everywhere; `check` on a program value applies the rule itself.
+- Logical constants are a kind of their own in the builder, `constant('X')` (ticket 43, "Logical constants"). The
+  builder refuses one as an assignment target and anywhere in statements and guards. An obligation that names one
+  holds for every value of it, substitution for a program variable leaves it untouched, and nothing assigns it, so a
+  loop obligation may assume every precondition fact about it. `lower`'s fresh names for the variant's constant and
+  for parameters' entry values are built as logical constants.
+- A specification statement's postcondition may name a changed variable's starting value as `entry(x)`, meaning a
+  fresh logical constant `X` with `x = X` added to the precondition and `X` written for `entry(x)`. Its weakest
+  precondition is `wp(w:[P, Q], A) = P ∧ (∀w · Q ⇒ A)` with `entry(x)` then replaced by `x` (Morgan Ch.8 §8.2 and
+  Ch.23 §23.3.2). Morgan binds the fresh constant in a `con` block, whose meaning is existential; here it is a
+  logical constant read for every value, and the equation `x = X` that pins it makes the two give the same weakest
+  precondition (ticket 43, Analysis). `entry` is refused anywhere else in the builder. In `gcl` text both enter as
+  holes.
+- There is no `con` block, a statement declaring a constant partway through a program: its existential weakest
+  precondition fails conjunctivity, which Dijkstra and Gries require of every statement, and leaving it out departs
+  from Morgan. A value established partway through is named by a local declared with its value and never assigned
+  again (ticket 43, row 5).
 - The boundary check of an exported function is ordinary code: one `if` per argument that throws a `TypeError` when
   `typeof` is not `'bigint'`, then one `if` that throws a `RangeError` when the precondition fails. It sits after
   `ensures` and `requires`, and `lower` reads it as the precondition. The design spec shows only the `bigint` test; a
@@ -273,7 +321,9 @@ Vitest tests. The function that was proved is the function that ships.
   floating point.
 - Each package is an Nx project whose `lint` target `@nx/eslint`'s plugin infers, tagged so that `@nx/eslint-plugin`'s
   `enforce-module-boundaries` refuses an import the dependency table does not allow (Lars, 2026-11-23: "Adopt
-  @nx/eslint and @nx/eslint-plugin: OK").
+  @nx/eslint and @nx/eslint-plugin: OK"). From the milestone that builds `@nuenen/lint`, the workspace lints these
+  packages with it, and every report is fixed or covered by a named opt-out in the workspace's config (ticket 36,
+  "Real code bases for the lint run", confirmed by Lars on 2026-11-28).
 - Build order inside the slice: step 1 is `calculus`, `check`, `smt` with z3 in Node.js, and `interpreter`; step 2 is
   `lang-typescript`, `contracts` and `cli`, ending with one function proved and one refuted end to end; step 3 is
   `testing` with the agreement test, premises on every result, and the `verifiable` rule. If the agreement test finds a
@@ -369,18 +419,50 @@ The branch's four ADRs, checked against this spec (Claude, 2026-11-23):
 - "`unknown` is a spent budget; refusal is a question not asked": agrees with the result table. Each refusal carries a
   reason code a caller can act on, and neither `unknown` nor `refused` has a path to "proved".
 
+### Required tests from the map's later tickets
+
+At the `check` seam (seam 2):
+
+16. A loop obligation does not assume a precondition fact about a name the loop body assigns: a program built with
+    the builder whose precondition fixes a variable that the loop then changes, and whose invariant does not carry the
+    fact, is refuted, not proved (ticket 32, "Element assignment").
+
+At the `lower` seam (seam 3):
+
+17. A `variant` call with no argument or with two arrows, a contract call whose argument is not an arrow written in
+    place, and a second `variant` call in one loop are each refused with their position (ticket 29, "The variant call
+    for a lexicographic variant").
+18. A conditional expression, a `break`, and a `return` before the end, inside or outside a loop, are each refused
+    with their position, so that the later steps of ticket 40, "The conditional expression", and ticket 41, "Loop
+    exits", start from a tested refusal.
+
 ## Out of Scope
 
-- Steps 4 to 6 of the design spec: wider control and arithmetic, calls through contracts, lexicographic variants,
-  `notation` and the `gcl` tag, read-only arrays and bounded quantifiers, `print`, the LemmaScript exporter, and
-  recursion.
-- The structured-programming `lint` package, which has [its own spec](../structure-lint/spec.md).
+- Steps 4 to 6 of the design spec, and the decisions the map recorded for them:
+  - Step 4: wider control and arithmetic; the conditional expression as a whole right side (ticket 40, "The
+    conditional expression"); calls through contracts, with the contract reader, premise 7, callee records in the
+    manifest and "verified" holding transitively (ticket 30, "Calls across modules and the callee's standing");
+    lexicographic variants as one `variant` call with several arrows (ticket 29, "The variant call for a
+    lexicographic variant"); `notation` and the `gcl` tag with its ASCII grammar (ticket 31, "The `gcl` grammar").
+  - Step 5: read-only arrays and bounded quantifiers, with `ReadonlyBigInt64Array` and a refused plain
+    `BigInt64Array` parameter (ticket 38, "Mutable array parameters"), and the verdict over ten array programs
+    (ticket 37, "Useful beyond integer algorithms"). After step 5: element assignment with `push` and `pop` on local
+    arrays (ticket 32, "Element assignment"), and in-place array parameters after ticket 37's verdict (ticket 38).
+  - Step 6: `print`; the LemmaScript exporter with Dafny, and Lean as an opt-in target outside `npm run check`
+    (ticket 33, "The LemmaScript exporter and a second prover"); direct recursion with a `variant` call after
+    `requires` (ticket 34, "The recursion rule's unsourced half"); call cycles stay refused (ticket 39, "Mutual
+    recursion").
+  - At the step the roadmap sets: a `return` outside loops and one exit per loop (ticket 41, "Loop exits").
+  - In M006, after step 5's verdict: the verifier's run on 20 published npm functions (ticket 35, "Real-world
+    programs for the verifier").
+- The structured-programming `lint` package, which has [its own spec](../structure-lint/spec.md), and its run on real
+  code bases (ticket 36, "Real code bases for the lint run").
 - Parsing TypeScript in a browser; the z3 adapter in a browser (it works only on a cross-origin-isolated page, ticket
   23, "The solver in a browser").
 - Floating point, a simulation layer with processes and a clock, class and multi-object invariants, the TLA+ exporter,
   unbounded choice, and language models.
 - The Claude Code plugin, which waits for the packages on [its own map](../claude-plugin/map.md).
-- Exact decimals, ticket 28, which waits for this slice to ship.
+- Ticket 28, "Exact decimals", which waits for this slice to ship.
 - The mark of ticket 27, "The package family's name and mark", until the documentation site needs it.
 
 ## Further Notes
@@ -388,6 +470,9 @@ The branch's four ADRs, checked against this spec (Claude, 2026-11-23):
 - Risks carried from the design spec: the lowering is unverified and grows with every construct; only Rollup, Vite and
   esbuild at one version each were measured removing contract calls; `bigint` costs 6.7 to 20 times `number` on two of
   three measured algorithms, and the number model stays.
+- The lint and this slice differ on loop exits for a while: `@nuenen/lint` allows one exit per loop (ticket 41, "Loop
+  exits"), while this slice's `lower` refuses every `break` and early `return` until the roadmap's step admits them.
+  Code the lint accepts can therefore still be refused here, with a position and a reason.
 - Claims about Dijkstra's and other authors' methods in this spec rest on the oracle answers cited in the design spec;
   this spec adds none.
 - Creating the `@nuenen` npm organisation is Lars's action and comes before the first publish.

@@ -91,6 +91,114 @@ Round table: all six rows are independent; round 1 takes them together.
   loops; dropped. Body: the guard bullet gains the variant's part, EWD413's "options, not a procedure" is marked as the
   oracle's reading, and EWD340's hedge is restored. Commit: "docs(tracker): brief ticket 26".
 
+## Input of 2026-11-28: who reads the proof
+
+Input, not a decision. It came out of ticket 33, "The LemmaScript exporter and a second prover", on the composition
+map, whose second oracle round is the source of the claims about Pollack, De Millo, Lipton and Perlis and the EWD
+manuscripts cited here.
+
+Lars, 2026-11-28, on the oracle's report that Dijkstra places trust in a proof a person has read and understood: "How
+does this translate to modern programming and the Age of AI option of our Nuenen packages + a Claude plugin where the
+LLM represents _a person reading and understanding_?" and "Should we curate more EWD manuscripts to the oracle store?"
+Then: "Did Dijkstra reflect on a future with AI as mature as today? How about different packagess, subagent types
+and/or skills for writing the proof and reading/understanding/verifying/reviewing/auditing the result?" and the same
+two questions about Pollack's report.
+
+Lars, 2026-11-28, on Claude's recommendation to brief the curator by topic for more EWD manuscripts (natural-language
+programming and anthropomorphic talk about machines, artificial intelligence, mechanical theorem proving after 1980,
+teaching and communicating proofs): "Run that curator round now, in parallel with the remaining tickets, and record
+its findings on claude-plugin ticket 0: OK". This retires the brief's settled item 7 ("The store suffices") for the
+question of who reads the proof; it stands for the tool and person split.
+
+A candidate role split, Claude's inference, not yet put to the oracle as a whole and not decided:
+
+- The model proposes: the invariant, the variant, proof hints. A wrong proposal costs nothing, because the checker
+  rejects it.
+- The checker proves: `check`, and Dafny or Lean through the exporter.
+- A person reads what Pollack leaves to people (ticket 33, second round, §1.1 and §3.3): whether the derived formula,
+  the assumptions it leaves open and the definitions it depends on carry their intended meaning. For this project
+  that is the specification and its definitions, which is Claude's mapping. The invariants are handed over with the code, as EWD574 asks.
+- Whether a second model, in a separate subagent type or skill that never sees the first one's reasoning, can take
+  part of the reading (restating a specification in plain words, flagging a specification that says nothing,
+  reviewing a derivation record) is open. Two questions go to the oracle first: whether any manuscript in the store
+  considers a machine in the reader's place, and whether Pollack's report does.
+
+### The curator round and the two consults (2026-11-28)
+
+The curator stored thirteen more manuscripts in the EWD collection, which now holds 43 (`references/oracle-store.md`,
+the record of 2026-11-28). Two oracle calls followed, condensed here in Claude's words; "stated" and "the oracle's
+inference" are the oracle's marks. `oracle-reviewer` gated this section on 2026-11-28 against both entries: each passed in round 2.
+
+**Pollack, _How to Believe a Machine-Checked Proof_ (1997)** (confidence 92; whole report read).
+
+- A machine in the reader's place: not in the report, and artificial intelligence is absent as a word and as an idea.
+  Stated: a machine confirms each step against the rules (§1.1, §3.2), search and decision procedures help build
+  proofs, and the trusted checker prints the parts a person must read (§1.1). By §1.1 the match between a formula and
+  the claim it stands for is not a machine's to decide, since the claim is not a formal object. A footnote there
+  imagines, with a question mark, a far future in which all proofs are formal and that gap is closed in the
+  foundations; it describes no machine reader. §1.2 looks ahead only to better proof search.
+- Why a person, stated: the claim is not a formal object (§1.1), and to believe something a person has to have
+  understood it for themselves (§1, §2). The report gives no further argument.
+- Aids to the person's reading that the report names, stated: read only the open assumptions, the theorem and the
+  definitions it depends on (§1.1); let the trusted checker print them, with pretty-printing itself a point of trust
+  (§3.1); several readers who discuss their views (§1.1, §3.4); shared, independently checked libraries (§3.3); the
+  author's explanation, which plays no part in correctness (§2.3); a logic with few rules (§4.1).
+- Separate roles, stated: proofs are built with tools that use tactics and search, and checked by a separate simple
+  checker that needs no knowledge of the builder's tactics (§1.1, §3.2). The reason given is that such a checker is
+  shorter and clearer than a serious proof, so trust moves to something a person can read (§1.1, §3.2.1).
+
+**Dijkstra's EWD manuscripts** (confidence 88; fourteen read in full: the thirteen new ones and EWD667).
+
+- Machines that think or program, stated. EWD936 (1985) dismisses the question of thinking machines without hedging,
+  and warns that human terms for machines invite mechanical terms for people. EWD1036 (c. 1988) holds automatic
+  programming to be a contradiction, since programming is by definition a person's manipulation of symbols; it
+  expects that, in the long run, calculating with formulas will serve as an alternative to a significant part of
+  human reasoning. EWD1051 (c. 1989) is the most hedged: the author says he has no first-hand experience of
+  automatic theorem proving, gives an impression from a distance, and expects the efforts of his day to be judged
+  premature. Its span of four decades or more belongs to the wider task of making the manipulation of formulas an
+  alternative to reasoning, not to theorem proving. EWD562 (c. 1976) finds a machine that guesses assertions close
+  to nonsense. EWD667 (c. 1978) argues, from the cost of interfaces and from the history of mathematics, that
+  instructing machines in natural language would not make life easier; its gut feeling, so labelled by the author,
+  is the separate remark that such machines would be as hard to build as to use.
+- Human terms and natural language, stated: describing a program in human terms pushes the reader into reasoning
+  about executions (EWD936, EWD1036); correctness relates a program to its specification, and proving that
+  relation is the programmer's task (EWD1036); natural language is unfit for precise reasoning (EWD1239, c. 1996).
+- What makes a proof effective for its reader, stated: less reasoning, and a lemma relied on by its statement alone
+  (EWD562); calculational proofs in which each step carries a short justification and can be checked in the head
+  (EWD1073, c. 1989); writing for a demanding reader who does not know the jargon, brief without omission (EWD1068,
+  c. 1989); an argument a reader can verify one move at a time, each move being of a kind
+  the reader already accepts, with few kinds in all (EWD1239).
+- Producing and checking, stated. EWD1051, as the author's impression from a distance and partly from what
+  users told him: the tools are better described as verifying proofs than as proving theorems, cost their users much
+  manual work, are valued for rejecting incomplete proofs, and have poor notation.
+  EWD562: intermediate assertions and the specifications of program parts express the designer's deliberate choice,
+  and that responsibility cannot pass to a system that guesses; a guesser that sees one instance is very likely
+  to be too specific. The oracle's inference: the choice of assertions stays with people, and machines may check.
+- Bearing on a design where a program proposes, a checker confirms and a person reads: all the oracle's inference,
+  since no manuscript discusses a machine proposing steps for a person to adopt. EWD562's objection applies to a
+  component that proposes invariants: the person must own them, not merely receive them. The checker fits what
+  EWD1051 grants such tools. Explaining a program by its execution or in human terms would clash with EWD936 and
+  EWD1036. The objections date from 1976 to 1989, and the author's own hedging in EWD1051 carries over.
+
+**What this changes in the candidate split** (Claude's inference; none of it decided).
+
+- Neither Pollack's report nor any of the fourteen manuscripts read considers a machine as the reader; the
+  collection's other 29 manuscripts were not asked this. For both authors, in what was read, the judgment of meaning is a person's: Pollack for the
+  statement and its definitions, Dijkstra for the specification and the assertions.
+- "The model proposes the invariant" is the part Dijkstra's manuscripts object to most directly. The split survives
+  only in a form where the person adopts the invariant as their own choice: the plugin shows candidates with the
+  reason for each, the person picks or writes one, and the derivation record names the person's choice. That is
+  already the shape of the brief's row 4 (rejected candidates listed in the record).
+- A separate writer and checker is Pollack's own design. A reader subagent that restates a specification or prints
+  what must be read resembles two of his named aids (the author's explanation, printing the parts to read) and meets
+  the conditions of neither: in the report the printing is done by the checker people already trust, and the
+  explanation comes from whoever wrote the proof. Such a subagent could help the person; it is not the judge, and
+  what it shows would need trust of its own.
+- Plugin text should not describe a program's behaviour in human terms or explain a proof by an execution, and the
+  derivation record's steps should each carry their justification, as the brief's Ch.4 layout already has it.
+- The docs should say that Dijkstra rejected automatic programming and machines that guess assertions, and that this
+  plugin is not his method; it is this project's use of his calculus.
+
 ## Question
 
 Which skills, subagents, hooks, mods and workflow scripts make up the Claude Code plugin, and which loop do they run

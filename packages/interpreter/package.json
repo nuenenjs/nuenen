@@ -1,0 +1,21 @@
+{
+  "name": "@nuenen/interpreter",
+  "version": "0.0.0",
+  "description": "Edsger W. Dijkstra's guarded commands, run, for JavaScript and TypeScript: execute a program value under a chosen strategy for true guards and report bounded results.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "dijkstra",
+    "weakest-precondition",
+    "predicate-transformer"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@nuenen/calculus": "0.0.0"
+  }
+}

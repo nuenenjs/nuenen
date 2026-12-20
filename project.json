@@ -6,6 +6,7 @@
       "{projectRoot}/.claude/hooks/**/*",
       "{projectRoot}/.claude/mods/**/*",
       "{projectRoot}/.claude/settings.json",
+      "{projectRoot}/.commandcode/mods/**/*",
       "{projectRoot}/tools/**/*",
       "{projectRoot}/*.ts",
       "{projectRoot}/package.json",
@@ -14,7 +15,7 @@
   },
   "targets": {
     "typecheck": {
-      "command": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
+      "command": "node tools/mod-types-hash.ts && node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-scrub/.node-test && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard && node node_modules/@typescript/native/bin/tsc -p .claude/mods/oracle-guard/.node-test",
       "inputs": [
         "default",
         {
@@ -23,39 +24,57 @@
             "typescript",
             "@types/node",
             "typescript-eslint",
-            "eslint"
+            "eslint",
+            "nx"
           ]
         },
         { "runtime": "claude --version" },
-        { "runtime": "node tools/mod-types-hash.ts" }
+        { "runtime": "node tools/mod-types-hash.ts --digest" }
       ]
     },
     "lint": {
-      "command": "eslint . --ignore-pattern \"packages/\"",
+      "command": "eslint . --ignore-pattern \"packages/\" --ignore-pattern \".claude/skills/control-calculus-browser/scripts/\"",
       "inputs": [
         "default",
         "eslintConfig",
-        { "externalDependencies": ["@types/node"] },
-        { "runtime": "claude --version" },
-        { "runtime": "node tools/mod-types-hash.ts" }
+        { "externalDependencies": ["@types/node", "nx"] },
+        { "runtime": "claude --version" }
       ]
     },
     "test": {
-      "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\"",
+      "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\" \".commandcode/mods/oracle/*.test.ts\"",
       "cache": false
     },
     "test-mods": {
-      "command": "claude plugin validate .claude/mods/oracle-scrub && claude plugin test .claude/mods/oracle-scrub && claude plugin validate .claude/mods/oracle-guard && claude plugin test .claude/mods/oracle-guard",
+      "command": "claude plugin validate .claude/mods/oracle-scrub && echo claude plugin validate .claude/mods/oracle-scrub: exit 0 && claude plugin test .claude/mods/oracle-scrub && echo claude plugin test .claude/mods/oracle-scrub: exit 0 && claude plugin validate .claude/mods/oracle-guard && echo claude plugin validate .claude/mods/oracle-guard: exit 0 && claude plugin test .claude/mods/oracle-guard && echo claude plugin test .claude/mods/oracle-guard: exit 0",
+      "cache": true,
+      "inputs": ["{projectRoot}/.claude/mods/**/*", { "runtime": "claude --version" }],
+      "outputs": []
+    },
+    "public-paths": {
+      "command": "node tools/public-paths.ts",
       "cache": true,
       "inputs": [
-        "{projectRoot}/.claude/mods/**/*",
-        { "runtime": "claude --version" }
+        "{workspaceRoot}/**/*",
+        { "env": "GSD_PATH_WORKTREE_ROOT" },
+        { "env": "HOME" },
+        { "env": "USERPROFILE" },
+        { "runtime": "node tools/public-paths.ts --inputs" }
       ],
       "outputs": []
     },
-    "overlap": {
-      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md references tracker .claude/agents .claude/skills",
+    "mutate": {
+      "command": "node node_modules/@stryker-mutator/core/bin/stryker.js run",
       "cache": false
+    },
+    "overlap": {
+      "command": "node tools/source-overlap.ts AGENTS.md CLAUDE.md GLOSSARY.md GLOSSARY-MAP.md docs references tracker .claude/agents .claude/skills .commandcode/mods/oracle packages",
+      "cache": false,
+      "configurations": {
+        "ci": {
+          "command": "echo tooling:overlap left out under the ci configuration: it compares text with the git-ignored sealed store, which no CI checkout holds"
+        }
+      }
     }
   }
 }

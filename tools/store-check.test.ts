@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tempDir } from './temp-dir.ts';
 import { test } from 'node:test';
@@ -304,6 +304,76 @@ test('run as a command, it prints a report', () => {
   );
 
   assert.notEqual(`${run.stdout}${run.stderr}`, '');
+});
+
+test('a link target that is not valid percent-encoding is kept as written', () => {
+  assert.deepEqual(indexedPaths('[x](%zz.md)'), ['%zz.md']);
+});
+
+test('a named entry with no problem is OK, with nothing listed', () => {
+  assert.deepEqual(
+    describe(
+      {
+        entry: 'articles',
+        indexed: 2,
+        missing: [],
+        empty: [],
+        unindexed: [],
+      },
+      named,
+    ),
+    ['[OK] articles: 2 indexed, 0 missing, 0 empty, 0 unindexed'],
+  );
+});
+
+test('a folder of the store without an index.md is no entry', (t) => {
+  const printed: string[] = [];
+  t.mock.method(console, 'log', (line: string) => printed.push(line));
+  const dir = tempDir('oracle-store-check-');
+  mkdirSync(join(dir, 'loose'));
+
+  assert.equal(main(dir), 0);
+  assert.deepEqual(printed, ['[OK] the store holds no entry with an index.md']);
+});
+
+test('imported where Node.js has no script path, it runs no check', () => {
+  const module = new URL('store-check.ts', import.meta.url).href;
+  const run = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { encoding: 'utf8' },
+  );
+
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.stdout, '');
+});
+
+test('run as a command, it checks the store folder at the root of its repository', () => {
+  const repo = tempDir('store-check-repo-');
+  mkdirSync(join(repo, 'tools'));
+
+  for (const tool of ['store-check.ts', 'source-overlap.ts']) {
+    writeFileSync(
+      join(repo, 'tools', tool),
+      readFileSync(join(import.meta.dirname, tool)),
+    );
+  }
+
+  mkdirSync(join(repo, '.oracle', 'book'), { recursive: true });
+  writeFileSync(join(repo, '.oracle', 'book', 'a.md'), 'text');
+  writeFileSync(join(repo, '.oracle', 'book', 'index.md'), '| `a.md` |');
+
+  const run = spawnSync(
+    process.execPath,
+    [join(repo, 'tools', 'store-check.ts')],
+    { encoding: 'utf8' },
+  );
+
+  assert.equal(run.status, 0);
+  assert.equal(
+    run.stdout,
+    '[OK] book: 1 indexed, 0 missing, 0 empty, 0 unindexed\n',
+  );
 });
 
 test('the command exits 0 when consistent, 1 on a problem and 2 with no store', (t) => {

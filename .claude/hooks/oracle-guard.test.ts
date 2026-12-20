@@ -510,8 +510,7 @@ test('the guard lets the permitted routes through', () => {
 });
 
 test('a browser url naming the store is denied', () => {
-  const url =
-    'file:///D:/projects/github/LayZeeDK-Premium/dijkstra-js/.oracle/x/index.md';
+  const url = 'file:///D:/projects/github/example/repo/.oracle/x/index.md';
 
   assert.match(
     call('mcp__claude-in-chrome__navigate', { url }) ?? '',
@@ -971,4 +970,16 @@ test('run as a command, the hook prints its denial on stdout', () => {
     result.stdout,
     /^\{"hookSpecificOutput":\{.*"permissionDecision":"deny"/,
   );
+});
+
+test('imported where Node.js has no script path, the hook runs nothing', () => {
+  const module = new URL('oracle-guard.ts', import.meta.url).href;
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `import ${JSON.stringify(module)};`],
+    { input: '', encoding: 'utf8' },
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
 });

@@ -20,7 +20,7 @@ correction here names the body claim it retires. Both directions are listed unde
    annotations. This is Claude's reasoning on where a run-time check must sit, not a source's rule.
 4. Entry values are named by parameters that are never assigned, as the three books name them (per the oracle). No
    book has an `old` operator in the chapters read.
-5. Bundlers remove contract calls when a production build defines `dijkstraRuntimeChecks`: esbuild, Rollup and Vite
+5. Bundlers remove contract calls when a production build defines `nuenenRuntimeChecks`: esbuild, Rollup and Vite
    all did (ticket 16's bundler spike).
 6. All four rows were decided by Lars on 2026-11-23; the answers are under `## Answer`.
 
@@ -55,7 +55,7 @@ vocabulary.
 3. **Entry values.** Was: refuse `old` outside the subset. The consults found the sources name entry values with
    parameters that are never assigned. Recommendation now: drop `old`; a parameter may not be assigned, so in `ensures`
    it means its value on entry, inside the subset and out. This reopens `old` in row 1, which Lars accepted.
-4. **Removing the calls in production**: decided, a check level `dijkstraRuntimeChecks` (`'all'`, `'requires'`,
+4. **Removing the calls in production**: decided, a check level `nuenenRuntimeChecks` (`'all'`, `'requires'`,
    `'none'`) that production builds define (body, "Removing contract calls in production"). It replaced the first
    proposal, declaration annotations and an esbuild note, and then an on/off flag.
 
@@ -63,7 +63,7 @@ Round table: all four rows are independent; round 1 takes them together.
 
 ### What belongs to other tickets
 
-- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the production-build setting of `dijkstraRuntimeChecks` is documented.
+- [Ticket 25, "Publishing and documentation"](25-publishing-and-documentation.md): where the production-build setting of `nuenenRuntimeChecks` is documented.
 - [Ticket 27, "The package family's name and mark"](27-the-package-familys-name-and-mark.md): the flag's prefix follows the family's name.
 - `pstack:architect`: how `testing` gets a function's source text, methods and constructors.
 
@@ -75,6 +75,9 @@ Round table: all four rows are independent; round 1 takes them together.
   values. Commit: "docs(tracker): resolve ticket 20".
 - Removing the calls (brief item 5 and row 4; body): the on/off flag `dijkstraDevMode` became the check level
   `dijkstraRuntimeChecks`. Commit: "docs(tracker): resolve ticket 20".
+- The check level's name and the command (brief item 5 and row 4; body): the level is now `nuenenRuntimeChecks` and
+  the command `nuenen check`, after ticket 27 renamed the family. Commits: "docs(tracker): rename the check level to
+  nuenenRuntimeChecks" and "docs(tracker): brief ticket 27 and name the family @nuenen".
 
 ## Question
 
@@ -114,14 +117,14 @@ annotations wherever they run.
 - The call is `ensures((result) => ...)`. The body opens with `ensures`, then `requires`, then the boundary check, in
   that order, so `lower` and `testing` read one layout. In production `ensures` does nothing, and a bundler deletes it
   like the other contract calls.
-- Renamed `nuenenRuntimeChecks` on 2026-11-23 by ticket 27, "The package family's name and mark" (Lars: "Q4: OK");
-  this ticket keeps the old name where it records the decision.
-- Removing contract calls in production: a check level, `dijkstraRuntimeChecks`, decided by Lars on 2026-11-23. Lars
+- Named `nuenenRuntimeChecks` on 2026-11-23 by ticket 27, "The package family's name and mark" (Lars: "Q4: OK");
+  it was `dijkstraRuntimeChecks` until then.
+- Removing contract calls in production: a check level, `nuenenRuntimeChecks`, decided by Lars on 2026-11-23. Lars
   proposed a development mode after Angular's; the audit against the sources turned the on/off flag into a level.
   - Values: `'all'` (the default when unset), `'requires'` and `'none'`. `requires` runs unless the level is
     `'none'`; the loop calls run only at `'all'`. Each checking body in `contracts` tests the level inline, after
     Angular's `ngDevMode`. The docs recommend `'requires'` for production builds.
-  - "Runtime" sets it apart from the other checks, which have their own switches: proof (`check`, `dijkstra check`),
+  - "Runtime" sets it apart from the other checks, which have their own switches: proof (`check`, `nuenen check`),
     lint rules, sampled tests. The name follows NgRx's `runtimeChecks`, which, unlike this level, is a run-time object
     that a bundler cannot remove, and which NgRx turns off in production by default.
   - Measured in ticket 16's bundler spike (`.scratch/spikes/16-bundler/RESULT.md`): with an on/off flag defined
@@ -133,7 +136,7 @@ annotations wherever they run.
     a note telling esbuild users to annotate each call.
   - Cost: an application's production build must define the level. Unset, every check runs in production, which is
     correct because predicates are free of side effects, and slower. Node.js code without a bundler can set
-    `globalThis.dijkstraRuntimeChecks`; the calls then stay and do only what the level allows.
+    `globalThis.nuenenRuntimeChecks`; the calls then stay and do only what the level allows.
 - `check` reads it through `lower`.
 - `testing` calls the real function with a collector active. While a collector is active, `ensures` hands its
   predicate to the collector instead of doing nothing. After the call returns, `testing` applies the predicate to the
