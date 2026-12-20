@@ -408,6 +408,165 @@ test('run as a command, a check:targets script of another shape stops it', () =>
   );
 });
 
+test('run as a command, a check:targets script that is not nx, run-many and -t followed by targets stops it', () => {
+  for (const script of [
+    'npx run-many -t lint',
+    'nx run-many -p lint',
+    'nx run-many -t',
+    'nx run-many -t lint --parallel=3',
+  ]) {
+    const { status, stderr } = runCommand(
+      commandFolder(ciPass, 0, toolingTargets, script),
+      ['ci'],
+    );
+
+    assert.equal(status, 1, script);
+    assert.ok(
+      stderr.includes(
+        `Error: package.json's check:targets script is not "nx run-many -t <target>...": ${JSON.stringify(script)}`,
+      ),
+      `${script}: ${stderr}`,
+    );
+  }
+});
+
+test('run as a command, a package.json without a check:targets string stops it naming an empty script', () => {
+  for (const manifest of [
+    3,
+    null,
+    {},
+    { scripts: 'x' },
+    { scripts: null },
+    { scripts: {} },
+    { scripts: { 'check:targets': 3 } },
+  ]) {
+    const folder = commandFolder(ciPass, 0, toolingTargets);
+
+    writeFileSync(join(folder.cwd, 'package.json'), JSON.stringify(manifest));
+
+    const { status, stderr } = runCommand(folder, ['ci']);
+
+    assert.equal(status, 1, JSON.stringify(manifest));
+    assert.ok(
+      stderr.includes(
+        `Error: package.json's check:targets script is not "nx run-many -t <target>...": ""`,
+      ),
+      `${JSON.stringify(manifest)}: ${stderr}`,
+    );
+  }
+});
+
+test('run as a command, a check:targets script with runs of blanks around its words gives the same targets', () => {
+  const { status, stderr } = runCommand(
+    commandFolder(
+      ciPass,
+      0,
+      toolingTargets,
+      '  nx  run-many\t-t  lint   test \n',
+    ),
+    ['ci'],
+  );
+  const args = nxArgs([
+    'run-many',
+    '-t',
+    'lint',
+    'test',
+    '-c',
+    'ci',
+    '--output-style=static',
+  ]);
+
+  assert.deepEqual({ status, stderr }, { status: 0, stderr: `${args}${args}` });
+});
+
+test('run as a command, cached tasks that ran again in the second pass are reported on stderr one line each, and it exits 1', () => {
+  const pass = [
+    '> nx run tooling:lint',
+    '> nx run tooling:typecheck',
+    '> nx run tooling:test',
+    '',
+  ].join('\n');
+  const { status, stdout, stderr } = runCommand(
+    commandFolder(pass, 0, toolingTargets),
+    ['ci'],
+  );
+  const args = nxArgs([
+    'run-many',
+    '-t',
+    'lint',
+    'typecheck',
+    'test',
+    'overlap',
+    '-c',
+    'ci',
+    '--output-style=static',
+  ]);
+
+  assert.deepEqual(
+    { status, stdout, stderr },
+    {
+      status: 1,
+      stdout: `${pass}${pass}`,
+      stderr: `${args}${args}check-replay ci: The cached task tooling:lint ran again in the second pass.\ncheck-replay ci: The cached task tooling:typecheck ran again in the second pass.\n`,
+    },
+  );
+});
+
+test('run as a command, a second pass that replayed nothing names none replayed', () => {
+  const pass = '> nx run tooling:test\n> nx run tooling:overlap\n';
+  const { status, stdout } = runCommand(
+    commandFolder(pass, 0, toolingTargets),
+    ['ci'],
+  );
+
+  assert.deepEqual(
+    { status, last: stdout.split('\n').at(-2) },
+    {
+      status: 0,
+      last: 'check-replay ci: both passes exited 0; the second replayed none and ran tooling:test, tooling:overlap again.',
+    },
+  );
+});
+
+test('run as a command, the last task header of a pass output without a final newline is still read', () => {
+  const pass = '> nx run tooling:lint  [local cache]\n> nx run tooling:test';
+  const { status, stdout } = runCommand(
+    commandFolder(pass, 0, toolingTargets),
+    ['ci'],
+  );
+
+  assert.equal(status, 0, stdout);
+  assert.ok(
+    stdout.endsWith(
+      'check-replay ci: both passes exited 0; the second replayed tooling:lint and ran tooling:test again.\n',
+    ),
+    stdout,
+  );
+});
+
+test('run as a command, target configurations that are no object add no uncached task names', () => {
+  const pass =
+    '> nx run tooling:test  [local cache]\n> nx run tooling:lint:0  [local cache]\n';
+  const { status, stdout, stderr } = runCommand(
+    commandFolder(pass, 0, {
+      'show project tooling --json': {
+        targets: {
+          test: { cache: true },
+          lint: { configurations: 'ab' },
+          overlap: { configurations: null },
+        },
+      },
+    }),
+    ['ci'],
+  );
+
+  assert.equal(status, 0, stderr);
+  assert.equal(
+    stdout.split('\n').at(-2),
+    'check-replay ci: both passes exited 0; the second replayed tooling:test, tooling:lint:0 and ran none again.',
+  );
+});
+
 test('run as a command, a failed first pass is reported on stderr with no second pass, and it exits 1', () => {
   const { status, stderr } = runCommand(
     commandFolder(ciPass, 1, toolingTargets),

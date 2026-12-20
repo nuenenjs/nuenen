@@ -531,6 +531,32 @@ test('--inputs prints one digest of what the scan reads outside the tracked file
   assert.notDeepEqual(inputsDigest(dir, {}, home), before);
 });
 
+test('--staged and --rev scan a file deleted in the working tree from what git stores', () => {
+  const dir = repositoryWith({ 'a.md': windowsHome('\\', 'alice') });
+  const finding = {
+    code: 1,
+    lines: [`a.md:1: home-folder path ${masked}`],
+  };
+
+  rmSync(join(dir, 'a.md'));
+
+  assert.deepEqual(run(dir, '--staged'), finding);
+
+  git(dir, 'commit', '--quiet', '--message', 'first');
+
+  assert.deepEqual(run(dir, '--rev', 'HEAD'), finding);
+});
+
+test('--inputs with a further argument is refused with the whole usage, and nothing is printed', () => {
+  assert.deepEqual(run(repositoryWith({}), '--inputs', 'x'), {
+    code: 2,
+    lines: [],
+    errors: [
+      'public-paths: unknown argument: --inputs x; usage: node tools/public-paths.ts [--staged | --rev <commit> | --inputs]',
+    ],
+  });
+});
+
 test('a tracked file deleted in the working tree and not staged is skipped, and the other files are still scanned', () => {
   const dir = repositoryWith({
     'gone.md': 'ok\n',

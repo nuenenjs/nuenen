@@ -16,7 +16,7 @@ const check = (text: string): string | undefined =>
   text.includes(marker) ? 'refused' : undefined;
 
 const fakeHost = () => hostIn('D:\\repo');
-const listing ='AGENTS.md\nD:\\repo\\.oracle\\entry\\index.md';
+const listing = 'AGENTS.md\nD:\\repo\\.oracle\\entry\\index.md';
 
 describe('a shell listing that names a store path', () => {
   it('is withheld in a subagent:explore session', async () => {
@@ -100,7 +100,10 @@ describe('the hand-back refusal', () => {
   it('tells the driver to ask the agent again, not to rewrite a report itself', () => {
     const text = handBackRefusal(2, ['words 3-9', 'words 20-27']);
 
-    assert.match(text, /^oracle-hand-back: the oracle agent's report shares 2 /);
+    assert.match(
+      text,
+      /^oracle-hand-back: the oracle agent's report shares 2 /,
+    );
     assert.match(text, /words 3-9; words 20-27/);
     assert.match(text, /Ask the agent again/);
     assert.match(text, /Do not restate the report from memory/);

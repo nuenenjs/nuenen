@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -191,6 +192,34 @@ test('the engine-types digest is the same for the same engine files and changes 
       }),
     ),
     digest,
+  );
+});
+
+test('the engine-types digest hashes each file as its repository path, a NUL, its byte length, a NUL and its bytes, in path order', () => {
+  const tools =
+    '.claude/mods/guard/.claude-plugin/types/claude-code-tools/index.d.ts';
+  const code = '.claude/mods/guard/.claude-plugin/types/claude-code/index.d.ts';
+  const expected = createHash('sha256');
+  // `-` sorts before `/`, so the tools file comes first, although a listing names its folder second.
+  const inPathOrder: readonly (readonly [string, string])[] = [
+    [tools, 'tools'],
+    [code, 'code!'],
+  ];
+
+  for (const [name, content] of inPathOrder) {
+    expected.update(`${name}\0${String(content.length)}\0`);
+    expected.update(content);
+  }
+
+  assert.equal(
+    engineTypesDigest(
+      modsWith({
+        'types-snapshot/claude-code/index.d.ts': v1,
+        'guard/.claude-plugin/types/claude-code/index.d.ts': 'code!',
+        'guard/.claude-plugin/types/claude-code-tools/index.d.ts': 'tools',
+      }),
+    ),
+    expected.digest('hex'),
   );
 });
 

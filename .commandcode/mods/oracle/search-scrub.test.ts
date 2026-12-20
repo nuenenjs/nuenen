@@ -77,11 +77,7 @@ describe('a grep result that names store paths', () => {
 
   it('is kept whole when no line names the store', async () => {
     assert.equal(
-      await scrubbed(
-        'grep',
-        { pattern: 'loop' },
-        'D:/repo/docs/b.md:7:a loop',
-      ),
+      await scrubbed('grep', { pattern: 'loop' }, 'D:/repo/docs/b.md:7:a loop'),
       undefined,
     );
   });

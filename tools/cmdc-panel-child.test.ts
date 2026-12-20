@@ -112,6 +112,24 @@ test('a listed flag with no value, or with a flag as its value, is refused befor
   assertRefusedBeforeCmdc(`${outputLine}\n`, ['--effort', '--cloud']);
 });
 
+test('the refusal names the forwarded arg it stopped at and every listed flag', () => {
+  const reasons = [['--cloud'], ['--effort', '--cloud']].map((args) => {
+    const result = runPanelChild(
+      args,
+      `${outputLine}\n`,
+      tempDir('panel-'),
+      fakeCmdc().run,
+    );
+
+    return result.ok ? undefined : result.reason;
+  });
+
+  assert.deepEqual(reasons, [
+    'The forwarded arg --cloud is not a listed flag with its value (-m, --model, --effort).',
+    'The forwarded arg --effort is not a listed flag with its value (-m, --model, --effort).',
+  ]);
+});
+
 test('the listed flags pass with a separate value or after an equals sign', () => {
   const cmdc = fakeCmdc();
 

@@ -721,3 +721,30 @@ the `tools/mod-types-hash.ts` block above.
   - survivor: tools/store-check.ts ConditionalExpression at 171:3: killed by T062 [O7], as at oracle-guard.ts 53:3
   - survivor: tools/temp-dir.ts ArrayDeclaration at 5:24: equivalent: the extra entry is a relative folder no process here makes, and rmSync with force does nothing for a missing folder
   - survivor: tools/temp-dir.ts BooleanLiteral at 9:43: killed by T062 [O8]
+
+## Last checkpoint after T060
+
+The rerun of `tooling` after the wave 19 tooling fixes: T055 (the Command Code oracle mod, whose `scrub.ts` now passes
+on the Claude Code scrub module), T056 (`tools/check-replay.ts`) and T057 (the panel children,
+`tools/public-paths.ts` and `tools/mod-types-hash.ts`), with T060's tests for their new code. It mutates every file
+`stryker.config.json` selects, one job each. T025 writes the run's lines and gives each survivor a disposition.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<T060's landing commit> -f
+  files="<the shard list below>" -f configuration=node`
+- config: `stryker.config.json`, Nx configuration: none (`tooling:mutate`)
+- versions: StrykerJS 10.1.1, `@layzee/stryker-node-test-runner` 0.0.0 from lz-node-test at a78a56c (vendored)
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 20, the files `stryker.config.json` selects at T060's landing, as `node tools/mutate-shards.ts` lists them
+  for `tooling`: `.claude/hooks/hook-input.ts`, `.claude/hooks/oracle-guard.ts`, `.claude/hooks/oracle-hand-back.ts`,
+  `.claude/mods/oracle-guard/hooks/decide.ts`, `.claude/mods/oracle-guard/hooks/paths.ts`,
+  `.claude/mods/oracle-scrub/hooks/scrub.ts`, `.commandcode/mods/oracle/decide.ts`, `.commandcode/mods/oracle/scrub.ts`,
+  `tools/check-replay.ts`, `tools/cmdc-panel-child.ts`, `tools/local-paths.ts`, `tools/mod-types-hash.ts`,
+  `tools/mutate-shards.ts`, `tools/nx-native-cache.ts`, `tools/opencode-panel-child.ts`, `tools/panel-file.ts`,
+  `tools/public-paths.ts`, `tools/source-overlap.ts`, `tools/store-check.ts`, `tools/temp-dir.ts`
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending

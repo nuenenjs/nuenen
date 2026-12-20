@@ -331,11 +331,7 @@ describe('decide: each tool is judged by its own fields', () => {
   });
 
   it('does not inspect the free text of the message tools', () => {
-    for (const toolName of [
-      'activate_skill',
-      'task_create',
-      'task_update',
-    ]) {
+    for (const toolName of ['activate_skill', 'task_create', 'task_update']) {
       assert.equal(
         decide(call(toolName, { note: 'entry .oracle/a/index.md' })),
         undefined,
