@@ -125,8 +125,10 @@ the browser running; measured), closes Chromium with the CDP `Browser.close` com
 the cdp port, stops the rest of the recorded process tree by PID through `scripts/proctree.ts`, children first,
 removes the state file and any
 `tmp/control-calculus-browser/state/<session>.storage.json`, and keeps the evidence directory. A recorded PID
-that now belongs to another process is refused with exit 2 and left alone. Never `playwright-cli close-all` or
-`kill-all`: they reach other sessions.
+that now belongs to another process is refused with exit 2 and left alone. When the launcher has died, `down` (and
+`up`, before it starts again) still stops every other recorded process that runs as recorded, Vitest and Chromium
+included, and removes the state file only after that; on Windows they would otherwise keep running with nothing
+left that names them. Never `playwright-cli close-all` or `kill-all`: they reach other sessions.
 
 ## Scripts
 
@@ -136,7 +138,9 @@ or could not run. `--help` prints the same.
 
 - `up --file <test file> [--port <N>] [--port <name>=<N>] [--json]`: starts Vitest on the one file and waits up to
   120 s for its first run. Refusals (exit 2): no or a wrong `--file`, an instance of this flow already running, a
-  busy port set by hand, a documented port from a worktree, no free ports, Vitest exiting before ready.
+  busy port set by hand, a documented port from a worktree, no free ports, Vitest exiting before ready, a
+  process of a dead earlier run that survived the stop (the state file is kept; run `down`). With `--json`, the
+  lines for the processes it stopped go to stderr.
 - `doctor [--url <url>] [--json]`: the checks under Doctor.
 - `info [--json]`: `url`, `cdpUrl`, `port`, `ports` (`name`, `port`, `kind`, `reason` when it fell back, came from
   the OS or was set by hand), `pid`, `tree`, `flow`, `session`, `file`, `evidenceDir`, `logFile`, `resultsFile`,
@@ -144,7 +148,8 @@ or could not run. `--help` prints the same.
 - `down [--json]`: the steps under Cleanup. Exit 2 on a refused PID or a process that survived; a recorded PID
   that is already gone is not a refusal (exit 0, state removed).
 - `scripts/control.test.mjs`: the port selection (ten busy slots give `os-assigned` ports, fallback, refusals),
-  the `--file` rule, doctor on a half-written report or state file, and `--help`.
+  the `--file` rule, doctor on a half-written report or state file, `up` and `down` after the launcher died (with
+  stand-in processes), and `--help`.
 - `scripts/project.json`: the Nx project `control-calculus-browser` with `typecheck`, `lint` and `test`;
   run them with `npm exec -- nx run-many -t typecheck lint test -p control-calculus-browser` (CI runs them too).
 - `scripts/fingerprint.ts` (byte copy, never edited):

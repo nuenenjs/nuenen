@@ -997,7 +997,7 @@ function portsCheck(state) {
  * @param {ReturnType<typeof parseArgs>} args
  * @param {string} root
  */
-async function up(args, root) {
+export async function up(args, root) {
   const id = identity(root);
   const stateFile = statePath(root, id.flow);
   const existing = readState(stateFile);
@@ -1007,11 +1007,28 @@ async function up(args, root) {
   }
 
   if (existing !== null) {
-    if (rootStatus(existing.tree[0]).status === 'match') {
+    const root0 = existing.tree[0];
+
+    if (rootStatus(root0).status === 'match') {
       return refuse(
         args.json,
         `an instance of flow ${id.flow} already runs (PID ${String(existing.pid)}, ${existing.file}); run down first, or work in another worktree`,
       );
+    }
+
+    if (root0 !== undefined) {
+      const result = await stopRecorded(existing, root0);
+      // --json keeps stdout to one JSON object.
+      result.lines.forEach((line) => {
+        (args.json ? console.error : console.log)(line);
+      });
+
+      if (result.refused.some((record) => record.reason === 'survived')) {
+        return refuse(
+          args.json,
+          `a process of the last run of flow ${id.flow} survived the stop; run down`,
+        );
+      }
     }
 
     rmSync(stateFile, { force: true });
@@ -1284,6 +1301,28 @@ async function closeBrowser(tree, ports, cdpUrl) {
 }
 
 /**
+ * Closes the browser, then stops every recorded process that still matches its record, with the live children of
+ * the root when it still runs. A process whose PID now belongs to another process is refused and left alone, so
+ * this is also safe when the launcher has died. One line per process.
+ * @param {State} state
+ * @param {ProcRecord} root0
+ */
+async function stopRecorded(state, root0) {
+  const lines = [await closeBrowser(state.tree, state.ports, state.cdpUrl)];
+  const result = stop(merge(state.tree, snapshot(root0)));
+  result.stopped.forEach((record) =>
+    lines.push(`[OK] stopped ${describe(record)}`),
+  );
+  result.refused.forEach((record) => {
+    lines.push(
+      `[${record.reason === 'survived' ? 'ERROR' : 'WARN'}] ${record.reason}: ${describe(record)}`,
+    );
+  });
+
+  return { lines, refused: result.refused };
+}
+
+/**
  * Stops a launch that never became ready.
  * @param {ProcRecord[]} tree
  * @param {number} pid
@@ -1487,7 +1526,7 @@ function info(args, root) {
  * @param {ReturnType<typeof parseArgs>} args
  * @param {string} root
  */
-async function down(args, root) {
+export async function down(args, root) {
   const id = identity(root);
   const stateFile = statePath(root, id.flow);
   const state = readState(stateFile);
@@ -1523,26 +1562,23 @@ async function down(args, root) {
 
   let code = 0;
 
-  if (status.status === 'match' && root0 !== undefined) {
-    lines.push(await closeBrowser(state.tree, state.ports, state.cdpUrl));
-    const result = stop(merge(state.tree, snapshot(root0)));
-    result.stopped.forEach((record) =>
-      lines.push(`[OK] stopped ${describe(record)}`),
-    );
-    result.refused.forEach((record) => {
-      lines.push(
-        `[${record.reason === 'survived' ? 'ERROR' : 'WARN'}] ${record.reason}: ${describe(record)}`,
-      );
-
-      if (
-        record.reason === 'survived' ||
-        (record.reason === 'reused' && record.pid === root0.pid)
-      ) {
-        code = 2;
-      }
-    });
-  } else {
+  if (status.status === 'gone') {
     lines.push(`[OK] PID ${String(state.pid)} was no longer running`);
+  }
+
+  if (root0 !== undefined) {
+    const result = await stopRecorded(state, root0);
+    lines.push(...result.lines);
+
+    if (
+      result.refused.some(
+        (record) =>
+          record.reason === 'survived' ||
+          (record.reason === 'reused' && record.pid === root0.pid),
+      )
+    ) {
+      code = 2;
+    }
   }
 
   rmSync(stateFile, { force: true });

@@ -1,18 +1,28 @@
 // @ts-check
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
-import { findRoot } from './fingerprint.ts';
+import { asRecord, findRoot } from './fingerprint.ts';
+import { snapshot } from './proctree.ts';
 import {
   doctor,
+  down,
   identity,
   pickPorts,
   resolveTestFile,
   slotPorts,
+  up,
 } from './control.mjs';
 
 const root = findRoot(fileURLToPath(new URL('..', import.meta.url)));
@@ -189,6 +199,143 @@ describe('doctor', () => {
     assert.match(
       String(printed.mock.calls[0]?.arguments[0]),
       /"error":"the state file [^"]* is not valid JSON/,
+    );
+  });
+});
+
+/**
+ * A node process that idles until stopped. With `watch`, it exits early and writes `<watch>.removed-first` if the
+ * file `watch` disappears while it still runs, so a state file removed before its process was stopped shows.
+ * @param {import('node:test').TestContext} t
+ * @param {string} [watch]
+ */
+function standIn(t, watch) {
+  const script = watch
+    ? "const fs = require('node:fs'); const [f] = process.argv.slice(1); setInterval(() => { if (!fs.existsSync(f)) { fs.writeFileSync(f + '.removed-first', ''); process.exit(0); } }, 20);"
+    : 'setInterval(() => {}, 1000);';
+  const notBefore = Date.now();
+  const child = spawn(
+    process.execPath,
+    ['-e', script, ...(watch ? [watch] : [])],
+    { stdio: 'ignore', windowsHide: true },
+  );
+  const notAfter = Date.now();
+  /** @type {Promise<void>} */
+  const exited = new Promise((done) => {
+    child.once('exit', () => {
+      done();
+    });
+  });
+  t.after(() => {
+    child.kill();
+  });
+  const record = snapshot(child.pid ?? 0, { notBefore, notAfter })[0];
+  assert.ok(record, 'the stand-in process was not found in the process table');
+
+  return { child, exited, record };
+}
+
+/**
+ * A checkout whose state file records a launcher that has exited, two child processes that still run as
+ * recorded, and one running process whose start time no longer matches its record.
+ * @param {import('node:test').TestContext} t
+ */
+async function launcherDied(t) {
+  const checkout = fakeCheckout(t, '{}');
+  const stateFile = join(
+    checkout,
+    'tmp',
+    'control-calculus-browser',
+    'state',
+    `${identity(checkout).flow}.json`,
+  );
+  const launcher = standIn(t);
+  launcher.child.kill();
+  await launcher.exited;
+  const children = [standIn(t, stateFile), standIn(t, stateFile)];
+  const stray = standIn(t);
+  writeFileSync(
+    stateFile,
+    JSON.stringify({
+      ...asRecord(JSON.parse(readFileSync(stateFile, 'utf8'))),
+      pid: launcher.record.pid,
+      tree: [
+        launcher.record,
+        ...children.map((entry) => entry.record),
+        { ...stray.record, start: stray.record.start - 5_000 },
+      ],
+    }),
+  );
+
+  return { checkout, stateFile, children, stray };
+}
+
+/**
+ * Whether a process with the PID still runs.
+ * @param {number} pid
+ */
+function running(pid) {
+  try {
+    process.kill(pid, 0);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+describe('a launcher that has died', () => {
+  it('down stops the recorded processes when the launcher has died', async (t) => {
+    const { checkout, stateFile, children, stray } = await launcherDied(t);
+    const printed = t.mock.method(console, 'log', () => undefined);
+
+    const code = await down({ ...doctorArgs, command: 'down' }, checkout);
+
+    const output = String(printed.mock.calls[0]?.arguments[0]);
+    await Promise.all(children.map((entry) => entry.exited));
+    assert.equal(code, 0);
+    children.forEach(({ record }) => {
+      assert.match(
+        output,
+        new RegExp(`\\[OK\\] stopped PID ${String(record.pid)} `),
+      );
+    });
+    assert.equal(existsSync(`${stateFile}.removed-first`), false);
+    assert.equal(existsSync(stateFile), false);
+    assert.equal(running(stray.record.pid), true);
+    assert.match(
+      output,
+      new RegExp(`reused: PID ${String(stray.record.pid)} `),
+    );
+  });
+
+  it('up stops the recorded processes when the launcher has died', async (t) => {
+    const { checkout, stateFile, children, stray } = await launcherDied(t);
+    const printed = t.mock.method(console, 'log', () => undefined);
+
+    const code = await up(
+      { ...doctorArgs, command: 'up', json: false },
+      checkout,
+    );
+
+    const output = printed.mock.calls
+      .map((call) => String(call.arguments[0]))
+      .join('\n');
+    await Promise.all(children.map((entry) => entry.exited));
+    assert.equal(code, 2);
+    assert.match(output, /\[ERROR\] up needs --file/);
+    children.forEach(({ record }) => {
+      assert.match(
+        output,
+        new RegExp(`\\[OK\\] stopped PID ${String(record.pid)} `),
+      );
+    });
+    assert.equal(existsSync(`${stateFile}.removed-first`), false);
+    assert.equal(existsSync(stateFile), false);
+    assert.equal(running(stray.record.pid), true);
+    assert.match(
+      output,
+      new RegExp(`reused: PID ${String(stray.record.pid)} `),
     );
   });
 });
