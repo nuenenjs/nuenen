@@ -5,7 +5,7 @@ milestone: core-calculus-and-check
 phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: blocked
 branch: gsd-path/M001
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -101,3 +101,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-19 — build — build started
 - 2026-12-20 — build — waves 3, 4, 5, 7 re-reviews blocked on defects landed repairs fixed; no repair receipt possible for landings before the history rewrite; needs a Lars ruling
 - 2026-12-20 — build — resumed: build-native step 7 fallback (no receipt possible; next review cycle in full at current HEAD), per Lars "1: Consult GSD Path"
+- 2026-12-20 — build — plan repair needed: T056 supersedes T033 (T033 Verify greps the --output-style=static flag T056 removes by design), and a task fixing the interpreter mutation shard timeout before T025 (Lars "1: OK")
