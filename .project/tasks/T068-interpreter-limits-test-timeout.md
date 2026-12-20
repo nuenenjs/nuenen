@@ -3,9 +3,9 @@ id: T068
 title: Give the interpreter's 131072-run limits test room for StrykerJS's initial test run
 wave: 19
 deps: [T054]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T068
+base: 4359f2588077a1e6c1bc2c2ef3726bf260c3ca39
 worktree: null
 task_branch: null
 files:
@@ -70,3 +70,150 @@ Heavy: no
 ## Log
 
 - 2026-12-20 — created by planner (third build repair, recovery base a284c64; Lars, 2026-12-20: "1: OK")
+- 2026-12-20 — build_T068: preflight clean (the file and the test exist at base; no per-test timeout precedent in
+  `packages/`). Added `strykerInitialRunTimeoutMs = 60_000` with a comment naming StrykerJS's instrumented initial test
+  run, passed as `{ timeout }` to that one test; search size (8 ** 6 = 262144 runs) and both assertions unchanged, no
+  other test or production code touched, no Vitest config touched. Value: 2 s normal run times a 10x slowdown is 20 s;
+  60 s gives three times that headroom and stays far inside a shard's 15-minute job. tddux: no red step, since the
+  change adds no behaviour and no test (it only lifts a time limit); the existing test is the check and stays green.
+  Measured: `nx format:check` on the file exit 0 (after `format:write` split the `it(` call over lines);
+  `node tools/public-paths.ts` exit 0. Verify (without `npm ci`): `rg` checks pass, `nx run-many -t typecheck lint test
+  -p interpreter` 3/3 succeeded. Not measured: the StrykerJS initial run itself (CI only, `mutate.yml` after landing).
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T015 (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  npm notice run npx
+  npm notice run nx show project interpreter --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T017 (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T022 (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  
+  [7m[1m[33m NX [39m[22m[27m  [33mNx detected a flaky task[39m
+  
+    smt:test
+  
+  Flaky tasks can disrupt your CI pipeline. Automatically retry them with Nx Cloud. Learn more at https://nx.dev/ci/features/flaky-tasks
+  
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
+- 2026-12-20 — orchestrator regression Verify of T054 (sidecar gsd-path-verify/task-t068-verify): pass, exit 0; output tail:
+  ```
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  packages/interpreter/src/limits.test.ts
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      28ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```

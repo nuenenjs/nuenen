@@ -23,17 +23,24 @@ const manyChoices = program({
   postcondition: bool(true),
 });
 
-describe('the run limits', () => {
-  it('reports the longest path of an exhaustive search with more than 131072 runs', () => {
-    const report = run(manyChoices, {
-      strategy: 'exhaustive',
-      maxSteps: 100,
-      start: { x: 0n },
-    });
+// About 2 s normally; StrykerJS's instrumented initial test run is many times slower than Vitest's 5000 ms default allows.
+const strykerInitialRunTimeoutMs = 60_000;
 
-    expect(report.runs).toHaveLength(262_144);
-    expect(report.exhaustive?.longestPath).toBe(6);
-  });
+describe('the run limits', () => {
+  it(
+    'reports the longest path of an exhaustive search with more than 131072 runs',
+    { timeout: strykerInitialRunTimeoutMs },
+    () => {
+      const report = run(manyChoices, {
+        strategy: 'exhaustive',
+        maxSteps: 100,
+        start: { x: 0n },
+      });
+
+      expect(report.runs).toHaveLength(262_144);
+      expect(report.exhaustive?.longestPath).toBe(6);
+    },
+  );
 
   it('yields one step limit run, not one per open command, at a choice point the limit cuts', () => {
     const twoWaysRound = program({
