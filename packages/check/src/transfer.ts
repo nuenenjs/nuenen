@@ -24,6 +24,11 @@ export type WorkerRequest = {
   readonly positions: readonly number[];
 };
 
+// What a Worker answers a request with: the results at the request's positions, in their order, or why it could not.
+export type WorkerReply =
+  | { readonly results: readonly ObligationResult[] }
+  | { readonly failure: string };
+
 // A structured clone drops the freezing and the static types; these rebuild both from what arrived, and throw on
 // anything a program value, the options or a result cannot hold.
 
@@ -50,6 +55,29 @@ export function requestFrom(value: unknown): WorkerRequest {
   };
 }
 
+// Each obligation a request asked for, with its result read from the Worker's reply.
+export function resultsFrom<T extends { readonly name: ObligationName }>(
+  reply: unknown,
+  asked: readonly T[],
+): readonly (T & { readonly result: ObligationResult })[] {
+  const failure = field(reply, 'failure');
+
+  if (typeof failure === 'string') {
+    throw new Error(`a Worker could not decide its obligations: ${failure}`);
+  }
+
+  const results = field(reply, 'results');
+
+  if (!Array.isArray(results) || results.length !== asked.length) {
+    throw new Error('a Worker answered with the wrong number of results');
+  }
+
+  return asked.map((each, index) => ({
+    ...each,
+    result: resultFrom(results[index], each.name),
+  }));
+}
+
 export function resultFrom(
   value: unknown,
   obligation: ObligationName,
@@ -64,15 +92,21 @@ export function resultFrom(
 
   switch (kind) {
     case 'proved by rule':
-    case 'proved by the solver':
-    case 'proved over a domain': {
+    case 'proved by the solver': {
       return { kind, obligation, premises: provedPremises };
+    }
+    case 'proved over a domain': {
+      return {
+        kind,
+        obligation,
+        premises: provedPremises,
+        domain: domainFrom(field(value, 'domain')),
+      };
     }
     case 'refuted': {
       const after = field(value, 'after');
       const variantBefore = field(value, 'variantBefore');
       const variantAfter = field(value, 'variantAfter');
-      const variant = field(value, 'variant');
 
       return {
         kind,
@@ -85,7 +119,6 @@ export function resultFrom(
         ...(variantAfter === undefined
           ? {}
           : { variantAfter: bigintFrom(variantAfter) }),
-        ...(variant === undefined ? {} : { variant: bigintFrom(variant) }),
       };
     }
     case 'checked by sampling': {

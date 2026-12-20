@@ -39,14 +39,17 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   one. It is a proof for those states only. A name the obligation reads must have a domain entry, a logical constant
   included. That counts the fresh names `@nuenen/calculus` gives the values a loop or a specification statement may
   leave, such as `i1` for `i` in a step obligation whose body runs an inner loop that changes `i`: give them an entry,
-  and a counterexample then shows their values too.
+  and a counterexample then shows their values too. The result's `domain` names the states the proof covers: each
+  name the obligation reads, with the range it was enumerated over, cut down to the name's subrange where it has one.
+  A report of the proof should give that domain with it.
 
 ## The four results that are not proofs
 
 - `refuted`: a state where the obligation is false. It is a definite answer, the opposite of a proof. Its
-  `counterexample` holds the names the obligation reads. A refuted `step lowers the variant` adds `variantBefore` and,
-  when the step reaches a state from the counterexample, `after` and `variantAfter`; a refuted
-  `variant positive while a guard holds` adds `variant`, the value that is not positive. A counterexample inside a loop
+  `counterexample` holds the names the obligation reads. A refuted variant obligation adds `variantBefore`, the
+  variant's value in the counterexample: for `variant positive while a guard holds` it is the value that is not
+  positive. A refuted `step lowers the variant` also adds, when the step reaches a state from the counterexample,
+  `after` and `variantAfter`, the state after the step and the variant's value there. A counterexample inside a loop
   need not be reachable from any start state: it shows that the invariant, the variant or the guard as written does
   not support the step.
 - `checked by sampling`: fast-check drew `samples` states and none made the obligation false. States it did not draw

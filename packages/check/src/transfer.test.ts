@@ -288,20 +288,39 @@ describe('the request a Worker receives', () => {
 });
 
 describe('the result a Worker answers with', () => {
-  it.each([
-    'proved by rule',
-    'proved by the solver',
-    'proved over a domain',
-  ] as const)('reads %s, with the premises of every proof', (kind) => {
+  it.each(['proved by rule', 'proved by the solver'] as const)(
+    'reads %s, with the premises of every proof',
+    (kind) => {
+      expect(
+        resultFrom(
+          structuredClone({ kind, obligation: 'postcondition' }),
+          'postcondition',
+        ),
+      ).toStrictEqual({
+        kind,
+        obligation: 'postcondition',
+        premises: provedPremises,
+      });
+    },
+  );
+
+  it('reads proved over a domain, with the premises and the domain it was proved over', () => {
+    const domain = { x: { min: -3n, max: 3n }, b: 'boolean' } as const;
+
     expect(
       resultFrom(
-        structuredClone({ kind, obligation: 'postcondition' }),
+        structuredClone({
+          kind: 'proved over a domain',
+          obligation: 'postcondition',
+          domain,
+        }),
         'postcondition',
       ),
     ).toStrictEqual({
-      kind,
+      kind: 'proved over a domain',
       obligation: 'postcondition',
       premises: provedPremises,
+      domain,
     });
   });
 
@@ -313,7 +332,6 @@ describe('the result a Worker answers with', () => {
       after: { x: 3n, b: false },
       variantBefore: 4n,
       variantAfter: 4n,
-      variant: 4n,
     } as const;
 
     expect(
@@ -393,7 +411,7 @@ describe('the result a Worker answers with', () => {
         kind: 'refuted',
         obligation: 'postcondition',
         counterexample: {},
-        variant: 1,
+        variantBefore: 1,
       },
       'not a bigint: 1',
     ],

@@ -1,11 +1,11 @@
 import { decideObligations } from './decide.ts';
-import { requestFrom } from './transfer.ts';
+import { requestFrom, type WorkerReply } from './transfer.ts';
 
 // The Worker side of src/worker-channel.ts, kept apart from src/worker.ts so that it runs in a test's own thread too.
 
 // Decides the positions a request names, loading smt itself if one of them needs the solver, and answers with the
 // results or the reason it could not.
-export async function answer(message: unknown): Promise<unknown> {
+export async function answer(message: unknown): Promise<WorkerReply> {
   try {
     const { program, options, positions } = requestFrom(message);
     const chosen = new Set(positions);

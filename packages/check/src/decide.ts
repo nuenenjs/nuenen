@@ -81,9 +81,14 @@ function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
       return { ...refuted, ...failedStep(repetition, refuted.counterexample) };
     }
     case 'variant positive while a guard holds': {
-      const variant = evaluate(repetition.variant, refuted.counterexample);
+      const variantBefore = evaluate(
+        repetition.variant,
+        refuted.counterexample,
+      );
 
-      return typeof variant === 'bigint' ? { ...refuted, variant } : refuted;
+      return typeof variantBefore === 'bigint'
+        ? { ...refuted, variantBefore }
+        : refuted;
     }
     default: {
       return refuted;
@@ -185,6 +190,7 @@ function enumerate(
     kind: 'proved over a domain',
     obligation,
     premises: provedPremises,
+    domain: Object.fromEntries(entries),
   });
 }
 

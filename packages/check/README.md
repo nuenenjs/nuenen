@@ -65,13 +65,15 @@ Every proved result carries the two premises its proof rests on:
 | ---------------------- | --------------------------------------------------------------------- | ------ | ------------------------------------------ |
 | `proved by rule`       | the rules reduced the obligation to `true`                            | yes    | `premises`                                 |
 | `proved by the solver` | z3 found the obligation's negation unsatisfiable                      | yes    | `premises`                                 |
-| `proved over a domain` | the obligation holds in every state of the finite domain you declared | yes    | `premises`                                 |
+| `proved over a domain` | the obligation holds in every state of the finite domain you declared | yes    | `premises`, `domain`                       |
 | `refuted`              | a state where the obligation is false                                 | no     | `counterexample`, and loop values (below)  |
 | `checked by sampling`  | no sampled state made it false                                        | no     | `samples`, `seed`                          |
 | `unknown`              | the solver gave up, for example when the time budget ran out          | no     | `budgetMs`, `reason`                       |
 | `refused`              | the obligation needs something the chosen decider does not support   | no     | `reason`                                   |
 
 A `proved over a domain` result is a proof only of the obligation over that domain: say so wherever you report it.
+Its `domain` gives each name the obligation reads with the range it was enumerated over, cut down to the name's
+subrange where it has one.
 [`docs/results.md`](docs/results.md) explains each result, why a sampled, unknown or refused result is never a proof,
 and the refusal reasons. A `refused` result's `reason` is one of `solver not available`, `solver failed`,
 `obligation not expressible in SMT-LIB`, `empty or inverted domain`, `name without a finite domain`,
@@ -108,7 +110,7 @@ const step = program({
 });
 
 await check(step, { domain: { x: { min: -3n, max: 3n } } });
-// [{ kind: 'proved over a domain', obligation: 'postcondition', premises: [...] }]
+// [{ kind: 'proved over a domain', obligation: 'postcondition', premises: [...], domain: { x: { min: -3n, max: 3n } } }]
 await check(step, { samples: 100, seed: 42 });
 // [{ kind: 'checked by sampling', obligation: 'postcondition', samples: 100, seed: 42 }]
 await check(step, { loadSolver: () => Promise.reject(new Error('no solver here')) });
@@ -176,7 +178,7 @@ bound reports that value:
 const low = await check(counting(add(i, integer(1n)), subtract(subtract(n, i), integer(2n))), { domain: small });
 
 low.find(({ obligation }) => obligation === 'variant positive while a guard holds');
-// { kind: 'refuted', obligation: 'variant positive while a guard holds', counterexample: { i: 0n, n: 1n }, variant: -1n }
+// { kind: 'refuted', obligation: 'variant positive while a guard holds', counterexample: { i: 0n, n: 1n }, variantBefore: -1n }
 ```
 
 ## Specification statements and `entry`
@@ -218,7 +220,7 @@ const swap = program({
 const values = { min: 0n, max: 2n };
 
 await check(swap, { domain: { x: values, y: values, X: values, Y: values } });
-// [{ kind: 'proved over a domain', obligation: 'postcondition', premises: [...] }]
+// [{ kind: 'proved over a domain', obligation: 'postcondition', premises: [...], domain: { x: values, y: values, X: values, Y: values } }]
 ```
 
 ## Logical constants
@@ -245,7 +247,9 @@ before the postcondition is reached, is not in it.
 ## Workers
 
 `{ workers: n }` decides the obligations in up to `n` Workers (`worker_threads` in Node.js, Web Workers in a browser),
-dealt round robin. The results are exactly those of the sequential run, in the same order. The default is `0`, which
+dealt round robin. The results are exactly those of the sequential run, in the same order, except with `samples` and
+no `seed`: each Worker then picks its own seed, as each sequential run does, so the seeds and the states sampled
+differ from run to run. Give a `seed` to make sampled results repeat. The default is `0`, which
 decides in the calling thread; a count that is not a whole number of zero or more throws a `RangeError`. A check given
 `loadSolver` stays in the calling thread, because a function cannot be sent to a Worker.
 

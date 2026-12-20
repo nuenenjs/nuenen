@@ -1,8 +1,8 @@
-import type { Correctness, ObligationName } from '@nuenen/calculus';
+import type { Correctness, ObligationName, State } from '@nuenen/calculus';
 import type { DomainEntry } from './domain.ts';
 import type { LoadSolver } from './solver.ts';
 
-export type State = Readonly<Record<string, bigint | boolean>>;
+export type { State };
 
 export type Premise = { readonly number: number; readonly statement: string };
 
@@ -29,23 +29,28 @@ export type CheckOptions = {
   readonly loadSolver?: LoadSolver;
 };
 
-export type Proved = {
-  readonly kind:
-    | 'proved by rule'
-    | 'proved by the solver'
-    | 'proved over a domain';
-  readonly obligation: ObligationName;
-  readonly premises: readonly [Premise, ...Premise[]];
-};
+export type Proved =
+  | {
+      readonly kind: 'proved by rule' | 'proved by the solver';
+      readonly obligation: ObligationName;
+      readonly premises: readonly [Premise, ...Premise[]];
+    }
+  | {
+      readonly kind: 'proved over a domain';
+      readonly obligation: ObligationName;
+      readonly premises: readonly [Premise, ...Premise[]];
+      // The proof holds for these states only: each name the obligation reads, with the entry it was enumerated over.
+      readonly domain: Readonly<Record<string, DomainEntry>>;
+    };
 
 export type Refuted = {
   readonly kind: 'refuted';
   readonly obligation: ObligationName;
   readonly counterexample: State;
   readonly after?: State;
+  // The variant's value in the counterexample, for either variant obligation.
   readonly variantBefore?: bigint;
   readonly variantAfter?: bigint;
-  readonly variant?: bigint;
 };
 
 type CheckedBySampling = {

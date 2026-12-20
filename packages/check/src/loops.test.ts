@@ -141,7 +141,7 @@ describe('the variant of a loop', () => {
       kind: 'refuted',
       obligation: 'variant positive while a guard holds',
       counterexample: { i: 0n, n: 1n },
-      variant: -1n,
+      variantBefore: -1n,
     });
   });
 });
@@ -183,7 +183,7 @@ describe('the values reported with a refuted variant obligation', () => {
         kind: 'refuted',
         obligation: 'variant positive while a guard holds',
         counterexample: { i: 0n, n: 1n },
-        variant: -1n,
+        variantBefore: -1n,
       },
     ]);
   });

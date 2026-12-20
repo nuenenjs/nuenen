@@ -1,10 +1,8 @@
-import { evaluate, type Expression } from '@nuenen/calculus';
+import { evaluate, type Expression, type State } from '@nuenen/calculus';
 
 export type DomainEntry =
   | { readonly min: bigint; readonly max: bigint }
   | 'boolean';
-
-type State = Readonly<Record<string, bigint | boolean>>;
 
 export function hasEntry(
   named: readonly [string, DomainEntry | undefined],

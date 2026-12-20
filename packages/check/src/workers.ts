@@ -1,6 +1,6 @@
 import { obligations, type Program } from '@nuenen/calculus';
 import type { CheckOptions, ObligationResult } from './results.ts';
-import { resultFrom } from './transfer.ts';
+import { resultsFrom } from './transfer.ts';
 import { answerFromWorker } from './worker-channel.ts';
 
 // Deals the obligations' positions round robin to at most `workers` Workers and puts each answer back at its
@@ -16,49 +16,25 @@ export async function decideInWorkers(
   );
   const count = Math.min(workers, names.length);
   const shares = Array.from({ length: count }, (_, share) =>
-    names.flatMap((_, position) =>
-      position % count === share ? [position] : [],
+    names.flatMap((name, position) =>
+      position % count === share ? [{ name, position }] : [],
     ),
   );
   const answers = await Promise.all(
-    shares.map(async (positions) =>
+    shares.map(async (share) =>
       resultsFrom(
-        await answerFromWorker({ program, options, positions }),
-        positions,
+        await answerFromWorker({
+          program,
+          options,
+          positions: share.map(({ position }) => position),
+        }),
+        share,
       ),
     ),
   );
-  const byPosition = new Map(answers.flat());
 
-  return names.map((name, position) =>
-    resultFrom(byPosition.get(position), name),
-  );
-}
-
-function resultsFrom(
-  reply: unknown,
-  positions: readonly number[],
-): readonly (readonly [number, unknown])[] {
-  const failure: unknown =
-    typeof reply === 'object' && reply !== null && 'failure' in reply
-      ? reply.failure
-      : undefined;
-
-  if (typeof failure === 'string') {
-    throw new Error(`a Worker could not decide its obligations: ${failure}`);
-  }
-
-  const results: unknown =
-    typeof reply === 'object' && reply !== null && 'results' in reply
-      ? reply.results
-      : undefined;
-
-  if (!Array.isArray(results) || results.length !== positions.length) {
-    throw new Error('a Worker answered with the wrong number of results');
-  }
-
-  return positions.map((position, index): readonly [number, unknown] => [
-    position,
-    results[index],
-  ]);
+  return answers
+    .flat()
+    .sort((one, other) => one.position - other.position)
+    .map(({ result }) => result);
 }

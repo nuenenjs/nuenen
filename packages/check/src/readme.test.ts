@@ -80,6 +80,7 @@ describe('the README', () => {
           kind: 'proved over a domain',
           obligation: 'postcondition',
           premises: bothPremises,
+          domain: { x: { min: -3n, max: 3n } },
         },
       ]);
     });
@@ -142,7 +143,7 @@ describe('the README', () => {
       kind: 'refuted',
       obligation: 'variant positive while a guard holds',
       counterexample: { i: 0n, n: 1n },
-      variant: -1n,
+      variantBefore: -1n,
     });
   });
 
@@ -189,6 +190,7 @@ describe('the README', () => {
         kind: 'proved over a domain',
         obligation: 'postcondition',
         premises: bothPremises,
+        domain: { x: values, y: values, X: values, Y: values },
       },
     ]);
   });

@@ -555,3 +555,24 @@ The gate rerun after T048 gave every survivor of the run above a disposition, di
   - survivor: ConditionalExpression at sampling.ts line 20, column 29 (S): equivalent: fast-check draws the same bigints for a min and max of undefined as with none (recorded as 19:29)
   - survivor: ConditionalExpression at sampling.ts line 54, column 25 (S): equivalent: the property never throws and at least one sample runs, so a failed check always carries a counterexample (recorded as 52:25)
   - survivor: ConditionalExpression at sampling.ts line 50, column 29 (S): equivalent: fast-check picks its own seed for a seed of undefined as it does with none (recorded as 49:29)
+
+## After the milestone review fixes
+
+The checkpoint for the code T051 and T052 leave, dispatched once wave 18 lands; T025 fills in the pending lines from
+the run.
+
+- date: pending
+- dispatch: `gh workflow run mutate.yml --repo nuenenjs/nuenen --ref gsd-path/M001 -f ref=<the landed commit> -f
+  files="packages/check/src/answer.ts,packages/check/src/decide.ts,packages/check/src/declared.ts,packages/check/src/domain.ts,packages/check/src/index.ts,packages/check/src/loops.ts,packages/check/src/names.ts,packages/check/src/one-point.ts,packages/check/src/options.ts,packages/check/src/parts.ts,packages/check/src/results.ts,packages/check/src/rule.ts,packages/check/src/run.ts,packages/check/src/sampling.ts,packages/check/src/solver.ts,packages/check/src/transfer.ts,packages/check/src/worker-channel.ts,packages/check/src/worker.ts,packages/check/src/workers.ts"`
+  (the 19 files `packages/check/stryker.config.json` selects; one dispatch for the four packages' shards), with the
+  default configuration
+- config: `packages/check/stryker.config.json`, Nx configuration: none (`check:mutate`)
+- versions: StrykerJS 10.1.1, `@stryker-mutator/vitest-runner` 10.1.1
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- shards: 19, one per file above
+- score: pending
+- killed, survived, timed out, no coverage: pending
+- survivors: pending
