@@ -10,10 +10,14 @@ import type {
 } from '@nuenen/calculus';
 import type { DomainEntry } from './domain.ts';
 import {
+  premisesWith,
   provedPremises,
   refusalReasons,
+  rewrites,
+  rewriteStatements,
   type CheckOptions,
   type ObligationResult,
+  type Premise,
   type State,
 } from './results.ts';
 
@@ -93,13 +97,17 @@ export function resultFrom(
   switch (kind) {
     case 'proved by rule':
     case 'proved by the solver': {
-      return { kind, obligation, premises: provedPremises };
+      return {
+        kind,
+        obligation,
+        premises: premisesFrom(field(value, 'premises')),
+      };
     }
     case 'proved over a domain': {
       return {
         kind,
         obligation,
-        premises: provedPremises,
+        premises: premisesFrom(field(value, 'premises')),
         domain: domainFrom(field(value, 'domain')),
       };
     }
@@ -351,6 +359,38 @@ function domainFrom(value: unknown): Readonly<Record<string, DomainEntry>> {
           max: bigintFrom(field(entry, 'max')),
         },
   );
+}
+
+// The premises of a proof: the two every proof has, then the rewrites, each a declared one in its numbered place.
+function premisesFrom(value: unknown): readonly [Premise, ...Premise[]] {
+  const arrived = arrayFrom(value);
+  const premises = premisesWith(
+    arrived.slice(provedPremises.length).map((premise) => {
+      const statement = field(premise, 'statement');
+      const rewrite = rewrites.find(
+        (each) => rewriteStatements[each] === statement,
+      );
+
+      if (rewrite === undefined) {
+        throw new TypeError(`not a premise: ${String(statement)}`);
+      }
+
+      return rewrite;
+    }),
+  );
+
+  premises.forEach(({ number, statement }, index) => {
+    const premise = arrived[index];
+
+    if (
+      field(premise, 'number') !== number ||
+      field(premise, 'statement') !== statement
+    ) {
+      throw new TypeError(`not premise ${String(number)}`);
+    }
+  });
+
+  return premises;
 }
 
 function correctnessFrom(value: unknown): Correctness {

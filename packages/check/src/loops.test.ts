@@ -88,7 +88,7 @@ describe('the variant of a loop', () => {
 
     expect(resultFor(results, 'step lowers the variant')).toMatchObject({
       kind: 'proved over a domain',
-      premises: [{ number: 1 }, { number: 2 }],
+      premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
     });
   });
 
@@ -692,7 +692,7 @@ describe('a program refined through specification statements', () => {
       {
         kind: 'proved by rule',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }],
       },
     ]);
   });
@@ -719,7 +719,7 @@ describe('a program refined through specification statements', () => {
       {
         kind: 'proved over a domain',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
       },
     ]);
   });

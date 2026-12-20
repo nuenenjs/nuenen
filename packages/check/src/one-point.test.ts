@@ -35,7 +35,7 @@ function specifying(
 }
 
 describe('the one-point rule', () => {
-  it('still rewrites a frame whose term is defined everywhere, so the obligation is proved with premises 1 and 2', async () => {
+  it('still rewrites a frame whose term is defined everywhere, so the obligation is proved by rule', async () => {
     const increment = specifying(
       equal(x, integer(0n)),
       equal(x, add(entry('x'), integer(1n))),
@@ -48,7 +48,7 @@ describe('the one-point rule', () => {
       {
         kind: 'proved by rule',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }, { number: 4 }],
       },
     ]);
   });

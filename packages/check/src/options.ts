@@ -39,6 +39,10 @@ export function refuseInvalidOptions({
     );
   }
 
+  if (domain !== undefined) {
+    refuseInvalidDomain(domain);
+  }
+
   if (domain !== undefined && samples !== undefined) {
     throw new TypeError(
       'check: domain and samples each choose a decider; give one of them',
@@ -50,4 +54,27 @@ export function refuseInvalidOptions({
       'check: seed is read only with samples; give samples too',
     );
   }
+}
+
+// A caller without TypeScript can pass any entry, and one without two bigint bounds would enumerate no state.
+function refuseInvalidDomain(domain: unknown): void {
+  if (typeof domain !== 'object' || domain === null) {
+    throw new TypeError(
+      `check: domain must be an object of entries, got ${String(domain)}`,
+    );
+  }
+
+  Object.entries(domain).forEach(([name, entry]: [string, unknown]) => {
+    const isRange =
+      typeof entry === 'object' &&
+      entry !== null &&
+      typeof Reflect.get(entry, 'min') === 'bigint' &&
+      typeof Reflect.get(entry, 'max') === 'bigint';
+
+    if (entry !== 'boolean' && !isRange) {
+      throw new TypeError(
+        `check: domain entry ${name} must be 'boolean' or { min, max } with two bigints`,
+      );
+    }
+  });
 }

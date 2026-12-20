@@ -574,7 +574,7 @@ describe('proving by rule', () => {
       {
         kind: 'proved by rule',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
       },
     ]);
   });

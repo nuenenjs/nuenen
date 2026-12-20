@@ -95,7 +95,7 @@ describe.skipIf('window' in globalThis)('a subrange through z3', () => {
       {
         kind: 'proved by the solver',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
       },
     ]);
   });

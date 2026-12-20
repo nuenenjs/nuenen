@@ -14,11 +14,16 @@ obligations is proved.
 
 ## The three proofs
 
-Each proof carries the same two premises:
+Each proof carries the same first two premises:
 
 1. The transformers of `calculus`, the SMT-LIB emitter of `smt` and the solver are right. Each is tested, not proved.
 2. Integers are `bigint`, so the arithmetic of the proof is the arithmetic that runs. The proof is about a machine
    without limits.
+
+After them, numbered on from 3 in the order `check` applied them, come the steps it took between the obligation as
+`calculus` states it and the verdict, each a further premise: the variant pinned in a step obligation, the one-point
+rule on a specification statement's frame, the rules of a `proved by rule`, and, for a `proved by the solver` whose
+obligation reads a subrange name, the assumption that each such name lies in its subrange. The README lists them.
 
 Premise 2 lets you conclude the postcondition for a real run only when three things hold together: the program is
 proved totally correct for its precondition and postcondition, every obligation proved, the variant ones included; the
@@ -33,8 +38,10 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   solver is loaded for this result.
 - `proved by the solver`: the obligation's negation, written as SMT-LIB by `@nuenen/smt`, is unsatisfiable according to
   z3. Every partial term carries its definedness condition, so the proof never rests on a value for a division by
-  zero. A name declared with a subrange, in the program or in a local block, is read only inside its subrange, here
-  and by the other deciders, so no counterexample or sample lies outside it.
+  zero. Each name is given z3 with the sort its declaration says, so booleans compared only with each other stay
+  booleans. A name declared with a subrange where the obligation speaks is read only inside its subrange, here and by
+  the other deciders, so no counterexample or sample lies outside it; a local block's declaration counts only for the
+  four obligations of a loop inside the block that speak at the loop (README, Declared types).
 - `proved over a domain`: the obligation is true in every state of the finite domain you declared, enumerated one by
   one. It is a proof for those states only. A name the obligation reads must have a domain entry, a logical constant
   included. That counts the fresh names `@nuenen/calculus` gives the values a loop or a specification statement may
@@ -59,7 +66,7 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
   `watchdog` when the adapter had to stop z3. Nothing was decided; a larger budget, a simpler obligation or a domain
   may settle it.
 - `refused`: the obligation needs something the chosen decider does not support, so it was not decided. The `reason`
-  says what, and is one of eight:
+  says what, and is one of nine:
   - `solver not available`: the solver route was needed, but `@nuenen/smt` or `z3-solver` could not be loaded, as in a
     browser.
   - `solver failed`: the solver loaded, but z3 failed to decide this obligation; the other obligations of the check
@@ -68,6 +75,8 @@ such conclusion. This reading follows _A Discipline of Programming_ Ch.26.
     holds `|` or `\`; it is never sent to z3, and the other obligations of the check are still decided.
   - `empty or inverted domain`: a domain entry has `min` above `max`, so there would be no state to check.
   - `name without a finite domain`: the obligation reads a name the domain leaves out.
+  - `domain entry of another kind than its name`: a name the obligation reads is declared boolean and its entry is a
+    range, or declared an integer and its entry is `'boolean'`, so the enumerated states would not be the program's.
   - `quantifier range not declared`: a quantifier's range is not of the form `lower <= dummy and dummy < upper`. This is
     checked before any decider, so no decider invents a range.
   - `undefined in a checked state`: in some enumerated or sampled state the obligation has no value, as at a division

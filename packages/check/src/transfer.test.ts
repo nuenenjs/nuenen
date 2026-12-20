@@ -41,7 +41,7 @@ import {
   type Program,
 } from '@nuenen/calculus';
 import { describe, expect, it } from 'vitest';
-import { provedPremises } from './results.ts';
+import { premisesWith, provedPremises, rewriteStatements } from './results.ts';
 import { requestFrom, resultFrom, type WorkerRequest } from './transfer.ts';
 
 const x = variable('x');
@@ -288,21 +288,17 @@ describe('the request a Worker receives', () => {
 });
 
 describe('the result a Worker answers with', () => {
-  it.each(['proved by rule', 'proved by the solver'] as const)(
-    'reads %s, with the premises of every proof',
-    (kind) => {
-      expect(
-        resultFrom(
-          structuredClone({ kind, obligation: 'postcondition' }),
-          'postcondition',
-        ),
-      ).toStrictEqual({
-        kind,
-        obligation: 'postcondition',
-        premises: provedPremises,
-      });
-    },
-  );
+  it.each([
+    ['proved by rule', premisesWith(['rules'])],
+    ['proved by the solver', premisesWith(['subrange assumption'])],
+  ] as const)('reads %s, with the premises it carries', (kind, premises) => {
+    expect(
+      resultFrom(
+        structuredClone({ kind, obligation: 'postcondition', premises }),
+        'postcondition',
+      ),
+    ).toStrictEqual({ kind, obligation: 'postcondition', premises });
+  });
 
   it('reads proved over a domain, with the premises and the domain it was proved over', () => {
     const domain = { x: { min: -3n, max: 3n }, b: 'boolean' } as const;
@@ -312,6 +308,7 @@ describe('the result a Worker answers with', () => {
         structuredClone({
           kind: 'proved over a domain',
           obligation: 'postcondition',
+          premises: provedPremises,
           domain,
         }),
         'postcondition',
@@ -322,6 +319,32 @@ describe('the result a Worker answers with', () => {
       premises: provedPremises,
       domain,
     });
+  });
+
+  it.each([
+    ['no premises', undefined, 'not an array: undefined'],
+    [
+      'a rewrite premise check never applies',
+      [...provedPremises, { number: 3, statement: 'Trust me.' }],
+      'not a premise: Trust me.',
+    ],
+    [
+      'a premise out of its numbered place',
+      [...provedPremises, { number: 4, statement: rewriteStatements.rules }],
+      'not premise 3',
+    ],
+    ['the first two premises missing', [], 'not premise 1'],
+  ])('throws for a proof with %s', (_, premises, message) => {
+    expect(() =>
+      resultFrom(
+        structuredClone({
+          kind: 'proved by rule',
+          obligation: 'postcondition',
+          premises,
+        }),
+        'postcondition',
+      ),
+    ).toThrow(new TypeError(message));
   });
 
   it('reads a refutation with every state and variant value it can carry', () => {

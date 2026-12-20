@@ -12,6 +12,7 @@ export const refusalReasons = Object.freeze([
   'obligation not expressible in SMT-LIB',
   'empty or inverted domain',
   'name without a finite domain',
+  'domain entry of another kind than its name',
   'quantifier range not declared',
   'undefined in a checked state',
   'sample budget not a positive integer',
@@ -92,3 +93,40 @@ export const provedPremises: readonly [Premise, ...Premise[]] = Object.freeze([
       'Integers are bigint, so the arithmetic of the proof is the arithmetic that runs. The proof is about a machine without limits.',
   }),
 ]);
+
+export const rewrites = Object.freeze([
+  'one-point rule',
+  'pinned variant',
+  'rules',
+  'subrange assumption',
+] as const);
+
+export type Rewrite = (typeof rewrites)[number];
+
+// What each step check takes between the obligation calculus states and the verdict claims, each a premise of a proof.
+export const rewriteStatements: Readonly<Record<Rewrite, string>> =
+  Object.freeze({
+    'one-point rule':
+      'The one-point rule replaced a quantified frame by the values a specification statement gives it: for all d, (d = e and A) implies B was read as A implies B with e for d.',
+    'pinned variant':
+      'The fresh constant that holds the variant before the step was replaced by the variant itself, which the antecedent pins it to.',
+    rules:
+      'The rules reduced the obligation to true by putting in each value an antecedent x = c fixes and computing with integer literals.',
+    'subrange assumption':
+      'Each name declared with a subrange was read only inside its subrange: the solver decided the obligation in the states where every such name lies in its range.',
+  });
+
+// The two premises of every proof, then one for each rewrite applied to reach it, numbered on from 3.
+export function premisesWith(
+  rewrites: readonly Rewrite[],
+): readonly [Premise, ...Premise[]] {
+  return Object.freeze([
+    ...provedPremises,
+    ...rewrites.map((rewrite, index) =>
+      Object.freeze({
+        number: provedPremises.length + index + 1,
+        statement: rewriteStatements[rewrite],
+      }),
+    ),
+  ]);
+}

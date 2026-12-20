@@ -6,30 +6,41 @@ import {
   not,
   variable,
   type Expression,
+  type Obligation,
   type Program,
   type Statement,
   type VariableType,
 } from '@nuenen/calculus';
 import { freeNames } from './names.ts';
 
-function localDeclarations(
-  statement: Statement,
-): readonly (readonly [string, VariableType])[] {
+type Types = ReadonlyMap<string, VariableType>;
+
+// The names in scope at each loop, in the order calculus numbers loops: the program's variables, with each enclosing
+// local block's declarations over them.
+function loopScopes(statement: Statement, scope: Types): readonly Types[] {
   switch (statement.kind) {
     case 'compose': {
-      return statement.statements.flatMap(localDeclarations);
+      return statement.statements.flatMap((each) => loopScopes(each, scope));
     }
-    case 'alternative':
+    case 'alternative': {
+      return statement.commands.flatMap(({ body }) => loopScopes(body, scope));
+    }
     case 'repetition': {
-      return statement.commands.flatMap(({ body }) => localDeclarations(body));
+      return [
+        scope,
+        ...statement.commands.flatMap(({ body }) => loopScopes(body, scope)),
+      ];
     }
     case 'local': {
-      return [
-        ...Object.entries(statement.declarations).map(
-          ([name, { type }]) => [name, type] as const,
-        ),
-        ...localDeclarations(statement.body),
-      ];
+      return loopScopes(
+        statement.body,
+        new Map([
+          ...scope,
+          ...Object.entries(statement.declarations).map(
+            ([name, { type }]) => [name, type] as const,
+          ),
+        ]),
+      );
     }
     default: {
       return [];
@@ -37,36 +48,22 @@ function localDeclarations(
   }
 }
 
-function sameType(left: VariableType, right: VariableType): boolean {
-  return typeof left === 'object' && typeof right === 'object'
-    ? left.min === right.min && left.max === right.max
-    : left === right;
-}
-
-// The type of each name the program declares, a local block's included. A name declared twice with different types
-// is left out, so every decider reads it for every integer value.
-// shortcut: an obligation names no scope, so a shadowing local block loses its type; give obligations scopes to keep it.
-export function declaredTypes(
+// The declared type of each name an obligation reads, in the scope the obligation speaks in. A loop's obligations
+// speak at the loop, inside every local block around it, except its entry obligation, which speaks where the loop is
+// reached from. Every other obligation is read with the program's variables alone: a local block's name in it may be
+// a free name of the same spelling, which the block's type does not bound.
+// shortcut: an obligation inside a loop body (an inner entry, a narrowing) also loses the loop's local types; give
+// obligations their scope to keep them.
+export function scopedTypes(
   program: Program,
-): ReadonlyMap<string, VariableType> {
-  const types = new Map<string, VariableType>();
-  const clashes = new Set<string>();
+): (obligation: Obligation) => Types {
+  const programTypes: Types = new Map(Object.entries(program.variables));
+  const scopes = loopScopes(program.body, programTypes);
 
-  [
-    ...Object.entries(program.variables),
-    ...localDeclarations(program.body),
-  ].forEach(([name, type]) => {
-    const known = types.get(name);
-
-    if (known !== undefined && !sameType(known, type)) {
-      clashes.add(name);
-    }
-
-    types.set(name, type);
-  });
-  clashes.forEach((name) => types.delete(name));
-
-  return types;
+  return ({ name, loop }) =>
+    loop === undefined || name === 'invariant on entry'
+      ? programTypes
+      : (scopes[loop - 1] ?? programTypes);
 }
 
 // The predicate read only in states where each subrange name it reads lies in its subrange. Cor, not implies, so the

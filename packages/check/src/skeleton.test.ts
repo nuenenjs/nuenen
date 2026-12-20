@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { check } from './index.ts';
 
 describe('the walking skeleton', () => {
-  it('proves the single assignment x := x + 1 from x = 0 to x = 1 by rule, with premises 1 and 2', async () => {
+  it('proves the single assignment x := x + 1 from x = 0 to x = 1 by rule, with premises 1 to 3', async () => {
     const increment = program({
       variables: { x: 'integer' },
       precondition: equal(variable('x'), integer(0n)),
@@ -21,17 +21,17 @@ describe('the walking skeleton', () => {
 
     const results = await check(increment);
 
-    // toMatchObject holds arrays to their exact length, so this is one result with exactly premises 1 and 2.
+    // toMatchObject holds arrays to their exact length, so this is one result with exactly premises 1 to 3.
     expect(results).toMatchObject([
       {
         kind: 'proved by rule',
         obligation: 'postcondition',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
       },
     ]);
   });
 
-  it('states the two premises a proof rests on in full', async () => {
+  it('states the premises a proof by rule rests on in full', async () => {
     const increment = program({
       variables: { x: 'integer' },
       precondition: equal(variable('x'), integer(0n)),
@@ -55,6 +55,11 @@ describe('the walking skeleton', () => {
             number: 2,
             statement:
               'Integers are bigint, so the arithmetic of the proof is the arithmetic that runs. The proof is about a machine without limits.',
+          },
+          {
+            number: 3,
+            statement:
+              'The rules reduced the obligation to true by putting in each value an antecedent x = c fixes and computing with integer literals.',
           },
         ],
       },

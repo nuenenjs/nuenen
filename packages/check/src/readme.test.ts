@@ -45,7 +45,7 @@ const counting = (next: Expression, variant: Expression) =>
 const small = { i: { min: 0n, max: 3n }, n: { min: 0n, max: 3n } };
 
 describe('the README', () => {
-  it('proves the walking skeleton by rule, with premises 1 and 2', async () => {
+  it('proves the walking skeleton by rule, with premises 1 to 3', async () => {
     const increment = program({
       variables: { x: 'integer' },
       precondition: equal(x, integer(0n)),
@@ -61,7 +61,7 @@ describe('the README', () => {
       skeleton?.kind === 'proved by rule'
         ? skeleton.premises.map(({ number }) => number)
         : [],
-    ).toStrictEqual([1, 2]);
+    ).toStrictEqual([1, 2, 3]);
   });
 
   describe('decides one program by each decider', () => {
@@ -163,7 +163,7 @@ describe('the README', () => {
       {
         kind: 'proved by rule',
         obligation: 'postcondition',
-        premises: bothPremises,
+        premises: [...bothPremises, { number: 3 }, { number: 4 }],
       },
     ]);
   });
@@ -189,7 +189,7 @@ describe('the README', () => {
       {
         kind: 'proved over a domain',
         obligation: 'postcondition',
-        premises: bothPremises,
+        premises: [...bothPremises, { number: 3 }],
         domain: { x: values, y: values, X: values, Y: values },
       },
     ]);

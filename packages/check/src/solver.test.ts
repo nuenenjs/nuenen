@@ -12,6 +12,7 @@ import {
   guard,
   integer,
   less,
+  or,
   program,
   repetition,
   skip,
@@ -190,7 +191,7 @@ describe('deciding through the solver', () => {
       {
         kind: 'proved by the solver',
         obligation: 'subrange narrowing',
-        premises: [{ number: 1 }, { number: 2 }],
+        premises: [{ number: 1 }, { number: 2 }, { number: 3 }],
       },
     ]);
     expect(results).toHaveLength(2);
@@ -212,6 +213,8 @@ describe('refusals', () => {
       check(weakening, { domain: { x: { min: 1n, max: 0n } } }),
     'name without a finite domain': () =>
       check(weakening, { domain: { y: { min: 0n, max: 1n } } }),
+    'domain entry of another kind than its name': () =>
+      check(weakening, { domain: { x: 'boolean' } }),
     'quantifier range not declared': () =>
       check(
         program({
@@ -280,6 +283,24 @@ describe('deciding through z3', () => {
         obligation: 'postcondition',
         premises: [{ number: 1 }, { number: 2 }],
       },
+    ]);
+  });
+
+  it('proves that two of three booleans compared only with each other are equal, reading them as booleans', async () => {
+    const a = variable('a');
+    const b = variable('b');
+    const d = variable('d');
+    const results = await check(
+      program({
+        variables: { a: 'boolean', b: 'boolean', d: 'boolean' },
+        precondition: bool(true),
+        body: skip(),
+        postcondition: or(or(equal(a, b), equal(b, d)), equal(a, d)),
+      }),
+    );
+
+    expect(results).toMatchObject([
+      { kind: 'proved by the solver', obligation: 'postcondition' },
     ]);
   });
 

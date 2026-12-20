@@ -50,14 +50,26 @@ const [skeleton] = await check(increment);
 
 skeleton.kind; // 'proved by rule'
 skeleton.obligation; // 'postcondition'
-skeleton.premises.map(({ number }) => number); // [1, 2]
+skeleton.premises.map(({ number }) => number); // [1, 2, 3]
 ```
 
-Every proved result carries the two premises its proof rests on:
+Every proved result carries the premises its proof rests on. The first two are the same for every proof:
 
 1. The transformers of `calculus`, the SMT-LIB emitter of `smt` and the solver are right. Each is tested, not proved.
 2. Integers are `bigint`, so the arithmetic of the proof is the arithmetic that runs. The proof is about a machine
    without limits.
+
+Then comes one premise, numbered on from 3, for each step `check` took between the obligation `calculus` states and
+the verdict, in the order it took them:
+
+- the variant pinned: in `step lowers the variant`, the fresh constant for the variant before the step replaced by the
+  variant itself;
+- the one-point rule: a specification statement's quantified frame replaced by the values the statement gives it;
+- the rules: substituting the values an antecedent fixes and computing with integer literals, for `proved by rule`;
+- the subrange assumption: each name declared with a subrange read only inside it, for a `proved by the solver` whose
+  obligation reads such a name.
+
+The skeleton's third premise is the rules.
 
 ## The seven results
 
@@ -77,7 +89,7 @@ subrange where it has one.
 [`docs/results.md`](docs/results.md) explains each result, why a sampled, unknown or refused result is never a proof,
 and the refusal reasons. A `refused` result's `reason` is one of `solver not available`, `solver failed`,
 `obligation not expressible in SMT-LIB`, `empty or inverted domain`, `name without a finite domain`,
-`quantifier range not declared`, `undefined in a checked state` and `sample budget not a positive integer`.
+`domain entry of another kind than its name`, `quantifier range not declared`, `undefined in a checked state` and `sample budget not a positive integer`.
 
 ## Choosing a decider
 
@@ -87,17 +99,29 @@ the options:
 | Option        | Values                                                     | What it does                                                                                                    |
 | ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `domain`      | `{ min, max }` for an integer name, or `'boolean'`         | enumerates every state of the finite domain; a subrange name is enumerated only inside its subrange             |
-| `samples`     | a whole number of 1 or more                                | samples that many states with fast-check, each name drawn from its declared type, a local block's included      |
+| `samples`     | a whole number of 1 or more                                | samples that many states with fast-check, each name drawn from its declared type (see Declared types)           |
 | `seed`        | a number                                                   | the seed fast-check samples from; read only with `samples`                                                      |
-| neither       |                                                            | asks z3 through `@nuenen/smt`, reading each subrange name inside its subrange; `smt` is loaded only then        |
+| neither       |                                                            | asks z3 through `@nuenen/smt` with each name's declared sort, a subrange name read inside its subrange          |
 | `budgetMs`    | `0` (no time limit) or a whole number from 1 to 2147482647 | the time z3 may take per obligation, 10 000 by default; enumeration and sampling ignore it                      |
 | `correctness` | `'total'` (the default) or `'partial'`                     | `'partial'` leaves out the two variant obligations of each loop                                                 |
 | `workers`     | a whole number of 0 (the default) or more                  | decides in up to that many Workers (see Workers); with `loadSolver` the check stays in the calling thread       |
 | `loadSolver`  | a function that resolves to `@nuenen/smt`'s seam           | replaces the way `check` loads `@nuenen/smt`                                                                    |
 
-`check` rejects, before deciding anything, `domain` together with `samples`, `seed` without `samples`, a `correctness`
-other than the two above, and a `budgetMs` or `workers` outside its values (a `RangeError` for those two). A
-`samples` of 0 or less, or not a whole number, is not rejected: each obligation it reaches comes back `refused`.
+`check` rejects, before deciding anything, `domain` together with `samples`, `seed` without `samples`, a `domain`
+entry that is neither `'boolean'` nor `{ min, max }` with two `bigint` bounds, a `correctness` other than the two
+above, and a `budgetMs` or `workers` outside its values (a `RangeError` for those two, a `TypeError` for the rest). A
+`samples` of 0 or less, or not a whole number, is not rejected: each obligation it reaches comes back `refused`, and so
+does each obligation whose name has a domain entry of the other kind than its declared type, such as a range for a
+boolean.
+
+### Declared types
+
+The deciders read a name with the type the program declares for it where the obligation speaks: the program's
+variables for `postcondition`, `subrange narrowing` and `invariant on entry`, and for a loop's other four obligations
+also the local blocks around the loop, the innermost first. Any other name, such as one the precondition reads but the
+program never declares, is read for every value, so a local block's subrange never bounds a free name of the same
+spelling. An obligation inside a loop body, such as a narrowing there, reads the program's variables alone, which may
+refute or refuse where a reading with the loop's local types would prove.
 
 Here one program goes through each decider:
 

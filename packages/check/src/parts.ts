@@ -1,28 +1,35 @@
 import type { Expression } from '@nuenen/calculus';
 
-// The same expression with each direct part replaced by what `rewrite` makes of it.
+// The same expression with each direct part replaced by what `rewrite` makes of it; the expression itself when
+// `rewrite` hands every part back unchanged, so a caller can tell whether anything was rewritten.
 export function withPartsRewritten(
   expression: Expression,
   rewrite: (part: Expression) => Expression,
 ): Expression {
   if ('operand' in expression) {
-    return { ...expression, operand: rewrite(expression.operand) };
+    const operand = rewrite(expression.operand);
+
+    return operand === expression.operand
+      ? expression
+      : { ...expression, operand };
   }
 
   if ('left' in expression) {
-    return {
-      ...expression,
-      left: rewrite(expression.left),
-      right: rewrite(expression.right),
-    };
+    const left = rewrite(expression.left);
+    const right = rewrite(expression.right);
+
+    return left === expression.left && right === expression.right
+      ? expression
+      : { ...expression, left, right };
   }
 
   if ('dummy' in expression) {
-    return {
-      ...expression,
-      range: rewrite(expression.range),
-      term: rewrite(expression.term),
-    };
+    const range = rewrite(expression.range);
+    const term = rewrite(expression.term);
+
+    return range === expression.range && term === expression.term
+      ? expression
+      : { ...expression, range, term };
   }
 
   return expression;

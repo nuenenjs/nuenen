@@ -2,12 +2,13 @@ import {
   evaluate,
   obligations,
   type Expression,
+  type Obligation,
   type ObligationName,
   type Program,
   type VariableType,
 } from '@nuenen/calculus';
 import type { SolverAnswer } from '@nuenen/smt';
-import { declaredTypes, withinSubranges } from './declared.ts';
+import { scopedTypes, withinSubranges } from './declared.ts';
 import {
   decideOverDomain,
   hasEntry,
@@ -24,11 +25,12 @@ import {
 import { freeNames, hasUndeclaredRange } from './names.ts';
 import { withOnePointRule } from './one-point.ts';
 import {
-  provedPremises,
+  premisesWith,
   type CheckOptions,
   type ObligationResult,
   type RefusalReason,
   type Refuted,
+  type Rewrite,
 } from './results.ts';
 import { decideBySampling } from './sampling.ts';
 import { provesByRule } from './rule.ts';
@@ -44,22 +46,19 @@ export async function decideObligations(
   chosen: (position: number) => boolean = () => true,
 ): Promise<readonly ObligationResult[]> {
   const loops = loopsIn(program.body);
-  const types = declaredTypes(program);
+  const typesOf = scopedTypes(program);
   const solver = solverSession(options.loadSolver ?? loadSmt);
 
   try {
     return await Promise.all(
       obligations(program, options.correctness)
         .filter((_, position) => chosen(position))
-        .map(async ({ name, predicate, loop }) => {
+        .map(async (obligation) => {
+          const { name, loop } = obligation;
           const result = await decide(
             name,
-            withOnePointRule(
-              name === 'step lowers the variant'
-                ? withVariantPinned(predicate)
-                : predicate,
-            ),
-            types,
+            rewritten(obligation),
+            typesOf(obligation),
             options,
             solver,
           );
@@ -73,6 +72,28 @@ export async function decideObligations(
   } finally {
     await solver.dispose();
   }
+}
+
+type Rewritten = {
+  readonly predicate: Expression;
+  readonly rewrites: readonly Rewrite[];
+};
+
+// The obligation as check decides it, with each rewrite that changed it, in the order applied.
+function rewritten({ name, predicate }: Obligation): Rewritten {
+  const pinned =
+    name === 'step lowers the variant'
+      ? withVariantPinned(predicate)
+      : predicate;
+  const pointed = withOnePointRule(pinned);
+
+  return {
+    predicate: pointed,
+    rewrites: [
+      ...(pinned === predicate ? [] : ['pinned variant' as const]),
+      ...(pointed === pinned ? [] : ['one-point rule' as const]),
+    ],
+  };
 }
 
 function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
@@ -98,13 +119,17 @@ function withLoopValues(refuted: Refuted, repetition: Repetition): Refuted {
 
 async function decide(
   obligation: ObligationName,
-  predicate: Expression,
+  { predicate, rewrites }: Rewritten,
   types: ReadonlyMap<string, VariableType>,
   { domain, samples, seed, budgetMs = defaultBudgetMs }: CheckOptions,
   solver: SolverSession,
 ): Promise<ObligationResult> {
   if (provesByRule(predicate)) {
-    return { kind: 'proved by rule', obligation, premises: provedPremises };
+    return {
+      kind: 'proved by rule',
+      obligation,
+      premises: premisesWith([...rewrites, 'rules']),
+    };
   }
 
   if (hasUndeclaredRange(predicate)) {
@@ -116,20 +141,24 @@ async function decide(
   }
 
   if (domain !== undefined) {
-    return enumerate(obligation, predicate, domain, types);
+    return enumerate(obligation, { predicate, rewrites }, domain, types);
   }
 
   if (samples !== undefined) {
     return sample(obligation, predicate, types, samples, seed);
   }
 
+  const bounded = withinSubranges(predicate, types);
+
   return resultOfAnswer(
     obligation,
     await solver.decide(
-      { name: obligation, predicate: withinSubranges(predicate, types) },
+      { name: obligation, predicate: bounded },
       budgetMs,
+      types,
     ),
     budgetMs,
+    bounded === predicate ? rewrites : [...rewrites, 'subrange assumption'],
   );
 }
 
@@ -137,6 +166,7 @@ function resultOfAnswer(
   obligation: ObligationName,
   answer: SolverAnswer | RefusalReason,
   budgetMs: number,
+  rewrites: readonly Rewrite[],
 ): ObligationResult {
   if (typeof answer === 'string') {
     return { kind: 'refused', obligation, reason: answer };
@@ -147,7 +177,7 @@ function resultOfAnswer(
       return {
         kind: 'proved by the solver',
         obligation,
-        premises: provedPremises,
+        premises: premisesWith(rewrites),
       };
     }
     case 'sat': {
@@ -161,7 +191,7 @@ function resultOfAnswer(
 
 function enumerate(
   obligation: ObligationName,
-  predicate: Expression,
+  { predicate, rewrites }: Rewritten,
   domain: Readonly<Record<string, DomainEntry>>,
   types: ReadonlyMap<string, VariableType>,
 ): ObligationResult {
@@ -170,7 +200,19 @@ function enumerate(
   }
 
   const declared = new Map(Object.entries(domain));
-  const entries = [...freeNames(predicate)].map(
+  const names = [...freeNames(predicate)];
+
+  if (
+    names.some((name) => isOfAnotherKind(declared.get(name), types.get(name)))
+  ) {
+    return {
+      kind: 'refused',
+      obligation,
+      reason: 'domain entry of another kind than its name',
+    };
+  }
+
+  const entries = names.map(
     (name) => [name, withinType(declared.get(name), types.get(name))] as const,
   );
 
@@ -189,9 +231,21 @@ function enumerate(
   return resultOf(obligation, decideOverDomain(predicate, entries), {
     kind: 'proved over a domain',
     obligation,
-    premises: provedPremises,
+    premises: premisesWith(rewrites),
     domain: Object.fromEntries(entries),
   });
+}
+
+// A boolean entry for an integer name, or a range for a boolean name, would enumerate states the program never has.
+function isOfAnotherKind(
+  entry: DomainEntry | undefined,
+  type: VariableType | undefined,
+): boolean {
+  return (
+    entry !== undefined &&
+    type !== undefined &&
+    (entry === 'boolean') !== (type === 'boolean')
+  );
 }
 
 // A domain entry cut down to the subrange its name is declared with, so no enumerated state lies outside it.
