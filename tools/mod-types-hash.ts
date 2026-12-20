@@ -105,21 +105,31 @@ function engineFoldersIn(dir: string): readonly string[] {
     .filter((folder) => existsSync(folder));
 }
 
-// Nx hashes no git-ignored file, so typecheck's runtime input prints this digest of the engine-written types.
-export function engineTypesDigest(dir: string = modsDir): string {
+// Hashes the files in the order of their names, so the order a listing finds them in does not count.
+export function typesDigest(
+  files: readonly { readonly name: string; readonly file: string }[],
+): string {
   const hash = createHash('sha256');
-  const files = engineFoldersIn(dir)
-    .flatMap((folder) => filesBelow(folder))
-    .map((file) => ({ name: repoPath(dir, file), file }))
-    .sort((left, right) => (left.name < right.name ? -1 : 1));
+  const sorted = files.toSorted((left, right) =>
+    left.name < right.name ? -1 : 1,
+  );
 
-  for (const { name, file } of files) {
+  for (const { name, file } of sorted) {
     const content = readFileSync(file);
     hash.update(`${name}\0${String(content.length)}\0`);
     hash.update(content);
   }
 
   return hash.digest('hex');
+}
+
+// Nx hashes no git-ignored file, so typecheck's runtime input prints this digest of the engine-written types.
+export function engineTypesDigest(dir: string = modsDir): string {
+  return typesDigest(
+    engineFoldersIn(dir)
+      .flatMap((folder) => filesBelow(folder))
+      .map((file) => ({ name: repoPath(dir, file), file })),
+  );
 }
 
 if (

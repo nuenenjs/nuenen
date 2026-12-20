@@ -19,18 +19,25 @@
       "inputs": [
         "default",
         {
-          "externalDependencies": ["@typescript/native", "typescript", "@types/node", "typescript-eslint", "eslint"]
+          "externalDependencies": [
+            "@typescript/native",
+            "typescript",
+            "@types/node",
+            "typescript-eslint",
+            "eslint",
+            "nx"
+          ]
         },
         { "runtime": "claude --version" },
         { "runtime": "node tools/mod-types-hash.ts --digest" }
       ]
     },
     "lint": {
-      "command": "eslint . --ignore-pattern \"packages/\"",
+      "command": "eslint . --ignore-pattern \"packages/\" --ignore-pattern \".claude/skills/control-calculus-browser/scripts/\"",
       "inputs": [
         "default",
         "eslintConfig",
-        { "externalDependencies": ["@types/node"] },
+        { "externalDependencies": ["@types/node", "nx"] },
         { "runtime": "claude --version" }
       ]
     },

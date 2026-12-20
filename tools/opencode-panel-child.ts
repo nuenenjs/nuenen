@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   outputPathOf,
   type PanelChildResult,
@@ -28,22 +29,41 @@ const fixedArgs: readonly string[] = [
 ];
 
 // OpenCode applies the last matching rule; a read inside the working directory is matched by its relative path. Glob and
-// grep rules match the search pattern, not the path, so only the sidecar's missing store keeps those out of it.
+// grep rules match the search pattern, not the path, so the child refuses a working directory that holds the store.
 const readOnlyConfig =
   '{"$schema":"https://opencode.ai/config.json","permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"read","resource":".oracle","effect":"deny"},{"action":"read","resource":".oracle/*","effect":"deny"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}';
 
-const refusedFlags: ReadonlySet<string> = new Set([
-  '--auto',
-  '--agent',
-  '--server',
-  '--continue',
-  '-c',
-  '--session',
-  '-s',
-  '--fork',
-  '--file',
-  '-f',
+const storeFolder = '.oracle';
+
+// The panel forwards only its model and effort slots; any other flag, a new one of the CLI included, is refused.
+const listedFlags: ReadonlySet<string> = new Set([
+  '-m',
+  '--model',
+  '--variant',
 ]);
+
+function unlistedArg(args: readonly string[]): string | undefined {
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index] ?? '';
+    const [flag = '', ...inline] = arg.split('=');
+
+    if (!listedFlags.has(flag)) {
+      return arg;
+    }
+
+    if (inline.length === 0) {
+      const value = args[index + 1];
+
+      if (value === undefined || value.startsWith('-')) {
+        return arg;
+      }
+
+      index += 1;
+    }
+  }
+
+  return undefined;
+}
 
 export function runPanelChild(
   forwardedArgs: readonly string[],
@@ -57,13 +77,17 @@ export function runPanelChild(
     return output;
   }
 
-  const refusedArg = forwardedArgs.find((arg) =>
-    refusedFlags.has(arg.split('=')[0] ?? arg),
-  );
+  const refusedArg = unlistedArg(forwardedArgs);
 
   if (refusedArg !== undefined) {
     return refuse(
-      `The forwarded arg ${refusedArg} would loosen the read-only run.`,
+      `The forwarded arg ${refusedArg} is not a listed flag with its value (${[...listedFlags].join(', ')}).`,
+    );
+  }
+
+  if (existsSync(join(workDir, storeFolder))) {
+    return refuse(
+      `The working directory holds the store folder ${storeFolder}, which the config cannot keep glob and grep out of.`,
     );
   }
 

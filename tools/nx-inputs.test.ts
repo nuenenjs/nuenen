@@ -1,7 +1,137 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { interpolateArgsIntoCommand } from 'nx/src/executors/run-commands/run-commands.impl.js';
+
+const root = join(import.meta.dirname, '..');
+
+function entryOf(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null
+    ? Object.entries(value).find(([name]) => name === key)?.[1]
+    : undefined;
+}
+
+function targetOf(projectFile: string, target: string): unknown {
+  const project: unknown = JSON.parse(
+    readFileSync(join(root, projectFile), 'utf8'),
+  );
+
+  return entryOf(entryOf(project, 'targets'), target);
+}
+
+function stringOf(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+// The folders of the workspace's other Nx projects, from their tracked project.json files.
+function otherProjectRoots(): readonly string[] {
+  return execFileSync('git', ['ls-files', '-z', '--', '*project.json'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .split('\0')
+    .filter((file) => file !== '' && file !== 'project.json')
+    .map((file) => `${dirname(file)}/`);
+}
+
+test('tooling:lint lints no file of another Nx project', () => {
+  const command = stringOf(
+    entryOf(targetOf('project.json', 'lint'), 'command'),
+  );
+  const ignored = [...command.matchAll(/--ignore-pattern "([^"]+)"/g)].map(
+    ([, pattern = '']) => pattern,
+  );
+  const roots = otherProjectRoots();
+
+  assert.ok(roots.length > 0);
+  assert.deepEqual(
+    roots.filter((folder) => !ignored.some((p) => folder.startsWith(p))),
+    [],
+  );
+});
+
+['typecheck', 'test', 'test-browser'].forEach((target) => {
+  test(`check:${target} hashes fast-check, which its sources import, beside z3-solver`, () => {
+    const inputs = entryOf(
+      targetOf('packages/check/project.json', target),
+      'inputs',
+    );
+    const listed: readonly unknown[] = Array.isArray(inputs) ? inputs : [];
+    const dependencies = listed.flatMap((input) => {
+      const names: unknown = entryOf(input, 'externalDependencies');
+
+      return Array.isArray(names)
+        ? names.filter((n) => typeof n === 'string')
+        : [];
+    });
+
+    assert.ok(
+      dependencies.includes('fast-check'),
+      JSON.stringify(dependencies),
+    );
+    assert.ok(dependencies.includes('z3-solver'), JSON.stringify(dependencies));
+  });
+});
+
+// The command Nx runs for a package's mutate target, with the target's own options and the given overrides.
+function mutateCommand(
+  name: string,
+  overrides: Readonly<Record<string, string>>,
+): string {
+  const target = targetOf(`packages/${name}/project.json`, 'mutate');
+  const options = entryOf(target, 'options');
+
+  return interpolateArgsIntoCommand(
+    stringOf(entryOf(target, 'command')),
+    {
+      parsedArgs: {
+        config: stringOf(entryOf(options, 'config')),
+        ...overrides,
+      },
+      unknownOptions: {},
+      unparsedCommandArgs: {},
+      __unparsed__: [],
+    },
+    true,
+  );
+}
+
+function strykerMutate(name: string): unknown {
+  const config: unknown = JSON.parse(
+    readFileSync(join(root, 'packages', name, 'stryker.config.json'), 'utf8'),
+  );
+
+  return entryOf(config, 'mutate');
+}
+
+['calculus', 'check', 'smt', 'interpreter'].forEach((name) => {
+  test(`${name}:mutate without --mutate hands StrykerJS its stryker.config.json selection, never the repository root`, () => {
+    const patterns = (
+      / --mutate (\S+)$/.exec(mutateCommand(name, {}))?.[1] ?? ''
+    ).split(',');
+    const prefix = `../../packages/${name}/`;
+
+    assert.ok(!patterns.includes('../../'), patterns.join(','));
+    assert.deepEqual(
+      patterns.map((pattern) =>
+        pattern.startsWith(prefix) ? pattern.slice(prefix.length) : pattern,
+      ),
+      strykerMutate(name),
+    );
+  });
+
+  test(`${name}:mutate with --mutate=<file> hands StrykerJS that file from the package folder`, () => {
+    const file = `packages/${name}/src/index.ts`;
+
+    assert.ok(
+      mutateCommand(name, { mutate: file }).endsWith(
+        ` run stryker.config.json --mutate ../../${file}`,
+      ),
+    );
+  });
+});
 
 function inputsOf(target: string): readonly unknown[] {
   const project: unknown = JSON.parse(

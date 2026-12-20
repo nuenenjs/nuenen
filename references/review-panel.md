@@ -68,7 +68,10 @@ slug only. A paid DeepSeek key, through OpenCode or another harness, is not in t
   mode. It forwards only `-m`, `--model` and `--effort`, each with its value, and refuses any other flag, so a flag
   the CLI adds later stays out until it is listed. The mod guards the child's tool calls, scrubs its shell, `glob`, `grep` and `read_directory` results, and
   checks oracle agents' reports, foreground and background, as AGENTS.md, Enforcement, describes.
-- **OpenCode**: OpenCode loads no mod. The wrapper's config denies every tool but read, glob and grep, denies reads
-  of the store folder and of anything under it, and denies paths outside the working directory. Its glob and grep
-  rules match the search pattern rather than a path, so the config cannot keep those two out of the store. The child runs in a GSD Path verify sidecar, a git worktree that holds no
-  store. Run `node tools/source-overlap.ts <family file>` on its family file before `review_panel.py merge`.
+- **OpenCode**: OpenCode loads no mod. The wrapper forwards only `-m`, `--model` and `--variant`, each with its value,
+  and refuses any other flag, as the Command Code wrapper does. Its config denies every tool but read, glob and grep,
+  denies reads of the store folder and of anything under it, and denies paths outside the working directory. Its glob
+  and grep rules match the search pattern rather than a path, so the config cannot keep those two out of the store:
+  the wrapper refuses to start in a working directory that holds the store folder. Run it in a GSD Path verify
+  sidecar, a git worktree that holds no store. Run `node tools/source-overlap.ts <family file>` on its family file
+  before `review_panel.py merge`.

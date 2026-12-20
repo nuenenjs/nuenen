@@ -102,8 +102,11 @@ function checkTargets(): readonly string[] {
 }
 
 // Each chunk reaches the step log as it arrives, so a pass the job's time limit stops still leaves its output.
-async function nxPass(args: readonly string[]): Promise<Pass> {
-  const child = spawn(process.execPath, [nxBin, ...args]);
+export async function nxPass(
+  args: readonly string[],
+  node: string = process.execPath,
+): Promise<Pass> {
+  const child = spawn(node, [nxBin, ...args]);
   let stdout = '';
   let stderr = '';
 
@@ -190,13 +193,22 @@ if (import.meta.main) {
     const first = await nxPass(command);
     // A failed first pass ends the run: a second one would only spend the job's time limit.
     const second = first.status === 0 ? await nxPass(command) : undefined;
-    const problems =
+    const { problems, tasks } =
       second === undefined
-        ? [`The first pass exited ${String(first.status)}.`]
-        : replayProblems(first, second, uncachedTargets(first.output));
+        ? {
+            problems: [`The first pass exited ${String(first.status)}.`],
+            tasks: [],
+          }
+        : {
+            problems: replayProblems(
+              first,
+              second,
+              uncachedTargets(first.output),
+            ),
+            tasks: [...tasksOf(second.output)],
+          };
 
-    if (second !== undefined && problems.length === 0) {
-      const tasks = [...tasksOf(second.output)];
+    if (problems.length === 0) {
       const list = (replayed: boolean): string =>
         tasks
           .filter(([, hit]) => hit === replayed)

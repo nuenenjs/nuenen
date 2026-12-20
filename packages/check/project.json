@@ -18,7 +18,8 @@
             "vite",
             "@vitest/browser-playwright",
             "playwright",
-            "z3-solver"
+            "z3-solver",
+            "fast-check"
           ]
         }
       ]
@@ -32,7 +33,14 @@
         "default",
         "^default",
         {
-          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
+          "externalDependencies": [
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver",
+            "fast-check"
+          ]
         }
       ]
     },
@@ -45,12 +53,19 @@
         "default",
         "^default",
         {
-          "externalDependencies": ["vitest", "vite", "@vitest/browser-playwright", "playwright", "z3-solver"]
+          "externalDependencies": [
+            "vitest",
+            "vite",
+            "@vitest/browser-playwright",
+            "playwright",
+            "z3-solver",
+            "fast-check"
+          ]
         }
       ]
     },
     "mutate": {
-      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate}",
+      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate ?? packages/check/src/**/*.ts,!src/**/*.test.ts}",
       "options": { "cwd": "{projectRoot}", "config": "stryker.config.json" },
       "cache": false
     }

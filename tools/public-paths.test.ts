@@ -406,6 +406,75 @@ test('a staged file larger than a few hundred bytes is read whole', () => {
   });
 });
 
+// Larger than a pipe's buffer, so git is still writing when a small read limit would stop it.
+test('a staged file of several mebibytes is read whole', () => {
+  const lines = 1 << 20;
+  const dir = repositoryWith({
+    'a.md': `${'clean\n'.repeat(lines)}${windowsHome('\\', 'alice')}\n`,
+  });
+
+  assert.deepEqual(run(dir, '--staged'), {
+    code: 1,
+    lines: [`a.md:${String(lines + 1)}: home-folder path ${masked}`],
+  });
+});
+
+test('a WSL path to a Windows home folder is a finding', () => {
+  const wsl = posixHome('mnt', 'c', 'Users', 'alice');
+
+  assert.deepEqual(findHomePaths(`cd ${wsl}/x`), [{ line: 1, prefix: wsl }]);
+});
+
+test('a WSL network path to a Linux home folder is a finding, with backslashes or forward slashes', () => {
+  const backslashes = ['', '', 'wsl.localhost', 'Ubuntu', 'home', 'alice'].join(
+    '\\',
+  );
+  const slashes = ['', '', 'wsl$', 'Ubuntu', 'home', 'alice'].join('/');
+
+  assert.deepEqual(findHomePaths(`${backslashes}\\x\n${slashes}/x`), [
+    { line: 1, prefix: backslashes },
+    { line: 2, prefix: slashes },
+  ]);
+});
+
+test('a placeholder account in a WSL path is allowed', () => {
+  const text = [
+    posixHome('mnt', 'c', 'Users', 'user'),
+    ['', '', 'wsl.localhost', 'Ubuntu', 'home', 'runner'].join('\\'),
+  ].join('\n');
+
+  assert.deepEqual(findHomePaths(text), []);
+});
+
+test('a Git Bash drive path outside the home folders is a finding with its line and drive', () => {
+  const text = `ok\ncd ${posixHome('d', 'projects', 'x')}\n`;
+
+  assert.deepEqual(findDrivePaths(text), [{ line: 2, prefix: '/d/' }]);
+});
+
+test('a one-letter folder inside a URL, a longer path or a glob is no Git Bash drive path', () => {
+  const text = [
+    'https://example.com/a/b',
+    'http://d/x',
+    'packages/a/b',
+    './a/b',
+    '../a/b',
+    '**/a/b',
+    posixHome('mnt', 'c', 'projects'),
+    'split(/a/)',
+  ].join('\n');
+
+  assert.deepEqual(findDrivePaths(text), []);
+});
+
+test('a Git Bash drive with the placeholder ... after it is no finding', () => {
+  assert.deepEqual(findDrivePaths(`such as ${posixHome('d', '...')}`), []);
+});
+
+test('a Git Bash drive path into a home folder is left to the home-folder check', () => {
+  assert.deepEqual(findDrivePaths(posixHome('c', 'Users', 'alice')), []);
+});
+
 test("a git failure names git's own trimmed error", () => {
   const { errors } = run(tempDir('public-paths-'));
 

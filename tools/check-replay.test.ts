@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { replayProblems, type Pass } from './check-replay.ts';
+import { nxPass, replayProblems, type Pass } from './check-replay.ts';
 import { tempDir } from './temp-dir.ts';
 
 // The `Run the check targets` step of `Check tooling` in check run 50471036661, the first pass on a fresh runner,
@@ -618,6 +618,12 @@ test('run as a command with a mode named after an inherited property, it prints 
     stderr:
       'usage: node tools/check-replay.ts ci --projects=<project> [nx options] | store [nx options]\n',
   });
+});
+
+test('a pass whose process cannot start rejects with the start error', async () => {
+  const missing = join(tempDir('check-replay-'), 'no-such-node');
+
+  await assert.rejects(nxPass([], missing), { code: 'ENOENT' });
 });
 
 test('passes that print no task header are rejected', () => {

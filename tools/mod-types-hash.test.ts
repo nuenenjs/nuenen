@@ -9,6 +9,7 @@ import {
   checkModTypes,
   engineTypesDigest,
   snapshotVersion,
+  typesDigest,
 } from './mod-types-hash.ts';
 import { tempDir } from './temp-dir.ts';
 
@@ -221,6 +222,18 @@ test('the engine-types digest hashes each file as its repository path, a NUL, it
     ),
     expected.digest('hex'),
   );
+});
+
+test('the types digest of the same files is the same whatever order they are found in', () => {
+  const dir = tempDir('mod-types-');
+  const files = ['a', 'b', 'c'].map((name) => {
+    const file = join(dir, name);
+    writeFileSync(file, name);
+
+    return { name: `.claude/mods/${name}`, file };
+  });
+
+  assert.equal(typesDigest(files.toReversed()), typesDigest(files));
 });
 
 test('run as a command with --digest, it prints the engine-types digest of the repository', () => {

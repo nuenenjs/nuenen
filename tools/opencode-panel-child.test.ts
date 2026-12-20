@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   writeFileSync,
@@ -99,6 +100,40 @@ refusedArgs.forEach((arg) => {
   test(`the forwarded arg ${arg} is refused before opencode starts`, () => {
     assertRefusedBeforeOpencode(`${outputLine}\n`, ['-m', 'model', arg]);
   });
+});
+
+// OpenCode may add flags in a later version; only the listed ones pass.
+[
+  ['--print-logs'],
+  ['--title', 'x'],
+  ['--model'],
+  ['-m', '--variant', 'high'],
+  ['model'],
+].forEach((args) => {
+  test(`the forwarded args ${args.join(' ')} hold a flag outside the list or one without its value and are refused before opencode starts`, () => {
+    assertRefusedBeforeOpencode(`${outputLine}\n`, args);
+  });
+});
+
+test('the listed flags pass with their values, inline or after them', () => {
+  const opencode = fakeOpencode();
+  const args = ['--model=m', '-m', 'm', '--variant', 'high', '--variant=max'];
+
+  runPanelChild(args, `${outputLine}\n`, tempDir('panel-'), opencode.run);
+
+  assert.deepEqual(opencode.calls[0]?.args.slice(4), args);
+});
+
+test('a working directory that holds the store folder is refused before opencode starts', () => {
+  const workDir = tempDir('panel-');
+  const opencode = fakeOpencode();
+
+  mkdirSync(join(workDir, '.oracle'));
+
+  const result = runPanelChild([], `${outputLine}\n`, workDir, opencode.run);
+
+  assert.ok(!result.ok && result.reason.includes('store'));
+  assert.equal(opencode.calls.length, 0);
 });
 
 test('a forwarded arg with a cmd.exe metacharacter is refused before opencode starts', () => {

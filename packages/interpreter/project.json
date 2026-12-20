@@ -49,7 +49,7 @@
       ]
     },
     "mutate": {
-      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate}",
+      "command": "node ../../node_modules/@stryker-mutator/core/bin/stryker.js run {args.config} --mutate ../../{args.mutate ?? packages/interpreter/src/**/*.ts,!src/**/*.test.ts}",
       "options": { "cwd": "{projectRoot}", "config": "stryker.config.json" },
       "cache": false
     }

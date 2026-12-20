@@ -11,11 +11,11 @@ export interface Finding {
   readonly prefix: string;
 }
 
-// Users or home under a Windows drive (separators `\`, `/` or JSON's `\\`), Users under a Git Bash drive or the root,
-// or /home, then the account segment; a match that continues a longer path or URL (a name character before it) does
-// not count.
+// Users or home under a Windows drive (separators `\`, `/` or JSON's `\\`), Users under a Git Bash or WSL drive or the
+// root, /home, or home in a WSL network path, then the account segment; a match that continues a longer path or URL (a
+// name character before it) does not count.
 const homePath =
-  /(?<![\p{L}\p{N}_.~-])(?:[a-z]:(?:\\\\|[\\/])(?:users|home)|(?:\/[a-z])?\/users|\/home)(?:\\\\|[\\/])([\p{L}\p{N}_.~$@+-]+)/giu;
+  /(?<![\p{L}\p{N}_.~-])(?:[a-z]:(?:\\\\|[\\/])(?:users|home)|(?:\/mnt\/[a-z]|\/[a-z])?\/users|\/home|(?:\\\\|\/\/)wsl(?:\.localhost|\$)[\\/][^\\/\s]+[\\/]home)(?:\\\\|[\\/])([\p{L}\p{N}_.~$@+-]+)/giu;
 
 export const placeholderAccounts: readonly string[] = [
   'u',
@@ -37,9 +37,11 @@ export function findHomePaths(text: string): readonly Finding[] {
   );
 }
 
-// A drive path outside the home folders, which the home-folder check judges.
+// A drive path outside the home folders, which the home-folder check judges: a drive letter and a colon, or Git Bash's
+// drive letter between slashes before a name other than the placeholder `...`. Git Bash's form does not count after a
+// slash, a colon or a glob star, as inside a URL or a glob.
 const drivePath =
-  /(?<![\p{L}\p{N}_.~-])([a-z]):[\\/](?![\\/]*(?:users|home)(?![\p{L}\p{N}_-]))/giu;
+  /(?<![\p{L}\p{N}_.~-])([a-z]):[\\/](?![\\/]*(?:users|home)(?![\p{L}\p{N}_-]))|(?<![\p{L}\p{N}_.~:*/-])\/([a-z])\/(?=[\p{L}\p{N}_.~-])(?!\.\.\.|(?:users|home)(?![\p{L}\p{N}_-]))/giu;
 const systemFolder =
   /^[\\/]*(?:windows|program ?files|programdata)(?![\p{L}\p{N}_-])/iu;
 
@@ -56,7 +58,8 @@ export function findDrivePaths(
       )
       .map((match) => ({
         line: index + 1,
-        prefix: `${match[1] ?? ''}:\\`,
+        prefix:
+          match[2] === undefined ? `${match[1] ?? ''}:\\` : `/${match[2]}/`,
       })),
   );
 }
