@@ -3,9 +3,9 @@ id: T066
 title: Fix wave 5 cycle 1 review findings in T014
 wave: 23
 deps: [T014, T045]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T066
+base: 7e02eebcb4a65adb96722ba88a67738ebff049b0
 worktree: null
 task_branch: null
 files:
@@ -59,3 +59,248 @@ Criterion: `check` API (`@nuenen/check`; T007 declares these types, T016 adds `l
 ## Log
 
 - 2026-12-20 — created by dispatch_driver.py fix-tasks from wave 5 cycle 1
+- 2026-12-20 — build_T066, finding t014_interface_contract measured at HEAD 7e02eeb: the defect is gone.
+  `packages/check/src/run.ts` no longer has the assignment-only shortcut; `run` covers `skip`, `assertion`,
+  `compose`, `alternative`, `repetition`, `local`, `assign`, and `abort`/`specification`, which reach no state.
+  Both bodies the finding names are already pinned by existing tests in `packages/check/src/loops.test.ts`, each
+  strictly expecting `counterexample`, `after`, `variantBefore` and `variantAfter` on the refuted
+  `step lowers the variant`: `come from running a body that is a sequence of two assignments in order`
+  (compose of `i := i + 1` and `i := i - 2`) and `come from the branch of an alternative body that fails to lower the
+  variant, when another true branch lowers it`. The nested-loop case is pinned by `come from every guard of a loop
+  nested in the body, when its first guard leads to a state that lowers the variant`. The other reachable-state
+  bodies are pinned by the `local`, `skip`, `assertion` and nested `repetition` tests beside them. No product code and
+  no test changed. The review's warning about the no-state shape (Lars's rulings having no home record) concerns
+  records outside this task's `files` and is left to the orchestrator.
+- 2026-12-20 — build_T066 Verify (leading `npm ci` left out): `ls packages/check/src/loops.test.ts && npm exec -- nx
+  run-many -t typecheck lint test -p check` exit 0; check 9 test files, 164 tests passed; 3/3 tasks were cache hits
+  (inputs unchanged since T065's Verify).
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      35ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T007 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m6 tasks: 6 succeeded, 6 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             6/6 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T012 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      40ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T014 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T016 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      37ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T018 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      30ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T020 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      33ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  ```
+- 2026-12-20 — orchestrator regression Verify of T040 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 9 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      45ms
+    Cache:             9/9 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T046 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    Run duration:      41ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m1 task: 1 succeeded[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      1.3s
+    Cache:             0/1 hit (0%)
+    Critical path:     1.3s (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run npx
+  npm notice run nx run check:test -- loops.test --testTimeout=1000
+  ```
+- 2026-12-20 — orchestrator regression Verify of T048, T049 (sidecar gsd-path-verify/task-t066-verify): pass, exit 0; output tail:
+  ```
+    Run duration:      39ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p check
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p interpreter
+  ```
