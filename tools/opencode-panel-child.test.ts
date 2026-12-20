@@ -139,15 +139,73 @@ test('opencode reads the brief and then the reply instruction on stdin', () => {
   );
 });
 
-test('opencode runs under a config that denies everything but reads, globs and greps inside the working directory', () => {
+interface Rule {
+  readonly action: string;
+  readonly resource: string;
+  readonly effect: string;
+}
+
+function isRule(value: unknown): value is Rule {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'action' in value &&
+    typeof value.action === 'string' &&
+    'resource' in value &&
+    typeof value.resource === 'string' &&
+    'effect' in value &&
+    typeof value.effect === 'string'
+  );
+}
+
+// OpenCode 2.0.29's matching: `*` is any run of characters, `/` included, and case is ignored on Windows.
+function wildcardMatch(input: string, pattern: string): boolean {
+  const escaped = pattern
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.');
+
+  return new RegExp(
+    `^${escaped}$`,
+    process.platform === 'win32' ? 'si' : 's',
+  ).test(input);
+}
+
+// The effect OpenCode 2.0.29 gives an action on a resource: the last matching rule wins.
+function effectOf(action: string, resource: string): string | undefined {
   const opencode = fakeOpencode();
-
   runPanelChild([], `${outputLine}\n`, tempDir('panel-'), opencode.run);
+  const config: unknown = JSON.parse(
+    opencode.calls[0]?.env['OPENCODE_CONFIG_CONTENT'] ?? '{}',
+  );
+  const rules =
+    typeof config === 'object' &&
+    config !== null &&
+    'permissions' in config &&
+    Array.isArray(config.permissions)
+      ? config.permissions.filter(isRule)
+      : [];
 
-  assert.deepEqual(opencode.calls[0]?.env, {
-    OPENCODE_CONFIG_CONTENT:
-      '{"$schema":"https://opencode.ai/config.json","permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}',
-  });
+  return rules.findLast(
+    (rule) =>
+      wildcardMatch(action, rule.action) &&
+      wildcardMatch(resource, rule.resource),
+  )?.effect;
+}
+
+test('opencode runs under a config that allows reads, globs and greps inside the working directory and denies the rest', () => {
+  assert.equal(effectOf('read', 'tools/check-replay.ts'), 'allow');
+  assert.equal(effectOf('glob', '**/*.ts'), 'allow');
+  assert.equal(effectOf('grep', 'runPanelChild'), 'allow');
+  assert.equal(effectOf('edit', 'tools/check-replay.ts'), 'deny');
+  assert.equal(effectOf('shell', 'git status'), 'deny');
+  assert.equal(effectOf('external_directory', 'D:/elsewhere/*'), 'deny');
+});
+
+test('opencode runs under a config that denies reads of the git-ignored store and of anything under it', () => {
+  assert.equal(effectOf('read', '.oracle'), 'deny');
+  assert.equal(effectOf('read', '.oracle/README.md'), 'deny');
+  assert.equal(effectOf('read', '.oracle/an-entry/index.md'), 'deny');
 });
 
 function textLine(text: string): string {

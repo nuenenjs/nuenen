@@ -5,9 +5,11 @@
 // `claude-code/index.d.ts` names another version: such a folder (an older session still running) is skipped with a
 // printed line. A folder whose `claude-code/index.d.ts` is missing or has no well-formed version line is compared, so
 // it fails as missing or different. Engine files the snapshot leaves out (the session's MCP tools) do not count.
+// `--digest` prints a SHA-256 digest of every engine-written file, names and contents, for typecheck's cache input.
 //
-// Usage: node tools/mod-types-hash.ts [--version]
+// Usage: node tools/mod-types-hash.ts [--version | --digest]
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 
@@ -63,10 +65,7 @@ export function checkModTypes(dir: string = modsDir): readonly string[] {
   const version = snapshotVersion(dir);
   const snapshot = join(dir, 'types-snapshot');
   const files = filesBelow(snapshot);
-  const engineFolders = readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => join(dir, entry.name, '.claude-plugin', 'types'))
-    .filter((folder) => existsSync(folder));
+  const engineFolders = engineFoldersIn(dir);
   const notes: string[] = [];
 
   for (const folder of engineFolders) {
@@ -99,6 +98,30 @@ export function checkModTypes(dir: string = modsDir): readonly string[] {
   return notes;
 }
 
+function engineFoldersIn(dir: string): readonly string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(dir, entry.name, '.claude-plugin', 'types'))
+    .filter((folder) => existsSync(folder));
+}
+
+// Nx hashes no git-ignored file, so typecheck's runtime input prints this digest of the engine-written types.
+export function engineTypesDigest(dir: string = modsDir): string {
+  const hash = createHash('sha256');
+  const files = engineFoldersIn(dir)
+    .flatMap((folder) => filesBelow(folder))
+    .map((file) => ({ name: repoPath(dir, file), file }))
+    .sort((left, right) => (left.name < right.name ? -1 : 1));
+
+  for (const { name, file } of files) {
+    const content = readFileSync(file);
+    hash.update(`${name}\0${String(content.length)}\0`);
+    hash.update(content);
+  }
+
+  return hash.digest('hex');
+}
+
 if (
   process.argv[1] !== undefined &&
   basename(process.argv[1]) === 'mod-types-hash.ts'
@@ -107,9 +130,11 @@ if (
 
   if (argument === '--version') {
     console.log(snapshotVersion());
+  } else if (argument === '--digest') {
+    console.log(engineTypesDigest());
   } else if (argument !== undefined) {
     console.error(
-      `unknown argument: ${argument}; usage: node tools/mod-types-hash.ts [--version]`,
+      `unknown argument: ${argument}; usage: node tools/mod-types-hash.ts [--version | --digest]`,
     );
     process.exitCode = 1;
   } else {

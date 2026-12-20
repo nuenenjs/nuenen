@@ -4,7 +4,11 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { checkModTypes, snapshotVersion } from './mod-types-hash.ts';
+import {
+  checkModTypes,
+  engineTypesDigest,
+  snapshotVersion,
+} from './mod-types-hash.ts';
 import { tempDir } from './temp-dir.ts';
 
 const v1 = '// Written by Claude Code 1.0.0.\n';
@@ -150,6 +154,61 @@ test('run as a command with --version, it prints the committed snapshot version'
 
   assert.equal(run.status, 0);
   assert.match(run.stdout, /^\d+\.\d+\.\d+\n$/);
+});
+
+test('the engine-types digest is the same for the same engine files and changes with any of their names or contents', () => {
+  const files = {
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': `${v1}// one`,
+  };
+  const digest = engineTypesDigest(modsWith(files));
+
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(engineTypesDigest(modsWith(files)), digest);
+  assert.notEqual(
+    engineTypesDigest(
+      modsWith({
+        ...files,
+        'guard/.claude-plugin/types/claude-code/index.d.ts': `${v1}// two`,
+      }),
+    ),
+    digest,
+  );
+  assert.notEqual(
+    engineTypesDigest(
+      modsWith({
+        ...files,
+        'scrub/.claude-plugin/types/claude-code/index.d.ts': `${v1}// one`,
+      }),
+    ),
+    digest,
+  );
+  assert.equal(
+    engineTypesDigest(
+      modsWith({
+        ...files,
+        'types-snapshot/claude-code/index.d.ts': `${v1}// tracked`,
+      }),
+    ),
+    digest,
+  );
+});
+
+test('run as a command with --digest, it prints the engine-types digest of the repository', () => {
+  const tool = toolIn({
+    'types-snapshot/claude-code/index.d.ts': v1,
+    'guard/.claude-plugin/types/claude-code/index.d.ts': v1,
+  });
+
+  const run = spawnSync(process.execPath, [tool, '--digest'], {
+    encoding: 'utf8',
+  });
+
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(
+    run.stdout,
+    `${engineTypesDigest(join(tool, '..', '..', '.claude', 'mods'))}\n`,
+  );
 });
 
 test('run as a command with an unknown argument, it fails naming the argument', () => {

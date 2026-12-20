@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -139,7 +140,8 @@ function localPathsFiltered(
   );
 }
 
-const usage = 'usage: node tools/public-paths.ts [--staged | --rev <commit>]';
+const usage =
+  'usage: node tools/public-paths.ts [--staged | --rev <commit> | --inputs]';
 
 function sourceFor(args: readonly string[], cwd: string): Source | string {
   const [option, commit, ...rest] = args;
@@ -178,6 +180,17 @@ export function main(
   warn: (line: string) => void,
   { env, home }: Environment = { env: process.env, home: homedir() },
 ): number {
+  if (args.length === 1 && args[0] === '--inputs') {
+    // Nx hashes neither the environment nor the git folder, so the target's runtime input prints this digest.
+    write(
+      createHash('sha256')
+        .update(JSON.stringify(localRoots(cwd, env, home)))
+        .digest('hex'),
+    );
+
+    return 0;
+  }
+
   const source = sourceFor(args, cwd);
 
   if (typeof source === 'string') {
@@ -192,7 +205,9 @@ export function main(
     const paths = runGit(cwd, listArgs)
       .toString('utf8')
       .split('\0')
-      .filter((path) => path !== '' && !path.startsWith(storeFolder));
+      .filter((path) => path !== '' && !path.startsWith(storeFolder))
+      // A tracked file deleted in the working tree has nothing left to publish until the deletion lands.
+      .filter((path) => !workingTree || existsSync(join(cwd, path)));
     const filtered = workingTree
       ? localPathsFiltered(cwd, paths)
       : new Set<string>();

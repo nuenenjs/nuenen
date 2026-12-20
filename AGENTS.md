@@ -214,9 +214,11 @@ from the root `project.json`) and one project per package under `packages/`, the
   overlap public-paths`, and passes extra arguments to `nx run-many`. `npm run check` runs it, then
   `nx format:check --all`; `npm run check:ci` runs it with `-c ci`, then the same format check. Fix a failing format
   check with `npm exec -- nx format:write --all`.
-- The `ci` configuration leaves out `tooling:test` and `tooling:overlap`, because both read the git-ignored store and
-  no CI checkout holds it: under `-c ci` each prints its name and that reason and exits 0, with no stand-in. Every other
-  target, `tooling:test-mods` included, runs its default command. Lars, 2026-11-30: "1-2: OK".
+- The `ci` configuration leaves out `tooling:overlap`, because it compares text with the git-ignored store and no CI
+  checkout holds it: under `-c ci` it prints its name and that reason and exits 0, with no stand-in. Lars, 2026-11-30:
+  "1-2: OK". `tooling:test` has no `ci` configuration: CI runs the whole tooling suite, and the tests that need the
+  store skip themselves when it is absent. Lars, 2026-12-19: "2: Add tooling tests to CI in this milestone when/if
+  possible." Every other target, `tooling:test-mods` included, runs its default command.
 - `.github/workflows/check.yml` runs on every push on x64 Linux runners: one job per Nx project, listed from the
   workspace at run time, each running `node tools/check-replay.ts ci --projects=<project>`, plus one job for
   `nx format:check --all`. `tools/check-replay.ts` reads the target list from `check:targets` and runs it twice with
@@ -228,7 +230,7 @@ from the root `project.json`) and one project per package under `packages/`, the
   registry, which checks each tarball's integrity hash, and fails unless `claude --version` prints it.
 - `overlap` checks the repository's own instructions, glossary, tracker and `packages/` against the store at 8 words.
   Add each plugin folder to its command when it lands.
-- `tooling`'s `test` and `overlap` are never cached: both read the git-ignored store, which Nx cannot hash.
+- `tooling`'s `test` and `overlap` are never cached: both can read the git-ignored store, which Nx cannot hash.
 - Committed files name paths relative to the repository, never a local absolute path. Lars, 2026-12-01: "no local
   path should be logged in committed items. Only project-relative (repo-relative) paths should be used." Cite another
   repository as `<org>/<repo>/<path>`, a scratch file as `<scratchpad>/<name>`, and GSD Path's managed worktrees as
@@ -240,7 +242,10 @@ from the root `project.json`) and one project per package under `packages/`, the
   (Windows, Git Bash, macOS or Linux; placeholder accounts allowed), or a drive-letter path outside the two
   exceptions. The pre-commit hook in `.githooks/` runs the same check on the staged files; a fresh clone enables it
   with `git config core.hooksPath .githooks`. Lars, 2026-12-01: "Windows-username paths leaked: This must be resolved
-  and prevented in the future."
+  and prevented in the future." A tracked file deleted in the working tree is skipped. The cached target hashes what
+  the scan reads outside the tracked files through `GSD_PATH_WORKTREE_ROOT`, `HOME` and `USERPROFILE` inputs and a
+  `runtime` input, `node tools/public-paths.ts --inputs`, which prints a digest of the local-paths roots (the
+  repository's own folders, GSD Path's placement receipts in the git folder, the worktree root and the home folder).
 - GSD Path writes absolute paths into `.project/build/verify-ledger.jsonl` and each task file's Log on every landing.
   The `local-paths` clean filter (`tools/local-paths.ts`, named in `.gitattributes`) stores those files with the
   repository's own paths made repo-relative, GSD Path's managed worktree root as `<gsd-worktree-root>` and the home
@@ -283,7 +288,8 @@ from the root `project.json`) and one project per package under `packages/`, the
   `claude-code-tools` declarations, never the session's `claude-code-mcp`), so it passes from a checkout with no
   engine-written types. Claude Code's mod engine writes each mod's git-ignored `.claude-plugin/types/` when an
   interactive session loads the mod; `node tools/mod-types-hash.ts`, the first command of `typecheck`, compares them
-  with the snapshot, and its header says when. The first line of the snapshot's `claude-code/index.d.ts`,
+  with the snapshot, and its header says when. Nx hashes no git-ignored file, so `typecheck` has a `runtime` input,
+  `node tools/mod-types-hash.ts --digest`, which prints a digest of every engine-written file. The first line of the snapshot's `claude-code/index.d.ts`,
   `// Written by Claude Code <version>.`, is the one place the CLI version is written: the check workflow installs that
   version. To move to a new CLI version, copy the files from a mod's `.claude-plugin/types/` written by that version into the
   snapshot, in one commit of their own, and read them for private tool names before committing.

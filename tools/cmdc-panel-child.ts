@@ -29,16 +29,31 @@ const fixedArgs: readonly string[] = [
   'plan',
 ];
 
-const writeGrantingFlags: ReadonlySet<string> = new Set([
-  '--yolo',
-  '--dangerously-skip-permissions',
-  '--tools-all',
-  '--tools-enable',
-  '--accept-edits',
-  '--permission-mode',
-  // It drops --mod, and with it the firewall.
-  '--safe-mode',
-]);
+// The panel forwards only its model and effort slots; any other flag, a new one of the CLI included, is refused.
+const listedFlags: ReadonlySet<string> = new Set(['-m', '--model', '--effort']);
+
+function unlistedArg(args: readonly string[]): string | undefined {
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index] ?? '';
+    const [flag = '', ...inline] = arg.split('=');
+
+    if (!listedFlags.has(flag)) {
+      return arg;
+    }
+
+    if (inline.length === 0) {
+      const value = args[index + 1];
+
+      if (value === undefined || value.startsWith('-')) {
+        return arg;
+      }
+
+      index += 1;
+    }
+  }
+
+  return undefined;
+}
 
 export function runPanelChild(
   forwardedArgs: readonly string[],
@@ -53,13 +68,11 @@ export function runPanelChild(
   }
 
   const { outputPath } = output;
-  const grantingArg = forwardedArgs.find((arg) =>
-    writeGrantingFlags.has(arg.split('=')[0] ?? arg),
-  );
+  const refusedArg = unlistedArg(forwardedArgs);
 
-  if (grantingArg !== undefined) {
+  if (refusedArg !== undefined) {
     return refuse(
-      `The forwarded arg ${grantingArg} would grant cmdc writes or tools.`,
+      `The forwarded arg ${refusedArg} is not a listed flag with its value (${[...listedFlags].join(', ')}).`,
     );
   }
 

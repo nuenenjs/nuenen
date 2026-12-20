@@ -27,8 +27,10 @@ const fixedArgs: readonly string[] = [
   'json',
 ];
 
+// OpenCode applies the last matching rule; a read inside the working directory is matched by its relative path. Glob and
+// grep rules match the search pattern, not the path, so only the sidecar's missing store keeps those out of it.
 const readOnlyConfig =
-  '{"$schema":"https://opencode.ai/config.json","permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}';
+  '{"$schema":"https://opencode.ai/config.json","permissions":[{"action":"*","resource":"*","effect":"deny"},{"action":"read","resource":"*","effect":"allow"},{"action":"read","resource":".oracle","effect":"deny"},{"action":"read","resource":".oracle/*","effect":"deny"},{"action":"glob","resource":"*","effect":"allow"},{"action":"grep","resource":"*","effect":"allow"},{"action":"external_directory","resource":"*","effect":"deny"}]}';
 
 const refusedFlags: ReadonlySet<string> = new Set([
   '--auto',

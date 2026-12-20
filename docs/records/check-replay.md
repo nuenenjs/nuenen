@@ -5,7 +5,7 @@
 `nx run-many -t typecheck lint test test-browser test-mods overlap public-paths`. Heavy runs go to CI (Lars,
 2026-11-30: "Delegate heavy runs to CI"), and no store file reaches a runner, so the check and its replay are shown in
 parts: each project job of the check workflow replays the target list under `-c ci`, the format job runs the format
-check, and the two targets that read the store run twice in the primary checkout.
+check, and the targets of `tooling` run twice in the primary checkout, where the store is.
 
 `node tools/check-replay.ts <mode>` runs its command twice and fails unless both passes exit 0, the second pass
 replays every cached task and runs every uncached task again, and both passes list the same tasks. A target is
@@ -13,10 +13,14 @@ uncached when `nx show project <project> --json` does not give it `cache: true`.
 
 ## Known locally
 
-- `ci` mode: `npm run check:targets -- -c ci` with the step's arguments; the project jobs of
-  `.github/workflows/check.yml` run `node tools/check-replay.ts ci "--projects=$PROJECT" --output-style=static`.
-- `store` mode: `npm exec -- nx run-many -t test overlap -p tooling --output-style=static`; without the static style
-  Nx prints no task header outside a terminal, and the reader refuses a pass with no task.
+- Both modes read the target list from package.json's `check:targets` script and start
+  `node node_modules/nx/dist/bin/nx.js run-many -t <targets>`, adding `--output-style=static` themselves: without the
+  static style Nx prints no task header outside a terminal, and the reader refuses a pass with no task.
+- `ci` mode adds `-c ci` and the step's arguments; the project jobs of `.github/workflows/check.yml` run
+  `node tools/check-replay.ts ci "--projects=$PROJECT"`.
+- `store` mode adds `-p tooling`, so it runs every target of the list that `tooling` has.
+- The store-targets line below and the first pushed run predate T056; they ran `test overlap -p tooling` and the
+  workflow call ending in `--output-style=static`.
 - store targets: `node tools/check-replay.ts store` in the primary checkout on Windows 11 on ARM64, 2026-12-19: exit 0;
   both passes exited 0 and ran `tooling:overlap` ("[OK] no run of 8+ words shared with the store") and
   `tooling:test` (396 tests, 395 passed, 0 failed), "Cache: 0/2 hit (0%)" in each; the script printed "check-replay
@@ -53,3 +57,16 @@ uncached when `nx show project <project> --json` does not give it `cache: true`.
 - commit: pending
 - result: pending
 - longest job: pending
+
+## Pushed run after T057
+
+- Known locally: `tooling:test` has no `ci` configuration any more, so under `-c ci` it runs the whole tooling suite,
+  still uncached; the tests that need the store skip themselves. In a clone of the branch without the store, on
+  Windows 11 on ARM64, 2026-12-20, `npm exec -- nx run tooling:test -c ci --output-style=static` exited 0 with
+  "tests 564", "pass 560", "fail 0", "skipped 4" (two hand-back tests with no store, the store-check test with no
+  store work, and one test that runs only off Windows), and `tooling:overlap -c ci` still printed its reason.
+- run: pending
+- commit: pending
+- result: pending
+- longest job: pending
+- tooling:test: pending

@@ -21,7 +21,8 @@
         {
           "externalDependencies": ["@typescript/native", "typescript", "@types/node", "typescript-eslint", "eslint"]
         },
-        { "runtime": "claude --version" }
+        { "runtime": "claude --version" },
+        { "runtime": "node tools/mod-types-hash.ts --digest" }
       ]
     },
     "lint": {
@@ -35,12 +36,7 @@
     },
     "test": {
       "command": "node --test \"*.test.ts\" \".claude/hooks/*.test.ts\" \"tools/*.test.ts\" \".claude/mods/oracle-scrub/.node-test/*.test.ts\" \".claude/mods/oracle-guard/.node-test/*.test.ts\" \".commandcode/mods/oracle/*.test.ts\"",
-      "cache": false,
-      "configurations": {
-        "ci": {
-          "command": "echo tooling:test left out under the ci configuration: its tests read the git-ignored sealed store, which no CI checkout holds"
-        }
-      }
+      "cache": false
     },
     "test-mods": {
       "command": "claude plugin validate .claude/mods/oracle-scrub && echo claude plugin validate .claude/mods/oracle-scrub: exit 0 && claude plugin test .claude/mods/oracle-scrub && echo claude plugin test .claude/mods/oracle-scrub: exit 0 && claude plugin validate .claude/mods/oracle-guard && echo claude plugin validate .claude/mods/oracle-guard: exit 0 && claude plugin test .claude/mods/oracle-guard && echo claude plugin test .claude/mods/oracle-guard: exit 0",
@@ -51,7 +47,13 @@
     "public-paths": {
       "command": "node tools/public-paths.ts",
       "cache": true,
-      "inputs": ["{workspaceRoot}/**/*"],
+      "inputs": [
+        "{workspaceRoot}/**/*",
+        { "env": "GSD_PATH_WORKTREE_ROOT" },
+        { "env": "HOME" },
+        { "env": "USERPROFILE" },
+        { "runtime": "node tools/public-paths.ts --inputs" }
+      ],
       "outputs": []
     },
     "mutate": {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -417,7 +417,8 @@ test("a git failure names git's own trimmed error", () => {
 
 test('an option with the wrong number of values is refused with the whole usage', () => {
   const dir = repositoryWith({ 'a.md': 'clean' });
-  const usage = 'usage: node tools/public-paths.ts [--staged | --rev <commit>]';
+  const usage =
+    'usage: node tools/public-paths.ts [--staged | --rev <commit> | --inputs]';
 
   for (const args of [['--staged', 'x'], ['--rev'], ['--rev', 'a', 'b']]) {
     assert.deepEqual(
@@ -457,7 +458,7 @@ test('run as a command with an unknown argument, it prints the refusal on stderr
   assert.equal(child.stdout, '');
   assert.equal(
     child.stderr,
-    'public-paths: unknown argument: --bogus; usage: node tools/public-paths.ts [--staged | --rev <commit>]\n',
+    'public-paths: unknown argument: --bogus; usage: node tools/public-paths.ts [--staged | --rev <commit> | --inputs]\n',
   );
 });
 
@@ -483,4 +484,62 @@ test('a file in the sealed store folder is skipped', () => {
   });
 
   assert.deepEqual(run(dir), { code: 0, lines: [] });
+});
+
+function inputsDigest(
+  cwd: string,
+  env: Readonly<Record<string, string | undefined>>,
+  home: string,
+): Outcome {
+  const lines: string[] = [];
+  const code = main(
+    ['--inputs'],
+    cwd,
+    (line) => {
+      lines.push(line);
+    },
+    (line) => {
+      lines.push(`warn: ${line}`);
+    },
+    { env, home },
+  );
+
+  return { code, lines };
+}
+
+test('--inputs prints one digest of what the scan reads outside the tracked files, which follows the worktree root variable, the home folder and the placement receipts', () => {
+  const dir = repositoryWith({ 'a.md': 'ok\n' });
+  const home = tempDir('home-');
+  const before = inputsDigest(dir, {}, home);
+
+  assert.equal(before.code, 0);
+  assert.match(before.lines.join('\n'), /^[0-9a-f]{64}$/);
+  assert.deepEqual(inputsDigest(dir, {}, home), before);
+  assert.notDeepEqual(
+    inputsDigest(dir, { GSD_PATH_WORKTREE_ROOT: tempDir('worktrees-') }, home),
+    before,
+  );
+  assert.notDeepEqual(inputsDigest(dir, {}, tempDir('home-')), before);
+
+  const receipts = join(dir, '.git', 'gsd-path', 'workspaces');
+  mkdirSync(receipts, { recursive: true });
+  writeFileSync(
+    join(receipts, 'w.json'),
+    JSON.stringify({ root: tempDir('workspace-') }),
+  );
+
+  assert.notDeepEqual(inputsDigest(dir, {}, home), before);
+});
+
+test('a tracked file deleted in the working tree and not staged is skipped, and the other files are still scanned', () => {
+  const dir = repositoryWith({
+    'gone.md': 'ok\n',
+    'notes/log.md': `ran in ${windowsHome('\\', 'alice')}\\x\n`,
+  });
+  rmSync(join(dir, 'gone.md'));
+
+  assert.deepEqual(run(dir), {
+    code: 1,
+    lines: [`notes/log.md:1: home-folder path ${masked}`],
+  });
 });

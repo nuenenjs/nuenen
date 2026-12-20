@@ -86,6 +86,49 @@ writeGrantingArgs.forEach((arg) => {
   });
 });
 
+const unlistedArgs: readonly (readonly string[])[] = [
+  ['--config', 'other.json'],
+  ['--mod', 'other-mod'],
+  ['--mod=other-mod'],
+  ['--plugin-dir', 'plugins'],
+  ['--add-dir', '..'],
+  ['--cloud'],
+  ['--resume', 'last'],
+  ['-c'],
+  ['--continue'],
+  ['--session', 'abc'],
+  ['--a-flag-cmdc-adds-later'],
+  ['a-bare-word'],
+];
+
+unlistedArgs.forEach((args) => {
+  test(`the forwarded args ${args.join(' ')} are refused before cmdc starts, as no listed flag`, () => {
+    assertRefusedBeforeCmdc(`${outputLine}\n`, ['-m', 'model', ...args]);
+  });
+});
+
+test('a listed flag with no value, or with a flag as its value, is refused before cmdc starts', () => {
+  assertRefusedBeforeCmdc(`${outputLine}\n`, ['-m']);
+  assertRefusedBeforeCmdc(`${outputLine}\n`, ['--effort', '--cloud']);
+});
+
+test('the listed flags pass with a separate value or after an equals sign', () => {
+  const cmdc = fakeCmdc();
+
+  runPanelChild(
+    ['--model=deepseek/deepseek-v4.1-flash', '--effort', 'high'],
+    `${outputLine}\n`,
+    tempDir('panel-'),
+    cmdc.run,
+  );
+
+  assert.deepEqual(cmdc.calls[0]?.args.slice(-3), [
+    '--model=deepseek/deepseek-v4.1-flash',
+    '--effort',
+    'high',
+  ]);
+});
+
 test('a forwarded arg with a cmd.exe metacharacter is refused before cmdc starts', () => {
   assertRefusedBeforeCmdc(`${outputLine}\n`, ['-m', 'model&calc']);
 });
