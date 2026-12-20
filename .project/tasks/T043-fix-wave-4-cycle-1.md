@@ -3,9 +3,9 @@ id: T043
 title: Fix wave 4 cycle 1 review findings in T011
 wave: 13
 deps: [T011]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T043
+base: d3fe66cbe2dbd0c8dc38b8769ed288ba7d63245c
 worktree: null
 task_branch: null
 files:
@@ -60,3 +60,129 @@ Criterion: `@nuenen/smt` solver seam: `toSmtLib(obligation: Obligation): string`
 ## Log
 
 - 2026-12-05 — created by dispatch_driver.py fix-tasks from wave 4 cycle 1
+- 2026-12-20 — build_T043 (confirmation-only, Lars 2026-12-05 "1-2: OK"): measured t011_interface_contract at HEAD
+  d3fe66c. Defect gone: in `packages/smt/src/index.ts` `wellDefined`, the `cand`/`cor` arm no longer lists
+  `implies`; an implication falls to the `default` arm, which conjoins both operands' definedness. Pinned by
+  `packages/smt/src/definedness.test.ts` "asks for a division in the consequent of an implication to have a nonzero
+  divisor even where the antecedent rules zero out" (emits `(distinct |y| 0)` unconditionally, the strict reading)
+  and "asks for both operands of an implication to be defined, whatever its antecedent" (the rewritten former pin);
+  the z3 case the finding asks for is pinned by `packages/smt/src/z3-adapter.test.ts` "answers unsat for a division
+  under a precondition that rules out a zero divisor" (`x := x div y` under `y != 0`, postcondition `x = x`, unsat).
+  Agrees with fix task T065 and the passing wave 4 cycle 2 review. No product or test code changed.
+- 2026-12-20 — Verify (without `npm ci`): both files present; `nx run-many -t typecheck lint test -p smt` 3/3
+  succeeded (cache replay, no inputs changed). pass
+- 2026-12-20 — orchestrator Verify (sidecar gsd-path-verify/task-t043-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      41ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T009 (sidecar gsd-path-verify/task-t043-verify): pass, exit 0; output tail:
+  ```
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      56ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  npm notice run npx
+  npm notice run nx show project smt --json
+  ```
+- 2026-12-20 — orchestrator regression Verify of T021 (sidecar gsd-path-verify/task-t043-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      43ms
+    Cache:             3/3 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T040 (sidecar gsd-path-verify/task-t043-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m9 tasks: 9 succeeded, 9 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      38ms
+    Cache:             9/9 hit (100%)
+    Critical path:     1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p calculus check smt
+  ```
+- 2026-12-20 — orchestrator regression Verify of T041 (sidecar gsd-path-verify/task-t043-verify): pass, exit 0; output tail:
+  ```
+    npm audit fix --force
+  
+  Some issues need review, and may require choosing
+  a different dependency.
+  
+  Run `npm audit` for details.
+  
+  [7m[1m[32m NX [39m[22m[27m  [32m3 tasks: 3 succeeded, 3 cached[39m
+  
+  
+  [2mRe-run with --output-style=static to inline logs.[22m
+  
+    Run duration:      42ms
+    Cache:             3/3 hit (100%)
+    Critical path:     <1ms (1 task)
+    Recoverable time:  <1ms
+  npm notice run postinstall
+  npm notice run node tools/nx-native-cache.ts
+  npm notice run npx
+  npm notice run nx run-many -t typecheck lint test -p smt
+  ```
