@@ -175,6 +175,33 @@ describe('a narrowing after a loop', () => {
       narrowings.map((predicate) => holdsIn(predicate, every)),
     ).toStrictEqual([true]);
   });
+
+  it('leaves a name that a block in the loop declares and changes for itself as it was before the loop', () => {
+    const block = local(
+      { u: { type: 'integer', value: x } },
+      compose(assign(['u'], [add(u, integer(1n))]), assign(['x'], [u])),
+    );
+    const narrowings = predicatesNamed(
+      {
+        variables: { x: 'integer', u: 'integer', y: subrange(5n, 5n) },
+        precondition: equal(u, integer(2n)),
+        body: compose(
+          repetition([guard(less(x, integer(3n)), block)], {
+            invariant: atMost(x, integer(3n)),
+            variant: subtract(integer(3n), x),
+          }),
+          assign(['y'], [add(x, u)]),
+        ),
+        postcondition: bool(true),
+      },
+      'subrange narrowing',
+    );
+    const every = states(['x', 'u', 'x1', 'u1'], [-1n, 0n, 2n, 3n, 9n]);
+
+    expect(
+      narrowings.map((predicate) => holdsIn(predicate, every)),
+    ).toStrictEqual([true]);
+  });
 });
 
 describe('a specification statement’s narrowing', () => {
@@ -319,6 +346,7 @@ describe('P and P is P', () => {
 
   it.each<[string, Expression]>([
     ['a logical constant', constant('X')],
+    ['the truth value false', bool(false)],
     ['an entry value', entry('x')],
     ['a comparison with a whole number', equal(x, integer(1n))],
     ['a comparison of a negation', equal(negate(x), integer(0n))],
@@ -414,14 +442,12 @@ describe('the predicate given to a weakest precondition', () => {
   const increment = assign(['x'], [add(x, integer(1n))]);
   const statements: readonly (readonly [string, Statement])[] = [
     ['skip', skip()],
-    ['abort', abort()],
     ['an assignment', increment],
     ['a composition', compose(increment, increment)],
     [
       'an alternative',
       alternative([guard(greater(x, integer(0n)), increment)]),
     ],
-    ['a repetition', countUp()],
     [
       'a local block that shadows a name',
       local({ x: { type: 'integer', value: integer(0n) } }, increment),
@@ -440,13 +466,27 @@ describe('the predicate given to a weakest precondition', () => {
   it.each(statements)(
     'stays in a positive position through %s, so fresh names in it are read for every value',
     (_, statement) => {
-      expect(
-        [wp, wlp].flatMap((transformer) =>
-          markerPositions(transformer(statement, predicate)),
-        ),
-      ).not.toContain(false);
+      const positions = [wp, wlp].flatMap((transformer) =>
+        markerPositions(transformer(statement, predicate)),
+      );
+
+      expect([positions.length > 0, positions.includes(false)]).toStrictEqual([
+        true,
+        false,
+      ]);
     },
   );
+
+  it.each<[string, Statement]>([
+    ['abort, whose transformers give a truth value', abort()],
+    ['a repetition, which they read by its invariant', countUp()],
+  ])('leaves no position for it through %s', (_, statement) => {
+    expect(
+      [wp, wlp].flatMap((transformer) =>
+        markerPositions(transformer(statement, predicate)),
+      ),
+    ).toStrictEqual([]);
+  });
 
   it('stays in a positive position where an obligation reads it at a loop’s exit', () => {
     const [, second] = predicatesNamed(

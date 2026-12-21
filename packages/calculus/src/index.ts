@@ -996,6 +996,7 @@ export function obligations(
     assumption: precondition,
     before: (predicate) => predicate,
     assigned: new Set(),
+    established: bool(true),
     goal: postcondition,
     variables,
     correctness,
@@ -1034,6 +1035,8 @@ type Place = {
   readonly assumption: Expression;
   readonly before: (predicate: Expression) => Expression;
   readonly assigned: ReadonlySet<string>;
+  // What earlier assignments leave true where the statement starts.
+  readonly established: Expression;
   readonly goal: Expression;
   readonly variables: Program['variables'];
   readonly correctness: Correctness;
@@ -1076,6 +1079,9 @@ function obligationsWithin(
             ...place.assigned,
             ...statementParts(earlier).writes,
           ]),
+          established: steps
+            .slice(0, index)
+            .reduce(establishedAfter, place.established),
           goal: weakest(
             compose(...steps.slice(index + 1)),
             place.goal,
@@ -1097,7 +1103,15 @@ function obligationsWithin(
       return loopObligations(statement, place);
     }
     case 'local': {
-      const { inward, outward } = localScope(statement, place.goal);
+      const { inward, outward } = localScope(
+        statement,
+        place.goal,
+        new Set([
+          ...place.taken,
+          ...everyName(place.precondition),
+          ...everyName(place.assumption),
+        ]),
+      );
       const starts = Object.values(statement.declarations).flatMap(
         ({ type, value }) => narrowing(place, value, type),
       );
@@ -1106,17 +1120,17 @@ function obligationsWithin(
         ...starts,
         ...obligationsWithin(statement.body, {
           ...place,
-          // A saved name keeps the outer value, so what the precondition still says of that value holds of it.
+          // A saved name keeps the outer value, so what still holds of that value where the block starts holds of it.
           precondition: conjoin(
             place.precondition,
-            ...conjuncts(place.precondition)
+            ...[
+              ...factsStillHolding(place.precondition, place.assigned),
+              ...conjuncts(place.established),
+            ]
               .filter((fact) => {
                 const named = freeNames(fact);
 
-                return (
-                  [...inward.keys()].some((name) => named.has(name)) &&
-                  [...named].every((name) => !place.assigned.has(name))
-                );
+                return [...inward.keys()].some((name) => named.has(name));
               })
               .map((fact) => substitute(fact, inward)),
           ),
@@ -1125,6 +1139,12 @@ function obligationsWithin(
             ...place.assigned,
             ...Object.keys(statement.declarations),
           ]),
+          established: conjoin(
+            ...factsStillHolding(
+              place.established,
+              new Set(Object.keys(statement.declarations)),
+            ),
+          ),
           goal: substitute(place.goal, inward),
           taken: new Set([
             ...place.taken,
@@ -1249,9 +1269,7 @@ function loopObligations(
     ...place.assigned,
     ...statementParts(statement).writes,
   ]);
-  const facts = conjuncts(place.precondition).filter((fact) =>
-    [...freeNames(fact)].every((name) => !assigned.has(name)),
-  );
+  const facts = factsStillHolding(place.precondition, assigned);
   const partial: readonly Omit<Obligation, 'loop'>[] = [
     {
       name: 'invariant on entry',
@@ -1321,6 +1339,7 @@ function loopObligations(
         assumption: conjoin(...facts, invariant, condition),
         before: (predicate) => predicate,
         assigned,
+        established: conjoin(...factsStillHolding(place.established, assigned)),
         goal: invariant,
       }),
     ),
@@ -1383,6 +1402,33 @@ function changedNames(statement: Statement): ReadonlySet<string> {
       return new Set(statementParts(statement).writes);
     }
   }
+}
+
+// What holds after `step` of what held before it, and what an assignment step sets: a target equals its value where
+// the value reads no name the step writes.
+function establishedAfter(known: Expression, step: Statement): Expression {
+  const written = new Set(statementParts(step).writes);
+  const set =
+    step.kind === 'assign'
+      ? step.assignments.flatMap(([target, value]) =>
+          [...freeNames(value)].every((name) => !written.has(name))
+            ? [equal(variable(target), value)]
+            : [],
+        )
+      : [];
+
+  return conjoin(...factsStillHolding(known, written), ...set);
+}
+
+// The conjuncts of the precondition that still hold where nothing in `written` has the value it had at the start.
+// A caller renames a shadowed name only after this, so a fact about a value changed before the block is never kept.
+function factsStillHolding(
+  precondition: Expression,
+  written: ReadonlySet<string>,
+): readonly Expression[] {
+  return conjuncts(precondition).filter((fact) =>
+    [...freeNames(fact)].every((name) => !written.has(name)),
+  );
 }
 
 function conjuncts(expression: Expression): readonly Expression[] {
@@ -1454,12 +1500,17 @@ type LocalStatement = Extract<Statement, { readonly kind: 'local' }>;
 function localScope(
   statement: LocalStatement,
   outer: Expression,
+  inScope: ReadonlySet<string>,
 ): {
   readonly inward: ReadonlyMap<string, Expression>;
   readonly outward: ReadonlyMap<string, Expression>;
 } {
   const declared = Object.entries(statement.declarations);
-  const taken = new Set([...everyName(outer), ...statementNames(statement)]);
+  const taken = new Set([
+    ...inScope,
+    ...everyName(outer),
+    ...statementNames(statement),
+  ]);
   const saved = freshNames(
     declared.map(([name]) => name).filter((name) => freeNames(outer).has(name)),
     taken,
@@ -1743,6 +1794,21 @@ function atExitOf(taken: ReadonlySet<string>): LoopReading {
   return { at: 'exit', taken };
 }
 
+function loopReading(
+  statement: RepetitionStatement,
+  predicate: Expression,
+  loops: LoopReading,
+): Expression {
+  switch (loops.at) {
+    case 'invariant': {
+      return statement.invariant;
+    }
+    case 'exit': {
+      return atExit(statement, predicate, loops.taken);
+    }
+  }
+}
+
 function weakest(
   statement: Statement,
   predicate: Expression,
@@ -1784,12 +1850,10 @@ function weakest(
     // A repetition's precondition is its invariant; the loop obligations from `obligations` make it sufficient for the
     // loop's goal, and only for that, so an obligation that carries another predicate across reads it at the exit.
     case 'repetition': {
-      return loops.at === 'invariant'
-        ? statement.invariant
-        : atExit(statement, predicate, loops.taken);
+      return loopReading(statement, predicate, loops);
     }
     case 'local': {
-      const { inward, outward } = localScope(statement, predicate);
+      const { inward, outward } = localScope(statement, predicate, new Set());
 
       return requireDefined(
         correctness,

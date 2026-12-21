@@ -3,10 +3,10 @@ id: T078
 title: Keep calculus's saved names apart from every name in use, prune facts by one rule, and pin its survivors
 wave: 20
 deps: [T071, T073]
-status: pending
-agent: null
-base: null
-worktree: null
+status: in-progress
+agent: build_T078
+base: 3e1261fd9b96b147087254a9acaeae66c71c1251
+worktree: .
 task_branch: null
 files:
   - packages/calculus/src
